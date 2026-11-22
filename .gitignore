@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.env
+*.json.key
+.DS_Store

@@ -1,0 +1,44 @@
+Lines added since 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+     4  .dockerignore
+    54  .github/workflows/ci.yml
+    10  .gitignore
+     1  .python-version
+    23  Dockerfile
+    30  Makefile
+    41  README.md
+    21  docker-compose.yml
+    53  pyproject.toml
+     1  src/kshitij/__init__.py
+    10  src/kshitij/main.py
+     0  tests/__init__.py
+    12  tests/test_main.py
+     0  tests/tools/__init__.py
+   159  tests/tools/test_evidence.py
+    30  tests/tools/test_openapi_snapshot.py
+     0  tools/__init__.py
+   180  tools/evidence.py
+    38  tools/openapi_snapshot.py
+   667  total
+
+Not counted (generated or copied unchanged):
+   838  docs/ARCHITECTURE_BASELINE.md
+     8  openapi.json
+   227  reference/pack/01_schema_v5_ordered.sql
+    28  reference/pack/02_schema_v5_gaps.sql
+    36  reference/pack/03_schema_extraction_ext.sql
+    77  reference/pack/loader.py
+    40  reference/pack/nta_layout.py
+   619  uv.lock
+
+Dependencies added:
+  + fastapi>=0.165.0
+  + httpx>=0.28.1
+  + mypy>=2.4.1
+  + pytest-cov>=7.1.0
+  + pytest>=9.2.0
+  + ruff>=0.17.6
+  + uvicorn[standard]>=0.54.0
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

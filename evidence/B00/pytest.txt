@@ -1,0 +1,49 @@
+$ pytest -v --junitxml=evidence/B00/junit.xml
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/vadlamani-personal/Desktop/untitled folder/kshitij/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/vadlamani-personal/Desktop/untitled folder/kshitij
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 16 items
+
+tests/test_main.py::test_empty_service_serves_openapi_with_no_routes PASSED [  6%]
+tests/tools/test_evidence.py::test_run_captures_exit_code_and_both_streams PASSED [ 12%]
+tests/tools/test_evidence.py::test_review_writes_template_and_fails_until_edited PASSED [ 18%]
+tests/tools/test_evidence.py::test_lint_runs_every_tool_even_after_a_failure PASSED [ 25%]
+tests/tools/test_evidence.py::test_tests_fail_when_coverage_gate_fails PASSED [ 31%]
+tests/tools/test_evidence.py::test_tests_pass_when_pytest_and_coverage_pass PASSED [ 37%]
+tests/tools/test_evidence.py::test_resolve_base_falls_back_to_empty_tree_without_commits PASSED [ 43%]
+tests/tools/test_evidence.py::test_dependencies_reads_project_and_all_groups PASSED [ 50%]
+tests/tools/test_evidence.py::test_size_counts_changed_and_new_files_and_dependency_changes PASSED [ 56%]
+tests/tools/test_evidence.py::test_size_from_empty_tree_reports_no_removed_dependencies PASSED [ 62%]
+tests/tools/test_evidence.py::test_openapi_diff_against_base PASSED      [ 68%]
+tests/tools/test_evidence.py::test_demo_fails_without_script_and_records_run_with_it PASSED [ 75%]
+tests/tools/test_evidence.py::test_main_reports_each_check_and_fails_if_any_fails PASSED [ 81%]
+tests/tools/test_openapi_snapshot.py::test_write_then_check_passes PASSED [ 87%]
+tests/tools/test_openapi_snapshot.py::test_check_fails_on_missing_or_stale_snapshot PASSED [ 93%]
+tests/tools/test_openapi_snapshot.py::test_render_is_stable_and_sorted PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/vadlamani-personal/Desktop/untitled folder/kshitij/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /Users/vadlamani-personal/Desktop/untitled folder/kshitij/evidence/B00/junit.xml -
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.15-final-0 _______________
+
+Name                        Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------
+src/kshitij/__init__.py         0      0      0      0   100%
+src/kshitij/main.py             4      0      0      0   100%
+tools/__init__.py               0      0      0      0   100%
+tools/evidence.py             109      1     18      1    98%   180
+tools/openapi_snapshot.py      23      1      6      1    93%   38
+-----------------------------------------------------------------------
+TOTAL                         136      2     24      2    98%
+Required test coverage of 85.0% reached. Total coverage: 97.50%
+======================== 16 passed, 1 warning in 0.92s =========================
+[pytest: exit 0]

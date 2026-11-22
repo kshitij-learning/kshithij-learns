@@ -1,0 +1,11 @@
+--- 4b825dc642cb6eb9a060e54bf8d69288fbee4904:openapi.json
++++ current
+@@ -0,0 +1,8 @@
++{
++  "info": {
++    "title": "Kshitij API",
++    "version": "0.0.0"
++  },
++  "openapi": "3.1.0",
++  "paths": {}
++}

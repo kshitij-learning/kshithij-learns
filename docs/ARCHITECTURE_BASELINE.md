@@ -1,0 +1,838 @@
+# Kshitij (JEE Main) — Architecture Baseline & Brick-by-Brick Build Plan
+
+**Edition:** Gemini + Gemini embeddings · **Status:** APPROVED BASELINE v0.4 (v0.3 approved by the project owner 17 Nov 2026, v0.4 decisions 22 Nov 2026; D7, D8, D3b and the pilot chapter still open) · **Date:** 22 Nov 2026
+**Source reviewed:** all 19 documents, 3 SQL files and 2 Python files in this pack (docs 00–17, 99). A fourth SQL file, `code/04_fixed_l67_input_query.sql`, is referenced by docs 00, 10 and 15; it exists in your wider developer pack but not in this working folder, and must be copied in before B24.
+**v0.2** folds in the external review of 16 Nov 2026 (`Kshitij_Baseline_Review_and_Execution_Plan.pdf`); see §16.
+**v0.3** reorders the plan around a demoable application and fixes two dependency errors; see §16.
+**v0.4** records the cloud, repository and tooling decisions taken before B00; see §16.
+
+This file is the single architectural baseline. Every brick is built against the latest approved version, and any deviation is recorded in §16 (change log) before code is written.
+
+---
+
+## 0. How to read this
+
+| Section | Answers |
+|---|---|
+| 1 | What I found wrong or missing in the documents |
+| 2 | Decisions I need from you before brick B00 starts |
+| 3 | MVP scope: what is in, what is deferred |
+| 4–6 | System architecture, stack, AI/agent architecture |
+| 7–10 | Resilience, guardrails, explainability, telemetry |
+| 11–12 | Data model additions, API catalogue |
+| 13 | UI architecture |
+| 14 | Deployment |
+| 15 | **The brick plan**, the gate protocol and the evidence pack |
+| 16 | Change log |
+
+---
+
+## 1. Critical review of the document pack
+
+The pack is honest about its own limits (doc 00 §7–8, doc 99 §5) and the core idea is sound: do the expensive reasoning once at build time, have faculty approve it, and serve diagnoses as database reads. The findings below are what the documents do not resolve. Each one is assigned to the brick that fixes it.
+
+### 1.1 Blockers (the design does not work as written)
+
+| # | Finding | Evidence | Resolution |
+|---|---|---|---|
+| C1 | **The Report Engine cannot run on the schema.** It joins `distractor_templates.question_type_id` to `questions.question_type` (which is `MCQ`/`numeric`, not an L9 template id) and reads `questions.parameters`, a column that exists only on `generated_questions`, so past-paper questions have no parameters. | Doc 02 §5 code vs code/01 | Replace runtime assembly with a **compile step at publish time** that writes one ready-to-serve row per wrong option into `diagnostic_cards`. Runtime becomes one indexed read (B25, B30). |
+| C2 | **Nothing links a past-paper wrong option to a misconception in the original build.** `question_options.misconception_id` is "the field that makes zero-AI reports possible", but only the *new-paper* matching flow (doc 02 §3.5) writes it. | Doc 01 §13.2, doc 15 §8 | Run the match-first flow for every paper, including the initial corpus, as part of B25. |
+| C3 | **Numeric (Section B) questions have no options**, so 15 of 75 questions per paper can never produce an option-based diagnosis. Not mentioned anywhere. | Doc 05 §2 | MVP: numeric wrong answers get a concept-level card (solution path, top misconceptions, probe). Value-matching against computed distractors is post-MVP. |
+| C4 | **`if (!misconceptionId) return null // correct answer`** treats an unmapped wrong option as a correct answer. | Doc 02 §5 | Explicit card types: `misconception`, `concept_fallback`, `execution_slip`. Unmapped rate is a monitored metric. |
+| C5 | **Generated questions have no trustworthy answer key.** The generator is told "do not solve it"; wrong options are "string substitution" of a prose reasoning template, which does not yield a numeric option; the 8-check validator asks Flash-Lite to judge solvability. | Doc 02 §6 | Question generation is **deferred from MVP**. When built, correctness is verified by tool-executed maths (code execution), not by model opinion (§6.4). |
+| C6 | **Prompt output schemas do not match the tables.** L1 prompt emits `jee_evidence`, `traps`, `freq`, `section` (no columns); L5 prompt emits 6 fields against a 9-field table; L3 `weekly_volume` is a sentence against an `INT`; L6+7 emits `fix_cue` vs `surgical_deflection`, neither stored. | Docs 06–13 §4 vs §5 | One Pydantic contract per layer is the single source of truth for prompt schema, validator and table. Each layer brick starts by reconciling its contract. |
+| C7 | **Circular layer order** and a pre-flight gate that hard-codes the wrong order (`L1..L5,L6L7,L8,L9`). | Doc 00 §4 vs doc 02 §4.0 | Adopt the two-pass sequence from doc 00 §4 as a data-driven DAG in the gate engine (B07). Needs your sign-off (D4). |
+
+### 1.2 Serious (will produce wrong data or wrong budgets)
+
+| # | Finding | Resolution |
+|---|---|---|
+| S1 | **The LLM is asked to count.** L1 `jee_evidence` and L2 `freq_data` ("X/13 papers") are arithmetic over rows we already hold. A model will hallucinate counts, and "13" is hard-coded. | Counts come from SQL and are injected into the prompt as facts. The model only clusters and names templates. |
+| S2 | **"At least 38 misconceptions per node"** (docs 03, 10, 16a) contradicts "do not force a fixed count; real range 2–55, average ~18" (doc 02 §4 L5). A floor makes the model pad the most quality-critical layer. | Remove the floor. Use the doc 02 rule plus the "re-examine if heavily tested and < 10" check. Confirm per subject (D6). |
+| S3 | **Chatbot cost is stale.** Doc 17 prices the chatbot at $0.10/$0.40 per MTok on an older-generation Flash-Lite that doc 99 itself flags as unconfirmed. On Gemini 3.5 Flash-Lite at doc 99's rates ($0.30/$2.50), the same 2-call exchange costs about $0.0012, roughly **6–8x** doc 17's figure depending on the input/output mix (input is 3x, output 6.25x): up to about $11.5K–$57K/yr at 90K daily actives instead of $1.4K–$7.2K. | My arithmetic on doc 99's prices, not a measurement. Mitigated by context caching, a per-student message cap and a hard budget guard (§7.3). Measured in B32. |
+| S4 | **Cost figures disagree between documents.** Doc 01 §11 says build ~$31 and ~$42/yr; doc 17 says ~$129.9 and ~$52/yr. Physics is "not started" in doc 01 §1.1 and "90 nodes built" in §3.1. | Doc 17 and doc 00 are treated as current. Every estimate is replaced by ledger actuals as bricks land (§9.1). |
+| S5 | **Faculty review time is the real cost and the critical path, and it is not costed anywhere.** Every L5 record needs expert approval; Math alone is thousands of records. Model spend is about 5% of Year 1. | The Faculty Studio is an MVP-critical brick (B41), built before bulk layer generation, with throughput metrics. |
+| S6 | **Copyright policy contradicts the pipeline.** "Regenerate before storage" (doc 01 §4.2) vs L5 `paper_evidence` citing real question ids, L1/L9 mining real text, and report cards using "this question's numbers". It also depends on the generator in C5. | Verbatim source text lives in an internal `source` schema used only for mining. What students see is a decision for you and counsel (D5). |
+| S7 | **Price cliff:** Gemini 4 Argon doubles on 1 Dec 2026 and Gemini 3.8 Flash on 1 Jan 2027 (doc 99 §3). | Budget at post-introductory rates. Prices live in an effective-dated table so the ledger stays correct across the change (§9.1). |
+| S8 | **Only 19 of 48 base documents are in this pack.** The API/chatbot architecture, security reference, student backend, onboarding, QA and maintenance documents are referenced but absent. So are `code/04` and the syllabus/NCERT source files that B10 needs (D3): they exist in your wider files but must be copied into this working folder, because bricks are built and tested only from what is here. | This baseline defines those areas for the MVP. If you have those documents, share them and I will reconcile before the affected brick. |
+
+### 1.3 Defects to fix in passing
+
+| # | Finding | Fix in |
+|---|---|---|
+| M1 | `exam_overlay_yearly_frequency` has `session` in the primary key but documents it as nullable; a NULL insert will fail. The `exam_overlay_current` trend subqueries ignore `exam_type`. | B01 |
+| M2 | Deduplication on the first 80 characters breaks on LaTeX spacing differences. Use a normalised-text hash for exact duplicates and embedding similarity (flag only) for near duplicates. | B14 |
+| M3 | `gemini-embedding-001` returns 3072-d unless `output_dimensionality=768` is set. Truncated vectors should be L2-normalised before cosine search, and `task_type` set per use. **Verify the normalisation requirement against Google's docs in B05.** | B05 |
+| M4 | Gap profile is keyed by concept but `processProbeAnswer` updates by misconception. The Bayesian weights and thresholds are in a document not in this pack. | B31, needs D-input |
+| M5 | Row-level security via `current_setting('app.current_student_id')` leaks across pooled connections unless set with `SET LOCAL` inside each transaction. | B02 |
+| M6 | `extraction_runs` logs tokens only for extraction. Every other model call is unaudited. | Generalised to `llm_calls` (B04) |
+| M7 | Per-student question generation (`generated_for_student`) would make AI cost scale with students, contradicting the "flat cost" claim. | Deferred with the generator |
+| M8 | Doc 01 chooses Node.js/TypeScript "because all documented backend code is JavaScript", but the only *tested* code in the pack (`nta_layout.py`, `loader.py`) and the QA tool (DeepEval) are Python. | D1 |
+
+---
+
+## 2. Decisions needed before B00
+
+Each has a recommended default. Approving this document approves the defaults unless you say otherwise, **except D7, D8 and D3b**, which need explicit answers. D7 is needed by B13. D8 is needed before any real student signs in; demo sign-in does not wait for it. D5 is settled for the closed demo and reopens with counsel before public launch.
+
+| ID | Decision | Recommended default | Why |
+|---|---|---|---|
+| D1 | Backend language | **Python 3.12 + FastAPI + Pydantic v2** (deviates from doc 01 §12) | One language for API, pipelines and evals; reuses the tested parser and loader; Pydantic models feed Gemini's response schema directly; `extra="forbid"` gives the strict-input property doc 01 wanted from Zod. |
+| D2 | Cloud | **Google Cloud end to end. App, database and storage in `asia-south1` (Mumbai); Vertex AI (Gemini) calls in `us-central1`, fallback the global endpoint** (changed in v0.4) | Gemini is on Vertex AI, so one cloud means no cross-cloud hop, one IAM, one bill, one telemetry backend. Doc 17's AWS/Supabase/Vercel numbers were never re-priced for this. Student-facing latency stays in Mumbai; model calls are build-time or tutor calls where the extra network hop is small against model latency, and new models usually reach `us-central1` first. The tutor first-token budget (§4.2) is re-measured in B32 with this routing. |
+| D3 | Existing Claude-edition bank (Math 113, Physics 90, Chemistry 88 nodes) | **Decided by you (16 Nov): do not import. Rebuild the concept graph from the JEE Main 2026 syllabus and CBSE/NCERT tables of contents.** The old bank is a read-only comparison set (golden set for evals), never pipeline input. | Gives every node a source citation and removes drift. Cost: every record is new and needs faculty review (§15.8). |
+| D3b | How far the layer rebuild goes | **Rebuild the pilot chapter's layers fresh, then decide with data at the B25 gate.** If fresh L5 recovers most of the old bank's misconceptions for that chapter, continue the rebuild. If not, old records enter as candidates through the same validators and faculty review (B26). | Committing now to regenerate roughly 5,000 L5 records is the costly choice in faculty hours. Open input: was the old bank faculty-approved, or only generated and audited? |
+| D4 | Layer sequence | **Two-pass L1 and L9** exactly as doc 00 §4 | The only order under which all the specs are satisfiable. |
+| D5 | What question text students see | **Closed demo: verbatim past-paper text**, shown only to invited demo users. **Public launch: you and counsel decide** before B50. | No brick paraphrases questions (the generator is deferred, C5), so "rewritten only" would leave the demo with no questions to show. If counsel requires rewritten text, a paraphrase brick with faculty review is added before launch; that is a scope change. |
+| D6 | L5 count target | **No floor; mine real patterns** (doc 02 rule) | See S2. |
+| D7 | NTA answer keys | **You supply source and format**; B13 is built against one real key | Unverified in the pack; hard prerequisite for L5. |
+| D8 | Sign-in | **You and counsel decide before any real student signs in.** Proposal: phone OTP via Identity Platform; age gate plus parental-consent record. **Demo:** Identity Platform test phone numbers for seeded demo accounts, dev and staging only; no real minors' data | Students are often minors. India's DPDP Act has specific obligations for children's data; confirm scope and timelines with counsel. |
+| D9 | Tutor chatbot scope | **Explain-only and grounded**: it explains the student's own report cards, concepts and progress from approved content. It does not solve arbitrary problems in the MVP. | Keeps live answers inside faculty-approved content; bounds cost and risk. |
+| D10 | Spend caps | Build: **$25/day**, per-run cap set per job. Chat: **30 messages/student/day**, **$20/day** global | Hard stops, not alerts. Values are yours to set. |
+| D11 | Web hosting | **Cloud Run** (same region) | The MVP app is authenticated, not an SEO site. Doc 17's Vercel case was argued against AWS Amplify, not Cloud Run. |
+| D12 | Gemini API surface | **`generateContent` via the `google-genai` SDK on Vertex AI**, behind one adapter | Google's docs list Batch and explicit caching as not yet available on the newer Interactions API, and the build pipeline needs both. The adapter keeps a later switch to one file. |
+
+---
+
+## 3. MVP scope
+
+**The MVP proves one loop:** a student answers a real JEE Main question wrongly, sees a faculty-approved explanation of the exact wrong belief within 100 ms, takes a 30-second probe, and their gap profile updates.
+
+### In the MVP
+
+| Area | Feature |
+|---|---|
+| Content build | Concept graph built from source (Passes 0–3, D3) · NTA PDF intake, layout parse, Gemini transcription, validation · answer-key join · embeddings, dedupe · concept mapping signals 1–4 · L2 frequency · single-concept L1–L9 in the two-pass order · option-to-misconception matching · diagnostic card compile |
+| Human gates | Faculty Studio: review queue, approve/edit/reject, vocabulary lock, manifest board, audit trail |
+| Student | Sign-in · practice by topic · **chapter test** built from real past-paper questions in the covered chapter · report card · probe · progress and gap view · "why am I seeing this" |
+| Tutor | Grounded ReAct chatbot over the student's own data (D9) |
+| Platform | LLM gateway · cost ledger · decision log and cost APIs · budget guards · circuit breakers and bulkheads · OpenTelemetry · dev dashboards · CI/CD |
+| Demo | Seeded demo accounts per role · seeded student history · scripted demo path · reset endpoint (dev and staging only) |
+
+**Content scope of the MVP:** one subject, **one chapter**, end to end. A single topic gives a few dozen questions at most, too thin for practice, progress or the tutor to show anything; a chapter is the smallest unit a student would recognise as usable. Inside the chapter the build still runs one L3 topic group at a time (vertical batching, doc 00 §3). Two papers prove the intake pipeline (B11–B15); then **every available paper and key** for the subject is loaded (B16) before L2 and L5 are built, because a rebuild (D3) mines misconceptions from real wrong options and two papers are too few.
+
+**Two demos, one plan.**
+
+| Demo | When | Content | Proves |
+|---|---|---|---|
+| Demo 1: product walkthrough | End of Milestone 3 | Hand-written **fixture** cards (B29), labelled as fixture on every screen | The full student experience and the tutor work end to end, long before real content exists |
+| **Demo 2: MVP demo** | End of Milestone 5 | Real, faculty-approved cards for the pilot chapter | The product on real content, with the Studio and provenance behind it |
+
+**The MVP demo is passed when**, on the pilot chapter, a seeded student can: sign in · practise by topic and take a chapter test · get a card for every wrong answer (misconception, concept fallback or execution slip; never nothing) · take a probe and see the gap profile move · ask the tutor about their own cards · open "why am I seeing this". A faculty user can review and approve in the Studio, and every card's cost and decision chain is retrievable through `/v1/cost` and `/v1/decisions`. Numeric questions show a concept-level card (C3); the demo script says so rather than hiding it.
+
+**Go/no-go for widening beyond the chapter:** the **share of wrong options that resolve to a faculty-approved misconception**, alongside faculty approvals per hour.
+
+**After the MVP demo (Milestone 6, still in plan):** MCP server, Ops Console, staging and production, alert runbooks, hardening. Telemetry, the cost ledger and the decision log are built in Milestone 1 and are not deferred.
+
+### Deferred (designed for, not built)
+
+Full 75-question past-paper mock (needs every concept in the paper covered) · cross-concept L5/L6+7 and composite L9 (doc 00 P6) · question generator and generated mocks (C5) · numeric value-matching (C3) · parent and college backends · gamification · adaptive tier routing · week-synthesis scenarios · alongside mode · BITSAT, EAMCET, JEE Advanced, NEET, Biology · SEO pages · student-submitted questions · handwritten escalation.
+
+---
+
+## 4. System architecture
+
+```mermaid
+flowchart TB
+  subgraph Clients
+    S[Student web app]
+    F[Faculty Studio]
+    O[Ops Console]
+    X[External agents and IDEs]
+  end
+
+  subgraph Edge
+    LB[HTTPS LB + Cloud Armor rate limits]
+    IDP[Identity Platform JWT]
+  end
+
+  subgraph Services["Cloud Run services (bulkheads)"]
+    RT[api-runtime: practice, answers, report, profile. No LLM]
+    CH[api-chat: tutor agent, SSE]
+    ST[api-studio: ingest, graph, layers, review, cost, decisions]
+    WK[worker: pipeline jobs]
+    MCP[mcp: tool registry over MCP]
+  end
+
+  subgraph Kernel["Shared kernel (library)"]
+    GW[LLM Gateway: routing, schema, retry, breaker, budget, ledger]
+    RS[Resilience kit]
+    OB[Telemetry]
+    TR[Tool registry]
+  end
+
+  subgraph Data
+    PG[(Cloud SQL Postgres + pgvector)]
+    GCS[(Cloud Storage: PDFs, page images, diagrams)]
+    Q[[Cloud Tasks + Scheduler]]
+  end
+
+  subgraph Google["Vertex AI"]
+    GEM[Gemini generate + batch]
+    EMB[gemini-embedding-001]
+    MA[Model Armor]
+  end
+
+  S --> LB
+  F --> LB
+  O --> LB
+  X --> MCP
+  LB --> RT
+  LB --> CH
+  LB --> ST
+  IDP -.-> LB
+  RT --> PG
+  CH --> GW
+  CH --> TR
+  MCP --> TR
+  TR --> PG
+  ST --> Q --> WK
+  WK --> GW
+  GW --> GEM
+  GW --> EMB
+  CH --> MA
+  WK --> PG
+  WK --> GCS
+  ST --> PG
+```
+
+### 4.1 Principles
+
+1. **Modular monolith, separately deployable.** One repository, one package per brick. Each brick exposes a FastAPI router under `/v1/<module>` and nothing else; bricks call each other through those contracts or through the shared kernel, never by reaching into another brick's tables.
+2. **Three runtime bulkheads.** `api-runtime` has no LLM dependency at all, so a Gemini outage cannot slow a report card. `api-chat` holds all live-LLM risk. `api-studio` + `worker` hold all build-time work.
+3. **AI where judgement is needed, code everywhere else.** Counting, joining, gating, deduplicating and instantiating are deterministic. This is the docs' own rule ("find the free filtering step before reaching for the API") made strict.
+4. **Nothing AI-generated reaches a student without a recorded human approval.**
+5. **Every model call goes through the gateway.** No brick imports the Gemini SDK directly. This is what makes cost, decisions and resilience uniform.
+6. **Every job is an API call.** The worker is an HTTP service invoked by Cloud Tasks, so each pipeline step is individually callable, testable and retryable.
+
+### 4.2 Latency design
+
+| Path | Budget (server, p95) | How it is met |
+|---|---|---|
+| Report card | **< 100 ms** | One primary-key read of a precompiled `diagnostic_cards` row; in-process cache keyed by `content_version`; no joins on the hot path; min instances ≥ 1 |
+| Answer submit | < 150 ms | One transaction: insert answer, update gap profile row |
+| Practice question fetch | < 100 ms | Indexed read; diagrams via signed CDN URLs |
+| Tutor first token | < 1.5 s | Flash-Lite tier, minimal thinking, cached system prompt and tool definitions, streaming |
+| Tutor full reply | < 6 s | At most 4 tool steps, 8 s wall-clock cap, tools are the same precompiled reads |
+| Build pipelines | throughput, not latency | Batch API where the stage allows; bounded concurrency per model tier |
+
+### 4.3 Scalability
+
+Stateless services autoscale on Cloud Run. Postgres uses managed pooling with a separate pool and database role per service. Published content is immutable per `content_version`, so it caches indefinitely. Scale-up path without redesign: read replica for `api-runtime`, then Memorystore for the card cache and rate limits. Neither is needed for the MVP.
+
+---
+
+## 5. Technology choices
+
+| Concern | Choice | Note |
+|---|---|---|
+| Language, API | Python 3.12, FastAPI, Pydantic v2 (`extra="forbid"`) | D1 |
+| DB access | `psycopg` 3 (async pool), plain SQL files | The docs are SQL-first; no ORM |
+| Migrations | Alembic with raw-SQL revisions | code/01–03 become revisions 0001–0003 |
+| Database | Cloud SQL for PostgreSQL 16 + pgvector (HNSW, cosine) | One database, as the docs lock in |
+| Object storage | Cloud Storage | PDFs, page images, diagram crops |
+| Jobs | Cloud Tasks (per-step HTTP), Cloud Scheduler (batch polling, cron) | Local adapter runs in-process for tests |
+| Gemini | `google-genai` SDK → Vertex AI `generateContent`, Batch, context caching | D12; SDK version pinned |
+| Embeddings | `gemini-embedding-001`, 768-d, normalised, explicit `task_type` | M3 |
+| Agent framework | LangGraph (tutor only) with Postgres checkpointer | §6 |
+| MCP | Official Python MCP SDK, streamable HTTP | §6.5 |
+| Safety screen | Vertex AI Model Armor on tutor input and output | Cost unquantified in doc 17; measured in B32 |
+| Auth | Identity Platform (Firebase Auth), JWT verified in the API | D8 |
+| Telemetry | OpenTelemetry SDK → Cloud Trace, Cloud Monitoring, Cloud Logging | §10 |
+| Web | Next.js (App Router), TypeScript, Tailwind, shadcn/ui, KaTeX, TanStack Query | §13 |
+| API client | Generated from FastAPI's OpenAPI with `openapi-typescript` | No hand-written client types |
+| IaC, CI/CD | Terraform, GitHub Actions (or Cloud Build), Artifact Registry | §14 |
+| Tests | pytest, pytest-asyncio, testcontainers (Postgres + pgvector), Vitest, Playwright | §15.3 |
+| Quality | ruff, mypy `--strict`, coverage ≥ 85% per brick | §15.4 |
+| Offline evals | Golden sets + DeepEval, run as a script (as doc 01 §12 decides) | Never a runtime dependency |
+
+**Model routing** (config, not code; names confirmed against Google's models and deprecations pages in B04):
+
+| Tier | Model | Used for |
+|---|---|---|
+| reason | Gemini 3.8 Flash | Transcription, L1, L2, L4, L5, L9, misconception matching, concept graph Passes 1 and 3 |
+| fill | Gemini 3.5 Flash-Lite | Signals 3 and 4, L3, L6+7, L8, Pass 2, parameter extraction |
+| author | Gemini 4 Argon | L5 bake-off arm; cross-concept L5 (post-MVP); escalation target in the repair loop |
+| chat | Gemini 3.5 Flash-Lite | Tutor |
+| embed | gemini-embedding-001 | Concept and question vectors |
+
+Thinking is set low for `fill` and `chat`, measured for `reason`, because thinking tokens bill as output (doc 99 §4).
+
+---
+
+## 6. AI architecture
+
+The documents treat "agentic" as one question. It is three different problems, and using a ReAct agent for all of them would add cost and non-determinism where none is needed.
+
+| Pattern | Where | Why this pattern |
+|---|---|---|
+| **A. Deterministic workflow** | Ingestion stages S0–S8, layer DAG, gates, publish | The order is known in advance and must be auditable. A state machine in Postgres, not a model, decides what runs next. |
+| **B. Generate → Validate → Repair loop** | Every build-time model call (all 14 calls in doc 16b, the concept-graph passes, plus matching and parameter extraction) | The failure modes are known and checkable in code: empty fields, prose instead of `[PARAM_X]`, unapproved tokens, described-not-written probes. A bounded loop that feeds validator errors back fixes most of them without a human. |
+| **C. ReAct tool loop** | Tutor chatbot only | The only place where the next step genuinely depends on what a tool returned. |
+| **D. MCP** | External clients of the tool registry | Standard access for assistants that are not our own runtime. |
+
+### 6.1 Pattern A: workflow and gate engine
+
+`node_manifest` is the one node list (doc 00 §3 rule 1). A `layer_dag` config declares each step's prerequisites using the two-pass order (D4):
+
+```
+L1.core → L2 → L3 → L4 → L9.core → [vocab lock, per subject] → L5 → (L6L7 ‖ L8) → backlinks → compile cards → publish
+```
+
+A step runs only if every prerequisite is `approved` for that node. The engine **raises**, it does not warn (doc 02 §4.0). Batching is vertical: one L3 topic group completes before the next starts. Every block is written to the decision log with the missing prerequisite.
+
+### 6.2 Pattern B: the build loop
+
+```mermaid
+flowchart LR
+  A[Assemble context from Postgres] --> G[Generate, schema-constrained]
+  G --> V{Validators pass?}
+  V -- yes --> R[Review queue, staged]
+  V -- no, attempts < 2 --> P[Repair: resend with validator errors]
+  P --> V
+  V -- no, attempts = 2 --> E{Escalation model configured?}
+  E -- yes --> G2[Generate on stronger tier, once]
+  G2 --> V2{Pass?}
+  V2 -- yes --> R
+  V2 -- no --> H[Human queue, flagged with errors]
+  E -- no --> H
+  R --> F[Faculty approve, edit or reject]
+```
+
+Built once as its own brick (B18) and used by every model-based build step from B10 on.
+
+Rules that keep it cheap and honest:
+- Context is always a database query result, never a growing conversation (the docs' "$0.15 not $2" rule).
+- Validators are plain functions per layer, each tied to a failure the July 2026 audit actually found.
+- Every attempt is a ledger row and a decision-log row, so the repair rate per layer is a first-class metric.
+- A result cache keyed on `hash(model, prompt_version, context)` means a re-run never pays twice for the same input.
+
+**Validators (minimum set, from the docs' own failure lists):**
+
+| Layer | Rejects |
+|---|---|
+| Concept graph | Node without a source citation; **cited text not found in the source** (string check in code, not model opinion); node outside the JEE 2026 syllabus; prerequisite cycle; edge to a later chapter without a reason; any model-supplied frequency or count (S1) |
+| Transcription | Count ≠ parser count; MCQ without 4 non-empty options; unbalanced `$` or braces; `[illegible]` without `uncertain` |
+| L1 | Any required field empty; node not in manifest |
+| L2 | Templates that are full questions; any count not equal to the SQL-supplied figure |
+| L3 | `mastery_criteria` without a number; `bloom_level` outside the enum |
+| L4 | Edge to a later node; any cycle in prerequisite edges |
+| L9 | `prompt_structure` without `[PARAM_X]`; slot names not matching `parameter_slots`; tokens outside the approved vocabulary |
+| L5 | Token outside `APPROVED_TOKENS`; `paper_evidence` citing a question id that does not exist; `why_held` restating the statement |
+| L6+7 | Slot not in the paired L9 template; chain with no worked numbers; empty `param_defaults` |
+| L8 | Not a real stem; not exactly four options; no `[Answer: X]`; **independent solve disagrees with the key** (§6.4) |
+
+### 6.3 Pattern C: the tutor (ReAct on LangGraph)
+
+```mermaid
+flowchart LR
+  U[Student message] --> IN[Input guard: auth, rate, size, Model Armor]
+  IN --> AG[Agent: Gemini Flash-Lite with tools]
+  AG -- tool call --> T[Tool node: read-only, scoped to JWT student]
+  T --> AG
+  AG -- final --> OUT[Output guard: grounding, Model Armor, policy]
+  OUT --> SSE[Stream to client]
+```
+
+- **Tools (read-only, MVP):** `get_my_recent_reports`, `get_report_card(answer_id)`, `get_concept_summary(concept_id)`, `get_my_gap_profile`, `get_prerequisites(concept_id)`, `search_concepts(query)`, `get_probe(misconception_id)`.
+- **Identity is never a tool argument.** The student id comes from the verified JWT and is bound server-side, so the model cannot ask for someone else's data.
+- **Limits:** 4 tool steps, 8 s wall clock, token budget per turn, 30 messages per student per day (D10).
+- **Grounding rule:** factual and mathematical content in a reply must come from a tool result, and the reply carries the content ids it used. If no tool result supports an answer, the tutor says so and points to the relevant concept. It does not solve arbitrary problems (D9).
+- **State:** LangGraph Postgres checkpointer, conversation trimmed to the last N turns plus a running summary.
+- **Why LangGraph here and only here:** this is a real cycle with state, interrupts and streaming. Google's ADK is the native alternative; LangGraph is kept because the docs already standardise on it and it keeps the tutor portable. For Pattern B a framework would be more code than the loop itself.
+
+### 6.4 Tool calling at build time
+
+One place genuinely needs it: **checking that a generated question's key is right.** For L8 probes (and later the question generator), a verifier call uses Gemini's code-execution tool to solve the item independently and return the answer; a mismatch with the stated key blocks the record and flags it for faculty. This replaces "ask the model whether it is solvable" (C5) with a computed check. Availability of code execution on the chosen model and surface is confirmed in B24; the fallback is a sandboxed SymPy tool behind the same interface.
+
+### 6.5 Tool registry and MCP
+
+Tools are defined **once** as typed Python functions over the service layer, each with a Pydantic input/output, a required role and a read/write flag. The registry is exposed two ways:
+
+| Transport | Consumer | Why |
+|---|---|---|
+| In-process function calling | Tutor agent | No network hop; latency budget |
+| `kshitij-mcp` server | Faculty and ops assistants, developer IDE agents, the future teacher assistant | Standard protocol for clients we do not control (the docs' own stated fit for MCP) |
+
+MCP tools in the MVP are read-only: `get_layer_status`, `get_review_queue`, `get_run_status`, `get_cost_summary`, `explain_decision`, `search_concepts`, `get_concept`. Write tools come later and will never include `approve`; approval stays a human action in the Studio.
+
+### 6.6 Prompts
+
+Prompts are versioned files (`prompts/<task>/<version>.md`) with a registered hash in `prompt_versions`. Every ledger row records the version, so any stored record can be traced to the exact prompt. Prompts change only with a golden-set eval run attached to the brick's evidence. The docs' prompts are untested on Gemini (doc 99 §6), so each layer brick includes a small live run reviewed by faculty before any bulk run.
+
+**Golden set from the old bank (D3).** The earlier Claude-edition bank is loaded into a separate `eval` schema, read-only, and never reaches a prompt or a student. Its use is measurement: for the pilot chapter, what share of its misconceptions does fresh Gemini L5 recover, and what does Gemini find that it lacks. That figure is the reference for the L5 bake-off (B23) and the input to D3b.
+
+---
+
+## 7. Resilience
+
+### 7.1 Policies per dependency
+
+| Dependency | Timeout | Retry | Circuit breaker | Fallback |
+|---|---|---|---|---|
+| Gemini generate (build) | 60 s | 2, exponential backoff with jitter, on 429/5xx/timeouts only | Per model: open after 5 consecutive failures or ≥ 50% of the last 20; half-open probe after 30 s | Step returns to the queue with backoff; run pauses, never guesses |
+| Gemini generate (chat) | 8 s | 1 | Same, separate breaker instance | Static reply plus a link to the stored report card |
+| Gemini batch | Poll with deadline | Resubmit failed items once | Shares the model's breaker | Failed items go to the live path or the human queue |
+| Embeddings | 10 s | 2 | Own breaker | Mapping item goes to review; no partial vectors written |
+| Model Armor | 500 ms | 0 | Own breaker | **Fail closed** for the tutor (decline politely) |
+| Postgres (runtime) | 2 s statement timeout | 1 on serialization or connection errors | Pool exhaustion sheds load with 503 + `Retry-After` | Cached card if present |
+| Cloud Storage | 5 s | 2 | none | Card renders without the diagram |
+
+Finish reasons are inspected before any retry: a safety or recitation block is logged and routed to a human, never retried blindly (doc 05 §7).
+
+### 7.2 Bulkheads
+
+| Level | Mechanism |
+|---|---|
+| Deploy | Three services; an LLM incident cannot reach `api-runtime` |
+| Database | Separate pool and role per service; `student_api_role` with RLS as in doc 15 §5.1 |
+| Model tier | Separate concurrency semaphores for `reason`, `fill`, `author`, `chat`, `embed` |
+| Job class | Separate Cloud Tasks queues for transcription, mapping, layers, matching, each with its own rate and concurrency |
+| Tenant | One in-flight tutor request per student |
+
+### 7.3 Budget guard (cost circuit breaker)
+
+Before every model call the gateway checks three counters: the run's cap, the day's cap for the service, and for chat the student's daily message count. Exceeding any cap **stops the call** and raises a typed error; a job pauses in `budget_hold`, the tutor returns a fixed message. Alerts fire at 50%, 80% and 100%. This is also the protection against the Developer API tier spend caps noted in doc 99 §6 and against a retry storm.
+
+### 7.4 Idempotency
+
+Every mutating endpoint accepts an `Idempotency-Key`. Pipeline steps are keyed by `(run_id, step, entity_id, prompt_version)`, so Cloud Tasks redelivery cannot duplicate rows or spend.
+
+---
+
+## 8. Guardrails
+
+| Stage | Control |
+|---|---|
+| **Input** | JWT verification and role check · strict Pydantic models (unknown fields rejected) · body size and rate limits (Cloud Armor at the edge, per-user in the API) · Model Armor prompt-injection and sensitive-data screen on tutor input |
+| **Model call** | Schema-constrained output (Gemini's supported JSON Schema subset only) · thinking level per task · safety settings set explicitly · **no student PII in prompts**: the model sees pseudonymous ids and content, never names, phones or emails |
+| **Output** | Schema validation · per-layer validators (§6.2) · grounding check and Model Armor on tutor output · LaTeX balance check before anything is stored or rendered |
+| **Process** | Gate engine enforced in code · `faculty_approved` required for student visibility, enforced by the database grant as well as the API · `staged` rows invisible to runtime roles · two-person rule optional for L5 |
+| **Data** | Role per service, RLS on student tables with `SET LOCAL` per transaction · paid Vertex path only (free tier trains on content) · consent record and age gate (D8) · retention and deletion endpoints |
+| **Operations** | Feature flags and a kill switch for the tutor and for each pipeline stage · budget guard · full audit of who approved what · fixture content and `/v1/demo/*` exist only in dev and staging: not mounted in prod, and the prod runtime refuses any `content_version` marked `fixture` |
+
+Content fetched from tools or documents is treated as data: the tutor's system prompt and the output guard ignore instructions embedded in retrieved text.
+
+---
+
+## 9. Explainability
+
+### 9.1 Cost of tokens
+
+Every model call writes one `llm_calls` row:
+
+`call_id, trace_id, service, task, model, prompt_version, entity_type, entity_id, run_id, student_ref (hashed, chat only), input_tokens, cached_tokens, output_tokens, thinking_tokens, mode (live|batch), attempt, latency_ms, finish_reason, status, price_id, cost_usd, created_at`
+
+`model_prices` is effective-dated (`model, mode, input_per_mtok, output_per_mtok, cached_per_mtok, valid_from, valid_to`), so costs stay correct through the 1 Dec and 1 Jan price changes and history never changes when a price does.
+
+What this makes answerable, through `/v1/cost` and the Ops Console:
+
+- Cost per paper, per stage, per layer, per concept node, per run, per day, per student (chat).
+- Share spent on thinking, on repairs and on failed calls.
+- **Estimate versus actual** for every figure in doc 17 and doc 99, replacing each estimate as its brick lands.
+- For any stored record: which calls produced it and what they cost.
+
+### 9.2 Decisions
+
+Every automated decision writes one `decision_log` row:
+
+`decision_id, trace_id, kind, entity_type, entity_id, inputs_ref, outcome, confidence, reason, alternatives (jsonb), actor (system|model|user id), prompt_version, call_id, created_at`
+
+| Kind | What is recorded |
+|---|---|
+| `concept_mapping` | Which signal decided; the regex matched or the 5 candidates with similarities; chosen concept; confidence; the model's one-sentence reason |
+| `misconception_match` | Candidates considered; match or no-match; confidence; reason; whether it auto-linked or went to review |
+| `validator_reject` | Which rule failed, on which field, at which attempt |
+| `gate_block` | Step, node, missing prerequisite |
+| `model_route` | Tier chosen, any escalation or fallback, breaker state |
+| `budget_stop` | Which cap, current value |
+| `review` | Approve, edit or reject; who; when; the diff |
+| `tutor_step` | Tool called, arguments (ids only), result ids used in the answer |
+| `gap_update` | Prior, evidence, weight, posterior |
+
+We store the model's structured `reason` field, which the prompts already ask for. We do not store or display raw model reasoning.
+
+**For the student and faculty:** every report card carries its provenance (`option → misconception → distractor template → content_version`, approved by whom and when). The Studio shows "why this card" for any question; `GET /v1/decisions/explain?entity=...` returns the full chain and is also an MCP tool.
+
+---
+
+## 10. Monitoring and telemetry
+
+Built into the kernel in B02, so every later brick is instrumented by default.
+
+**Signals**
+
+| Signal | Implementation |
+|---|---|
+| Traces | OpenTelemetry auto-instrumentation for FastAPI, psycopg, httpx; manual spans for pipeline steps and model calls using the GenAI semantic conventions; W3C trace context carried through Cloud Tasks |
+| Metrics | RED per endpoint; pool saturation; queue depth and age; breaker state; plus the domain metrics below |
+| Logs | Structured JSON with `trace_id`, `run_id`, `entity_id`; no PII; no prompt bodies at info level |
+
+**Domain metrics**
+
+| Area | Metric |
+|---|---|
+| LLM | Tokens by type, cost, latency, error rate, schema-valid rate, repair rate, escalation rate, cache hit rate, per task and model |
+| Pipeline | Steps per hour, gate blocks, items in review, review age, approval/edit/reject rate per layer, cost per approved record |
+| Product | Report card p50/p95/p99, unmapped-wrong-option rate, probe completion rate, slip versus gap ratio |
+| Tutor | First-token and full latency, tool steps per turn, grounding failures, Model Armor blocks, messages per student |
+
+**SLOs and alerts**
+
+| SLO | Target | Alert |
+|---|---|---|
+| Report card latency | p95 < 100 ms | Burn-rate, fast and slow windows |
+| Runtime availability | 99.9% | Burn-rate |
+| Tutor first token | p95 < 1.5 s | Threshold, 10 min |
+| Schema-valid rate per task | ≥ 98% after repair | Threshold per run |
+| Budget | Under daily cap | 50%, 80%, 100% |
+| Breaker open | 0 sustained | Any breaker open > 2 min |
+| Review queue age | < agreed days | Daily digest to faculty lead |
+
+Dashboards are defined in Terraform and shipped with the deploy bricks (B09, B51), one each for runtime, tutor, pipelines and cost. Each alert links to a runbook; the starting set is the failure table in doc 05 §7.
+
+---
+
+## 11. Data model
+
+**Baseline:** code/01, 02, 03 as tested (24 tables, 1 view, HNSW index), imported unchanged as migrations 0001–0003. `code/04` is a corrected L6+7 input query, not schema; it belongs to B24 once supplied.
+
+**Fixes (migration 0004):** M1 (`session NOT NULL DEFAULT ''`, view filtered by `exam_type`); `concept_signal` value `llm`; `layers` columns reconciled to the Pydantic contracts in each layer brick (C6).
+
+**Additions:**
+
+| Table | Purpose | Brick |
+|---|---|---|
+| `llm_calls`, `model_prices` | Cost ledger (§9.1); supersedes `extraction_runs` | B04 |
+| `prompt_versions` | Prompt hash registry | B04 |
+| `decision_log` | §9.2 | B06 |
+| `pipeline_runs`, `pipeline_steps` | Job state, attempts, holds | B07 |
+| `node_manifest`, `layer_status` | One node list; per node per layer state (`pending`, `staged`, `approved`, `rejected`) | B07 |
+| `review_items`, `review_actions` | Generic human-review queue and audit | B08 |
+| `trigger_vocabulary` | Locked `APPROVED_TOKENS` per subject with approval record | B22 |
+| `question_template_links` | Question → L9 template + extracted parameters (C1) | B25 |
+| `diagnostic_cards` | Precompiled card per wrong option, with provenance and `content_version` (C1); table, contract and fixture in B29, real rows written by B25 | B29, B25 |
+| `source.question_text_raw` | Verbatim transcription, internal schema only (S6) | B12 |
+| `student_misconception_evidence` | Per student per misconception counts (M4) | B31 |
+| `consents`, `user_roles` | D8 | B02 |
+| `tutor_checkpoints` | LangGraph state | B32 |
+| `embedding_meta` columns | Model and dimension stamped on each vector, for safe re-embedding | B05 |
+| `concept_sources` | Source document, location and quoted text behind each graph node (D3) | B10 |
+| `eval.legacy_bank` | Old bank as a read-only golden set (§6.6) | B23 |
+| Demo seed data | Demo accounts and seeded history, dev and staging only | B45 |
+
+---
+
+## 12. API catalogue
+
+Conventions: `/v1` prefix · OpenAPI generated by FastAPI · `application/problem+json` errors with a stable `code` · cursor pagination · `Idempotency-Key` on writes · `traceparent` in and out · every response carries `X-Content-Version` where content is served.
+
+| Module | Service | Endpoints (representative) |
+|---|---|---|
+| health | all | `GET /healthz`, `GET /readyz` |
+| llm | studio (internal) | `POST /v1/llm/generate`, `POST /v1/llm/batches`, `GET /v1/llm/batches/{id}` |
+| embeddings | studio | `POST /v1/embeddings`, `POST /v1/search/concepts`, `POST /v1/search/questions` |
+| cost | studio | `GET /v1/cost/summary`, `GET /v1/cost/by/{dimension}`, `GET /v1/cost/entity/{type}/{id}` |
+| decisions | studio | `GET /v1/decisions`, `GET /v1/decisions/explain` |
+| runs | studio | `POST /v1/runs`, `GET /v1/runs/{id}`, `POST /v1/runs/{id}/pause\|resume`, `POST /v1/steps/{id}/execute` (worker) |
+| manifest | studio | `GET /v1/manifest`, `GET /v1/manifest/{concept_id}/layers`, `POST /v1/manifest/lock` |
+| review | studio | `GET /v1/review/items`, `POST /v1/review/items/{id}/approve\|edit\|reject`, `GET /v1/review/stats` |
+| concepts | studio, runtime (read) | `POST /v1/concepts/build` (per pass), `GET /v1/concepts/{id}/sources`, `GET /v1/concepts/{id}`, `GET /v1/concepts/{id}/edges` |
+| papers | studio | `POST /v1/papers` (upload), `POST /v1/papers/{id}/parse\|transcribe\|validate`, `POST /v1/papers/{id}/answer-key`, `GET /v1/papers/{id}` |
+| mapping | studio | `POST /v1/mapping/questions/{id}`, `POST /v1/mapping/papers/{id}`, `POST /v1/mapping/cotested/refresh` |
+| layers | studio | `POST /v1/layers/{layer}/generate` (node or topic), `GET /v1/layers/{layer}/{concept_id}`, `POST /v1/vocabulary/lock` |
+| publish | studio | `POST /v1/publish/match-options`, `POST /v1/publish/compile-cards`, `POST /v1/publish/release` |
+| practice | runtime | `GET /v1/practice/next`, `GET /v1/practice/papers/{id}`, `POST /v1/answers` (returns the card) |
+| report | runtime | `GET /v1/reports/{answer_id}`, `POST /v1/probes/{id}/answer` |
+| profile | runtime | `GET /v1/me/gaps`, `GET /v1/me/progress` |
+| tutor | chat | `POST /v1/tutor/messages` (SSE), `GET /v1/tutor/conversations/{id}` |
+| demo | runtime (dev and staging only) | `POST /v1/demo/seed`, `POST /v1/demo/reset` |
+| mcp | mcp | MCP streamable HTTP endpoint |
+
+---
+
+## 13. UI architecture
+
+One Next.js application with three route groups, role-gated by the JWT. Server components for data reads, client components only where there is interaction. All maths rendered with KaTeX from stored LaTeX. The typed API client is generated from OpenAPI, so a contract change breaks the build, not production.
+
+| Surface | Screens (MVP) | What matters |
+|---|---|---|
+| **Student** `/app` | Sign-in and consent · topic picker · question player (MCQ and numeric, diagram support) · **report card** (what you calculated, why it felt right, the belief and the fix, prerequisite hint, probe) · progress and gaps · tutor panel | Mobile first. Card renders from one response. "Why am I seeing this" opens provenance. |
+| **Faculty Studio** `/studio` | Review queue with filters by layer, subject, topic · record view with **source beside draft** (page image beside transcription; wrong options beside the misconception) · approve, edit, reject with keyboard shortcuts and bulk actions · vocabulary lock · manifest board (node × layer status) · review stats | Review throughput is the project's critical path (S5): keyboard-first, no page reloads, every action audited. |
+| **Ops Console** `/ops` (Milestone 6) | Runs and steps with pause/resume · cost explorer (estimate vs actual) · decision explorer · breaker and budget status · links to dashboards | Read-mostly; the same data the MCP tools expose. |
+
+Accessibility: keyboard navigation and WCAG AA contrast from the first UI brick. Internationalisation hooks are in place; English only in the MVP.
+
+---
+
+## 14. Deployment
+
+| Item | Design |
+|---|---|
+| Environments | `dev`, `staging`, `prod`, separate GCP projects; identical Terraform, different variables |
+| Build | One Dockerfile per service, multi-stage, non-root, pinned base image; images in Artifact Registry |
+| CI (every PR) | ruff, mypy, pytest with coverage gate, Vitest, OpenAPI diff, migration dry-run, image build, dependency and secret scan |
+| CD | Merge to main deploys to `dev`; tagged release promotes to `staging` then `prod` with a Cloud Run canary (10% → 100%) and automatic rollback on SLO burn |
+| Migrations | Cloud Run Job before the service revision goes live; forward-only, each with a tested downgrade for the previous revision |
+| Secrets, identity | Secret Manager; Workload Identity; no service-account keys anywhere |
+| Network | Cloud SQL on private IP; services reach it through the VPC connector; public ingress only through the load balancer |
+| Telemetry | Exporters, dashboards and alert policies are part of the Terraform, so a service cannot be deployed unobserved |
+| Local dev | `docker compose up` gives Postgres + pgvector and a fake LLM provider; no cloud account needed to run unit or integration tests |
+
+---
+
+## 15. Build plan
+
+### 15.1 The brick gate (applies to every brick, no exceptions)
+
+```mermaid
+flowchart LR
+  A[1. Brick brief: scope, contracts, tests to be written] --> B[2. Build + unit tests]
+  B --> C[3. Simplify pass and self-review]
+  C --> D[4. Evidence pack]
+  D --> E{5. Your review}
+  E -- changes --> B
+  E -- approved --> F[6. Baseline updated, next brick]
+```
+
+Nothing from brick N+1 is started until you approve brick N. Approvals are not batched within a milestone: the gate is not the bottleneck, faculty review is (§15.8). If a brick shows this baseline is wrong, the baseline is changed first (§16) and you approve the change.
+
+### 15.2 Evidence pack (`evidence/<brick>/`, produced by one script)
+
+| File | Contents |
+|---|---|
+| `REVIEW.md` | What was built; what was not and why; deviations from this baseline; open questions; **if it fails, check** (where to look first, §15.9); **the decision I need from you** |
+| `pytest.txt`, `junit.xml` | Full test output, including the names of the tests |
+| `coverage.txt` | Line and branch coverage for the brick's package |
+| `lint.txt` | ruff and mypy output (must be clean) |
+| `size.txt` | Lines of code added, per file; dependencies added, each with its reason |
+| `openapi.diff` | API surface added or changed |
+| `demo.txt` | A recorded real invocation of the brick's API (curl transcript or CLI run) |
+| `cost.txt` | For bricks with live model calls: tokens and dollars from the ledger, against the docs' estimate |
+| `evals/` | For AI bricks: golden-set results and the faculty sample outcome |
+
+Test results are reported as they are. A failing or skipped test is listed with its reason, never omitted.
+
+### 15.3 Test policy
+
+| Level | Rule |
+|---|---|
+| Unit | Mandatory for every brick. No network. Gemini is replaced by a fake provider with recorded fixtures, so tests are deterministic and free. Covers the happy path, every validator rule, every error branch and every resilience state. |
+| Integration | Real Postgres + pgvector in a container; migrations run from empty; the brick's API exercised end to end |
+| Contract | Response models validated against OpenAPI; generated client compiles |
+| Live smoke | Marked `@live`, run on demand with real Vertex credentials, capped by the budget guard; results go into `cost.txt` |
+| Eval | Golden sets per AI task with a pass rule fixed **before** the run (doc 99 §5) |
+| UI | Vitest for components, Playwright for the critical flows |
+
+### 15.4 Clean-code rules (checked in the simplify pass, reported in `size.txt`)
+
+- No abstraction until there are two real callers. No speculative configuration.
+- A new dependency needs a one-line justification in the review.
+- Guideline limits: 300 lines per file, 40 per function. Exceeding one is explained, not hidden.
+- Types everywhere; `mypy --strict` clean. No dead code, no commented-out code.
+- One way to do each thing: one HTTP client, one DB helper, one way to call a model.
+- Comments explain constraints and reasons, not what the next line does.
+
+### 15.5 The bricks
+
+Each brick is independently buildable and testable given its dependencies. "Exit" is what the evidence must show.
+
+#### Milestone 1: Foundations (the walking skeleton)
+
+| ID | Brick | Delivers | Depends | Unit tests must cover | Exit |
+|---|---|---|---|---|---|
+| B00 | Repo and quality gates | Monorepo layout, tooling, docker compose, CI, evidence script | – | The evidence script itself | CI green on an empty service |
+| B01 | Database baseline | Migrations 0001–0004; migration runner | B00 | From-empty migrate; 24 tables + view + HNSW; M1 fix; downgrade | Matches doc 00 P0 gate |
+| B02 | Platform kernel | Config, logging, OTel, error model, health, JWT auth and roles, RLS session helper | B01 | Auth accept/reject per role; strict-input rejection; `SET LOCAL` isolation across pooled connections (M5); trace propagation | Traced, authenticated hello endpoint |
+| B03 | Resilience kit | Timeout, retry, circuit breaker, bulkhead, rate limiter, idempotency store | B00 | Every breaker state transition; retry only on retryable errors; bulkhead rejection; idempotent replay | Pure library, 100% branch coverage |
+| B04 | LLM gateway | Routing, schema-constrained generate, live + batch, caching, budget guard, ledger, fake provider | B02, B03 | Routing table; cost maths across a price change; budget stop; breaker fallback; finish-reason handling; result cache | **First live Vertex call** on the paid path; model names and region confirmed |
+| B05 | Embedding service | Embed (768-d, normalised, task types), batch embed, pgvector search APIs | B04 | Dimension enforced; normalisation; search ordering; metadata stamp | Live smoke; M3 verified against Google docs |
+| B06 | Cost and decision APIs | `decision_log`; `/v1/cost`, `/v1/decisions` | B04 | Aggregations per dimension; estimate vs actual; explain chain | Cost of B04/B05 smoke calls explained by the API |
+| B07 | Orchestrator and gate engine | Runs, steps, queues (Cloud Tasks + local adapter), manifest, layer DAG, vertical batching | B02, B03 | Gate blocks on missing prerequisite; two-pass order; redelivery idempotency; pause, resume, budget hold | A dummy 3-step DAG runs, blocks and resumes correctly |
+| B08 | Review service | Generic review queue, actions, audit, stats | B02 | Role rules; state machine; edit diff; staged content invisible to runtime role | Approve/edit/reject through the API |
+| B09 | Deploy skeleton | Terraform for dev, CI/CD, exporters, first dashboards | B02–B08 | Terraform validate; smoke test post-deploy | Services live in `dev`, traces visible |
+
+#### Milestone 2: Student loop on fixture content
+
+The runtime depends only on the `diagnostic_cards` contract, not on how cards were made. Building it against a small fixture puts a working student app in front of you months before real content exists. Real cards replace the fixture at B25 with no runtime change.
+
+| ID | Brick | Delivers | Depends | Unit tests must cover | Exit |
+|---|---|---|---|---|---|
+| B29 | Card contract and fixture | `diagnostic_cards` table and Pydantic contract for the three card types; `content_version` with a `fixture` flag; about 10 questions with options, cards and probes for one topic, drafted from the docs' worked examples and checked by you or the reviewer | B02 | Contract validation per card type; version immutability; prod config refuses `fixture` content | Fixture loads in dev; prod config rejects it |
+| B30 | Practice and report | Question serving, answer submit, card lookup, numeric fallback, chapter test | B29 | All three card types; correct-answer path; RLS (student A cannot read B); chapter test uses only covered questions | **p95 < 100 ms** under load test |
+| B31 | Gap profile and probes | Bayesian update, slip vs gap, multi-concept split (doc 15 §5.1a), evidence table | B30 | Update maths with fixed fixtures; no flip on a single answer; split rules | Trajectory example reproduced |
+| B40 | Web shell | Next.js app, auth, design tokens, generated API client, KaTeX, fixture banner | B02 | Auth guard; client generation; LaTeX rendering; banner shown on fixture content | Sign-in works in `dev` |
+| B42 | Student app | Player, report card, probe, progress, chapter test, "why am I seeing this" | B30, B31, B40 | Card rendering; probe flow; offline and error states | Playwright run of the full loop on fixture content |
+
+#### Milestone 3: Tutor and demo seed → Demo 1
+
+| ID | Brick | Delivers | Depends | Unit tests must cover | Exit |
+|---|---|---|---|---|---|
+| B32 | Tutor agent | Tool registry, LangGraph ReAct loop, guards, Model Armor, SSE, checkpoints | B04, B30, B31 | Step cap; identity binding (cannot fetch another student); grounding failure path; breaker fallback; budget stop | Golden conversations pass on fixture content; measured cost per exchange vs S3 |
+| B43 | Tutor UI | Streaming chat panel with citations | B32, B42 | Stream handling; error and limit states | Playwright run |
+| B45 | Demo seed | Demo accounts per role on Identity Platform test phone numbers; seeded student history so progress and tutor have something to show; scripted demo path; `/v1/demo/seed` and `/v1/demo/reset`, dev and staging only. The faculty part of the script is added when B41 lands | B42, B43 | Seed is idempotent; reset restores the start state; demo endpoints absent from the prod build | **Demo 1** run end to end from the script and recorded |
+
+#### Milestone 4: Content intake — one paper, then the corpus
+
+| ID | Brick | Delivers | Depends | Unit tests must cover | Exit |
+|---|---|---|---|---|---|
+| B41 | Faculty Studio | Review queue, source-beside-draft, manifest board, stats | B08, B40 | Review actions; keyboard flow; optimistic update rollback | Faculty reviews staged items in the Studio (graph granularity in B10 is the first real use) |
+| B18 | Build loop | The Generate → Validate → Repair → escalate → human loop (§6.2) and the per-step contract framework, as a library with an API | B04, B07, B08 | Loop termination; repair prompt carries validator errors; escalation at most once; human-queue routing; ledger and decision rows per attempt | A dummy contract runs through the loop on the fake provider, with one forced repair and one escalation |
+| B10 | Concept graph, built from source (D3) | Pass 0: select the relevant source text per subject by page range, in code. Pass 1: hierarchy (Subject → Chapter → Topic → Subtopic → Concept), each node citing its source. Pass 2: non-count node properties, 20 nodes per call, sources not resent; frequency comes later from SQL (B15). Pass 3: prerequisite edges with a starting weight, NCERT chapter order as a hint. Then node embeddings, faculty review of granularity, manifest lock. All passes run on the B18 loop. | B05, B18, B41 | Citation exists in source text; syllabus drift check; cycle detection; later-chapter edge rule; near-duplicate flagging; ID stability; re-run idempotency | Doc 00 P1 gate: no cycles, manifest locked. Node count near 291 is expected, not required; faculty decides granularity |
+| B11 | Paper intake and layout | Upload, hash dedupe, `nta_layout.py` behind an API, structure validation | B02 | The five real PDFs if provided: 75 = 60 + 15, 4 option ids, contiguous; duplicate file and duplicate session rejected | Reproduces doc 05 §8 results |
+| B12 | Transcription | `GeminiTranscriber` per subject section, validators on the B18 loop, diagram assets, raw text to `source` schema | B11, B18 | Every transcription validator; chunk-shrink retry; `needs_review` routing | Live run on 2 papers; **measured** tokens per paper replace doc 05 §5 |
+| B13 | Answer key | Key ingest, deterministic join, key versioning, unmatched report | B11 | Match, unmatched, foreign id, re-run on revised key | Run against one real NTA key (D7) |
+| B14 | Embed and dedupe | Question embeddings; exact-hash and near-duplicate flagging | B05, B12 | Normalised hash; threshold behaviour; flag-not-merge | Threshold calibrated on known duplicate pairs |
+| B15 | Concept mapper | Signals 1–4, decision records, review routing; L2 frequency rows (S1); `co_tested_with` mining | B10, B14 | Signal precedence; 5-candidate rule; conservative Signal 4; frequency SQL | Doc 00 P3 gate; agreement measured on a tagged sample |
+| B16 | Corpus load | Every available NTA paper and key for the pilot subject run through B11–B15 (Batch API where the stage allows); no new logic, only a run plus its report | B13, B15 | Run resumes after a failed paper; a paper without a key is loaded as `pending` and excluded from L5 | Papers keyed and mapped, count reported; **measured** cost per paper; if fewer than about 10 papers are available, L5 depth is flagged as a risk before B23 |
+
+#### Milestone 5: One chapter, all layers → MVP demo
+
+| ID | Brick | Delivers | Depends | Unit tests must cover | Exit |
+|---|---|---|---|---|---|
+| B20 | L1 core | L1 contract reconciled (C6), running on the B18 loop | B15, B18 | L1 validators; node in manifest | The pilot chapter's L1 generated and faculty-reviewed |
+| B21 | L2, L3, L4 | Three contracts and validators; counts injected from SQL (S1) | B16, B20 | Count integrity; mastery-has-number; no forward edges; no cycles | Same chapter complete to L4 |
+| B22 | L9 core + vocabulary lock | Templates with `[PARAM_X]`; subject vocabulary proposal and lock | B21 | Slot notation; slot/list match; lock immutability; token check | Vocabulary approved by faculty |
+| B23 | L5 misconceptions | Live generation, evidence check, **bake-off harness** (3.8 Flash vs 4 Argon), old bank loaded as a golden set (§6.6) | B16, B22 | Token gate; evidence ids exist; pending-key questions excluded; no count floor; golden set never enters a prompt | Doc 99 §5 bake-off run and model chosen; recall against the old bank reported for the pilot chapter |
+| B24 | L6+7 and L8 | Distractor templates (staged), probes, independent-solve verifier (§6.4); uses the corrected `code/04` query | B23 | Slot match; worked-numbers rule; real-MCQ rule; key mismatch blocks | Same chapter complete; verifier catch rate reported |
+| B25 | Back-links, matching, card compile, publish | L1/L9 finalisation; option → misconception matching; parameter extraction; real rows in `diagnostic_cards`; release with `content_version` | B24, B29 | Match thresholds; unmapped handling (C4); card completeness against the B29 contract; version immutability | Every wrong option in the chapter's questions resolved or queued; resolved share reported; fixture retired; B45 seed re-run on real content; **D3b decided**; **Demo 2: MVP demo** (§3 criteria) |
+| B26 | Legacy seeding (only if D3b = seed) | Old-bank records enter as candidates through the same contracts, validators and faculty review as generated ones; nothing is auto-approved | B23–B25 contracts | Field mapping; rejects surfaced, not dropped; a seeded record is marked as such in provenance | Seeding report reviewed |
+
+#### Milestone 6: After the MVP demo
+
+| ID | Brick | Delivers | Depends | Unit tests must cover | Exit |
+|---|---|---|---|---|---|
+| B33 | MCP server | Registry over MCP, auth, read-only tools | B06, B32 | Role scoping; tool schema; no write tools exposed | An MCP client lists and calls tools |
+| B44 | Ops Console | Runs, cost explorer, decision explorer, status | B06, B07, B40 | Views against fixture data | Estimate-vs-actual table for the whole pilot |
+| B50 | Staging and prod | Remaining Terraform, canary, rollback, backups, restore drill | B09 | Rollback path; restore | Restore from backup demonstrated |
+| B51 | SLOs, alerts, runbooks | Full dashboards and alert policies | B50 | Alert rules fire on synthetic breach | Each alert has a runbook |
+| B52 | Hardening | Load test, fault injection (Gemini down, DB slow, Model Armor down), security review, data-protection checklist | all | – | Breakers and bulkheads proven under failure; findings closed |
+
+### 15.6 Dependency view
+
+```mermaid
+flowchart LR
+  B00 --> B01 --> B02 --> B04 --> B05
+  B00 --> B03 --> B04
+  B04 --> B06
+  B02 --> B07
+  B02 --> B08
+  B08 --> B09
+  B02 --> B29 --> B30 --> B31
+  B02 --> B40
+  B30 --> B42
+  B31 --> B42
+  B40 --> B42
+  B31 --> B32 --> B43 --> B45
+  B42 --> B43
+  B08 --> B41
+  B40 --> B41
+  B04 --> B18
+  B07 --> B18
+  B08 --> B18
+  B18 --> B10
+  B41 --> B10
+  B05 --> B10
+  B02 --> B11 --> B12 --> B14 --> B15
+  B18 --> B12
+  B11 --> B13 --> B16
+  B10 --> B15 --> B16
+  B15 --> B20
+  B18 --> B20 --> B21 --> B22 --> B23 --> B24 --> B25
+  B16 --> B21
+  B16 --> B23
+  B29 --> B25
+  B25 -.-> B26
+  B06 --> B44
+  B32 --> B33
+  B09 --> B50 --> B51 --> B52
+```
+
+With one developer, milestones run in order. With a second, Milestones 2–3 run alongside Milestone 4: the fixture loop needs no faculty or papers. Within Milestone 4, B11–B13 can run alongside B10 (doc 00 §2 notes transcription does not need the graph).
+
+### 15.7 What I need from you to start
+
+1. Explicit answers on D7, D8 and D3b. D5 is settled for the closed demo (verbatim text); counsel decides before launch.
+2. A GCP project with Vertex AI enabled on a paid path, for B04's first live call.
+3. The five April 2026 NTA PDFs and at least one real answer key, for B11–B13; then every other paper and key you hold, for B16.
+4. For B10: the JEE Main 2026 syllabus, the CBSE senior-secondary syllabus per subject, and the NCERT tables of contents. They are in your wider files, not in this working folder; copy them in.
+5. For the golden set: the old bank's data files, and whether it was faculty-approved (D3b).
+6. `code/04_fixed_l67_input_query.sql` and the companion documents listed in S8.
+7. A faculty reviewer for the pilot chapter from Milestone 4 (graph granularity is the first review). Demo 1 needs none.
+8. For B29: a check of about 10 fixture questions and cards I draft from the docs' worked examples. They are labelled fixture and never reach prod.
+9. Which chapter is the pilot. Suggested: a heavily tested Mathematics chapter, so the paper corpus gives L5 the most evidence.
+
+### 15.8 Timeline and faculty load (planning estimates, not measurements)
+
+| Milestone | Bricks | Exit |
+|---|---|---|
+| 0. Decide | D7, D8, D3b, pilot chapter | Answers in hand; prerequisites in §15.7 supplied |
+| 1. Foundations | B00–B09 | Skeleton live in dev; first live Gemini call with a cost row |
+| 2. Student loop on fixture | B29, B30, B31, B40, B42 | Wrong answer to card under 100 ms p95, on fixture cards |
+| 3. Tutor and demo seed | B32, B43, B45 | **Demo 1**: full student walkthrough on fixture content |
+| 4. Content intake | B41, B18, B10–B16 | Graph locked; two papers reviewed in the Studio; corpus loaded |
+| 5. One chapter, all layers | B20–B25 (B26 if seeded) | Real cards replace the fixture; D3b decided; **Demo 2: MVP demo** |
+| 6. After the MVP demo | B33, B44, B50–B52 | MCP, Ops Console, production, restore drill and fault injection |
+
+Demo 1 comes after 18 bricks, roughly weeks 9–11 at about two bricks a week. That is an estimate, not a measurement.
+
+The external review estimates 17 weeks for one developer and one part-time faculty reviewer. With a gate on every brick and faculty turnaround inside Phases 2 and 3, plan on **22–26 weeks**. Both figures are estimates; re-plan after Phase 2, when approvals per hour have been measured.
+
+Faculty load under a full rebuild: at the docs' average of about 18 misconceptions per node, 291 nodes is roughly 5,200 L5 records, before the other layers. The MVP covers one chapter (several topics); the rest is committed, or not, at D3b.
+
+### 15.9 If it fails, check
+
+General path, once B04–B07 exist: find the `trace_id` in the error or log line → `llm_calls` for that trace (model, tokens, cost, finish reason) → `decision_log` (why a mapping, block or rejection happened) → `pipeline_steps` if a step is stuck (`queued`, `running`, `budget_hold`, `failed`) → re-run with the same inputs, which is cached and idempotent and never double-spends. Before B04, debugging is test output and logs.
+
+| Brick | Look first at |
+|---|---|
+| B00 | CI log; tool versions |
+| B01 | Migration error line; run that SQL file alone |
+| B02 | `trace_id` in logs; token claims; database role in use |
+| B03 | Breaker state metric; the state-transition tests |
+| B04 | `llm_calls` row; `finish_reason`; model name and region; budget counters |
+| B05 | Vector length; `task_type`; model stamp |
+| B06 | API totals against raw `llm_calls` sums |
+| B07 | `pipeline_steps` state; `gate_block` rows |
+| B08 | `review_actions` audit; caller's role |
+| B09, B50 | Cloud Run logs; Terraform plan output |
+| B18 | `validator_reject` rows; attempts per record; escalations in `model_route` rows |
+| B29 | Contract validation error; the fixture's `content_version` and flag |
+| B45 | Seed run log; demo account roles; reset response |
+| B10 | Pass 0 character counts per subject; the citation on a bad node; cycle report; faculty rejections by reason |
+| B11 | Parser `validate()` output; page of the first mismatch |
+| B12 | Page image beside the output; `validator_reject` reason; tokens |
+| B13 | Unmatched id list; key format against the real key |
+| B14 | Similarity score against the threshold |
+| B15 | `concept_mapping` rows: which signal decided |
+| B16 | Per-paper step states; papers left `pending` for a key |
+| B20–B22 | `validator_reject` rows; attempts per record; record against SQL count; slot list against template text |
+| B23 | `paper_evidence` ids against `questions`; bake-off scores; golden-set recall |
+| B24 | Solver answer against the stated key |
+| B25 | Unmapped-option rate; `misconception_match` rows |
+| B30 | Request timing; card id; cache hit |
+| B31 | `gap_update` rows: prior, evidence, posterior |
+| B32 | `tutor_step` rows; tool calls; Model Armor blocks |
+| B33 | Tool schema; caller's role |
+| B40–B44 | Browser console; API status code; raw table against screen |
+| B51, B52 | Alert runbook; fault-injection report |
+
+---
+
+## 16. Change log
+
+| Version | Date | Change | Approved by |
+|---|---|---|---|
+| 0.1 | 16 Nov 2026 | Initial draft for approval | – |
+| 0.2 | 17 Nov 2026 | External review folded in. **D3 changed by owner:** graph rebuilt from source, old bank is a golden set only; D3b added (rebuild pilot topic, decide at B25). B10 rewritten as four passes with source citations; B16 corpus load added; B26 becomes conditional seeding; B21 and B23 depend on B16. D5, D7, D8 need explicit answers. Corrections: C1 wording, S3 stated as 6–8x, `code/04` noted as missing. Added §15.8 timeline and faculty load, §15.9 debug path. **Not adopted from the review:** batching approvals within a milestone; listing `code/04` as a migration; changing the S7 dates (doc 99 says 1 Dec and 1 Jan). | Project owner, 17 Nov 2026 |
+| 0.3 | 17 Nov 2026 | Reordered around a demoable application, after review of `Kshitij_Architecture_Baseline_Simplified.pdf`. Student loop built early on fixture cards (new B29); Demo 1 at the end of Milestone 3; new B45 demo seed; MVP demo criteria defined (§3); pilot widened from one topic to one chapter; full mock deferred, chapter test added; MCP, Ops Console and production moved after the MVP demo (Milestone 6). Dependency fixes: the Pattern B loop is its own brick (B18) ahead of B10; the web shell (B40) and Studio (B41) now precede B10. D5 set to verbatim text for the closed demo, counsel before launch; D8 demo sign-in via test phone numbers. File notes clarified: `code/04` and the source files exist in your wider files but not in this working folder. **Not adopted from the simplified PDF:** `code/04` as a migration (it is a query, used in B24); putting the build loop inside the gateway (it needs the review queue). | Project owner, 17 Nov 2026 |
+| 0.4 | 22 Nov 2026 | Set before B00. **D2 split region:** app, Cloud SQL and Cloud Storage in `asia-south1`; Vertex AI calls in `us-central1` (fallback global). **Environments:** GCP project `project-a1336d01-6a53-4475-bb5` is `dev`; staging and prod projects are still created at B50 (§14 unchanged). **Identity:** code runs as service account `kshitij-edtech-app-service` (`roles/aiplatform.user`) through ADC impersonation locally and Workload Identity Federation in CI; no key files (§14). Deploy roles are granted at B09. **Repository:** private GitHub repo `kshitij`, GitHub Actions for CI/CD (§5); `main` protected; one branch and pull request per brick, merge = gate approval. **Python tooling:** `uv` with a committed lock file. **Canonical copy:** from B00 on, `docs/ARCHITECTURE_BASELINE.md` in the repository is the baseline. | Project owner, 22 Nov 2026 |
+
+---
+
+### Sources checked for current Gemini facts (16 Nov 2026)
+
+Model names, prices and SDK behaviour move quickly and my search results were partial; B04 and B05 re-verify each item against the live pages before anything is pinned in code.
+
+- Gemini API changelog, models, pricing and deprecations: https://ai.google.dev/gemini-api/docs/changelog · https://ai.google.dev/gemini-api/docs/models · https://ai.google.dev/gemini-api/docs/pricing · https://ai.google.dev/gemini-api/docs/deprecations
+- Interactions API overview (Batch and explicit caching listed as not yet available there): https://ai.google.dev/gemini-api/docs/interactions-overview
+- Vertex AI text embeddings reference (`output_dimensionality`, `task_type`): https://docs.cloud.google.com/vertex-ai/docs/generative-ai/model-reference/text
