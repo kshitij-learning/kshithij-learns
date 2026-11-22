@@ -1,0 +1,56 @@
+# Baseline §14 CI. Migration dry-run joins at B01, Vitest at B40.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+      - run: uv run python -m tools.openapi_snapshot check
+      - name: Dependency audit
+        run: |
+          uv export --frozen --format requirements-txt --no-emit-project > requirements.txt
+          uvx pip-audit@2.10.1 --requirement requirements.txt --strict
+
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.0 git /repo --verbose --redact
+
+  image:
+    runs-on: ubuntu-24.04
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag kshitij:ci .
+      - name: Container smoke test
+        run: |
+          docker run --detach --name api --publish 8080:8080 kshitij:ci
+          curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8080/openapi.json
+      - name: Container logs
+        if: always()
+        run: docker logs api || true
