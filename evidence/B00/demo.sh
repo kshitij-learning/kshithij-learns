@@ -5,7 +5,7 @@ COMPOSE="${COMPOSE:-docker compose}"
 export API_PORT="${API_PORT:-8080}"
 
 $COMPOSE up --build --detach --wait --quiet-pull
-curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 "http://localhost:${API_PORT}/openapi.json"
+curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 "http://localhost:${API_PORT}/openapi.json"
 echo
 $COMPOSE exec -T api id
 $COMPOSE exec -T db psql -U kshitij -d kshitij -tAc \

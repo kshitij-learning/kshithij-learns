@@ -24,7 +24,7 @@ down:
 	$(COMPOSE) down
 
 smoke:  ## the running container serves its OpenAPI document
-	curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:$(or $(API_PORT),8080)/openapi.json
+	curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:$(or $(API_PORT),8080)/openapi.json
 
 evidence:  ## make evidence BRICK=B00 [BASE=origin/main]
 	uv run python -m tools.evidence $(BRICK) --base $(or $(BASE),origin/main)

@@ -1,6 +1,6 @@
-Lines added since 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+Lines added since origin/main
      4  .dockerignore
-    54  .github/workflows/ci.yml
+    56  .github/workflows/ci.yml
     10  .gitignore
      1  .python-version
     23  Dockerfile
@@ -18,7 +18,7 @@ Lines added since 4b825dc642cb6eb9a060e54bf8d69288fbee4904
      0  tools/__init__.py
    180  tools/evidence.py
     38  tools/openapi_snapshot.py
-   667  total
+   669  total
 
 Not counted (generated or copied unchanged):
    838  docs/ARCHITECTURE_BASELINE.md

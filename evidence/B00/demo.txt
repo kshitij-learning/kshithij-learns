@@ -60,7 +60,7 @@ vector|0.8.1
 + export API_PORT=8180
 + API_PORT=8180
 + docker-compose up --build --detach --wait --quiet-pull
-time="2026-11-22T21:49:48+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
+time="2026-11-22T21:59:48+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
  Image kshitij-api Building 
  Image kshitij-api Building 
  Image kshitij-api Built 
@@ -73,15 +73,15 @@ time="2026-11-22T21:49:48+05:30" level=warning msg="Docker Compose requires buil
  Container kshitij-api-1 Creating 
  Container kshitij-api-1 Created 
  Container kshitij-db-1 Created 
- Container kshitij-api-1 Starting 
  Container kshitij-db-1 Starting 
+ Container kshitij-api-1 Starting 
  Container kshitij-api-1 Started 
  Container kshitij-db-1 Started 
  Container kshitij-db-1 Waiting 
  Container kshitij-api-1 Waiting 
  Container kshitij-api-1 Healthy 
  Container kshitij-db-1 Healthy 
-+ curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8180/openapi.json
++ curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/openapi.json
 + echo
 + docker-compose exec -T api id
 + docker-compose exec -T db psql -U kshitij -d kshitij -tAc 'select name, default_version from pg_available_extensions where name = '\''vector'\'''

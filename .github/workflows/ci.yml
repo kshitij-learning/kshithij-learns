@@ -50,5 +50,7 @@ jobs:
       - name: Container smoke test
         run: |
           docker run --detach --name api --publish 8080:8080 kshitij:ci
-          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8080/openapi.json
-          docker rm --force api
+          curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8080/openapi.json
+      - name: Container logs
+        if: always()
+        run: docker logs api || true

@@ -45,5 +45,5 @@ tools/openapi_snapshot.py      23      1      6      1    93%   38
 -----------------------------------------------------------------------
 TOTAL                         136      2     24      2    98%
 Required test coverage of 85.0% reached. Total coverage: 97.50%
-======================== 16 passed, 1 warning in 0.92s =========================
+======================== 16 passed, 1 warning in 0.91s =========================
 [pytest: exit 0]
