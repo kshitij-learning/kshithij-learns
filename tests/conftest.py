@@ -1,4 +1,4 @@
-"""Real Postgres + pgvector for migration tests (baseline §15.3, integration level).
+"""Real Postgres + pgvector for integration tests (baseline §15.3).
 
 One container per test session; every test gets its own empty database, so tests cannot
 leak schema into each other. The image is the one docker-compose.yml pins.
@@ -13,7 +13,7 @@ import psycopg
 import pytest
 from testcontainers.community.postgres import PostgresContainer
 
-COMPOSE = Path(__file__).parents[2] / "docker-compose.yml"
+COMPOSE = Path(__file__).parents[1] / "docker-compose.yml"
 
 
 def pinned_image() -> str:

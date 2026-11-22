@@ -26,6 +26,26 @@ export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
 export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ```
 
+## Configuration
+
+Settings come from environment variables only (`src/kshitij/kernel/config.py`); an unknown
+`KSHITIJ_*` variable is an error, so a typo cannot silently fall back to a default.
+
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | yes | `postgresql://…`; shared with the migration runner |
+| `KSHITIJ_GCP_PROJECT` | yes | Identity Platform tokens must be issued for this project |
+| `KSHITIJ_ENVIRONMENT` | no | `dev` (default), `staging`, `prod`; staging and prod accept Google-signed tokens only |
+| `KSHITIJ_AUTH_JWKS_FILE` | dev only | Local key set from `make dev-keys` |
+| `KSHITIJ_TRACE_EXPORTER` | no | `none` (default) or `console` |
+| `KSHITIJ_LOG_LEVEL` | no | `INFO` (default) |
+
+A dev token for local calls, after `make up`:
+
+```bash
+uv run python -m tools.dev_token mint .dev-auth --uid demo-student --project local-dev
+```
+
 ## Working on a brick
 
 One branch and one pull request per brick (`brick/b00-...`). Merging the pull request is the

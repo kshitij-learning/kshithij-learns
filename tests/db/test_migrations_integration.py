@@ -28,6 +28,18 @@ SNAPSHOT = {
         WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0
           AND col_description(c.oid, a.attnum) IS NOT NULL""",
     "extensions": "SELECT extname FROM pg_extension WHERE extname = 'vector'",
+    "grants": """
+        SELECT table_name, grantee, privilege_type FROM information_schema.role_table_grants
+        WHERE table_schema = 'public' AND grantee = 'student_api_role'""",
+    "column_grants": """
+        SELECT table_name, column_name, privilege_type FROM information_schema.column_privileges
+        WHERE table_schema = 'public' AND grantee = 'student_api_role'""",
+    "policies": """
+        SELECT tablename, policyname, cmd, qual, with_check FROM pg_policies
+        WHERE schemaname = 'public'""",
+    "row_security": """
+        SELECT relname FROM pg_class
+        WHERE relnamespace = 'public'::regnamespace AND relrowsecurity""",
 }
 
 
@@ -44,7 +56,8 @@ def scalar(url: str, sql: str) -> object:
 
 
 def test_from_empty_creates_24_tables_one_view_and_the_hnsw_index(database_url: str) -> None:
-    migrate.main(["upgrade", "head"])
+    """Doc 00 P0 gate: the pack's schema (code/01-03) plus its fixes, revision 0004."""
+    migrate.main(["upgrade", "0004"])
 
     tables = scalar(
         database_url,
@@ -60,6 +73,17 @@ def test_from_empty_creates_24_tables_one_view_and_the_hnsw_index(database_url: 
     assert scalar(database_url, "SELECT version_num FROM alembic_version") == "0004"
 
 
+def test_head_adds_identity_tables_and_student_row_security(database_url: str) -> None:
+    migrate.main(["upgrade", "head"])
+    state = snapshot(database_url)
+
+    tables = {row[0] for row in state["columns"]}
+    assert {"user_roles", "consents"} <= tables
+    assert ("students", "auth_uid", "text", "YES", None) in state["columns"]
+    assert state["row_security"] == [("student_answers",), ("student_gap_profiles",)]
+    assert len(state["policies"]) == 4
+
+
 def test_upgrading_again_changes_nothing(database_url: str) -> None:
     migrate.main(["upgrade", "head"])
     before = snapshot(database_url)
@@ -71,11 +95,12 @@ def test_upgrading_again_changes_nothing(database_url: str) -> None:
 
 def test_each_downgrade_restores_the_previous_schema_exactly(database_url: str) -> None:
     states = {"base": snapshot(database_url)}
-    for revision in ("0001", "0002", "0003", "0004"):
+    for revision in ("0001", "0002", "0003", "0004", "0005"):
         migrate.main(["upgrade", revision])
         states[revision] = snapshot(database_url)
 
-    for revision, previous in (("0004", "0003"), ("0003", "0002"), ("0002", "0001")):
+    pairs = (("0005", "0004"), ("0004", "0003"), ("0003", "0002"), ("0002", "0001"))
+    for revision, previous in pairs:
         migrate.main(["downgrade", previous])
         assert snapshot(database_url) == states[previous], f"downgrade from {revision}"
         migrate.main(["upgrade", revision])

@@ -19,6 +19,12 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql://kshitij:${POSTGRES_PASSWORD:-local-dev-only}@db:5432/kshitij
+      KSHITIJ_GCP_PROJECT: local-dev
+      # Local signing keys from `make dev-keys`; staging and prod refuse this setting.
+      KSHITIJ_AUTH_JWKS_FILE: /run/dev-auth/jwks.json
+      KSHITIJ_TRACE_EXPORTER: console
+    volumes:
+      - ./.dev-auth/jwks.json:/run/dev-auth/jwks.json:ro
     depends_on:
       db:
         condition: service_healthy

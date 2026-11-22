@@ -1,0 +1,55 @@
+Lines added since origin/main
+     9  .github/workflows/ci.yml
+     1  .gitignore
+     2  Dockerfile
+     7  Makefile
+    20  README.md
+     6  docker-compose.yml
+     9  pyproject.toml
+    13  src/kshitij/db/migrate.py
+    14  src/kshitij/db/migrations/versions/v0005.py
+    14  src/kshitij/db/sql/0005_down.sql
+    70  src/kshitij/db/sql/0005_identity_and_rls.sql
+     1  src/kshitij/kernel/__init__.py
+   152  src/kshitij/kernel/auth.py
+    67  src/kshitij/kernel/config.py
+    38  src/kshitij/kernel/db.py
+    98  src/kshitij/kernel/errors.py
+    45  src/kshitij/kernel/health.py
+    49  src/kshitij/kernel/logs.py
+     7  src/kshitij/kernel/models.py
+    53  src/kshitij/kernel/telemetry.py
+    34  src/kshitij/main.py
+    28  tests/db/test_migrations_integration.py
+     8  tests/db/test_migrations_unit.py
+     0  tests/kernel/__init__.py
+   118  tests/kernel/conftest.py
+   173  tests/kernel/test_auth.py
+   182  tests/kernel/test_config_logs_telemetry.py
+    45  tests/kernel/test_dev_token.py
+    82  tests/kernel/test_errors_and_health.py
+   186  tests/kernel/test_kernel_integration.py
+    13  tests/kernel/test_main.py
+     0  tests/test_main.py
+     2  tests/{db => }/conftest.py
+    88  tools/dev_token.py
+     5  tools/openapi_snapshot.py
+  1639  total
+
+Not counted (generated or copied unchanged):
+     4  docs/ARCHITECTURE_BASELINE.md
+   157  openapi.json
+   271  uv.lock
+
+Dependencies added:
+  + opentelemetry-instrumentation-fastapi>=0.66b2
+  + opentelemetry-instrumentation-psycopg>=0.66b2
+  + opentelemetry-sdk>=1.45.2
+  + psycopg-pool>=3.3.3
+  + pydantic-settings>=2.16.3
+  + pyjwt[crypto]>=2.15.1
+  + pytest-asyncio>=1.5.0
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

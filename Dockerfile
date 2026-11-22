@@ -20,4 +20,5 @@ ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PORT=8080
 USER 10001
 EXPOSE 8080
 # Cloud Run sets PORT; exec keeps uvicorn as PID 1 so it receives SIGTERM.
-CMD ["sh", "-c", "exec uvicorn kshitij.main:app --host 0.0.0.0 --port ${PORT}"]
+# Access logs are off: Cloud Run logs every request, and spans carry the detail (§10).
+CMD ["sh", "-c", "exec uvicorn --factory kshitij.main:create_app --host 0.0.0.0 --port ${PORT} --no-access-log"]
