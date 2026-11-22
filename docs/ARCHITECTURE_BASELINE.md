@@ -1,10 +1,10 @@
 # Kshitij (JEE Main) — Architecture Baseline & Brick-by-Brick Build Plan
 
-**Edition:** Gemini + Gemini embeddings · **Status:** APPROVED BASELINE v0.4 (v0.3 approved by the project owner 17 Nov 2026, v0.4 decisions 22 Nov 2026; D7, D8, D3b and the pilot chapter still open) · **Date:** 22 Nov 2026
+**Edition:** Gemini + Gemini embeddings · **Status:** APPROVED BASELINE v0.5 (v0.3 approved by the project owner 17 Nov 2026, v0.4 and v0.5 decisions 22 Nov 2026; D7, D8, D3b and the pilot chapter still open) · **Date:** 22 Nov 2026
 **Source reviewed:** all 19 documents, 3 SQL files and 2 Python files in this pack (docs 00–17, 99). A fourth SQL file, `code/04_fixed_l67_input_query.sql`, is referenced by docs 00, 10 and 15; it exists in your wider developer pack but not in this working folder, and must be copied in before B24.
 **v0.2** folds in the external review of 16 Nov 2026 (`Kshitij_Baseline_Review_and_Execution_Plan.pdf`); see §16.
 **v0.3** reorders the plan around a demoable application and fixes two dependency errors; see §16.
-**v0.4** records the cloud, repository and tooling decisions taken before B00; see §16.
+**v0.4** records the cloud, repository and tooling decisions taken before B00; **v0.5** the `main` working rule and the B01 decisions; see §16.
 
 This file is the single architectural baseline. Every brick is built against the latest approved version, and any deviation is recorded in §16 (change log) before code is written.
 
@@ -496,7 +496,9 @@ Dashboards are defined in Terraform and shipped with the deploy bricks (B09, B51
 
 **Baseline:** code/01, 02, 03 as tested (24 tables, 1 view, HNSW index), imported unchanged as migrations 0001–0003. `code/04` is a corrected L6+7 input query, not schema; it belongs to B24 once supplied.
 
-**Fixes (migration 0004):** M1 (`session NOT NULL DEFAULT ''`, view filtered by `exam_type`); `concept_signal` value `llm`; `layers` columns reconciled to the Pydantic contracts in each layer brick (C6).
+**Fixes (migration 0004):** M1 (`session NOT NULL DEFAULT ''`, view filtered by `exam_type`); `concept_signal` restricted by a check constraint to `lexical`, `lexical+semantic`, `llm` (NULL until mapped). `layers` columns are reconciled to the Pydantic contracts in each layer brick (C6), in that brick's own migration.
+
+**Migration mechanics (B01):** Alembic revisions `0001`–`0004`, each running one SQL file from `src/kshitij/db/sql/` with a hand-written `NNNN_down.sql`; code/01–03 are imported byte for byte (checked by hash). Migrations run as a command or job (`python -m kshitij.db.migrate`), never over HTTP.
 
 **Additions:**
 
@@ -826,6 +828,7 @@ General path, once B04–B07 exist: find the `trace_id` in the error or log line
 | 0.2 | 17 Nov 2026 | External review folded in. **D3 changed by owner:** graph rebuilt from source, old bank is a golden set only; D3b added (rebuild pilot topic, decide at B25). B10 rewritten as four passes with source citations; B16 corpus load added; B26 becomes conditional seeding; B21 and B23 depend on B16. D5, D7, D8 need explicit answers. Corrections: C1 wording, S3 stated as 6–8x, `code/04` noted as missing. Added §15.8 timeline and faculty load, §15.9 debug path. **Not adopted from the review:** batching approvals within a milestone; listing `code/04` as a migration; changing the S7 dates (doc 99 says 1 Dec and 1 Jan). | Project owner, 17 Nov 2026 |
 | 0.3 | 17 Nov 2026 | Reordered around a demoable application, after review of `Kshitij_Architecture_Baseline_Simplified.pdf`. Student loop built early on fixture cards (new B29); Demo 1 at the end of Milestone 3; new B45 demo seed; MVP demo criteria defined (§3); pilot widened from one topic to one chapter; full mock deferred, chapter test added; MCP, Ops Console and production moved after the MVP demo (Milestone 6). Dependency fixes: the Pattern B loop is its own brick (B18) ahead of B10; the web shell (B40) and Studio (B41) now precede B10. D5 set to verbatim text for the closed demo, counsel before launch; D8 demo sign-in via test phone numbers. File notes clarified: `code/04` and the source files exist in your wider files but not in this working folder. **Not adopted from the simplified PDF:** `code/04` as a migration (it is a query, used in B24); putting the build loop inside the gateway (it needs the review queue). | Project owner, 17 Nov 2026 |
 | 0.4 | 22 Nov 2026 | Set before B00. **D2 split region:** app, Cloud SQL and Cloud Storage in `asia-south1`; Vertex AI calls in `us-central1` (fallback global). **Environments:** GCP project `project-a1336d01-6a53-4475-bb5` is `dev`; staging and prod projects are still created at B50 (§14 unchanged). **Identity:** code runs as service account `kshitij-edtech-app-service` (`roles/aiplatform.user`) through ADC impersonation locally and Workload Identity Federation in CI; no key files (§14). Deploy roles are granted at B09. **Repository:** private GitHub repo `kshitij`, GitHub Actions for CI/CD (§5); `main` protected; one branch and pull request per brick, merge = gate approval. **Python tooling:** `uv` with a committed lock file. **Canonical copy:** from B00 on, `docs/ARCHITECTURE_BASELINE.md` in the repository is the baseline. | Project owner, 22 Nov 2026 |
+| 0.5 | 22 Nov 2026 | **`main` protection is a working rule, not a GitHub setting:** branch protection on a private repository needs a paid GitHub plan, which the owner declined. Nothing is pushed directly to `main`; every change, including baseline edits, goes through a brick branch and pull request with CI green and is merged only on the owner's approval. **B01 brief decisions:** migrations have no HTTP endpoint (run as a command or job; B02's `/readyz` reports the schema version); `concept_signal` gets a check constraint (§11); migration integration tests run in CI on every pull request. | Project owner, 22 Nov 2026 |
 
 ---
 

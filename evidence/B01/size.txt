@@ -1,0 +1,39 @@
+Lines added since origin/main
+    14  .github/workflows/ci.yml
+     4  Makefile
+    12  README.md
+     5  docker-compose.yml
+     3  pyproject.toml
+     1  src/kshitij/db/__init__.py
+    65  src/kshitij/db/migrate.py
+    18  src/kshitij/db/migrations/env.py
+    14  src/kshitij/db/migrations/versions/v0001.py
+    14  src/kshitij/db/migrations/versions/v0002.py
+    14  src/kshitij/db/migrations/versions/v0003.py
+    14  src/kshitij/db/migrations/versions/v0004.py
+    23  src/kshitij/db/sql/0001_down.sql
+     8  src/kshitij/db/sql/0002_down.sql
+    12  src/kshitij/db/sql/0003_down.sql
+    16  src/kshitij/db/sql/0004_down.sql
+    30  src/kshitij/db/sql/0004_fixes.sql
+     0  tests/db/__init__.py
+    42  tests/db/conftest.py
+   149  tests/db/test_migrations_integration.py
+    94  tests/db/test_migrations_unit.py
+   552  total
+
+Not counted (generated or copied unchanged):
+     6  docs/ARCHITECTURE_BASELINE.md
+     0  reference/pack/01_schema_v5_ordered.sql => src/kshitij/db/sql/0001_schema_v5_ordered.sql
+     0  reference/pack/02_schema_v5_gaps.sql => src/kshitij/db/sql/0002_schema_v5_gaps.sql
+     0  reference/pack/03_schema_extraction_ext.sql => src/kshitij/db/sql/0003_schema_extraction_ext.sql
+   247  uv.lock
+
+Dependencies added:
+  + alembic>=1.20.1
+  + psycopg[binary]>=3.3.9
+  + testcontainers[postgres]>=4.15.0
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

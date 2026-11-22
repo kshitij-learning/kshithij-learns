@@ -1,4 +1,4 @@
-.PHONY: check fmt openapi up down smoke evidence
+.PHONY: check fmt openapi up down migrate smoke evidence
 
 # Override where Compose is a standalone binary: make up COMPOSE=docker-compose
 COMPOSE ?= docker compose
@@ -22,6 +22,9 @@ up:
 
 down:
 	$(COMPOSE) down
+
+migrate:  ## make migrate [TARGET="downgrade base"]; runs inside the image, as in Cloud Run
+	$(COMPOSE) run --rm --build api python -m kshitij.db.migrate $(or $(TARGET),upgrade head)
 
 smoke:  ## the running container serves its OpenAPI document
 	curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:$(or $(API_PORT),8080)/openapi.json

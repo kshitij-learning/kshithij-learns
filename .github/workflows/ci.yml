@@ -1,4 +1,5 @@
-# Baseline §14 CI. Migration dry-run joins at B01, Vitest at B40.
+# Baseline §14 CI. pytest includes the migration integration tests (testcontainers uses the
+# runner's Docker); the image job repeats the migrations with the built image. Vitest joins at B40.
 name: ci
 
 on:
@@ -54,3 +55,15 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs api || true
+      - name: Migration dry-run with the built image
+        run: |
+          db_image=$(grep -oE 'pgvector/pgvector:[^[:space:]]+' docker-compose.yml)
+          docker network create ci
+          docker run --detach --name db --network ci --health-cmd "pg_isready -U kshitij" \
+            --health-interval 1s -e POSTGRES_USER=kshitij -e POSTGRES_PASSWORD=ci-only \
+            -e POSTGRES_DB=kshitij "$db_image"
+          timeout 60 sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" db)" = healthy ]; do sleep 1; done'
+          for step in "upgrade head" "downgrade base" "upgrade head" "current"; do
+            docker run --rm --network ci -e DATABASE_URL=postgresql://kshitij:ci-only@db:5432/kshitij \
+              kshitij:ci python -m kshitij.db.migrate $step
+          done

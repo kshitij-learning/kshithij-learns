@@ -1,0 +1,18 @@
+$ coverage report
+Name                                          Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------------
+src/kshitij/__init__.py                           0      0      0      0   100%
+src/kshitij/db/__init__.py                        0      0      0      0   100%
+src/kshitij/db/migrate.py                        38      1     10      1    96%   65
+src/kshitij/db/migrations/env.py                 12      1      2      1    86%   10
+src/kshitij/db/migrations/versions/v0001.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0002.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0003.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0004.py       7      0      0      0   100%
+src/kshitij/main.py                               4      0      0      0   100%
+tools/__init__.py                                 0      0      0      0   100%
+tools/evidence.py                               109      1     18      1    98%   180
+tools/openapi_snapshot.py                        23      1      6      1    93%   38
+-----------------------------------------------------------------------------------------
+TOTAL                                           214      4     36      4    97%
+[coverage: exit 0]

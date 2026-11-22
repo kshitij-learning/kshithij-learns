@@ -4,7 +4,9 @@ version = "0.0.0"
 description = "Kshitij JEE Main diagnostic platform (Gemini edition)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.165.0",
+    "psycopg[binary]>=3.3.9",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -22,6 +24,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
+    "testcontainers[postgres]>=4.15.0",
 ]
 
 [tool.ruff]

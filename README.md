@@ -11,10 +11,19 @@ unit or integration tests.
 
 ```bash
 uv sync          # create .venv from uv.lock
-make check       # ruff, mypy, pytest with the coverage gate, OpenAPI snapshot
+make check       # ruff, mypy, pytest (incl. migration tests in Docker), OpenAPI snapshot
 make up          # Postgres + pgvector and the API in Docker
+make migrate     # apply all migrations, from inside the image; TARGET="downgrade base" to undo
 make smoke       # the container answers on :8080
 make down
+```
+
+The migration tests start their own Postgres container through
+[testcontainers](https://testcontainers.com). With Colima instead of Docker Desktop, export:
+
+```bash
+export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ```
 
 ## Working on a brick
@@ -34,8 +43,9 @@ hand-written `REVIEW.md`. It exits non-zero if any check failed.
 | Path | Contents |
 |---|---|
 | `src/kshitij/` | The application package; one subpackage per brick from B01 on |
+| `src/kshitij/db/` | Migrations: one SQL file per revision in `sql/`, Alembic revisions in `migrations/` |
 | `tests/` | pytest suites, mirroring `src/` and `tools/` |
 | `tools/` | Developer tooling: evidence pack, OpenAPI snapshot |
 | `evidence/<brick>/` | The evidence pack reviewed at each gate |
-| `reference/pack/` | SQL and Python files from the design pack, unchanged; adopted by B01 and B11 |
+| `reference/pack/` | Python files from the design pack, unchanged; adopted by B11 (its SQL moved into `src/kshitij/db/sql/` at B01) |
 | `docs/` | The architecture baseline |
