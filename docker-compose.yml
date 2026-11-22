@@ -17,5 +17,10 @@ services:
 
   api:
     build: .
+    environment:
+      DATABASE_URL: postgresql://kshitij:${POSTGRES_PASSWORD:-local-dev-only}@db:5432/kshitij
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"

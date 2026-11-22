@@ -1,0 +1,140 @@
+$ bash -x evidence/B01/demo.sh
+Sending build context to Docker daemon  43.98kB
+
+Step 1/18 : ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+Step 2/18 : FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
+ ---> d3b601f0c7b1
+Step 3/18 : FROM ${PYTHON_IMAGE} AS build
+ ---> 935c3c5b1235
+Step 4/18 : COPY --from=uv /uv /bin/uv
+ ---> Using cache
+ ---> 2de3793de1f9
+Step 5/18 : ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+ ---> Using cache
+ ---> f83e4c6174d9
+Step 6/18 : WORKDIR /app
+ ---> Using cache
+ ---> bee510501f90
+Step 7/18 : COPY pyproject.toml uv.lock ./
+ ---> Using cache
+ ---> a8428a0cb2a9
+Step 8/18 : RUN uv sync --frozen --no-dev --no-install-project
+ ---> Using cache
+ ---> 91bcbcc329d3
+Step 9/18 : COPY src ./src
+ ---> Using cache
+ ---> a019ac3e9fc5
+Step 10/18 : RUN uv sync --frozen --no-dev --no-editable
+ ---> Using cache
+ ---> a20802dccaf1
+Step 11/18 : FROM ${PYTHON_IMAGE}
+ ---> 935c3c5b1235
+Step 12/18 : RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+ ---> Using cache
+ ---> 5924c3e1661c
+Step 13/18 : COPY --from=build /app/.venv /app/.venv
+ ---> Using cache
+ ---> a951bb71f2e5
+Step 14/18 : ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PORT=8080
+ ---> Using cache
+ ---> 4dd923fd8187
+Step 15/18 : USER 10001
+ ---> Using cache
+ ---> eb86e52afe0f
+Step 16/18 : EXPOSE 8080
+ ---> Using cache
+ ---> 09713829b033
+Step 17/18 : CMD ["sh", "-c", "exec uvicorn kshitij.main:app --host 0.0.0.0 --port ${PORT}"]
+ ---> Using cache
+ ---> 6ca56e62b556
+Step 18/18 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> 79f6ad425cb4
+Successfully built 79f6ad425cb4
+Successfully tagged kshitij-api:latest
+0|0|
+0004 (head)
+24|1|idx_questions_embedding
+0|0|
+24|1|idx_questions_embedding
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -tAc'
++ MIGRATE='docker-compose run --rm api python -m kshitij.db.migrate'
++ COUNTS='SELECT
+  (SELECT count(*) FROM information_schema.tables WHERE table_schema = '\''public'\''
+     AND table_type = '\''BASE TABLE'\'' AND table_name <> '\''alembic_version'\'') AS tables,
+  (SELECT count(*) FROM pg_views WHERE schemaname = '\''public'\'') AS views,
+  (SELECT string_agg(indexname, '\'','\'') FROM pg_indexes WHERE indexdef ILIKE '\''%USING hnsw%'\'') AS hnsw'
++ docker-compose down --volumes
++ docker-compose up --detach --wait --quiet-pull db
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
++ docker-compose build --quiet api
+time="2026-11-22T22:17:55+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
+ Image kshitij-api Building 
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Image kshitij-api Built 
++ docker-compose exec -T db psql -U kshitij -d kshitij -tAc 'SELECT
+  (SELECT count(*) FROM information_schema.tables WHERE table_schema = '\''public'\''
+     AND table_type = '\''BASE TABLE'\'' AND table_name <> '\''alembic_version'\'') AS tables,
+  (SELECT count(*) FROM pg_views WHERE schemaname = '\''public'\'') AS views,
+  (SELECT string_agg(indexname, '\'','\'') FROM pg_indexes WHERE indexdef ILIKE '\''%USING hnsw%'\'') AS hnsw'
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-0102cb543bff Creating 
+ Container kshitij-api-run-0102cb543bff Created 
++ docker-compose run --rm api python -m kshitij.db.migrate current
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-de863966fc3a Creating 
+ Container kshitij-api-run-de863966fc3a Created 
++ docker-compose exec -T db psql -U kshitij -d kshitij -tAc 'SELECT
+  (SELECT count(*) FROM information_schema.tables WHERE table_schema = '\''public'\''
+     AND table_type = '\''BASE TABLE'\'' AND table_name <> '\''alembic_version'\'') AS tables,
+  (SELECT count(*) FROM pg_views WHERE schemaname = '\''public'\'') AS views,
+  (SELECT string_agg(indexname, '\'','\'') FROM pg_indexes WHERE indexdef ILIKE '\''%USING hnsw%'\'') AS hnsw'
++ docker-compose run --rm api python -m kshitij.db.migrate downgrade base
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-5f765ec0b747 Creating 
+ Container kshitij-api-run-5f765ec0b747 Created 
++ docker-compose exec -T db psql -U kshitij -d kshitij -tAc 'SELECT
+  (SELECT count(*) FROM information_schema.tables WHERE table_schema = '\''public'\''
+     AND table_type = '\''BASE TABLE'\'' AND table_name <> '\''alembic_version'\'') AS tables,
+  (SELECT count(*) FROM pg_views WHERE schemaname = '\''public'\'') AS views,
+  (SELECT string_agg(indexname, '\'','\'') FROM pg_indexes WHERE indexdef ILIKE '\''%USING hnsw%'\'') AS hnsw'
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-9e5c9f668e07 Creating 
+ Container kshitij-api-run-9e5c9f668e07 Created 
++ docker-compose exec -T db psql -U kshitij -d kshitij -tAc 'SELECT
+  (SELECT count(*) FROM information_schema.tables WHERE table_schema = '\''public'\''
+     AND table_type = '\''BASE TABLE'\'' AND table_name <> '\''alembic_version'\'') AS tables,
+  (SELECT count(*) FROM pg_views WHERE schemaname = '\''public'\'') AS views,
+  (SELECT string_agg(indexname, '\'','\'') FROM pg_indexes WHERE indexdef ILIKE '\''%USING hnsw%'\'') AS hnsw'
++ docker-compose down --volumes
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

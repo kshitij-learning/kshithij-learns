@@ -1,0 +1,83 @@
+$ pytest -v --junitxml=evidence/B01/junit.xml
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/vadlamani-personal/Desktop/untitled folder/kshitij/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/vadlamani-personal/Desktop/untitled folder/kshitij
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 43 items
+
+tests/db/test_migrations_integration.py::test_from_empty_creates_24_tables_one_view_and_the_hnsw_index PASSED [  2%]
+tests/db/test_migrations_integration.py::test_upgrading_again_changes_nothing PASSED [  4%]
+tests/db/test_migrations_integration.py::test_each_downgrade_restores_the_previous_schema_exactly PASSED [  6%]
+tests/db/test_migrations_integration.py::test_m1_yearly_frequency_accepts_an_exam_without_shifts PASSED [  9%]
+tests/db/test_migrations_integration.py::test_m1_view_keeps_exam_types_apart PASSED [ 11%]
+tests/db/test_migrations_integration.py::test_concept_signal_accepts_the_model_neutral_values[lexical] PASSED [ 13%]
+tests/db/test_migrations_integration.py::test_concept_signal_accepts_the_model_neutral_values[lexical+semantic] PASSED [ 16%]
+tests/db/test_migrations_integration.py::test_concept_signal_accepts_the_model_neutral_values[llm] PASSED [ 18%]
+tests/db/test_migrations_integration.py::test_concept_signal_accepts_the_model_neutral_values[None] PASSED [ 20%]
+tests/db/test_migrations_integration.py::test_concept_signal_rejects_the_old_model_name PASSED [ 23%]
+tests/db/test_migrations_unit.py::test_revisions_form_one_linear_chain PASSED [ 25%]
+tests/db/test_migrations_unit.py::test_every_revision_has_exactly_one_upgrade_and_one_downgrade_file PASSED [ 27%]
+tests/db/test_migrations_unit.py::test_pack_sql_is_imported_byte_for_byte[0001_schema_v5_ordered.sql-768eed64f8c70b3312846012a26317cda562e2e1d76710ac4003c8e911e04074] PASSED [ 30%]
+tests/db/test_migrations_unit.py::test_pack_sql_is_imported_byte_for_byte[0002_schema_v5_gaps.sql-dc7794969d067ab573f91c8d851262e0ba29f095cf8d5f6781f0597238e04a75] PASSED [ 32%]
+tests/db/test_migrations_unit.py::test_pack_sql_is_imported_byte_for_byte[0003_schema_extraction_ext.sql-0664482843bfd6d1968f1d3b3e2ae716ba693e49a1e729f724149e82d7473500] PASSED [ 34%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_uses_the_psycopg_driver[postgresql://u:p@h/d] PASSED [ 37%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_uses_the_psycopg_driver[postgres://u:p@h/d] PASSED [ 39%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_uses_the_psycopg_driver[postgresql+psycopg://u:p@h/d] PASSED [ 41%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_rejects_other_databases[mysql://u@h/d] PASSED [ 44%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_rejects_other_databases[h/d] PASSED [ 46%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_rejects_other_databases[] PASSED [ 48%]
+tests/db/test_migrations_unit.py::test_percent_encoded_password_survives_config_interpolation PASSED [ 51%]
+tests/db/test_migrations_unit.py::test_main_requires_database_url PASSED [ 53%]
+tests/db/test_migrations_unit.py::test_main_dispatches_to_alembic[argv0-expected0] PASSED [ 55%]
+tests/db/test_migrations_unit.py::test_main_dispatches_to_alembic[argv1-expected1] PASSED [ 58%]
+tests/db/test_migrations_unit.py::test_main_dispatches_to_alembic[argv2-expected2] PASSED [ 60%]
+tests/db/test_migrations_unit.py::test_main_dispatches_to_alembic[argv3-expected3] PASSED [ 62%]
+tests/test_main.py::test_empty_service_serves_openapi_with_no_routes PASSED [ 65%]
+tests/tools/test_evidence.py::test_run_captures_exit_code_and_both_streams PASSED [ 67%]
+tests/tools/test_evidence.py::test_review_writes_template_and_fails_until_edited PASSED [ 69%]
+tests/tools/test_evidence.py::test_lint_runs_every_tool_even_after_a_failure PASSED [ 72%]
+tests/tools/test_evidence.py::test_tests_fail_when_coverage_gate_fails PASSED [ 74%]
+tests/tools/test_evidence.py::test_tests_pass_when_pytest_and_coverage_pass PASSED [ 76%]
+tests/tools/test_evidence.py::test_resolve_base_falls_back_to_empty_tree_without_commits PASSED [ 79%]
+tests/tools/test_evidence.py::test_dependencies_reads_project_and_all_groups PASSED [ 81%]
+tests/tools/test_evidence.py::test_size_counts_changed_and_new_files_and_dependency_changes PASSED [ 83%]
+tests/tools/test_evidence.py::test_size_from_empty_tree_reports_no_removed_dependencies PASSED [ 86%]
+tests/tools/test_evidence.py::test_openapi_diff_against_base PASSED      [ 88%]
+tests/tools/test_evidence.py::test_demo_fails_without_script_and_records_run_with_it PASSED [ 90%]
+tests/tools/test_evidence.py::test_main_reports_each_check_and_fails_if_any_fails PASSED [ 93%]
+tests/tools/test_openapi_snapshot.py::test_write_then_check_passes PASSED [ 95%]
+tests/tools/test_openapi_snapshot.py::test_check_fails_on_missing_or_stale_snapshot PASSED [ 97%]
+tests/tools/test_openapi_snapshot.py::test_render_is_stable_and_sorted PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/vadlamani-personal/Desktop/untitled folder/kshitij/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /Users/vadlamani-personal/Desktop/untitled folder/kshitij/evidence/B01/junit.xml -
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.15-final-0 _______________
+
+Name                                          Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------------
+src/kshitij/__init__.py                           0      0      0      0   100%
+src/kshitij/db/__init__.py                        0      0      0      0   100%
+src/kshitij/db/migrate.py                        38      1     10      1    96%   65
+src/kshitij/db/migrations/env.py                 12      1      2      1    86%   10
+src/kshitij/db/migrations/versions/v0001.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0002.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0003.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0004.py       7      0      0      0   100%
+src/kshitij/main.py                               4      0      0      0   100%
+tools/__init__.py                                 0      0      0      0   100%
+tools/evidence.py                               109      1     18      1    98%   180
+tools/openapi_snapshot.py                        23      1      6      1    93%   38
+-----------------------------------------------------------------------------------------
+TOTAL                                           214      4     36      4    97%
+Required test coverage of 85.0% reached. Total coverage: 96.80%
+======================== 43 passed, 1 warning in 4.61s =========================
+[pytest: exit 0]

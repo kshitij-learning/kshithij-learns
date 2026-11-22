@@ -1,0 +1,65 @@
+"""Migration runner (baseline §14), reading DATABASE_URL.
+
+    python -m kshitij.db.migrate upgrade [head]
+    python -m kshitij.db.migrate downgrade <revision|base>
+    python -m kshitij.db.migrate current
+
+Migrations run as a command or job, never over HTTP. In Cloud Run this is a job that runs
+before a new service revision goes live (B09).
+"""
+
+import argparse
+import os
+from pathlib import Path
+
+from alembic import command, op
+from alembic.config import Config
+
+HERE = Path(__file__).parent
+POSTGRES_SCHEMES = ("postgresql", "postgres", "postgresql+psycopg")
+
+
+def sqlalchemy_url(url: str) -> str:
+    """Alembic needs a SQLAlchemy URL; the application itself uses psycopg directly (§5)."""
+    scheme, sep, rest = url.partition("://")
+    if not sep or scheme not in POSTGRES_SCHEMES:
+        raise ValueError("DATABASE_URL must be a postgresql:// URL")
+    return f"postgresql+psycopg://{rest}"
+
+
+def alembic_config(url: str) -> Config:
+    config = Config()
+    config.set_main_option("script_location", str(HERE / "migrations"))
+    # Config values are %-interpolated; a percent-encoded password must survive that.
+    config.set_main_option("sqlalchemy.url", sqlalchemy_url(url).replace("%", "%%"))
+    return config
+
+
+def run_sql(name: str) -> None:
+    """Run one SQL file from db/sql inside the current migration's transaction."""
+    op.get_bind().exec_driver_sql((HERE / "sql" / name).read_text())
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Kshitij database migrations")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("upgrade").add_argument("target", nargs="?", default="head")
+    commands.add_parser("downgrade").add_argument("target")
+    commands.add_parser("current")
+    args = parser.parse_args(argv)
+
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        parser.error("DATABASE_URL is not set")
+    config = alembic_config(url)
+    if args.command == "upgrade":
+        command.upgrade(config, args.target)
+    elif args.command == "downgrade":
+        command.downgrade(config, args.target)
+    else:
+        command.current(config)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

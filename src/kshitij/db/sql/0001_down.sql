@@ -1,0 +1,23 @@
+-- Reverses 0001: drops every table it created, children before parents.
+DROP TABLE student_answers;
+DROP TABLE generated_questions;
+DROP TABLE question_supporting_concepts;
+DROP TABLE question_options;
+DROP TABLE mock_exam_questions;
+DROP TABLE student_gap_profiles;
+DROP TABLE question_type_templates;
+DROP TABLE diagnostic_probes;
+DROP TABLE distractor_templates;
+DROP TABLE trigger_features;
+DROP TABLE misconception_concept_links;
+DROP TABLE learning_objectives;
+DROP TABLE exam_overlays;
+DROP TABLE concept_factsheets;
+DROP TABLE questions;
+DROP TABLE concept_edges;
+DROP TABLE mock_exams;
+DROP TABLE students;
+DROP TABLE misconceptions;
+DROP TABLE papers;
+DROP TABLE concept_nodes;
+DROP EXTENSION vector;
