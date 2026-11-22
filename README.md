@@ -63,6 +63,8 @@ hand-written `REVIEW.md`. It exits non-zero if any check failed.
 | Path | Contents |
 |---|---|
 | `src/kshitij/` | The application package; one subpackage per brick from B01 on |
+| `src/kshitij/kernel/` | Config, logs, tracing, errors, auth, health (B02) |
+| `src/kshitij/resilience/` | Timeout, retry, circuit breaker, bulkhead, rate limiter, idempotency (B03); kept at 100% branch coverage |
 | `src/kshitij/db/` | Migrations: one SQL file per revision in `sql/`, Alembic revisions in `migrations/` |
 | `tests/` | pytest suites, mirroring `src/` and `tools/` |
 | `tools/` | Developer tooling: evidence pack, OpenAPI snapshot |
