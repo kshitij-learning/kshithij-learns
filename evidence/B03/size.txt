@@ -1,0 +1,29 @@
+Lines added since origin/main
+     2  .github/workflows/ci.yml
+     1  Makefile
+     2  README.md
+    48  src/kshitij/resilience/__init__.py
+   110  src/kshitij/resilience/breaker.py
+    36  src/kshitij/resilience/bulkhead.py
+    24  src/kshitij/resilience/clock.py
+    38  src/kshitij/resilience/errors.py
+    97  src/kshitij/resilience/idempotency.py
+    56  src/kshitij/resilience/ratelimit.py
+    53  src/kshitij/resilience/retry.py
+    21  src/kshitij/resilience/timeout.py
+     0  tests/resilience/__init__.py
+    51  tests/resilience/conftest.py
+   226  tests/resilience/test_breaker.py
+   273  tests/resilience/test_bulkhead_ratelimit_idempotency.py
+   124  tests/resilience/test_timeout_and_retry.py
+  1162  total
+
+Not counted (generated or copied unchanged):
+     3  docs/ARCHITECTURE_BASELINE.md
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

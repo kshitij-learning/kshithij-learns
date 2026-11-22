@@ -8,6 +8,7 @@ check:  ## everything CI runs before the image build
 	uv run ruff format --check .
 	uv run mypy
 	uv run pytest
+	uv run coverage report --include='src/kshitij/resilience/*' --fail-under=100
 	uv run python -m tools.openapi_snapshot check
 
 fmt:

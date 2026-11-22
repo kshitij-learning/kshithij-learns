@@ -27,6 +27,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest
+      - name: Resilience kit keeps 100% branch coverage (B03 exit)
+        run: uv run coverage report --include='src/kshitij/resilience/*' --fail-under=100
       - run: uv run python -m tools.openapi_snapshot check
       - name: Dependency audit
         run: |

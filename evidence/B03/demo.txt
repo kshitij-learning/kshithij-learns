@@ -1,0 +1,15 @@
+$ bash -x evidence/B03/demo.sh
+timeout: gemini did not answer within 0.05s
+retry: 'answer' after 3 attempts
+breaker gemini: closed -> open
+refused without calling: circuit gemini is open; retry in 0.2s
+breaker gemini: open -> half_open
+breaker gemini: half_open -> closed
+probe: recovered
+bulkhead: bulkhead reason-tier is full
+rate limit: rate limit tutor-per-student exceeded; retry in 1.0s
+idempotency: {'card': 'misconception M-17'} then {'card': 'misconception M-17'}, ran 1 time(s)
+idempotency: idempotency key 'answer-42' was already used for a different request
++ set -euo pipefail
++ uv run python evidence/B03/demo.py
+[demo: exit 0]
