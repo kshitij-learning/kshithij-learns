@@ -14,6 +14,7 @@ from pathlib import Path
 
 from alembic import command, op
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 
 HERE = Path(__file__).parent
 POSTGRES_SCHEMES = ("postgresql", "postgres", "postgresql+psycopg")
@@ -27,12 +28,21 @@ def sqlalchemy_url(url: str) -> str:
     return f"postgresql+psycopg://{rest}"
 
 
-def alembic_config(url: str) -> Config:
+def alembic_config(url: str | None = None) -> Config:
     config = Config()
     config.set_main_option("script_location", str(HERE / "migrations"))
-    # Config values are %-interpolated; a percent-encoded password must survive that.
-    config.set_main_option("sqlalchemy.url", sqlalchemy_url(url).replace("%", "%%"))
+    if url is not None:
+        # Config values are %-interpolated; a percent-encoded password must survive that.
+        config.set_main_option("sqlalchemy.url", sqlalchemy_url(url).replace("%", "%%"))
     return config
+
+
+def schema_head() -> str:
+    """The revision a fully migrated database reports; /readyz compares against it."""
+    head = ScriptDirectory.from_config(alembic_config()).get_current_head()
+    if head is None:
+        raise RuntimeError("no migration revisions found")
+    return head
 
 
 def run_sql(name: str) -> None:

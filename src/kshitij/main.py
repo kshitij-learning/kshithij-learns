@@ -1,10 +1,40 @@
-"""The empty service for B00. Routers are mounted from B02 onwards."""
+"""The Kshitij API application factory. Run with `uvicorn --factory kshitij.main:create_app`."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from opentelemetry.sdk.trace import TracerProvider
+
+from kshitij.db.migrate import schema_head
+from kshitij.kernel import auth, errors, health, telemetry
+from kshitij.kernel.config import Settings
+from kshitij.kernel.db import create_pool
+from kshitij.kernel.logs import configure_logging
 
 
-def create_app() -> FastAPI:
-    return FastAPI(title="Kshitij API", version="0.0.0")
+def create_app(
+    settings: Settings | None = None, tracer_provider: TracerProvider | None = None
+) -> FastAPI:
+    settings = settings or Settings()  # type: ignore[call-arg]  # values come from the environment
+    configure_logging(settings)
+    pool = create_pool(settings)
 
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        await pool.open(wait=False)
+        yield
+        await pool.close()
 
-app = create_app()
+    app = FastAPI(title="Kshitij API", version="0.0.0", lifespan=lifespan)
+    app.state.settings = settings
+    app.state.pool = pool
+    app.state.schema_head = schema_head()
+    app.state.verifier = auth.TokenVerifier.from_settings(settings)
+    app.state.principals = auth.PostgresPrincipalStore(pool)
+
+    errors.install(app)
+    telemetry.instrument(app, tracer_provider or telemetry.tracer_provider(settings))
+    app.include_router(health.router)
+    app.include_router(auth.router)
+    return app

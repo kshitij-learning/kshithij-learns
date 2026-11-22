@@ -9,13 +9,17 @@ import json
 import sys
 from pathlib import Path
 
+from kshitij.kernel.config import Settings
 from kshitij.main import create_app
 
 SNAPSHOT = Path("openapi.json")
 
+# The schema does not depend on configuration; the app is built but never started.
+SCHEMA_ONLY = Settings(gcp_project="openapi", database_url="postgresql://openapi@localhost/none")
+
 
 def render() -> str:
-    return json.dumps(create_app().openapi(), indent=2, sort_keys=True) + "\n"
+    return json.dumps(create_app(SCHEMA_ONLY).openapi(), indent=2, sort_keys=True) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:

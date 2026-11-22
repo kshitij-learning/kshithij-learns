@@ -50,8 +50,10 @@ jobs:
       - run: docker build --tag kshitij:ci .
       - name: Container smoke test
         run: |
-          docker run --detach --name api --publish 8080:8080 kshitij:ci
-          curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8080/openapi.json
+          # No database: liveness must still answer (readiness is checked after the migrations).
+          docker run --detach --name api --publish 8080:8080 -e KSHITIJ_GCP_PROJECT=ci \
+            -e DATABASE_URL=postgresql://nobody@127.0.0.1:1/none kshitij:ci
+          curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8080/healthz
       - name: Container logs
         if: always()
         run: docker logs api || true
@@ -67,3 +69,8 @@ jobs:
             docker run --rm --network ci -e DATABASE_URL=postgresql://kshitij:ci-only@db:5432/kshitij \
               kshitij:ci python -m kshitij.db.migrate $step
           done
+      - name: Readiness against the migrated database
+        run: |
+          docker run --detach --name ready --network ci --publish 8081:8080 -e KSHITIJ_GCP_PROJECT=ci \
+            -e DATABASE_URL=postgresql://kshitij:ci-only@db:5432/kshitij kshitij:ci
+          curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8081/readyz

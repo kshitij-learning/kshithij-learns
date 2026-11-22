@@ -1,0 +1,152 @@
+$ bash -x evidence/B02/demo.sh
+Sending build context to Docker daemon  60.23kB
+
+Step 1/18 : ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+Step 2/18 : FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
+ ---> d3b601f0c7b1
+Step 3/18 : FROM ${PYTHON_IMAGE} AS build
+ ---> 935c3c5b1235
+Step 4/18 : COPY --from=uv /uv /bin/uv
+ ---> Using cache
+ ---> 2de3793de1f9
+Step 5/18 : ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+ ---> Using cache
+ ---> f83e4c6174d9
+Step 6/18 : WORKDIR /app
+ ---> Using cache
+ ---> bee510501f90
+Step 7/18 : COPY pyproject.toml uv.lock ./
+ ---> Using cache
+ ---> 3cfd9a848c44
+Step 8/18 : RUN uv sync --frozen --no-dev --no-install-project
+ ---> Using cache
+ ---> ac7df025e12c
+Step 9/18 : COPY src ./src
+ ---> Using cache
+ ---> a963a3d0727a
+Step 10/18 : RUN uv sync --frozen --no-dev --no-editable
+ ---> Using cache
+ ---> f6bf6d6b087c
+Step 11/18 : FROM ${PYTHON_IMAGE}
+ ---> 935c3c5b1235
+Step 12/18 : RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+ ---> Using cache
+ ---> 5924c3e1661c
+Step 13/18 : COPY --from=build /app/.venv /app/.venv
+ ---> Using cache
+ ---> 44d28c007450
+Step 14/18 : ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PORT=8080
+ ---> Using cache
+ ---> d3529bcab375
+Step 15/18 : USER 10001
+ ---> Using cache
+ ---> 699f2cc388bf
+Step 16/18 : EXPOSE 8080
+ ---> Using cache
+ ---> 128ba4546907
+Step 17/18 : CMD ["sh", "-c", "exec uvicorn --factory kshitij.main:create_app --host 0.0.0.0 --port ${PORT} --no-access-log"]
+ ---> Using cache
+ ---> 5e66fcaf204a
+Step 18/18 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> 532cdbf045f8
+Successfully built 532cdbf045f8
+Successfully tagged kshitij-api:latest
+{"status":"ok"}
+{"type":"about:blank","title":"Service Unavailable","status":503,"code":"not_ready","detail":"Schema is at none; this build needs 0005."}
+{"status":"ready","schema_version":"0005"}
+HTTP/1.1 401 Unauthorized
+www-authenticate: Bearer
+content-type: application/problem+json
+{"type":"about:blank","title":"Unauthorized","status":401,"code":"unauthenticated","detail":"A bearer token is required.","trace_id":"13d8053dc2d69e096efae371cd7ba713"}
+
+HTTP/1.1 200 OK
+traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-0d8d981c45ea397d-01
+{"user_id":"demo-student","roles":["student"],"student_id":"00000000-0000-4000-8000-0000000000d1"}
+
+{"user_id":"demo-faculty","roles":["faculty"],"student_id":null}
+"trace_id": "0x4bf92f3577b34da6a3ce929d0e0e4736"
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ TRACE=4bf92f3577b34da6a3ce929d0e0e4736
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed 
++ docker-compose up --build --detach --wait --quiet-pull
+time="2026-11-22T22:52:16+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
+ Image kshitij-api Building 
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ curl -s http://localhost:8180/readyz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-96f9935c59f6 Creating 
+ Container kshitij-api-run-96f9935c59f6 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO students (student_id, auth_uid) VALUES ('\''00000000-0000-4000-8000-0000000000d1'\'', '\''demo-student'\'');
+      INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-student'\'', '\''student'\'', '\''demo-seed'\''), ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\'')'
++ curl -s -i http://localhost:8180/v1/me
++ grep -iE '^(HTTP|content-type|www-authenticate)|^\{'
++ echo
++ mint demo-student
++ curl -s -i -H @.dev-auth/demo-student.header -H 'traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' http://localhost:8180/v1/me
++ grep -iE '^(HTTP|traceparent)|^\{'
++ echo
++ mint demo-faculty
++ curl -s -H @.dev-auth/demo-faculty.header http://localhost:8180/v1/me
++ echo
++ sleep 6
++ docker-compose logs api
++ grep -o '"trace_id": "0x4bf92f3577b34da6a3ce929d0e0e4736"'
++ head -1
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

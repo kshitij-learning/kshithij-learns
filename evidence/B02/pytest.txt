@@ -1,0 +1,170 @@
+$ pytest -v --junitxml=evidence/B02/junit.xml
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/vadlamani-personal/Desktop/untitled folder/kshitij/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/vadlamani-personal/Desktop/untitled folder/kshitij
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 118 items
+
+tests/db/test_migrations_integration.py::test_from_empty_creates_24_tables_one_view_and_the_hnsw_index PASSED [  0%]
+tests/db/test_migrations_integration.py::test_head_adds_identity_tables_and_student_row_security PASSED [  1%]
+tests/db/test_migrations_integration.py::test_upgrading_again_changes_nothing PASSED [  2%]
+tests/db/test_migrations_integration.py::test_each_downgrade_restores_the_previous_schema_exactly PASSED [  3%]
+tests/db/test_migrations_integration.py::test_m1_yearly_frequency_accepts_an_exam_without_shifts PASSED [  4%]
+tests/db/test_migrations_integration.py::test_m1_view_keeps_exam_types_apart PASSED [  5%]
+tests/db/test_migrations_integration.py::test_concept_signal_accepts_the_model_neutral_values[lexical] PASSED [  5%]
+tests/db/test_migrations_integration.py::test_concept_signal_accepts_the_model_neutral_values[lexical+semantic] PASSED [  6%]
+tests/db/test_migrations_integration.py::test_concept_signal_accepts_the_model_neutral_values[llm] PASSED [  7%]
+tests/db/test_migrations_integration.py::test_concept_signal_accepts_the_model_neutral_values[None] PASSED [  8%]
+tests/db/test_migrations_integration.py::test_concept_signal_rejects_the_old_model_name PASSED [  9%]
+tests/db/test_migrations_unit.py::test_revisions_form_one_linear_chain PASSED [ 10%]
+tests/db/test_migrations_unit.py::test_every_revision_has_exactly_one_upgrade_and_one_downgrade_file PASSED [ 11%]
+tests/db/test_migrations_unit.py::test_pack_sql_is_imported_byte_for_byte[0001_schema_v5_ordered.sql-768eed64f8c70b3312846012a26317cda562e2e1d76710ac4003c8e911e04074] PASSED [ 11%]
+tests/db/test_migrations_unit.py::test_pack_sql_is_imported_byte_for_byte[0002_schema_v5_gaps.sql-dc7794969d067ab573f91c8d851262e0ba29f095cf8d5f6781f0597238e04a75] PASSED [ 12%]
+tests/db/test_migrations_unit.py::test_pack_sql_is_imported_byte_for_byte[0003_schema_extraction_ext.sql-0664482843bfd6d1968f1d3b3e2ae716ba693e49a1e729f724149e82d7473500] PASSED [ 13%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_uses_the_psycopg_driver[postgresql://u:p@h/d] PASSED [ 14%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_uses_the_psycopg_driver[postgres://u:p@h/d] PASSED [ 15%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_uses_the_psycopg_driver[postgresql+psycopg://u:p@h/d] PASSED [ 16%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_rejects_other_databases[mysql://u@h/d] PASSED [ 16%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_rejects_other_databases[h/d] PASSED [ 17%]
+tests/db/test_migrations_unit.py::test_sqlalchemy_url_rejects_other_databases[] PASSED [ 18%]
+tests/db/test_migrations_unit.py::test_percent_encoded_password_survives_config_interpolation PASSED [ 19%]
+tests/db/test_migrations_unit.py::test_main_requires_database_url PASSED [ 20%]
+tests/db/test_migrations_unit.py::test_main_dispatches_to_alembic[argv0-expected0] PASSED [ 21%]
+tests/db/test_migrations_unit.py::test_main_dispatches_to_alembic[argv1-expected1] PASSED [ 22%]
+tests/db/test_migrations_unit.py::test_main_dispatches_to_alembic[argv2-expected2] PASSED [ 22%]
+tests/db/test_migrations_unit.py::test_main_dispatches_to_alembic[argv3-expected3] PASSED [ 23%]
+tests/kernel/test_auth.py::test_me_returns_the_verified_identity PASSED  [ 24%]
+tests/kernel/test_auth.py::test_me_for_a_user_without_roles PASSED       [ 25%]
+tests/kernel/test_auth.py::test_requests_without_a_bearer_token_are_rejected[no header] PASSED [ 26%]
+tests/kernel/test_auth.py::test_requests_without_a_bearer_token_are_rejected[basic scheme] PASSED [ 27%]
+tests/kernel/test_auth.py::test_requests_without_a_bearer_token_are_rejected[empty bearer] PASSED [ 27%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[expired] PASSED [ 28%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[wrong audience] PASSED [ 29%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[wrong issuer] PASSED [ 30%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[signed by another key] PASSED [ 31%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[unknown key id] PASSED [ 32%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[no subject] PASSED [ 33%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[empty subject] PASSED [ 33%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[no expiry] PASSED [ 34%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[HS256 with the public key] PASSED [ 35%]
+tests/kernel/test_auth.py::test_invalid_tokens_are_rejected[not a JWT] PASSED [ 36%]
+tests/kernel/test_auth.py::test_unreachable_signing_keys_are_a_503_not_a_401 PASSED [ 37%]
+tests/kernel/test_auth.py::test_role_rules[roles0-/test/faculty-403] PASSED [ 38%]
+tests/kernel/test_auth.py::test_role_rules[roles1-/test/faculty-200] PASSED [ 38%]
+tests/kernel/test_auth.py::test_role_rules[roles2-/test/faculty-403] PASSED [ 39%]
+tests/kernel/test_auth.py::test_role_rules[roles3-/test/faculty-200] PASSED [ 40%]
+tests/kernel/test_auth.py::test_role_rules[roles4-/test/staff-200] PASSED [ 41%]
+tests/kernel/test_auth.py::test_role_rules[roles5-/test/staff-200] PASSED [ 42%]
+tests/kernel/test_auth.py::test_role_rules[roles6-/test/staff-403] PASSED [ 43%]
+tests/kernel/test_auth.py::test_role_rules[roles7-/test/staff-403] PASSED [ 44%]
+tests/kernel/test_auth.py::test_role_checks_need_a_token_first PASSED    [ 44%]
+tests/kernel/test_auth.py::test_settings_type_is_used_by_the_app PASSED  [ 45%]
+tests/kernel/test_config_logs_telemetry.py::test_issuer_and_audience_derive_from_the_project PASSED [ 46%]
+tests/kernel/test_config_logs_telemetry.py::test_settings_come_from_the_environment PASSED [ 47%]
+tests/kernel/test_config_logs_telemetry.py::test_unknown_kshitij_variables_are_rejected PASSED [ 48%]
+tests/kernel/test_config_logs_telemetry.py::test_shared_environments_accept_only_google_tokens[override0-staging] PASSED [ 49%]
+tests/kernel/test_config_logs_telemetry.py::test_shared_environments_accept_only_google_tokens[override0-prod] PASSED [ 50%]
+tests/kernel/test_config_logs_telemetry.py::test_shared_environments_accept_only_google_tokens[override1-staging] PASSED [ 50%]
+tests/kernel/test_config_logs_telemetry.py::test_shared_environments_accept_only_google_tokens[override1-prod] PASSED [ 51%]
+tests/kernel/test_config_logs_telemetry.py::test_shared_environments_accept_only_google_tokens[override2-staging] PASSED [ 52%]
+tests/kernel/test_config_logs_telemetry.py::test_shared_environments_accept_only_google_tokens[override2-prod] PASSED [ 53%]
+tests/kernel/test_config_logs_telemetry.py::test_shared_environments_accept_only_google_tokens[override3-staging] PASSED [ 54%]
+tests/kernel/test_config_logs_telemetry.py::test_shared_environments_accept_only_google_tokens[override3-prod] PASSED [ 55%]
+tests/kernel/test_config_logs_telemetry.py::test_dev_may_use_local_keys PASSED [ 55%]
+tests/kernel/test_config_logs_telemetry.py::test_key_urls_must_be_http PASSED [ 56%]
+tests/kernel/test_config_logs_telemetry.py::test_database_url_must_be_plain_postgres[mysql://u@h/d] PASSED [ 57%]
+tests/kernel/test_config_logs_telemetry.py::test_database_url_must_be_plain_postgres[postgresql+psycopg://u@h/d] PASSED [ 58%]
+tests/kernel/test_config_logs_telemetry.py::test_database_url_must_be_plain_postgres[h/d] PASSED [ 59%]
+tests/kernel/test_config_logs_telemetry.py::test_log_lines_are_cloud_logging_json PASSED [ 60%]
+tests/kernel/test_config_logs_telemetry.py::test_log_lines_inside_a_span_carry_the_trace PASSED [ 61%]
+tests/kernel/test_config_logs_telemetry.py::test_configure_logging_installs_exactly_one_json_handler PASSED [ 61%]
+tests/kernel/test_config_logs_telemetry.py::test_incoming_trace_context_is_continued PASSED [ 62%]
+tests/kernel/test_config_logs_telemetry.py::test_a_request_without_context_starts_a_new_trace PASSED [ 63%]
+tests/kernel/test_config_logs_telemetry.py::test_probes_are_not_traced PASSED [ 64%]
+tests/kernel/test_config_logs_telemetry.py::test_trace_exporter_setting[console-exported0] PASSED [ 65%]
+tests/kernel/test_config_logs_telemetry.py::test_trace_exporter_setting[none-exported1] PASSED [ 66%]
+tests/kernel/test_dev_token.py::test_init_writes_a_private_key_only_the_owner_can_read PASSED [ 66%]
+tests/kernel/test_dev_token.py::test_minted_tokens_verify_like_identity_platform_tokens PASSED [ 67%]
+tests/kernel/test_dev_token.py::test_claims_can_be_overridden_or_removed PASSED [ 68%]
+tests/kernel/test_dev_token.py::test_cli_init_and_mint PASSED            [ 69%]
+tests/kernel/test_errors_and_health.py::test_api_errors_become_problems_with_the_trace_id PASSED [ 70%]
+tests/kernel/test_errors_and_health.py::test_routing_errors_are_problems[GET-/nowhere-404-not_found] PASSED [ 71%]
+tests/kernel/test_errors_and_health.py::test_routing_errors_are_problems[DELETE-/healthz-405-method_not_allowed] PASSED [ 72%]
+tests/kernel/test_errors_and_health.py::test_unknown_fields_are_rejected_without_echoing_input PASSED [ 72%]
+tests/kernel/test_errors_and_health.py::test_a_valid_body_is_accepted PASSED [ 73%]
+tests/kernel/test_errors_and_health.py::test_unexpected_errors_are_logged_but_not_leaked PASSED [ 74%]
+tests/kernel/test_errors_and_health.py::test_healthz_is_always_ok PASSED [ 75%]
+tests/kernel/test_errors_and_health.py::test_readyz_is_not_ready_without_a_database PASSED [ 76%]
+tests/kernel/test_kernel_integration.py::test_each_student_sees_only_their_own_answers PASSED [ 77%]
+tests/kernel/test_kernel_integration.py::test_m5_the_setting_does_not_survive_on_the_pooled_connection PASSED [ 77%]
+tests/kernel/test_kernel_integration.py::test_a_fresh_connection_without_a_student_fails_closed PASSED [ 78%]
+tests/kernel/test_kernel_integration.py::test_a_student_cannot_write_another_students_answer PASSED [ 79%]
+tests/kernel/test_kernel_integration.py::test_a_student_can_write_their_own_answer PASSED [ 80%]
+tests/kernel/test_kernel_integration.py::test_concurrent_students_stay_isolated PASSED [ 81%]
+tests/kernel/test_kernel_integration.py::test_the_student_role_cannot_read_beyond_its_grants[student names] PASSED [ 82%]
+tests/kernel/test_kernel_integration.py::test_the_student_role_cannot_read_beyond_its_grants[authoring tables] PASSED [ 83%]
+tests/kernel/test_kernel_integration.py::test_the_student_role_cannot_read_beyond_its_grants[consents] PASSED [ 83%]
+tests/kernel/test_kernel_integration.py::test_principal_store_loads_active_roles_and_the_student PASSED [ 84%]
+tests/kernel/test_kernel_integration.py::test_user_roles_rules PASSED    [ 85%]
+tests/kernel/test_kernel_integration.py::test_readyz_reports_the_schema_version PASSED [ 86%]
+tests/kernel/test_main.py::test_app_serves_the_kernel_routes PASSED      [ 87%]
+tests/tools/test_evidence.py::test_run_captures_exit_code_and_both_streams PASSED [ 88%]
+tests/tools/test_evidence.py::test_review_writes_template_and_fails_until_edited PASSED [ 88%]
+tests/tools/test_evidence.py::test_lint_runs_every_tool_even_after_a_failure PASSED [ 89%]
+tests/tools/test_evidence.py::test_tests_fail_when_coverage_gate_fails PASSED [ 90%]
+tests/tools/test_evidence.py::test_tests_pass_when_pytest_and_coverage_pass PASSED [ 91%]
+tests/tools/test_evidence.py::test_resolve_base_falls_back_to_empty_tree_without_commits PASSED [ 92%]
+tests/tools/test_evidence.py::test_dependencies_reads_project_and_all_groups PASSED [ 93%]
+tests/tools/test_evidence.py::test_size_counts_changed_and_new_files_and_dependency_changes PASSED [ 94%]
+tests/tools/test_evidence.py::test_size_from_empty_tree_reports_no_removed_dependencies PASSED [ 94%]
+tests/tools/test_evidence.py::test_openapi_diff_against_base PASSED      [ 95%]
+tests/tools/test_evidence.py::test_demo_fails_without_script_and_records_run_with_it PASSED [ 96%]
+tests/tools/test_evidence.py::test_main_reports_each_check_and_fails_if_any_fails PASSED [ 97%]
+tests/tools/test_openapi_snapshot.py::test_write_then_check_passes PASSED [ 98%]
+tests/tools/test_openapi_snapshot.py::test_check_fails_on_missing_or_stale_snapshot PASSED [ 99%]
+tests/tools/test_openapi_snapshot.py::test_render_is_stable_and_sorted PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/vadlamani-personal/Desktop/untitled folder/kshitij/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /Users/vadlamani-personal/Desktop/untitled folder/kshitij/evidence/B02/junit.xml -
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.15-final-0 _______________
+
+Name                                          Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------------
+src/kshitij/__init__.py                           0      0      0      0   100%
+src/kshitij/db/__init__.py                        0      0      0      0   100%
+src/kshitij/db/migrate.py                        45      2     14      2    93%   44, 75
+src/kshitij/db/migrations/env.py                 12      1      2      1    86%   10
+src/kshitij/db/migrations/versions/v0001.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0002.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0003.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0004.py       7      0      0      0   100%
+src/kshitij/db/migrations/versions/v0005.py       7      0      0      0   100%
+src/kshitij/kernel/__init__.py                    0      0      0      0   100%
+src/kshitij/kernel/auth.py                       90      0     12      0   100%
+src/kshitij/kernel/config.py                     42      0      6      0   100%
+src/kshitij/kernel/db.py                         13      0      0      0   100%
+src/kshitij/kernel/errors.py                     48      0      0      0   100%
+src/kshitij/kernel/health.py                     31      0      2      0   100%
+src/kshitij/kernel/logs.py                       31      0      8      0   100%
+src/kshitij/kernel/models.py                      3      0      0      0   100%
+src/kshitij/kernel/telemetry.py                  28      0      6      0   100%
+src/kshitij/main.py                              29      0      0      0   100%
+tools/__init__.py                                 0      0      0      0   100%
+tools/dev_token.py                               44      1      4      1    96%   88
+tools/evidence.py                               109      1     18      1    98%   180
+tools/openapi_snapshot.py                        25      1      6      1    94%   42
+-----------------------------------------------------------------------------------------
+TOTAL                                           585      6     78      6    98%
+Required test coverage of 85.0% reached. Total coverage: 98.19%
+======================== 118 passed, 1 warning in 9.08s ========================
+[pytest: exit 0]

@@ -30,11 +30,17 @@ def scripts() -> ScriptDirectory:
 def test_revisions_form_one_linear_chain() -> None:
     chain = [(r.revision, r.down_revision) for r in scripts().walk_revisions()]
 
-    assert chain == [("0004", "0003"), ("0003", "0002"), ("0002", "0001"), ("0001", None)]
+    assert chain == [
+        ("0005", "0004"),
+        ("0004", "0003"),
+        ("0003", "0002"),
+        ("0002", "0001"),
+        ("0001", None),
+    ]
 
 
 def test_every_revision_has_exactly_one_upgrade_and_one_downgrade_file() -> None:
-    for revision in ("0001", "0002", "0003", "0004"):
+    for revision in ("0001", "0002", "0003", "0004", "0005"):
         files = sorted(p.name for p in SQL.glob(f"{revision}_*.sql"))
         assert len(files) == 2, files
         assert f"{revision}_down.sql" in files

@@ -1,0 +1,13 @@
+from pathlib import Path
+
+from kshitij.db.migrate import schema_head
+from kshitij.main import create_app
+from tests.kernel.conftest import make_settings
+
+
+def test_app_serves_the_kernel_routes(keys: Path) -> None:
+    app = create_app(make_settings(keys))
+
+    paths = set(app.openapi()["paths"])
+    assert paths == {"/healthz", "/readyz", "/v1/me"}
+    assert app.state.schema_head == schema_head() == "0005"
