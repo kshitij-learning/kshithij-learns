@@ -12,12 +12,15 @@ from kshitij.kernel.config import Settings
 from kshitij.kernel.db import create_pool
 from kshitij.kernel.logs import configure_logging
 from kshitij.llm import api as llm_api
+from kshitij.llm import embeddings_api
 from kshitij.llm.batch import Batches
+from kshitij.llm.embeddings import Embedder
 from kshitij.llm.fake import FakeProvider
 from kshitij.llm.gateway import Gateway
 from kshitij.llm.ledger import Ledger
-from kshitij.llm.routing import load_routing
+from kshitij.llm.routing import load_embedding_route, load_routing
 from kshitij.llm.types import Provider
+from kshitij.llm.vectors import VectorStore
 
 
 def create_app(
@@ -48,12 +51,15 @@ def create_app(
         (settings.vertex_location, settings.vertex_fallback_location),
     )
     app.state.batches = Batches(app.state.gateway, pool)
+    app.state.embedder = Embedder(app.state.gateway, load_embedding_route())
+    app.state.vectors = VectorStore(app.state.embedder, pool)
 
     errors.install(app)
     telemetry.instrument(app, tracer_provider or telemetry.tracer_provider(settings))
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(llm_api.router)
+    app.include_router(embeddings_api.router)
     return app
 
 

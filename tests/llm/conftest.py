@@ -34,6 +34,7 @@ PRICES = [
     ("gemini-3.5-flash-lite", "regional", "2026-11-22", None, D("0.33"), D("2.75"), D("0.033")),
     ("gemini-3.5-flash-lite", "global", "2026-11-22", None, D("0.30"), D("2.50"), D("0.03")),
     ("gemini-4-argon", "global", "2026-11-22", "2026-12-01", D("2.00"), D("10.00"), D("0.10")),
+    ("gemini-embedding-001", "regional", "2026-11-22", None, D("0.15"), D(0), D(0)),
 ]
 CACHE_STORAGE = {"gemini-3.8-flash": D("1.00"), "gemini-3.5-flash-lite": D("1.00")}
 NOW = datetime.datetime(2026, 11, 25, 12, 0, tzinfo=datetime.UTC)

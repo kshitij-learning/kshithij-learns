@@ -21,6 +21,8 @@ from kshitij.llm.types import (
     BatchResults,
     BatchState,
     CacheHandle,
+    EmbedRequest,
+    EmbedResponse,
     ProviderError,
     ProviderRequest,
     ProviderResponse,
@@ -96,6 +98,27 @@ class VertexProvider:
             lambda: self._client(location).aio.models.count_tokens(model=model, contents=text)
         )
         return counted.total_tokens or 0
+
+    async def embed(self, request: EmbedRequest) -> EmbedResponse:
+        """One text per request (gemini-embedding-001 on Vertex). Over-long text is refused,
+        not silently cut (B05 decision 5)."""
+        config = types.EmbedContentConfig(
+            task_type=request.task_type,
+            output_dimensionality=request.dimensions,
+            title=request.title,
+            auto_truncate=False,
+        )
+        response = await _vertex(
+            lambda: self._client(request.location).aio.models.embed_content(
+                model=request.model, contents=request.text, config=config
+            )
+        )
+        embedding = response.embeddings[0] if response.embeddings else None
+        if embedding is None or not embedding.values:
+            raise ProviderError(None, False, "vertex returned no embedding")
+        stats = embedding.statistics
+        tokens = int(stats.token_count or 0) if stats is not None else 0
+        return EmbedResponse(list(embedding.values), tokens)
 
     # --- explicit context caches -------------------------------------------------------
 

@@ -19,8 +19,19 @@ class Route(StrictModel):
     max_output_tokens: int = Field(ge=1)
 
 
+class EmbeddingRoute(StrictModel):
+    """The embedding model (B05): one text per request, so concurrency is the throughput."""
+
+    model: str
+    # Embeddings have their own endpoint: gemini-embedding-001 is not served on `global`.
+    location: str
+    dimensions: int = Field(ge=1)
+    max_concurrent: int = Field(ge=1)
+
+
 class Routing(StrictModel):
     tiers: dict[Tier, Route]
+    embedding: EmbeddingRoute | None = None
 
 
 def load_routing(path: Path = ROUTING_FILE) -> dict[Tier, Route]:
@@ -29,3 +40,10 @@ def load_routing(path: Path = ROUTING_FILE) -> dict[Tier, Route]:
     if missing:
         raise ValueError(f"routing has no route for: {', '.join(sorted(missing))}")
     return routing.tiers
+
+
+def load_embedding_route(path: Path = ROUTING_FILE) -> EmbeddingRoute:
+    routing = Routing.model_validate(tomllib.loads(path.read_text()))
+    if routing.embedding is None:
+        raise ValueError("routing has no [embedding] section")
+    return routing.embedding

@@ -1,0 +1,652 @@
+--- origin/main:openapi.json
++++ current
+@@ -1,6 +1,89 @@
+ {
+   "components": {
+     "schemas": {
++      "BackfillIn": {
++        "additionalProperties": false,
++        "properties": {
++          "ids": {
++            "anyOf": [
++              {
++                "items": {
++                  "type": "string"
++                },
++                "maxItems": 2000,
++                "minItems": 1,
++                "type": "array"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Ids"
++          },
++          "kind": {
++            "enum": [
++              "concepts",
++              "questions"
++            ],
++            "title": "Kind",
++            "type": "string"
++          },
++          "run_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Run Id"
++          }
++        },
++        "required": [
++          "kind"
++        ],
++        "title": "BackfillIn",
++        "type": "object"
++      },
++      "BackfillOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "embedded": {
++            "title": "Embedded",
++            "type": "integer"
++          },
++          "kind": {
++            "enum": [
++              "concepts",
++              "questions"
++            ],
++            "title": "Kind",
++            "type": "string"
++          },
++          "remaining": {
++            "title": "Remaining",
++            "type": "integer"
++          },
++          "up_to_date": {
++            "title": "Up To Date",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "kind",
++          "embedded",
++          "up_to_date",
++          "remaining",
++          "cost_usd"
++        ],
++        "title": "BackfillOut",
++        "type": "object"
++      },
+       "BatchItemIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -278,6 +361,215 @@
+         "title": "BatchResponse",
+         "type": "object"
+       },
++      "ConceptHitOut": {
++        "additionalProperties": false,
++        "properties": {
++          "concept_id": {
++            "title": "Concept Id",
++            "type": "string"
++          },
++          "level": {
++            "title": "Level",
++            "type": "integer"
++          },
++          "name": {
++            "title": "Name",
++            "type": "string"
++          },
++          "similarity": {
++            "title": "Similarity",
++            "type": "number"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          }
++        },
++        "required": [
++          "concept_id",
++          "name",
++          "subject",
++          "level",
++          "similarity"
++        ],
++        "title": "ConceptHitOut",
++        "type": "object"
++      },
++      "ConceptSearchIn": {
++        "additionalProperties": false,
++        "properties": {
++          "k": {
++            "default": 10,
++            "maximum": 50.0,
++            "minimum": 1.0,
++            "title": "K",
++            "type": "integer"
++          },
++          "level": {
++            "anyOf": [
++              {
++                "maximum": 5.0,
++                "minimum": 1.0,
++                "type": "integer"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Level"
++          },
++          "query": {
++            "maxLength": 20000,
++            "minLength": 1,
++            "title": "Query",
++            "type": "string"
++          },
++          "subject": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Subject"
++          }
++        },
++        "required": [
++          "query"
++        ],
++        "title": "ConceptSearchIn",
++        "type": "object"
++      },
++      "ConceptSearchOut": {
++        "additionalProperties": false,
++        "properties": {
++          "model": {
++            "title": "Model",
++            "type": "string"
++          },
++          "results": {
++            "items": {
++              "$ref": "#/components/schemas/ConceptHitOut"
++            },
++            "title": "Results",
++            "type": "array"
++          }
++        },
++        "required": [
++          "model",
++          "results"
++        ],
++        "title": "ConceptSearchOut",
++        "type": "object"
++      },
++      "EmbedRequestIn": {
++        "additionalProperties": false,
++        "properties": {
++          "task_type": {
++            "enum": [
++              "RETRIEVAL_DOCUMENT",
++              "RETRIEVAL_QUERY",
++              "SEMANTIC_SIMILARITY",
++              "CLASSIFICATION",
++              "CLUSTERING",
++              "QUESTION_ANSWERING",
++              "FACT_VERIFICATION"
++            ],
++            "title": "Task Type",
++            "type": "string"
++          },
++          "texts": {
++            "items": {
++              "$ref": "#/components/schemas/TextIn"
++            },
++            "maxItems": 100,
++            "minItems": 1,
++            "title": "Texts",
++            "type": "array"
++          }
++        },
++        "required": [
++          "task_type",
++          "texts"
++        ],
++        "title": "EmbedRequestIn",
++        "type": "object"
++      },
++      "EmbedResponseOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "dimensions": {
++            "title": "Dimensions",
++            "type": "integer"
++          },
++          "embeddings": {
++            "items": {
++              "$ref": "#/components/schemas/EmbeddingOut"
++            },
++            "title": "Embeddings",
++            "type": "array"
++          },
++          "model": {
++            "title": "Model",
++            "type": "string"
++          },
++          "task_type": {
++            "enum": [
++              "RETRIEVAL_DOCUMENT",
++              "RETRIEVAL_QUERY",
++              "SEMANTIC_SIMILARITY",
++              "CLASSIFICATION",
++              "CLUSTERING",
++              "QUESTION_ANSWERING",
++              "FACT_VERIFICATION"
++            ],
++            "title": "Task Type",
++            "type": "string"
++          }
++        },
++        "required": [
++          "model",
++          "dimensions",
++          "task_type",
++          "cost_usd",
++          "embeddings"
++        ],
++        "title": "EmbedResponseOut",
++        "type": "object"
++      },
++      "EmbeddingOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cached": {
++            "title": "Cached",
++            "type": "boolean"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "values": {
++            "items": {
++              "type": "number"
++            },
++            "title": "Values",
++            "type": "array"
++          }
++        },
++        "required": [
++          "values",
++          "cached",
++          "cost_usd"
++        ],
++        "title": "EmbeddingOut",
++        "type": "object"
++      },
+       "GenerateRequest": {
+         "additionalProperties": false,
+         "properties": {
+@@ -493,6 +785,106 @@
+         "title": "Me",
+         "type": "object"
+       },
++      "QuestionHitOut": {
++        "additionalProperties": false,
++        "properties": {
++          "question_id": {
++            "title": "Question Id",
++            "type": "string"
++          },
++          "question_text": {
++            "title": "Question Text",
++            "type": "string"
++          },
++          "similarity": {
++            "title": "Similarity",
++            "type": "number"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          }
++        },
++        "required": [
++          "question_id",
++          "subject",
++          "question_text",
++          "similarity"
++        ],
++        "title": "QuestionHitOut",
++        "type": "object"
++      },
++      "QuestionSearchIn": {
++        "additionalProperties": false,
++        "properties": {
++          "k": {
++            "default": 10,
++            "maximum": 50.0,
++            "minimum": 1.0,
++            "title": "K",
++            "type": "integer"
++          },
++          "query": {
++            "anyOf": [
++              {
++                "maxLength": 20000,
++                "minLength": 1,
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Query"
++          },
++          "question_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Question Id"
++          },
++          "subject": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Subject"
++          }
++        },
++        "title": "QuestionSearchIn",
++        "type": "object"
++      },
++      "QuestionSearchOut": {
++        "additionalProperties": false,
++        "properties": {
++          "model": {
++            "title": "Model",
++            "type": "string"
++          },
++          "results": {
++            "items": {
++              "$ref": "#/components/schemas/QuestionHitOut"
++            },
++            "title": "Results",
++            "type": "array"
++          }
++        },
++        "required": [
++          "model",
++          "results"
++        ],
++        "title": "QuestionSearchOut",
++        "type": "object"
++      },
+       "Ready": {
+         "additionalProperties": false,
+         "properties": {
+@@ -511,6 +903,34 @@
+           "schema_version"
+         ],
+         "title": "Ready",
++        "type": "object"
++      },
++      "TextIn": {
++        "additionalProperties": false,
++        "properties": {
++          "text": {
++            "maxLength": 20000,
++            "minLength": 1,
++            "title": "Text",
++            "type": "string"
++          },
++          "title": {
++            "anyOf": [
++              {
++                "maxLength": 500,
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Title"
++          }
++        },
++        "required": [
++          "text"
++        ],
++        "title": "TextIn",
+         "type": "object"
+       },
+       "ValidationError": {
+@@ -609,6 +1029,100 @@
+         ]
+       }
+     },
++    "/v1/embeddings": {
++      "post": {
++        "description": "Unit-length vectors for up to 100 texts; all or nothing.",
++        "operationId": "embed_v1_embeddings_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/EmbedRequestIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/EmbedResponseOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Embed",
++        "tags": [
++          "embeddings"
++        ]
++      }
++    },
++    "/v1/embeddings/backfill": {
++      "post": {
++        "description": "Embed concepts or questions whose vector is missing or stale (B05 decision 4).",
++        "operationId": "backfill_v1_embeddings_backfill_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/BackfillIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/BackfillOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Backfill",
++        "tags": [
++          "embeddings"
++        ]
++      }
++    },
+     "/v1/llm/batches": {
+       "post": {
+         "description": "Send a Batch API job (half the live price, results within about 24 h).",
+@@ -777,6 +1291,100 @@
+           "identity"
+         ]
+       }
++    },
++    "/v1/search/concepts": {
++      "post": {
++        "description": "Concepts closest to a phrase or question, most similar first.",
++        "operationId": "search_concepts_v1_search_concepts_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/ConceptSearchIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ConceptSearchOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Search Concepts",
++        "tags": [
++          "embeddings"
++        ]
++      }
++    },
++    "/v1/search/questions": {
++      "post": {
++        "description": "Questions most like a text, or like a stored question (excluding itself).",
++        "operationId": "search_questions_v1_search_questions_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/QuestionSearchIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/QuestionSearchOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Search Questions",
++        "tags": [
++          "embeddings"
++        ]
++      }
+     }
+   }
+ }
