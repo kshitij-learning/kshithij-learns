@@ -155,13 +155,7 @@ class Manifest:
         by: str,
     ) -> None:
         async with self.pool.connection() as conn:
-            await conn.execute(
-                "INSERT INTO layer_status (scope_type, scope_id, layer, state, updated_by) "
-                "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (scope_type, scope_id, layer) "
-                "DO UPDATE SET state = EXCLUDED.state, updated_by = EXCLUDED.updated_by, "
-                "updated_at = now()",
-                (scope, scope_id, layer, state, by),
-            )
+            await write_layer(conn, scope, scope_id, layer, state, by)
 
     @staticmethod
     async def _locked(conn: Any, subject: str) -> bool:
@@ -169,3 +163,22 @@ class Manifest:
             await conn.execute("SELECT 1 FROM manifest_locks WHERE subject = %s", (subject,))
         ).fetchone()
         return row is not None
+
+
+async def write_layer(
+    conn: Any,
+    scope: Literal["node", "subject"],
+    scope_id: str,
+    layer: str,
+    state: LayerState,
+    by: str,
+) -> None:
+    """`Manifest.set_layer` on a connection the caller holds (B08's review actions), so the
+    layer state commits with the action that decided it."""
+    await conn.execute(
+        "INSERT INTO layer_status (scope_type, scope_id, layer, state, updated_by) "
+        "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (scope_type, scope_id, layer) "
+        "DO UPDATE SET state = EXCLUDED.state, updated_by = EXCLUDED.updated_by, "
+        "updated_at = now()",
+        (scope, scope_id, layer, state, by),
+    )

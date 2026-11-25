@@ -297,29 +297,35 @@ class Ledger:
 
 async def record_decision(pool: Pool, decision: Decision) -> UUID:
     """Append one decision_log row (the table refuses updates and deletes)."""
-    d = decision
     async with pool.connection() as conn:
-        row = await (
-            await conn.execute(
-                "INSERT INTO decision_log (trace_id, kind, entity_type, entity_id, inputs_ref, "
-                "outcome, confidence, reason, alternatives, actor, prompt_version, call_id) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING decision_id",
-                (
-                    d.trace_id,
-                    d.kind,
-                    d.entity_type,
-                    d.entity_id,
-                    list(d.inputs_ref),
-                    d.outcome,
-                    d.confidence,
-                    d.reason,
-                    json.dumps(d.alternatives, default=str) if d.alternatives is not None else None,
-                    d.actor,
-                    d.prompt_version,
-                    d.call_id,
-                ),
-            )
-        ).fetchone()
+        return await insert_decision(conn, decision)
+
+
+async def insert_decision(conn: AsyncConnection[tuple[Any, ...]], decision: Decision) -> UUID:
+    """`record_decision` on a connection the caller holds, so the decision commits (or rolls
+    back) with the caller's own writes."""
+    d = decision
+    row = await (
+        await conn.execute(
+            "INSERT INTO decision_log (trace_id, kind, entity_type, entity_id, inputs_ref, "
+            "outcome, confidence, reason, alternatives, actor, prompt_version, call_id) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING decision_id",
+            (
+                d.trace_id,
+                d.kind,
+                d.entity_type,
+                d.entity_id,
+                list(d.inputs_ref),
+                d.outcome,
+                d.confidence,
+                d.reason,
+                json.dumps(d.alternatives, default=str) if d.alternatives is not None else None,
+                d.actor,
+                d.prompt_version,
+                d.call_id,
+            ),
+        )
+    ).fetchone()
     if row is None:
         raise RuntimeError("INSERT ... RETURNING returned no row")
     return UUID(str(row[0]))

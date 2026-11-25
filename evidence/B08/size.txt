@@ -1,0 +1,33 @@
+Lines added since origin/main
+    14  src/kshitij/db/migrations/versions/v0011.py
+     4  src/kshitij/db/sql/0011_down.sql
+    70  src/kshitij/db/sql/0011_review.sql
+    28  src/kshitij/llm/ledger.py
+     5  src/kshitij/main.py
+    20  src/kshitij/orchestrator/manifest.py
+     1  src/kshitij/review/__init__.py
+   297  src/kshitij/review/api.py
+   127  src/kshitij/review/model.py
+    45  src/kshitij/review/patch.py
+   284  src/kshitij/review/queue.py
+   102  src/kshitij/review/stats.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     7  tests/kernel/test_main.py
+     0  tests/review/__init__.py
+    75  tests/review/test_patch.py
+   355  tests/review/test_queue_integration.py
+   227  tests/review/test_review_api.py
+  1668  total
+
+Not counted (generated or copied unchanged):
+     4  docs/ARCHITECTURE_BASELINE.md
+  2133  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.
