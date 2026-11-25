@@ -2095,17 +2095,18 @@
             "type": "string"
           },
           "reason_code": {
-            "anyOf": [
-              {
-                "maxLength": 60,
-                "pattern": "^[a-z][a-z0-9_]*$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "enum": [
+              "factually_wrong",
+              "off_syllabus",
+              "wrong_concept",
+              "source_mismatch",
+              "duplicate",
+              "unclear_wording",
+              "incomplete",
+              "other"
             ],
-            "title": "Reason Code"
+            "title": "Reason Code",
+            "type": "string"
           },
           "version": {
             "minimum": 1.0,
@@ -2115,7 +2116,8 @@
         },
         "required": [
           "version",
-          "reason"
+          "reason",
+          "reason_code"
         ],
         "title": "RejectIn",
         "type": "object"
@@ -2697,6 +2699,13 @@
             "title": "Rejected",
             "type": "integer"
           },
+          "rejected_by_code": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Rejected By Code",
+            "type": "object"
+          },
           "subject": {
             "title": "Subject",
             "type": "string"
@@ -2714,7 +2723,8 @@
           "median_pending_seconds",
           "approve_rate",
           "edit_rate",
-          "reject_rate"
+          "reject_rate",
+          "rejected_by_code"
         ],
         "title": "GroupOut",
         "type": "object"

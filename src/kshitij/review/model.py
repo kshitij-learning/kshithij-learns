@@ -8,7 +8,7 @@ approved content where it belongs, inside the same transaction as the review act
 import datetime
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 from uuid import UUID
 
 from psycopg import AsyncConnection
@@ -16,6 +16,18 @@ from psycopg import AsyncConnection
 Conn = AsyncConnection[tuple[Any, ...]]
 ItemState = Literal["pending", "approved", "edited", "rejected"]
 ActionName = Literal["approve", "edit", "reject"]
+# Why faculty rejected a draft (baseline v0.13); the free-text reason is required as well.
+RejectCode = Literal[
+    "factually_wrong",
+    "off_syllabus",
+    "wrong_concept",
+    "source_mismatch",
+    "duplicate",
+    "unclear_wording",
+    "incomplete",
+    "other",
+]
+REJECT_CODES: tuple[str, ...] = get_args(RejectCode)
 
 
 class ReviewError(ValueError):

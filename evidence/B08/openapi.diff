@@ -545,7 +545,7 @@
          "type": "object"
        },
        "LayerOut": {
-@@ -1627,6 +2085,41 @@
+@@ -1627,6 +2085,43 @@
          "title": "Ready",
          "type": "object"
        },
@@ -559,17 +559,18 @@
 +            "type": "string"
 +          },
 +          "reason_code": {
-+            "anyOf": [
-+              {
-+                "maxLength": 60,
-+                "pattern": "^[a-z][a-z0-9_]*$",
-+                "type": "string"
-+              },
-+              {
-+                "type": "null"
-+              }
++            "enum": [
++              "factually_wrong",
++              "off_syllabus",
++              "wrong_concept",
++              "source_mismatch",
++              "duplicate",
++              "unclear_wording",
++              "incomplete",
++              "other"
 +            ],
-+            "title": "Reason Code"
++            "title": "Reason Code",
++            "type": "string"
 +          },
 +          "version": {
 +            "minimum": 1.0,
@@ -579,7 +580,8 @@
 +        },
 +        "required": [
 +          "version",
-+          "reason"
++          "reason",
++          "reason_code"
 +        ],
 +        "title": "RejectIn",
 +        "type": "object"
@@ -587,7 +589,7 @@
        "ResumeIn": {
          "additionalProperties": false,
          "properties": {
-@@ -1647,6 +2140,50 @@
+@@ -1647,6 +2142,50 @@
            }
          },
          "title": "ResumeIn",
@@ -638,7 +640,7 @@
          "type": "object"
        },
        "RunIn": {
-@@ -1793,6 +2330,43 @@
+@@ -1793,6 +2332,43 @@
          "title": "RunOut",
          "type": "object"
        },
@@ -682,7 +684,7 @@
        "StepNote": {
          "additionalProperties": false,
          "properties": {
-@@ -2007,6 +2581,142 @@
+@@ -2007,6 +2583,150 @@
            "type"
          ],
          "title": "ValidationError",
@@ -802,6 +804,13 @@
 +            "title": "Rejected",
 +            "type": "integer"
 +          },
++          "rejected_by_code": {
++            "additionalProperties": {
++              "type": "integer"
++            },
++            "title": "Rejected By Code",
++            "type": "object"
++          },
 +          "subject": {
 +            "title": "Subject",
 +            "type": "string"
@@ -819,13 +828,14 @@
 +          "median_pending_seconds",
 +          "approve_rate",
 +          "edit_rate",
-+          "reject_rate"
++          "reject_rate",
++          "rejected_by_code"
 +        ],
 +        "title": "GroupOut",
          "type": "object"
        }
      },
-@@ -3062,6 +3772,512 @@
+@@ -3062,6 +3782,512 @@
          ]
        }
      },

@@ -96,7 +96,7 @@ async def test_approve_edit_and_reject_each_decide_once_with_audit_layer_and_dec
         ids[1], "edit", "fac-1", 1, payload={"text": "fixed wording", "level": 1, "tag": "x"}
     )
     rejected = await queue.act(
-        ids[2], "reject", "fac-2", 1, reason="wrong concept", reason_code="off_topic"
+        ids[2], "reject", "fac-2", 1, reason="wrong concept", reason_code="wrong_concept"
     )
 
     assert (approved.state, approved.final, approved.version) == (
@@ -123,7 +123,7 @@ async def test_approve_edit_and_reject_each_decide_once_with_audit_layer_and_dec
         )
     ]
     _, audit = await queue.get(ids[2])
-    assert [(x.reason, x.reason_code) for x in audit] == [("wrong concept", "off_topic")]
+    assert [(x.reason, x.reason_code) for x in audit] == [("wrong concept", "wrong_concept")]
     assert rows(
         database_url, "SELECT scope_id, state, updated_by FROM layer_status ORDER BY 1"
     ) == [
@@ -152,8 +152,12 @@ async def test_illegal_transitions_and_bad_actions_are_refused(pool: Pool) -> No
 
     with pytest.raises(ReviewConflict, match="at version 1, not 2"):
         await queue.act(item_id, "approve", "fac-1", 2)
-    with pytest.raises(ReviewError, match="needs a reason"):
-        await queue.act(item_id, "reject", "fac-1", 1, reason="  ")
+    with pytest.raises(ReviewError, match="needs a reason code, one of factually_wrong"):
+        await queue.act(item_id, "reject", "fac-1", 1, reason="no code")
+    with pytest.raises(ReviewError, match="needs a reason code"):
+        await queue.act(item_id, "reject", "fac-1", 1, reason="x", reason_code="off_topic")
+    with pytest.raises(ReviewError, match=r"needs a reason$"):
+        await queue.act(item_id, "reject", "fac-1", 1, reason="  ", reason_code="other")
     with pytest.raises(ReviewError, match="needs the edited payload"):
         await queue.act(item_id, "edit", "fac-1", 1)
     with pytest.raises(ReviewError, match="changes nothing"):
@@ -168,7 +172,9 @@ async def test_illegal_transitions_and_bad_actions_are_refused(pool: Pool) -> No
     await queue.act(item_id, "approve", "fac-1", 1)
     for action in ("approve", "edit", "reject"):
         with pytest.raises(ReviewConflict, match="already approved"):
-            await queue.act(item_id, action, "fac-1", 2, payload={"text": "y"}, reason="r")
+            await queue.act(
+                item_id, action, "fac-1", 2, payload={"text": "y"}, reason="r", reason_code="other"
+            )
     edited = await queue.act(flagged, "edit", "fac-1", 1, payload={"text": "now valid"})
     assert edited.state == "edited"
     without_kind = ReviewQueue(pool, {})
@@ -183,7 +189,7 @@ async def test_two_concurrent_actions_decide_an_item_once(pool: Pool, database_u
 
     results = await asyncio.gather(
         queue.act(item_id, "approve", "fac-1", 1),
-        queue.act(item_id, "reject", "fac-2", 1, reason="no"),
+        queue.act(item_id, "reject", "fac-2", 1, reason="no", reason_code="other"),
         return_exceptions=True,
     )
 
@@ -219,6 +225,19 @@ async def test_a_failing_apply_hook_rolls_the_whole_action_back(
     ]
     assert rows(database_url, "SELECT count(*) FROM review_actions") == [(1,)]
     assert rows(database_url, "SELECT count(*) FROM decision_log") == [(1,)]
+
+
+async def test_the_table_refuses_unknown_or_missing_reject_codes(
+    pool: Pool, database_url: str
+) -> None:
+    item_id = await ReviewQueue(pool, dict(DUMMY_KINDS)).submit(draft())
+    for code in ("off_topic", None):
+        with psycopg.connect(database_url) as conn, pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute(
+                "INSERT INTO review_actions (item_id, action, version, actor, reason, reason_code) "
+                "VALUES (%s, 'reject', 1, 'fac-1', 'x', %s)",
+                (item_id, code),
+            )
 
 
 async def test_the_audit_trail_cannot_be_rewritten(pool: Pool, database_url: str) -> None:
@@ -294,7 +313,7 @@ async def test_stats_count_the_queue_and_reviewer_throughput(pool: Pool, databas
     await queue.act(ids[0], "approve", "fac-1", 1)
     await queue.act(ids[1], "approve", "fac-1", 1)
     await queue.act(ids[2], "edit", "fac-1", 1, payload={"text": "better"})
-    await queue.act(ids[3], "reject", "fac-2", 1, reason="duplicate")
+    await queue.act(ids[3], "reject", "fac-2", 1, reason="same as K1", reason_code="duplicate")
     with psycopg.connect(database_url, autocommit=True) as conn:  # fac-1 worked in 2 hours
         conn.execute(
             "ALTER TABLE review_actions DISABLE TRIGGER review_actions_no_update_or_delete"
@@ -317,6 +336,7 @@ async def test_stats_count_the_queue_and_reviewer_throughput(pool: Pool, databas
         1,
         1,
     )
+    assert math.rejected_by_code == {"duplicate": 1}
     assert 10 * 3600 <= (math.oldest_pending_seconds or 0) < 10 * 3600 + 60
     assert 6 * 3600 <= (math.median_pending_seconds or 0) < 6 * 3600 + 60
     assert (str(math.rate(math.approved)), str(math.rate(math.rejected))) == ("0.500", "0.250")

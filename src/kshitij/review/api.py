@@ -22,9 +22,9 @@ from kshitij.kernel.models import StrictModel
 from kshitij.resilience import IdempotencyConflict
 from kshitij.resilience.idempotency import Idempotency, fingerprint
 from kshitij.review.model import (
-    Action,
     ActionName,
     Item,
+    RejectCode,
     ReviewConflict,
     ReviewError,
     UnknownItem,
@@ -88,10 +88,6 @@ class ActionOut(StrictModel):
     reason_code: str | None
     created_at: datetime.datetime
 
-    @classmethod
-    def of(cls, action: Action) -> "ActionOut":
-        return cls(**action.__dict__)
-
 
 class ItemDetailOut(ItemOut):
     actions: list[ActionOut]
@@ -140,7 +136,7 @@ async def get_item(item_id: UUID, request: Request, _: Readers) -> ItemDetailOut
         item, actions = await _queue(request).get(item_id)
     except UnknownItem as exc:
         raise _error(exc) from exc
-    return ItemDetailOut(**item.__dict__, actions=[ActionOut.of(a) for a in actions])
+    return ItemDetailOut(**item.__dict__, actions=[ActionOut(**a.__dict__) for a in actions])
 
 
 class ApproveIn(StrictModel):
@@ -155,7 +151,7 @@ class EditIn(StrictModel):
 class RejectIn(StrictModel):
     version: int = Field(ge=1)
     reason: str = Field(min_length=1, max_length=2000)
-    reason_code: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*$", max_length=60)
+    reason_code: RejectCode
 
 
 async def _act(
@@ -248,6 +244,7 @@ class GroupOut(StrictModel):
     approve_rate: Decimal | None
     edit_rate: Decimal | None
     reject_rate: Decimal | None
+    rejected_by_code: dict[str, int]
 
 
 class ReviewerOut(StrictModel):

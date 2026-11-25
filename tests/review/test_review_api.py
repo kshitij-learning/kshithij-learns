@@ -121,6 +121,7 @@ def test_faculty_approve_edit_and_reject_through_the_api(
         1,
         "0.333",
     )
+    assert group["rejected_by_code"] == {"off_syllabus": 1}
     assert [(r["actor"], r["actions"], r["active_hours"]) for r in stats["reviewers"]] == [
         ("faculty-1", 3, 1)
     ]
@@ -146,7 +147,7 @@ def test_only_faculty_can_act(api: tuple[TestClient, list[str]], uid: str) -> No
             ),
             client.post(
                 f"/v1/review/items/{k1}/reject",
-                json={"version": 1, "reason": "x"},
+                json={"version": 1, "reason": "x", "reason_code": "other"},
                 headers=headers,
             ),
         ]
@@ -188,11 +189,16 @@ def test_versions_idempotency_and_errors(api: tuple[TestClient, list[str]]) -> N
             headers=faculty,
         )
         no_reason = client.post(
-            f"/v1/review/items/{k2}/reject", json={"version": 1, "reason": ""}, headers=faculty
+            f"/v1/review/items/{k2}/reject",
+            json={"version": 1, "reason": "", "reason_code": "other"},
+            headers=faculty,
+        )
+        no_code = client.post(
+            f"/v1/review/items/{k2}/reject", json={"version": 1, "reason": "x"}, headers=faculty
         )
         bad_code = client.post(
             f"/v1/review/items/{k2}/reject",
-            json={"version": 1, "reason": "x", "reason_code": "Not A Code"},
+            json={"version": 1, "reason": "x", "reason_code": "off_topic"},
             headers=faculty,
         )
         extra = client.post(
@@ -214,7 +220,8 @@ def test_versions_idempotency_and_errors(api: tuple[TestClient, list[str]]) -> N
     assert summary(again) == (409, "review_conflict")
     assert summary(stale) == (409, "review_conflict")
     assert summary(invalid) == (422, "invalid_review")
-    assert no_reason.status_code == bad_code.status_code == extra.status_code == 422
+    assert {no_reason.status_code, no_code.status_code, bad_code.status_code} == {422}
+    assert extra.status_code == 422
     assert summary(missing) == summary(missing_get) == (404, "not_found")
     assert bad_state.status_code == 422
     assert summary(bad_cursor) == summary(bad_window) == (422, "invalid_query")

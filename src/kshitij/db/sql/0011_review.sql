@@ -36,7 +36,8 @@ CREATE UNIQUE INDEX uq_review_items_open ON review_items (kind, entity_type, ent
 CREATE INDEX idx_review_items_queue ON review_items (state, kind, subject, layer, created_at);
 CREATE INDEX idx_review_items_concept ON review_items (concept_id) WHERE concept_id IS NOT NULL;
 
--- Who did what to which version, with the edit's JSON Patch (RFC 6902) and a reject's reason.
+-- Who did what to which version, with the edit's JSON Patch (RFC 6902) and a reject's code
+-- and reason.
 CREATE TABLE review_actions (
   action_id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   item_id      UUID NOT NULL REFERENCES review_items(item_id),
@@ -45,11 +46,14 @@ CREATE TABLE review_actions (
   actor        TEXT NOT NULL,
   diff         JSONB CHECK (diff IS NULL OR jsonb_typeof(diff) = 'array'),
   reason       TEXT,
-  reason_code  TEXT CHECK (reason_code ~ '^[a-z][a-z0-9_]*$'),
+  -- The fixed reject codes (baseline v0.13); adding one is a migration and a baseline change.
+  reason_code  TEXT CHECK (reason_code IN ('factually_wrong', 'off_syllabus', 'wrong_concept',
+                 'source_mismatch', 'duplicate', 'unclear_wording', 'incomplete', 'other')),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (item_id, version),
   CHECK ((action = 'edit') = (diff IS NOT NULL)),
-  CHECK (action <> 'reject' OR length(btrim(reason)) > 0)
+  CHECK (action <> 'reject' OR length(btrim(reason)) > 0),
+  CHECK ((action = 'reject') = (reason_code IS NOT NULL))
 );
 CREATE INDEX idx_review_actions_actor_time ON review_actions (actor, created_at);
 

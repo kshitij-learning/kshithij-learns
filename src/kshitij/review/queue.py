@@ -20,6 +20,7 @@ from kshitij.orchestrator.manifest import LayerState, write_layer
 from kshitij.review.model import (
     ACTION_COLUMNS,
     ITEM_COLUMNS,
+    REJECT_CODES,
     Action,
     ActionName,
     Conn,
@@ -108,7 +109,7 @@ class ReviewQueue:
             kind = self.kinds.get(item.kind)
             if kind is None:
                 raise ReviewConflict(f"no review kind {item.kind!r} is registered")
-            final, diff = self._outcome(kind, item, action, payload, reason)
+            final, diff = self._outcome(kind, item, action, payload, reason, reason_code)
             row = await (
                 await conn.execute(
                     f"UPDATE review_items SET state = %s, final = %s, version = version + 1, "  # noqa: S608 - fixed column list
@@ -155,10 +156,15 @@ class ReviewQueue:
         action: ActionName,
         payload: dict[str, Any] | None,
         reason: str | None,
+        reason_code: str | None,
     ) -> tuple[dict[str, Any] | None, list[dict[str, Any]] | None]:
         """The final payload and the edit's diff. Nothing is approved that fails its kind's
         validator: a flagged draft has to be edited or rejected."""
         if action == "reject":
+            if reason_code not in REJECT_CODES:
+                raise ReviewError(
+                    f"a rejection needs a reason code, one of {', '.join(REJECT_CODES)}"
+                )
             if not reason or not reason.strip():
                 raise ReviewError("a rejection needs a reason")
             return None, None

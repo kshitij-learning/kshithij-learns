@@ -1,12 +1,13 @@
 """Review stats (baseline §9.3 pipeline view; B08): the queue now, and reviewer throughput.
 
 The queue part is a snapshot per kind, subject and layer: counts by state, the age of the
-oldest and the median pending item, and approve, edit and reject rates over decided items.
+oldest and the median pending item, approve, edit and reject rates over decided items, and
+rejections per reason code.
 Throughput is per reviewer over a window: actions, and actions per active hour (hours with at
 least one action), which is the approvals-per-hour figure §15.8 asks to measure.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 
 from kshitij.explain.window import Window
@@ -24,6 +25,7 @@ class QueueGroup:
     rejected: int
     oldest_pending_seconds: int | None
     median_pending_seconds: int | None
+    rejected_by_code: dict[str, int] = field(default_factory=dict)
 
     def rate(self, count: int) -> Decimal | None:
         decided = self.approved + self.edited + self.rejected
@@ -64,6 +66,15 @@ async def review_stats(
                 {"s": subject},
             )
         ).fetchall()
+        codes = await (
+            await conn.execute(
+                "SELECT i.kind, i.subject, i.layer, a.reason_code, count(*) "
+                "FROM review_actions a JOIN review_items i USING (item_id) "
+                "WHERE a.action = 'reject' AND (%(s)s::text IS NULL OR i.subject = %(s)s) "
+                "GROUP BY 1, 2, 3, 4",
+                {"s": subject},
+            )
+        ).fetchall()
         reviewers = await (
             await conn.execute(
                 "SELECT a.actor, count(*), "
@@ -78,4 +89,14 @@ async def review_stats(
                 {"start": window.start, "end": window.end, "s": subject},
             )
         ).fetchall()
-    return [QueueGroup(*g) for g in groups], [Reviewer(*r) for r in reviewers]
+    by_code: dict[tuple[str, str, str | None], dict[str, int]] = {}
+    for kind, subj, layer, code, count in codes:
+        by_code.setdefault((kind, subj, layer), {})[code] = int(count)
+    queue = [QueueGroup(*g) for g in groups]
+    queue = [
+        replace(
+            g, rejected_by_code=dict(sorted(by_code.get((g.kind, g.subject, g.layer), {}).items()))
+        )
+        for g in queue
+    ]
+    return queue, [Reviewer(*r) for r in reviewers]
