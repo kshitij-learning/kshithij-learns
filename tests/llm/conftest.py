@@ -11,7 +11,7 @@ import pytest
 
 from kshitij.llm.fake import FakeProvider, json_response
 from kshitij.llm.gateway import Gateway
-from kshitij.llm.ledger import CachedResult, CallRecord, ContextCache, Price, endpoint_of
+from kshitij.llm.ledger import CachedResult, CallRecord, ContextCache, Decision, Price, endpoint_of
 from kshitij.llm.prompts import Prompt
 from kshitij.llm.routing import load_routing
 from kshitij.llm.types import PriceMissing, PromptError, ProviderRequest, ProviderResponse
@@ -46,6 +46,7 @@ class MemoryLedger:
         self.prompts: dict[tuple[str, str], str] = {}
         self.results: dict[str, CachedResult] = {}
         self.caches: dict[uuid.UUID, tuple[ContextCache, uuid.UUID, bool]] = {}
+        self.decisions: list[Decision] = []
         self.now = NOW
 
     async def register_prompt(self, prompt: Prompt) -> None:
@@ -92,6 +93,10 @@ class MemoryLedger:
     async def cache_deleted(self, cache: ContextCache) -> None:
         current, call_id, _ = self.caches[cache.cache_id]
         self.caches[cache.cache_id] = (current, call_id, True)
+
+    async def record_decision(self, decision: Decision) -> uuid.UUID:
+        self.decisions.append(decision)
+        return uuid.uuid4()
 
     def statuses(self) -> list[tuple[str, str]]:
         return [(r.status, r.location) for _, r, _ in self.rows]

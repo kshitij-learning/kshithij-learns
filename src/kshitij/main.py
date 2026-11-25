@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from opentelemetry.sdk.trace import TracerProvider
 
 from kshitij.db.migrate import schema_head
+from kshitij.explain import api as explain_api
 from kshitij.kernel import auth, errors, health, telemetry
 from kshitij.kernel.config import Settings
 from kshitij.kernel.db import create_pool
@@ -60,6 +61,7 @@ def create_app(
     app.include_router(auth.router)
     app.include_router(llm_api.router)
     app.include_router(embeddings_api.router)
+    app.include_router(explain_api.router)
     return app
 
 

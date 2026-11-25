@@ -2,7 +2,8 @@
 real Postgres ledger. Spends money, so it runs only on demand: `uv run pytest -m live`.
 
 B04b adds a two-item batch round trip and an explicit-cache hit (under $0.05 together);
-B05 adds four embeddings and a concept search (under $0.001).
+B05 adds four embeddings and a concept search (under $0.001); B06 checks the cost API
+against a real smoke call and embedding.
 
 Needs Application Default Credentials (gcloud auth application-default login
 --impersonate-service-account=...) and KSHITIJ_GCP_PROJECT. A $0.50 run cap is the backstop.
@@ -20,8 +21,10 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel
 
 from kshitij.db import migrate
+from kshitij.explain.costs import Costs
+from kshitij.explain.window import Window
 from kshitij.llm.batch import Batches, BatchItem
-from kshitij.llm.embeddings import Embedder
+from kshitij.llm.embeddings import Embedder, EmbedText
 from kshitij.llm.gateway import Call, Gateway
 from kshitij.llm.ledger import Ledger, Pool
 from kshitij.llm.routing import Tier, load_embedding_route, load_routing
@@ -199,4 +202,42 @@ async def test_embeddings_are_768_unit_vectors_and_search_finds_the_right_concep
     print(
         f"\nLIVE embed: backfill cost_usd={filled.cost_usd} query cost_usd={query.cost_usd} "
         f"top={[(h.concept_id, round(h.similarity, 3)) for h in hits]}"
+    )
+
+
+# --- B06: the cost of real smoke calls, explained by the API ---------------------------------
+
+
+async def test_the_cost_api_explains_real_smoke_calls(pool: Pool, database_url: str) -> None:
+    gateway = live_gateway(pool)
+    call = Call(
+        "smoke",
+        "v1",
+        "fill",
+        {"a": "2", "b": "3"},
+        schema=Sum,
+        entity_type="smoke",
+        entity_id="b06",
+    )
+    first = await gateway.generate(call)
+    again = await gateway.generate(call)  # answered from the result cache
+    embedded = await Embedder(gateway, load_embedding_route()).embed(
+        EmbedText("domain of a function", "RETRIEVAL_QUERY", entity_type="smoke", entity_id="b06")
+    )
+
+    costs = Costs(pool)
+    summary = await costs.summary(Window.of(None, None))
+    _, totals, _ = await costs.entity("smoke", "b06")
+    by_model, _ = await costs.by("model", Window.of(None, None))
+
+    with psycopg.connect(database_url) as conn:
+        ((calls, cost),) = conn.execute("SELECT count(*), sum(cost_usd) FROM llm_calls").fetchall()
+    assert (summary.calls, summary.cost_usd) == (calls, cost) == (totals.calls, totals.cost_usd)
+    assert summary.cost_usd == first.cost_usd + embedded.cost_usd
+    assert (again.cached, summary.cache_hits, summary.saved_usd) == (True, 1, first.cost_usd)
+    assert {g.key for g in by_model} == {"gemini-3.5-flash-lite", "gemini-embedding-001"}
+    print(
+        f"\nLIVE cost API: calls={summary.calls} cost_usd={summary.cost_usd} "
+        f"by_model={[(g.key, str(g.totals.cost_usd)) for g in by_model]} "
+        f"saved_usd={summary.saved_usd}"
     )

@@ -20,5 +20,11 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/embeddings/backfill",
         "/v1/search/concepts",
         "/v1/search/questions",
+        "/v1/cost/summary",
+        "/v1/cost/by/{dimension}",
+        "/v1/cost/entity/{entity_type}/{entity_id}",
+        "/v1/cost/estimates",
+        "/v1/decisions",
+        "/v1/decisions/explain",
     }
-    assert app.state.schema_head == schema_head() == "0008"
+    assert app.state.schema_head == schema_head() == "0009"
