@@ -1,0 +1,30 @@
+# B04b live Vertex AI record (project-a1336d01-6a53-4475-bb5, global endpoint, bucket kshitij-dev-llm-batch)
+
+## Run on 25 Nov 2026 (about 7.5 min)
+$ LIVE_BATCH_WAIT_SECONDS=1500 uv run pytest -m live tests/llm/test_live.py -s --no-cov
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: queued
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: queued
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: queued
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: queued
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: queued
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: queued
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: queued
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: queued
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: running
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: running
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: running
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: running
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: running
+BATCH 595e1ef4-2720-450e-b287-ae7a6a645a93: succeeded
+LIVE batch: state=succeeded items={'ok': 2} cost_usd=0.00004520
+E   kshitij.llm.types.ProviderError: vertex 403: Access requires an eligible paid billing account in a supported region, subject to our terms and policies.
+E   kshitij.llm.types.ProviderError: vertex 403: Access requires an eligible paid billing account in a supported region, subject to our terms and policies.
+E   kshitij.llm.types.ProviderError: vertex 403: Access requires an eligible paid billing account in a supported region, subject to our terms and policies.
+E   kshitij.llm.types.ProviderError: vertex 403: Access requires an eligible paid billing account in a supported region, subject to our terms and policies.
+FAILED tests/llm/test_live.py::test_each_tier_answers_live_and_is_costed[reason]
+FAILED tests/llm/test_live.py::test_each_tier_answers_live_and_is_costed[fill]
+FAILED tests/llm/test_live.py::test_each_tier_answers_live_and_is_costed[author]
+FAILED tests/llm/test_live.py::test_a_context_cache_hit_is_billed_at_the_cached_rate
+=================== 4 failed, 1 passed in 457.84s (0:07:37) ====================
+
+[exited with code 0]

@@ -1,11 +1,15 @@
 """Live smoke (baseline §15.3): real Vertex AI on the paid path, through the full gateway into a
 real Postgres ledger. Spends money, so it runs only on demand: `uv run pytest -m live`.
 
+B04b adds a two-item batch round trip and an explicit-cache hit (under $0.05 together).
+
 Needs Application Default Credentials (gcloud auth application-default login
 --impersonate-service-account=...) and KSHITIJ_GCP_PROJECT. A $0.50 run cap is the backstop.
 """
 
+import asyncio
 import os
+import time
 from collections.abc import AsyncIterator
 from decimal import Decimal
 
@@ -15,6 +19,7 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel
 
 from kshitij.db import migrate
+from kshitij.llm.batch import Batches, BatchItem
 from kshitij.llm.gateway import Call, Gateway
 from kshitij.llm.ledger import Ledger, Pool
 from kshitij.llm.routing import Tier, load_routing
@@ -73,4 +78,87 @@ async def test_each_tier_answers_live_and_is_costed(
     print(
         f"\nLIVE {tier}: model={row[0]} location={row[1]} status={row[2]} finish={row[3]} "
         f"tokens in/out/thinking={row[4]}/{row[5]}/{row[6]} latency_ms={row[7]} cost_usd={row[8]}"
+    )
+
+
+# --- B04b: a batch round trip and a context-cache hit ---------------------------------------
+# The batch bucket defaults to the dev one; a job can sit queued for a while, so the wait is
+# configurable (LIVE_BATCH_WAIT_SECONDS, default 30 minutes).
+
+BUCKET = os.environ.get("LIVE_BATCH_BUCKET", "kshitij-dev-llm-batch")
+
+
+class Code(BaseModel):
+    code: int
+
+
+def live_gateway(pool: Pool, bucket: str | None = None) -> Gateway:
+    return Gateway(
+        VertexProvider(os.environ["KSHITIJ_GCP_PROJECT"], bucket),
+        Ledger(pool),
+        load_routing(),
+        "live-smoke",
+        RUN_CAP,
+        ("global", None),
+    )
+
+
+async def test_a_batch_round_trip_is_costed_at_batch_rates(pool: Pool, database_url: str) -> None:
+    gateway = live_gateway(pool, BUCKET)
+    batches = Batches(gateway, pool)
+    items = [BatchItem(f"q{a}", {"a": str(a), "b": "3"}) for a in (2, 4)]
+    view = await batches.submit(
+        "smoke", "v1", "fill", items, Sum.model_json_schema(), run_id="live-batch"
+    )
+
+    deadline = time.monotonic() + int(os.environ.get("LIVE_BATCH_WAIT_SECONDS", "1800"))
+    while not view.collected and time.monotonic() < deadline:
+        await asyncio.sleep(30)
+        view = await batches.refresh(view.batch_id)
+        print(f"\nBATCH {view.batch_id}: {view.state}")
+
+    assert view.collected, f"batch still {view.state} at the deadline"
+    assert [(i.key, i.status, i.data) for i in view.items] == [
+        ("q2", "ok", {"answer": 5}),
+        ("q4", "ok", {"answer": 7}),
+    ]
+    assert Decimal(0) < view.cost_usd < RUN_CAP
+    with psycopg.connect(database_url) as conn:
+        modes = conn.execute(
+            "SELECT DISTINCT c.mode, p.mode FROM llm_calls c JOIN model_prices p USING (price_id) "
+            "WHERE c.batch_id = %s",
+            (view.batch_id,),
+        ).fetchall()
+    assert modes == [("batch", "batch")]
+    print(f"\nLIVE batch: state={view.state} items={view.counts} cost_usd={view.cost_usd}")
+
+
+async def test_a_context_cache_hit_is_billed_at_the_cached_rate(
+    pool: Pool, database_url: str
+) -> None:
+    gateway = live_gateway(pool)
+    table = "\n".join(f"item-{n:04d}: {(n * 7919) % 10000:04d}" for n in range(1500))
+    cache = await gateway.create_cache("cache_smoke", "v1", "fill", {"table": table}, 600)
+    try:
+        result = await gateway.generate(
+            Call("cache_lookup", "v1", "fill", {"item": "item-0007"}, schema=Code, cache=cache)
+        )
+    finally:
+        await gateway.delete_cache(cache)
+
+    assert result.data == {"code": (7 * 7919) % 10000}
+    with psycopg.connect(database_url) as conn:
+        row = conn.execute(
+            "SELECT input_tokens, cached_tokens, cost_usd FROM llm_calls WHERE call_id = %s",
+            (result.call_id,),
+        ).fetchone()
+        created = conn.execute(
+            "SELECT cost_usd FROM llm_calls WHERE status = 'cache_create'"
+        ).fetchone()
+    assert row is not None
+    assert created is not None
+    assert row[1] >= cache.tokens > 4096
+    print(
+        f"\nLIVE cache: tokens={cache.tokens} create_cost_usd={created[0]} "
+        f"hit input/cached={row[0]}/{row[1]} hit_cost_usd={row[2]}"
     )

@@ -1,24 +1,30 @@
 """The gateway (baseline §4.1 rule 5, §7, §9.1): route, check budget, call with resilience,
-interpret the finish reason, validate, and write one ledger row per attempt."""
+interpret the finish reason, validate, and write one ledger row per attempt. It also owns
+explicit context caches (B04b); batch jobs are in `batch.py` and share its routes, budget
+and breakers."""
 
 import datetime
 import hashlib
 import json
 import time
+import uuid
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import Any
 
 from opentelemetry import trace
 from pydantic import BaseModel, ValidationError
 
-from kshitij.llm.ledger import CallRecord, LedgerStore
+from kshitij.llm.ledger import CallRecord, ContextCache, LedgerStore
 from kshitij.llm.prompts import Prompt, load_prompt
 from kshitij.llm.routing import Route, Tier
 from kshitij.llm.types import (
     BLOCKED_REASONS,
     BudgetExceeded,
+    CacheTooSmall,
+    CacheUnavailable,
+    CachingUnsupported,
     LlmError,
     ModelBlocked,
     OutputTruncated,
@@ -42,6 +48,9 @@ from kshitij.resilience import (
 # §7.1 build-time policy: 60 s timeout, two retries on 429/5xx/timeouts only.
 TIMEOUT_SECONDS = 60.0
 RETRY = RetryPolicy(attempts=3, base_delay=1.0, max_delay=16.0)
+# Vertex refuses smaller explicit caches on Gemini 3 and 4 models (checked 25 Nov 2026).
+MIN_CACHE_TOKENS = 4096
+DEFAULT_CACHE_TTL = 3600
 
 
 def retryable(exc: Exception) -> bool:
@@ -60,6 +69,7 @@ class Call:
     entity_type: str | None = None
     entity_id: str | None = None
     student_ref: str | None = None
+    cache: ContextCache | None = None  # an explicit context cache the prompt continues
 
 
 @dataclass(frozen=True)
@@ -121,7 +131,9 @@ class Gateway:
         prompt = load_prompt(call.task, call.version)
         await self.ledger.register_prompt(prompt)
         text = prompt.render(call.variables)
-        key = _cache_key(route, prompt, text, _json_schema(call.schema))
+        if call.cache is not None:
+            self._check_cache(call.cache, route)
+        key = cache_key(route, prompt, text, json_schema(call.schema), call.cache)
         base = self._record(call, route, prompt, key)
 
         hit = await self.ledger.cached(key)
@@ -131,7 +143,7 @@ class Gateway:
                 call_id, route.model, self.primary, hit.text, hit.data, Decimal(0), True, 0
             )
 
-        await self._check_budget(call, base)
+        await self.check_budget(call.run_id, call.run_cap_usd, base(self.primary, 0, "budget_stop"))
         try:
             outcome = await self._attempts(call, route, text, base, self.primary)
         except CircuitOpen:
@@ -153,8 +165,23 @@ class Gateway:
         )
 
     def _record(
-        self, call: Call, route: Route, prompt: Prompt, key: str
+        self, call: Call, route: Route, prompt: Prompt, key: str | None
     ) -> Callable[..., CallRecord]:
+        return self.recorder(
+            prompt,
+            call.tier,
+            route.model,
+            run_id=call.run_id,
+            entity_type=call.entity_type,
+            entity_id=call.entity_id,
+            student_ref=call.student_ref,
+            cache_key=key,
+        )
+
+    def recorder(
+        self, prompt: Prompt, tier: str, model: str, **common: Any
+    ) -> Callable[..., CallRecord]:
+        """A ledger-row factory with the fields every row of one call shares."""
         context = trace.get_current_span().get_span_context()
         trace_id = format(context.trace_id, "032x") if context.is_valid else None
 
@@ -163,35 +190,155 @@ class Gateway:
                 service=self.service,
                 task=prompt.task,
                 prompt_version=prompt.version,
-                tier=call.tier,
-                model=route.model,
+                tier=tier,
+                model=model,
                 location=location,
                 attempt=attempt,
                 status=status,
                 trace_id=trace_id,
-                run_id=call.run_id,
-                entity_type=call.entity_type,
-                entity_id=call.entity_id,
-                student_ref=call.student_ref,
-                cache_key=key,
+                **common,
                 **fields,
             )
 
         return make
 
-    async def _check_budget(self, call: Call, base: Callable[..., CallRecord]) -> None:
-        """§7.3: stop before the call, not after; the refusal itself is a ledger row."""
+    async def check_budget(
+        self,
+        run_id: str | None,
+        run_cap_usd: Decimal | None,
+        refusal: CallRecord,
+        estimate: Decimal = Decimal(0),
+    ) -> None:
+        """§7.3: stop before the call, not after; the refusal itself is a ledger row.
+
+        A live call is refused once a cap is reached. Work with a known worst case (a batch
+        job, a context cache) is refused if that worst case would take it past the cap.
+        """
         now = self.today()
         midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        day, run = await self.ledger.spent(self.service, call.run_id, midnight)
+        day, run = await self.ledger.spent(self.service, run_id, midnight)
+
+        def over(spent: Decimal, cap: Decimal) -> bool:
+            return spent >= cap or (estimate > 0 and spent + estimate > cap)
+
         breach = None
-        if day >= self.daily_cap_usd:
-            breach = BudgetExceeded(f"{self.service} daily", self.daily_cap_usd, day)
-        elif call.run_cap_usd is not None and run >= call.run_cap_usd:
-            breach = BudgetExceeded(f"run {call.run_id}", call.run_cap_usd, run)
+        if over(day, self.daily_cap_usd):
+            breach = BudgetExceeded(f"{self.service} daily", self.daily_cap_usd, day + estimate)
+        elif run_cap_usd is not None and over(run, run_cap_usd):
+            breach = BudgetExceeded(f"run {run_id}", run_cap_usd, run + estimate)
         if breach is not None:
-            await self.ledger.record(base(self.primary, 0, "budget_stop"))
+            await self.ledger.record(refusal)
             raise breach
+
+    # --- explicit context caches (B04b) --------------------------------------------------
+
+    def _check_cache(self, cache: ContextCache, route: Route) -> None:
+        if cache.model != route.model:
+            raise CacheUnavailable(
+                f"cache {cache.cache_id} is for {cache.model}, not {route.model}"
+            )
+        if cache.expires_at <= self.today():
+            raise CacheUnavailable(f"cache {cache.cache_id} expired at {cache.expires_at}")
+
+    async def create_cache(
+        self,
+        task: str,
+        version: str,
+        tier: Tier,
+        variables: dict[str, str],
+        ttl_seconds: int = DEFAULT_CACHE_TTL,
+        run_id: str | None = None,
+        run_cap_usd: Decimal | None = None,
+    ) -> ContextCache:
+        """Cache a rendered prompt as the shared prefix of later calls on the same tier.
+
+        Writing bills as input; storage for the whole TTL is charged at creation, so the
+        budget guard never under-counts (B04b decision 4).
+        """
+        if ttl_seconds < 60:
+            raise CacheUnavailable("a context cache must live at least 60 seconds")
+        route = self.routes[tier]
+        location = self.primary
+        price = await self.ledger.price(route.model, location, self.today().date())
+        if price.cache_storage_per_mtok_hour is None:
+            raise CachingUnsupported(f"{route.model} offers no explicit context caching")
+        prompt = load_prompt(task, version)
+        await self.ledger.register_prompt(prompt)
+        text = prompt.render(variables)
+        base = self.recorder(prompt, tier, route.model, run_id=run_id)
+
+        tokens = await self.provider.count_tokens(route.model, location, text)
+        if tokens < MIN_CACHE_TOKENS:
+            raise CacheTooSmall(tokens, MIN_CACHE_TOKENS)
+        estimate = price.cost(ProviderResponse("", "", tokens, 0, 0, 0)) + price.storage_cost(
+            tokens, ttl_seconds
+        )
+        await self.check_budget(run_id, run_cap_usd, base(location, 0, "budget_stop"), estimate)
+
+        started = time.perf_counter()
+        handle = await self.breaker(route.model, location).call(
+            lambda: with_timeout(
+                route.model,
+                self.timeout_seconds,
+                lambda: self.provider.create_cache(route.model, location, text, ttl_seconds),
+            )
+        )
+        written = ProviderResponse("", "CACHE_CREATED", handle.tokens, 0, 0, 0)
+        call_id = await self.ledger.record(
+            base(
+                location,
+                1,
+                "cache_create",
+                response=written,
+                price=price,
+                latency_ms=_ms(started),
+                storage_cost=price.storage_cost(handle.tokens, ttl_seconds),
+            )
+        )
+        cache = ContextCache(
+            uuid.uuid4(),
+            handle.name,
+            prompt.task,
+            prompt.version,
+            tier,
+            route.model,
+            location,
+            hashlib.sha256(text.encode()).hexdigest(),
+            handle.tokens,
+            handle.expires_at,
+        )
+        await self.ledger.record_cache(self.service, cache, call_id)
+        return cache
+
+    async def extend_cache(self, cache: ContextCache, ttl_seconds: int) -> ContextCache:
+        """Give the cache `ttl_seconds` more from now; the added storage is charged now."""
+        if ttl_seconds < 60:
+            raise CacheUnavailable("a context cache must live at least 60 seconds")
+        if cache.expires_at <= self.today():
+            raise CacheUnavailable(f"cache {cache.cache_id} expired at {cache.expires_at}")
+        price = await self.ledger.price(cache.model, cache.location, self.today().date())
+        prompt = load_prompt(cache.task, cache.version)
+        base = self.recorder(prompt, cache.tier, cache.model)
+        expires = await self.provider.update_cache(cache.location, cache.provider_name, ttl_seconds)
+        added = max(0, round((expires - cache.expires_at).total_seconds()))
+        await self.ledger.record(
+            base(
+                cache.location,
+                1,
+                "cache_extend",
+                response=ProviderResponse("", "CACHE_EXTENDED", 0, 0, 0, 0),
+                price=price,
+                storage_cost=price.storage_cost(cache.tokens, added),
+            )
+        )
+        extended = replace(cache, expires_at=expires)
+        await self.ledger.cache_extended(extended)
+        return extended
+
+    async def delete_cache(self, cache: ContextCache) -> None:
+        """Delete early; storage already charged is not refunded (B04b decision 4)."""
+        await self.provider.delete_cache(cache.location, cache.provider_name)
+        await self.ledger.cache_deleted(cache)
 
     async def _attempts(
         self, call: Call, route: Route, prompt: str, base: Callable[..., CallRecord], location: str
@@ -202,9 +349,10 @@ class Gateway:
             route.model,
             location,
             prompt,
-            _json_schema(call.schema),
+            json_schema(call.schema),
             route.thinking_level,
             route.max_output_tokens,
+            call.cache.provider_name if call.cache else None,
         )
         breaker = self.breaker(route.model, location)
         bulkhead = self.bulkheads[call.tier]
@@ -222,7 +370,7 @@ class Gateway:
                 status = "timeout" if isinstance(exc, TimedOut) else "error"
                 await self.ledger.record(base(location, attempts, status, latency_ms=_ms(started)))
                 raise
-            status, data, error = _evaluate(response, call.schema, route)
+            status, data, error = evaluate(response, call.schema, route)
             record = base(
                 location, attempts, status, response=response, latency_ms=_ms(started), price=price
             )
@@ -238,14 +386,21 @@ class Gateway:
         return await retry(lambda: bulkhead.call(guarded), self.retry_policy, retryable)
 
 
-def _json_schema(schema: type[BaseModel] | dict[str, Any] | None) -> dict[str, Any] | None:
+def json_schema(schema: type[BaseModel] | dict[str, Any] | None) -> dict[str, Any] | None:
     if schema is None or isinstance(schema, dict):
         return schema
     return schema.model_json_schema()
 
 
-def _cache_key(route: Route, prompt: Prompt, text: str, schema: dict[str, Any] | None) -> str:
-    """hash(model, prompt version, inputs) per §6.2; settings that change output are inputs."""
+def cache_key(
+    route: Route,
+    prompt: Prompt,
+    text: str,
+    schema: dict[str, Any] | None,
+    context: ContextCache | None = None,
+) -> str:
+    """hash(model, prompt version, inputs) per §6.2; settings that change output are inputs,
+    and so is the content of an explicit cache the prompt continues."""
     material = {
         "model": route.model,
         "prompt": [prompt.task, prompt.version, prompt.sha256],
@@ -253,11 +408,12 @@ def _cache_key(route: Route, prompt: Prompt, text: str, schema: dict[str, Any] |
         "schema": schema,
         "thinking": route.thinking_level,
         "max_output_tokens": route.max_output_tokens,
+        "context": context.content_sha256 if context else None,
     }
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
 
 
-def _evaluate(
+def evaluate(
     response: ProviderResponse, schema: type[BaseModel] | dict[str, Any] | None, route: Route
 ) -> tuple[str, Any, LlmError | None]:
     """(ledger status, data, typed failure) for a response that arrived (§7.1)."""

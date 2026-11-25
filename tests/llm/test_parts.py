@@ -17,7 +17,12 @@ from kshitij.llm.ledger import CallRecord, Price, endpoint_of
 from kshitij.llm.prompts import load_prompt
 from kshitij.llm.routing import load_routing
 from kshitij.llm.types import (
+    BatchInvalid,
+    BatchNotFound,
     BudgetExceeded,
+    CacheTooSmall,
+    CacheUnavailable,
+    CachingUnsupported,
     ModelBlocked,
     OutputTruncated,
     PriceMissing,
@@ -257,6 +262,11 @@ def test_vertex_clients_are_made_once_per_location() -> None:
         (TimedOut("m", 60), 504, "model_timeout"),
         (ProviderError(500, True, "x"), 502, "model_error"),
         (PriceMissing("x"), 500, "unpriced_model"),
+        (BatchInvalid("x"), 422, "invalid_batch"),
+        (BatchNotFound("x"), 404, "not_found"),
+        (CachingUnsupported("x"), 422, "caching_unsupported"),
+        (CacheTooSmall(10, 4096), 422, "cache_too_small"),
+        (CacheUnavailable("x"), 409, "cache_unavailable"),
     ],
 )
 def test_gateway_failures_have_stable_http_codes(error: Exception, status: int, code: str) -> None:
