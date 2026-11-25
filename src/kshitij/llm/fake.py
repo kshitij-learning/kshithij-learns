@@ -7,7 +7,9 @@ billed as if the cached tokens were part of its input, as Vertex reports them.
 """
 
 import datetime
+import hashlib
 import json
+import random
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
@@ -15,6 +17,8 @@ from kshitij.llm.types import (
     BatchResults,
     BatchState,
     CacheHandle,
+    EmbedRequest,
+    EmbedResponse,
     ProviderError,
     ProviderRequest,
     ProviderResponse,
@@ -48,6 +52,8 @@ class FakeProvider:
         self.jobs: dict[str, FakeJob] = {}
         self.batch_polls = 1
         self.batch_final_state: BatchState = "succeeded"
+        self.embeds: list[EmbedRequest] = []
+        self.embed_script: Callable[[EmbedRequest], EmbedResponse] | None = None
         self.lose_labels: set[str] = set()  # results the provider "drops" from the output
         self.now: Callable[[], datetime.datetime] = lambda: datetime.datetime.now(datetime.UTC)
 
@@ -65,6 +71,15 @@ class FakeProvider:
 
     async def count_tokens(self, model: str, location: str, text: str) -> int:
         return tokens_of(text)
+
+    async def embed(self, request: EmbedRequest) -> EmbedResponse:
+        self.embeds.append(request)
+        if self.embed_script is not None:
+            return self.embed_script(request)
+        return EmbedResponse(
+            fake_vector(request.text, request.task_type, request.dimensions),
+            max(1, tokens_of(request.text)),
+        )
 
     async def create_cache(
         self, model: str, location: str, text: str, ttl_seconds: int
@@ -113,6 +128,14 @@ class FakeProvider:
             except ProviderError as exc:
                 results[label] = exc
         return results
+
+
+def fake_vector(text: str, task_type: str, dimensions: int) -> list[float]:
+    """Deterministic and deliberately not unit length, so normalisation is exercised. Same
+    text and task type, same vector; no meaning beyond that."""
+    seed = int.from_bytes(hashlib.sha256(f"{task_type}|{text}".encode()).digest()[:8], "big")
+    rng = random.Random(seed)  # noqa: S311 - test data, not security
+    return [rng.uniform(-2.0, 2.0) for _ in range(dimensions)]
 
 
 def json_response(payload: object, **tokens: int) -> ProviderResponse:

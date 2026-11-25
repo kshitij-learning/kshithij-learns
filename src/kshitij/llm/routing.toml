@@ -24,3 +24,13 @@ model = "gemini-3.5-flash-lite"
 thinking_level = "low"
 max_concurrent = 16
 max_output_tokens = 1024
+
+# B05: concept and question vectors. 768-d matches the VECTOR(768) columns; gemini-embedding-001
+# does not normalise below 3072-d, so the service does (M3, checked live 25 Nov 2026: a 768-d
+# vector came back with squared length 0.33). The model is not served on `global` (404); the
+# owner chose asia-south1, beside the app and database (baseline v0.10).
+[embedding]
+model = "gemini-embedding-001"
+location = "asia-south1"
+dimensions = 768
+max_concurrent = 16

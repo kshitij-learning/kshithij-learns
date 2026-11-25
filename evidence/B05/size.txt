@@ -1,0 +1,38 @@
+Lines added since origin/main
+    14  src/kshitij/db/migrations/versions/v0008.py
+    12  src/kshitij/db/sql/0008_down.sql
+    41  src/kshitij/db/sql/0008_embeddings.sql
+    16  src/kshitij/kernel/models.py
+     5  src/kshitij/llm/api.py
+   226  src/kshitij/llm/embeddings.py
+   184  src/kshitij/llm/embeddings_api.py
+    23  src/kshitij/llm/fake.py
+     1  src/kshitij/llm/ledger.py
+    18  src/kshitij/llm/routing.py
+    10  src/kshitij/llm/routing.toml
+    42  src/kshitij/llm/types.py
+   246  src/kshitij/llm/vectors.py
+    23  src/kshitij/llm/vertex.py
+     7  src/kshitij/main.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+    21  tests/kernel/test_config_logs_telemetry.py
+     3  tests/kernel/test_kernel_integration.py
+     5  tests/kernel/test_main.py
+     1  tests/llm/conftest.py
+   222  tests/llm/test_embeddings.py
+    40  tests/llm/test_live.py
+   339  tests/llm/test_vectors_integration.py
+    49  tests/llm/test_vertex_batch_cache.py
+  1552  total
+
+Not counted (generated or copied unchanged):
+     6  docs/ARCHITECTURE_BASELINE.md
+   608  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

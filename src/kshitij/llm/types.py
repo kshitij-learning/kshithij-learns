@@ -27,6 +27,34 @@ class ProviderResponse:
     thinking_tokens: int
 
 
+# Embedding task types for gemini-embedding-001 (Vertex task-types page, 25 Nov 2026).
+TaskType = Literal[
+    "RETRIEVAL_DOCUMENT",
+    "RETRIEVAL_QUERY",
+    "SEMANTIC_SIMILARITY",
+    "CLASSIFICATION",
+    "CLUSTERING",
+    "QUESTION_ANSWERING",
+    "FACT_VERIFICATION",
+]
+
+
+@dataclass(frozen=True)
+class EmbedRequest:
+    model: str
+    location: str
+    text: str
+    task_type: TaskType
+    dimensions: int
+    title: str | None = None
+
+
+@dataclass(frozen=True)
+class EmbedResponse:
+    values: list[float]
+    tokens: int
+
+
 @dataclass(frozen=True)
 class CacheHandle:
     """An explicit context cache as the provider reports it."""
@@ -58,6 +86,8 @@ class Provider(Protocol):
     async def generate(self, request: ProviderRequest) -> ProviderResponse: ...
 
     async def count_tokens(self, model: str, location: str, text: str) -> int: ...
+
+    async def embed(self, request: EmbedRequest) -> EmbedResponse: ...
 
     async def create_cache(
         self, model: str, location: str, text: str, ttl_seconds: int
@@ -158,3 +188,15 @@ class BatchInvalid(LlmError):
 
 class BatchNotFound(LlmError):
     pass
+
+
+class EmbeddingInvalid(LlmError):
+    """The provider returned a vector of the wrong size, or one that cannot be normalised."""
+
+
+class UnknownEntity(LlmError):
+    """A concept or question id that does not exist."""
+
+
+class NotEmbedded(LlmError):
+    """The row exists but has no vector from the current embedding model yet."""

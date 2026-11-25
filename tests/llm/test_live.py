@@ -1,7 +1,8 @@
 """Live smoke (baseline §15.3): real Vertex AI on the paid path, through the full gateway into a
 real Postgres ledger. Spends money, so it runs only on demand: `uv run pytest -m live`.
 
-B04b adds a two-item batch round trip and an explicit-cache hit (under $0.05 together).
+B04b adds a two-item batch round trip and an explicit-cache hit (under $0.05 together);
+B05 adds four embeddings and a concept search (under $0.001).
 
 Needs Application Default Credentials (gcloud auth application-default login
 --impersonate-service-account=...) and KSHITIJ_GCP_PROJECT. A $0.50 run cap is the backstop.
@@ -20,9 +21,11 @@ from pydantic import BaseModel
 
 from kshitij.db import migrate
 from kshitij.llm.batch import Batches, BatchItem
+from kshitij.llm.embeddings import Embedder
 from kshitij.llm.gateway import Call, Gateway
 from kshitij.llm.ledger import Ledger, Pool
-from kshitij.llm.routing import Tier, load_routing
+from kshitij.llm.routing import Tier, load_embedding_route, load_routing
+from kshitij.llm.vectors import VectorStore
 from kshitij.llm.vertex import VertexProvider
 
 pytestmark = pytest.mark.live
@@ -161,4 +164,39 @@ async def test_a_context_cache_hit_is_billed_at_the_cached_rate(
     print(
         f"\nLIVE cache: tokens={cache.tokens} create_cost_usd={created[0]} "
         f"hit input/cached={row[0]}/{row[1]} hit_cost_usd={row[2]}"
+    )
+
+
+# --- B05: embeddings and a real vector search --------------------------------------------------
+
+
+async def test_embeddings_are_768_unit_vectors_and_search_finds_the_right_concept(
+    pool: Pool, database_url: str
+) -> None:
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        for concept_id, subject, name in [
+            ("MAT.DOMAIN", "Mathematics", "Domain of a function"),
+            ("PHY.NLM", "Physics", "Newton's second law of motion"),
+            ("CHE.EQ", "Chemistry", "Chemical equilibrium and Le Chatelier's principle"),
+        ]:
+            conn.execute(
+                "INSERT INTO concept_nodes (concept_id, subject, level, name) "
+                "VALUES (%s, %s, 5, %s)",
+                (concept_id, subject, name),
+            )
+    embedder = Embedder(live_gateway(pool), load_embedding_route())
+    store = VectorStore(embedder, pool)
+
+    filled = await store.backfill("concepts")
+    hits, query = await store.search_concepts(
+        "For which values of x is f(x) = 1/(x - 2) defined?", k=3
+    )
+
+    assert filled.embedded == 3
+    assert len(query.values) == 768
+    assert abs(sum(v * v for v in query.values) - 1) < 1e-9
+    assert hits[0].concept_id == "MAT.DOMAIN"
+    print(
+        f"\nLIVE embed: backfill cost_usd={filled.cost_usd} query cost_usd={query.cost_usd} "
+        f"top={[(h.concept_id, round(h.similarity, 3)) for h in hits]}"
     )

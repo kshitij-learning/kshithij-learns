@@ -16,5 +16,9 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/llm/generate",
         "/v1/llm/batches",
         "/v1/llm/batches/{batch_id}",
+        "/v1/embeddings",
+        "/v1/embeddings/backfill",
+        "/v1/search/concepts",
+        "/v1/search/questions",
     }
-    assert app.state.schema_head == schema_head() == "0007"
+    assert app.state.schema_head == schema_head() == "0008"

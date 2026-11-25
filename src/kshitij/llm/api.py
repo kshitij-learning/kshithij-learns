@@ -11,7 +11,7 @@ from pydantic import Field
 
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
-from kshitij.kernel.models import StrictModel
+from kshitij.kernel.models import StrictModel, Usd
 from kshitij.llm.batch import MAX_ITEMS, Batches, BatchItem, BatchView
 from kshitij.llm.gateway import Call, Gateway
 from kshitij.llm.routing import Tier
@@ -51,7 +51,7 @@ class GenerateResponse(StrictModel):
     location: str
     text: str
     data: Any
-    cost_usd: Decimal
+    cost_usd: Usd
     cached: bool
     attempts: int
 
@@ -151,7 +151,7 @@ class BatchItemOut(StrictModel):
     text: str | None
     data: Any
     error: str | None
-    cost_usd: Decimal
+    cost_usd: Usd
 
 
 class BatchResponse(StrictModel):
@@ -165,8 +165,8 @@ class BatchResponse(StrictModel):
     tier: str
     model: str
     location: str
-    reserved_usd: Decimal
-    cost_usd: Decimal
+    reserved_usd: Usd
+    cost_usd: Usd
     counts: dict[str, int]
     items: list[BatchItemOut]
 

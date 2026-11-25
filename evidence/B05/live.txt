@@ -1,0 +1,59 @@
+# B05 live Vertex AI record (project-a1336d01-6a53-4475-bb5), 25 Nov 2026
+
+## 1. Direct SDK probe of gemini-embedding-001 (768-d, RETRIEVAL_QUERY, text 'hello'), about 06:05 UTC
+embed us-central1: OK dims=768 tokens=1.0 norm=0.3285
+embed asia-south1: OK dims=768 tokens=1.0 norm=0.3285
+embed europe-west4: OK dims=768 tokens=1.0 norm=0.3285
+embed global: 404 Publisher model .../locations/global/publishers/google/models/gemini-embedding-001 was not found
+(norm is the sum of squares: Google returns 768-d vectors that are NOT unit length, confirming M3)
+
+## 2. Live smoke run (all but the batch test), about 06:00 UTC, embedding still on global
+LIVE reason: model=gemini-3.8-flash location=global status=ok finish=STOP tokens in/out/thinking=84/5/92 latency_ms=4202 cost_usd=0.00042675
+LIVE fill: model=gemini-3.5-flash-lite location=global status=ok finish=STOP tokens in/out/thinking=84/10/0 latency_ms=1779 cost_usd=0.00005020
+LIVE author: model=gemini-4-argon location=global status=ok finish=STOP tokens in/out/thinking=220/22/0 latency_ms=6458 cost_usd=0.00066000
+E           kshitij.llm.types.ProviderError: vertex 403: Access requires an eligible paid billing account in a supported region, subject to our terms and policies.
+    raise failed.exceptions[0] from None
+E           kshitij.llm.types.ProviderError: vertex 404: Publisher model `projects/project-a1336d01-6a53-4475-bb5/locations/global/publishers/google/models/gemini-embedding-001` was not found or your project does not have access to it. Ensure you are using a valid model name and that the model is available in the specified region. For more information, see: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.
+FAILED tests/llm/test_live.py::test_a_context_cache_hit_is_billed_at_the_cached_rate
+FAILED tests/llm/test_live.py::test_embeddings_are_768_unit_vectors_and_search_finds_the_right_concept
+================== 2 failed, 3 passed, 1 deselected in 22.46s ==================
+
+## 3. After moving embeddings to asia-south1 (owner's decision)
+LIVE cache: tokens=19521 create_cost_usd=0.00910980 hit input/cached=19598/19521 hit_cost_usd=0.00064123   <- B04b cache exit, now passed
+embeddings test: vertex 403 'eligible paid billing account' (the same request had succeeded in probe 1)
+
+## 4. Probe of the flapping, about 06:25 UTC (two rounds)
+generate flash-lite@global: 403 | embed@asia-south1: 403 | embed@us-central1: OK | embed@europe-west4: OK
+generate flash-lite@global: 403 | embed@asia-south1: 403 | embed@us-central1: OK | embed@europe-west4: 403
+
+## 5. Retry loop: the embeddings live test 10 times, 06:30 to 06:45 UTC
+attempt 1 at 06:30:52
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 6.51s ========================
+attempt 2 at 06:32:31
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 4.46s ========================
+attempt 3 at 06:34:07
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 3.37s ========================
+attempt 4 at 06:35:41
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 4.75s ========================
+attempt 5 at 06:37:17
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 4.77s ========================
+attempt 6 at 06:38:54
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 6.89s ========================
+attempt 7 at 06:40:33
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 5.89s ========================
+attempt 8 at 06:42:11
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 3.35s ========================
+attempt 9 at 06:43:45
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 3.72s ========================
+attempt 10 at 06:45:20
+    raise failed.exceptions[0] from None
+======================= 1 failed, 5 deselected in 3.43s ========================

@@ -10,7 +10,7 @@ import pytest
 from google.genai import errors, types
 
 from kshitij.llm import vertex
-from kshitij.llm.types import ProviderError, ProviderRequest
+from kshitij.llm.types import EmbedRequest, ProviderError, ProviderRequest
 
 REQUEST = ProviderRequest(
     "gemini-3.5-flash-lite", "global", "Add 2 and 3.", {"type": "object"}, "low", 64
@@ -301,3 +301,51 @@ async def test_a_cached_request_names_its_cache(monkeypatch: pytest.MonkeyPatch)
     await provider.generate(ProviderRequest("m", "global", "q", None, None, 8, "caches/9"))
 
     assert models.calls[0][1]["config"].cached_content == "caches/9"
+
+
+# --- embeddings (B05) --------------------------------------------------------------------------
+
+
+async def test_an_embedding_request_sets_task_size_title_and_no_truncation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answer = types.EmbedContentResponse.model_validate(
+        {"embeddings": [{"values": [0.5, 0.5], "statistics": {"token_count": 7}}]}
+    )
+    models = Recorder(embed_content=answer)
+    provider = provider_with(monkeypatch, models=models)
+
+    done = await provider.embed(
+        EmbedRequest("gemini-embedding-001", "global", "Domain", "RETRIEVAL_DOCUMENT", 2, "D")
+    )
+
+    assert (done.values, done.tokens) == ([0.5, 0.5], 7)
+    config = models.calls[0][1]["config"]
+    assert (config.task_type, config.output_dimensionality, config.title, config.auto_truncate) == (
+        "RETRIEVAL_DOCUMENT",
+        2,
+        "D",
+        False,
+    )
+
+
+@pytest.mark.parametrize("body", [{"embeddings": []}, {"embeddings": [{"values": []}]}, {}])
+async def test_an_empty_embedding_is_an_error(
+    monkeypatch: pytest.MonkeyPatch, body: dict[str, Any]
+) -> None:
+    models = Recorder(embed_content=types.EmbedContentResponse.model_validate(body))
+    provider = provider_with(monkeypatch, models=models)
+
+    with pytest.raises(ProviderError, match="no embedding"):
+        await provider.embed(EmbedRequest("m", "global", "x", "RETRIEVAL_QUERY", 2))
+
+
+async def test_an_embedding_without_statistics_counts_no_tokens(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answer = types.EmbedContentResponse.model_validate({"embeddings": [{"values": [1.0]}]})
+    provider = provider_with(monkeypatch, models=Recorder(embed_content=answer))
+
+    done = await provider.embed(EmbedRequest("m", "global", "x", "RETRIEVAL_QUERY", 1))
+
+    assert done.tokens == 0

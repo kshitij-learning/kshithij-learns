@@ -47,7 +47,7 @@ class Price:
 class CallRecord:
     service: str
     task: str
-    prompt_version: str
+    prompt_version: str | None  # None for calls without a prompt file (embeddings)
     tier: str
     model: str
     location: str

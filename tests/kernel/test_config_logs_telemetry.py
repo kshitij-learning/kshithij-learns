@@ -181,3 +181,24 @@ def test_trace_exporter_setting(
     provider.force_flush()
 
     assert [span.name for span in recorder.get_finished_spans()] == exported
+
+
+@pytest.mark.parametrize(
+    ("amount", "text"),
+    [
+        ("0.00000060", "0.0000006"),
+        ("0E-8", "0"),
+        ("0.00002890", "0.0000289"),
+        ("25", "25"),
+        ("1E+1", "10"),
+    ],
+)
+def test_money_is_written_in_plain_notation(amount: str, text: str) -> None:
+    from decimal import Decimal
+
+    from kshitij.kernel.models import StrictModel, Usd
+
+    class Body(StrictModel):
+        cost_usd: Usd
+
+    assert Body(cost_usd=Decimal(amount)).model_dump(mode="json") == {"cost_usd": text}
