@@ -1,0 +1,84 @@
+# Pipelines as data (baseline §6.1, D4). Each step names its prerequisites (`after`), whether
+# it runs once per node or once per subject (`scope`), and its Cloud Tasks queue (§7.2).
+# A run works through stages: the steps between two subject-wide steps form one stage, which
+# runs topic group by topic group (vertical batching); a subject-wide step is a stage of its
+# own and waits for every node of the subject.
+
+# The two-pass layer order (doc 00 §4):
+# L1.core → L2 → L3 → L4 → L9.core → [vocab lock, per subject] → L5 → (L6L7 ‖ L8)
+#   → backlinks → compile → publish
+[pipelines.layers.steps."L1.core"]
+scope = "node"
+after = []
+queue = "layers"
+
+[pipelines.layers.steps.L2]
+scope = "node"
+after = ["L1.core"]
+queue = "layers"
+
+[pipelines.layers.steps.L3]
+scope = "node"
+after = ["L2"]
+queue = "layers"
+
+[pipelines.layers.steps.L4]
+scope = "node"
+after = ["L3"]
+queue = "layers"
+
+[pipelines.layers.steps."L9.core"]
+scope = "node"
+after = ["L4"]
+queue = "layers"
+
+[pipelines.layers.steps.vocab_lock]
+scope = "subject"
+after = ["L9.core"]
+queue = "layers"
+
+[pipelines.layers.steps.L5]
+scope = "node"
+after = ["vocab_lock"]
+queue = "layers"
+
+[pipelines.layers.steps.L6L7]
+scope = "node"
+after = ["L5"]
+queue = "matching"
+
+[pipelines.layers.steps.L8]
+scope = "node"
+after = ["L5"]
+queue = "layers"
+
+[pipelines.layers.steps.backlinks]
+scope = "node"
+after = ["L6L7", "L8"]
+queue = "layers"
+
+[pipelines.layers.steps.compile]
+scope = "node"
+after = ["backlinks"]
+queue = "layers"
+
+[pipelines.layers.steps.publish]
+scope = "node"
+after = ["compile"]
+queue = "layers"
+
+# B07's exit demo: a → b → c on every node.
+[pipelines.dummy.steps.dummy_a]
+scope = "node"
+after = []
+queue = "default"
+
+[pipelines.dummy.steps.dummy_b]
+scope = "node"
+after = ["dummy_a"]
+queue = "default"
+
+[pipelines.dummy.steps.dummy_c]
+scope = "node"
+after = ["dummy_b"]
+queue = "default"

@@ -34,6 +34,9 @@ def test_settings_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setenv("KSHITIJ_GCP_PROJECT", "from-env")
     monkeypatch.setenv("KSHITIJ_ENVIRONMENT", "prod")
     monkeypatch.setenv("KSHITIJ_LLM_PROVIDER", "vertex")
+    monkeypatch.setenv("KSHITIJ_QUEUE_PROVIDER", "cloud_tasks")
+    monkeypatch.setenv("KSHITIJ_WORKER_URL", "https://worker.example")
+    monkeypatch.setenv("KSHITIJ_TASKS_SERVICE_ACCOUNT", "tasks@p.iam.gserviceaccount.com")
 
     settings = Settings()  # type: ignore[call-arg]
 
@@ -202,3 +205,12 @@ def test_money_is_written_in_plain_notation(amount: str, text: str) -> None:
         cost_usd: Usd
 
     assert Body(cost_usd=Decimal(amount)).model_dump(mode="json") == {"cost_usd": text}
+
+
+def test_shared_environments_queue_on_cloud_tasks_with_a_worker() -> None:
+    base = {"gcp_project": "p", "database_url": "postgresql://u@h/d", "llm_provider": "vertex"}
+
+    with pytest.raises(ValidationError, match="must queue steps on Cloud Tasks"):
+        Settings(environment="staging", **base)  # type: ignore[arg-type]
+    with pytest.raises(ValidationError, match="KSHITIJ_WORKER_URL"):
+        Settings(queue_provider="cloud_tasks", **base)  # type: ignore[arg-type]

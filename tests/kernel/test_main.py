@@ -26,5 +26,13 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/cost/estimates",
         "/v1/decisions",
         "/v1/decisions/explain",
+        "/v1/runs",
+        "/v1/runs/{run_id}",
+        "/v1/runs/{run_id}/pause",
+        "/v1/runs/{run_id}/resume",
+        "/v1/steps/{step_id}/execute",
+        "/v1/manifest",
+        "/v1/manifest/{concept_id}/layers",
+        "/v1/manifest/lock",
     }
-    assert app.state.schema_head == schema_head() == "0009"
+    assert app.state.schema_head == schema_head() == "0010"
