@@ -1,0 +1,26 @@
+# Model routing (baseline §5): configuration, not code. Names verified against the Vertex AI
+# model catalogue for the dev project on 22 Nov 2026 (baseline v0.8).
+# thinking_level: omitted = the model's default ("measured" for reason, §5); thinking tokens
+# bill as output, so fill and chat run low.
+
+[tiers.reason]
+model = "gemini-3.8-flash"
+max_concurrent = 8
+max_output_tokens = 8192
+
+[tiers.fill]
+model = "gemini-3.5-flash-lite"
+thinking_level = "low"
+max_concurrent = 16
+max_output_tokens = 4096
+
+[tiers.author]
+model = "gemini-4-argon"
+max_concurrent = 2
+max_output_tokens = 16384
+
+[tiers.chat]
+model = "gemini-3.5-flash-lite"
+thinking_level = "low"
+max_concurrent = 16
+max_output_tokens = 1024

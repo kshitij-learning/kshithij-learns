@@ -1,6 +1,7 @@
 """Service configuration, read from environment variables (baseline §14: none in code)."""
 
 import os
+from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
@@ -31,6 +32,12 @@ class Settings(BaseSettings):
     auth_jwks_file: Path | None = None
     auth_issuer: str | None = None
     auth_audience: str | None = None
+    # LLM gateway (B04a). The fake provider keeps local runs and tests off the network.
+    llm_provider: Literal["vertex", "fake"] = "fake"
+    # Only `global` serves every routed model (measured 22 Nov 2026, baseline v0.8).
+    vertex_location: str = "global"
+    vertex_fallback_location: str | None = None
+    llm_daily_cap_usd: Decimal = Field(default=Decimal(25), gt=0)  # D10: $25 build, $20 chat
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     trace_exporter: Literal["none", "console"] = "none"
 
@@ -64,4 +71,6 @@ class Settings(BaseSettings):
             or self.audience != self.gcp_project
         ):
             raise ValueError(f"{self.environment} must verify Identity Platform tokens only")
+        if self.llm_provider != "vertex":
+            raise ValueError(f"{self.environment} must call the real model provider")
         return self

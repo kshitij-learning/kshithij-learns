@@ -33,6 +33,7 @@ def test_settings_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setenv("DATABASE_URL", "postgresql://u@h/d")
     monkeypatch.setenv("KSHITIJ_GCP_PROJECT", "from-env")
     monkeypatch.setenv("KSHITIJ_ENVIRONMENT", "prod")
+    monkeypatch.setenv("KSHITIJ_LLM_PROVIDER", "vertex")
 
     settings = Settings()  # type: ignore[call-arg]
 

@@ -1,10 +1,10 @@
 # Kshitij (JEE Main) — Architecture Baseline & Brick-by-Brick Build Plan
 
-**Edition:** Gemini + Gemini embeddings · **Status:** APPROVED BASELINE v0.7 (v0.3 approved by the project owner 17 Nov 2026, v0.4–v0.7 decisions 22 Nov 2026; D7, D8, D3b and the pilot chapter still open) · **Date:** 22 Nov 2026
+**Edition:** Gemini + Gemini embeddings · **Status:** APPROVED BASELINE v0.8 (v0.3 approved by the project owner 17 Nov 2026, v0.4–v0.8 decisions 22 Nov 2026; D7, D8, D3b and the pilot chapter still open) · **Date:** 22 Nov 2026
 **Source reviewed:** all 19 documents, 3 SQL files and 2 Python files in this pack (docs 00–17, 99). A fourth SQL file, `code/04_fixed_l67_input_query.sql`, is referenced by docs 00, 10 and 15; it exists in your wider developer pack but not in this working folder, and must be copied in before B24.
 **v0.2** folds in the external review of 16 Nov 2026 (`Kshitij_Baseline_Review_and_Execution_Plan.pdf`); see §16.
 **v0.3** reorders the plan around a demoable application and fixes two dependency errors; see §16.
-**v0.4** records the cloud, repository and tooling decisions taken before B00; **v0.5** the `main` working rule and the B01 decisions; **v0.6** the B02 decisions; **v0.7** the B03 decisions; see §16.
+**v0.4** records the cloud, repository and tooling decisions taken before B00; **v0.5** the `main` working rule and the B01 decisions; **v0.6** the B02 decisions; **v0.7** the B03 decisions; **v0.8** splits B04 into B04a and B04b and records verified model facts; see §16.
 
 This file is the single architectural baseline. Every brick is built against the latest approved version, and any deviation is recorded in §16 (change log) before code is written.
 
@@ -78,7 +78,7 @@ Each has a recommended default. Approving this document approves the defaults un
 | ID | Decision | Recommended default | Why |
 |---|---|---|---|
 | D1 | Backend language | **Python 3.12 + FastAPI + Pydantic v2** (deviates from doc 01 §12) | One language for API, pipelines and evals; reuses the tested parser and loader; Pydantic models feed Gemini's response schema directly; `extra="forbid"` gives the strict-input property doc 01 wanted from Zod. |
-| D2 | Cloud | **Google Cloud end to end. App, database and storage in `asia-south1` (Mumbai); Vertex AI (Gemini) calls in `us-central1`, fallback the global endpoint** (changed in v0.4) | Gemini is on Vertex AI, so one cloud means no cross-cloud hop, one IAM, one bill, one telemetry backend. Doc 17's AWS/Supabase/Vercel numbers were never re-priced for this. Student-facing latency stays in Mumbai; model calls are build-time or tutor calls where the extra network hop is small against model latency, and new models usually reach `us-central1` first. The tutor first-token budget (§4.2) is re-measured in B32 with this routing. |
+| D2 | Cloud | **Google Cloud end to end. App, database and storage in `asia-south1` (Mumbai); Vertex AI (Gemini) calls on the `global` endpoint** (changed in v0.4; endpoint set in v0.8 after live tests) | Gemini is on Vertex AI, so one cloud means no cross-cloud hop, one IAM, one bill, one telemetry backend. Doc 17's AWS/Supabase/Vercel numbers were never re-priced for this. Student-facing latency stays in Mumbai; model calls are build-time or tutor calls where the extra network hop is small against model latency, and new models usually reach `us-central1` first. The tutor first-token budget (§4.2) is re-measured in B32 with this routing. |
 | D3 | Existing Claude-edition bank (Math 113, Physics 90, Chemistry 88 nodes) | **Decided by you (16 Nov): do not import. Rebuild the concept graph from the JEE Main 2026 syllabus and CBSE/NCERT tables of contents.** The old bank is a read-only comparison set (golden set for evals), never pipeline input. | Gives every node a source citation and removes drift. Cost: every record is new and needs faculty review (§15.8). |
 | D3b | How far the layer rebuild goes | **Rebuild the pilot chapter's layers fresh, then decide with data at the B25 gate.** If fresh L5 recovers most of the old bank's misconceptions for that chapter, continue the rebuild. If not, old records enter as candidates through the same validators and faculty review (B26). | Committing now to regenerate roughly 5,000 L5 records is the costly choice in faculty hours. Open input: was the old bank faculty-approved, or only generated and audited? |
 | D4 | Layer sequence | **Two-pass L1 and L9** exactly as doc 00 §4 | The only order under which all the specs are satisfiable. |
@@ -646,7 +646,8 @@ Each brick is independently buildable and testable given its dependencies. "Exit
 | B01 | Database baseline | Migrations 0001–0004; migration runner | B00 | From-empty migrate; 24 tables + view + HNSW; M1 fix; downgrade | Matches doc 00 P0 gate |
 | B02 | Platform kernel | Config, logging, OTel, error model, health, JWT auth and roles, RLS session helper | B01 | Auth accept/reject per role; strict-input rejection; `SET LOCAL` isolation across pooled connections (M5); trace propagation | Traced, authenticated hello endpoint |
 | B03 | Resilience kit | Timeout, retry, circuit breaker, bulkhead, rate limiter, idempotency store | B00 | Every breaker state transition; retry only on retryable errors; bulkhead rejection; idempotent replay | Pure library, 100% branch coverage |
-| B04 | LLM gateway | Routing, schema-constrained generate, live + batch, caching, budget guard, ledger, fake provider | B02, B03 | Routing table; cost maths across a price change; budget stop; breaker fallback; finish-reason handling; result cache | **First live Vertex call** on the paid path; model names and region confirmed |
+| B04a | LLM gateway: live calls | Routing, schema-constrained generate, retry/breaker/bulkhead per model, budget guard, ledger, result cache, prompt registry, fake provider, `POST /v1/llm/generate` | B02, B03 | Routing table; cost maths across a price change; budget stop; breaker fallback; finish-reason handling; result cache | **First live Vertex call** on the paid path; model names and region confirmed |
+| B04b | LLM gateway: batch and caching | Batch API (submit, poll, collect) and explicit context caching, on the B04a ledger | B04a | Batch state machine; partial-failure resubmission; cache create/expire; cached-token cost maths | Live batch round trip and a cache hit, each costed in the ledger |
 | B05 | Embedding service | Embed (768-d, normalised, task types), batch embed, pgvector search APIs | B04 | Dimension enforced; normalisation; search ordering; metadata stamp | Live smoke; M3 verified against Google docs |
 | B06 | Cost and decision APIs | `decision_log`; `/v1/cost`, `/v1/decisions` | B04 | Aggregations per dimension; estimate vs actual; explain chain | Cost of B04/B05 smoke calls explained by the API |
 | B07 | Orchestrator and gate engine | Runs, steps, queues (Cloud Tasks + local adapter), manifest, layer DAG, vertical batching | B02, B03 | Gate blocks on missing prerequisite; two-pass order; redelivery idempotency; pause, resume, budget hold | A dummy 3-step DAG runs, blocks and resumes correctly |
@@ -713,9 +714,12 @@ The runtime depends only on the `diagnostic_cards` contract, not on how cards we
 
 ```mermaid
 flowchart LR
-  B00 --> B01 --> B02 --> B04 --> B05
-  B00 --> B03 --> B04
-  B04 --> B06
+  B00 --> B01 --> B02 --> B04a --> B05
+  B00 --> B03 --> B04a
+  B04a --> B04b
+  B04b --> B16
+  B04b --> B32
+  B04a --> B06
   B02 --> B07
   B02 --> B08
   B08 --> B09
@@ -728,7 +732,7 @@ flowchart LR
   B42 --> B43
   B08 --> B41
   B40 --> B41
-  B04 --> B18
+  B04a --> B18
   B07 --> B18
   B08 --> B18
   B18 --> B10
@@ -831,6 +835,7 @@ General path, once B04–B07 exist: find the `trace_id` in the error or log line
 | 0.5 | 22 Nov 2026 | **`main` protection is a working rule, not a GitHub setting:** branch protection on a private repository needs a paid GitHub plan, which the owner declined. Nothing is pushed directly to `main`; every change, including baseline edits, goes through a brick branch and pull request with CI green and is merged only on the owner's approval. **B01 brief decisions:** migrations have no HTTP endpoint (run as a command or job; B02's `/readyz` reports the schema version); `concept_signal` gets a check constraint (§11); migration integration tests run in CI on every pull request. | Project owner, 22 Nov 2026 |
 | 0.6 | 22 Nov 2026 | **B02 brief decisions:** roles live in `user_roles` (audited grants and revocations), not in token claims; the Identity Platform uid maps to `students.auth_uid`, and only the pseudonymous `student_id` reaches prompts, logs and model calls; migration 0005 creates `student_api_role` only if missing and its downgrade keeps it (roles are server-wide; per-service login users come from Terraform at B09); `consents` table now, consent flow after D8. **Doc 15 §5.1 corrected:** its REVOKE named three tables that exist nowhere; its INSERT grant on `student_gap_profiles` had no INSERT policy; `student_answers_answer_id_seq` had no USAGE grant. `UPDATE` on gap profiles is added in B31. **Dev tokens:** a dev service may verify against a local key file (`KSHITIJ_AUTH_JWKS_FILE`); staging and prod refuse it and any non-Google key URL, issuer or audience. **Tracing:** OpenTelemetry in B02; export to Cloud Trace is wired and verified in B09. | Project owner, 22 Nov 2026 |
 | 0.7 | 22 Nov 2026 | **B03 brief decisions:** the resilience kit is our own code (about 300 lines, no new dependencies) rather than `tenacity`, `pybreaker` or `aiolimiter`, so it follows §7.1 exactly, is async throughout and takes an injectable clock; it is a library with no HTTP endpoint (state reaches telemetry in B04 and the Ops Console in B44); idempotency has a store interface and an in-memory store now, and the Postgres store arrives with its first caller (B07 or B30); the rate limiter counts per instance, and exact caps (30 tutor messages a day, $/day) are database budget counters in B04. **Breaker semantics made precise:** thresholds are evaluated on failures only, so a success never opens a circuit; the 50% rule applies once the 20-call window is full; results of calls started under an earlier state are ignored; only errors the caller classifies as dependency failures count. | Project owner, 22 Nov 2026 |
+| 0.8 | 22 Nov 2026 | **B04 split** into B04a (live calls, routing, budget, ledger, result cache, fake provider; exit: first live Vertex call) and B04b (Batch API and explicit context caching; exit: live batch round trip and a cache hit). Both stay in Milestone 1; every brick that named B04 as a dependency needs only B04a, except B16 (Batch) and B32 (caching), which also need B04b. **Model facts verified on 22 Nov 2026** against the Vertex AI model catalogue for this project and Google's pricing and lifecycle pages: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-4-argon` and `gemini-embedding-001` are GA; 3.8 Flash and 4 Argon retire no earlier than Sept and Oct 2027. Live prices per 1M tokens (global / regional endpoint): 3.8 Flash $0.75 / $0.825 in, $3.75 / $4.125 out until 31 Dec 2026, then $1.50 / $1.65 in, $7.50 / $8.25 out; 3.5 Flash-Lite $0.30 / $0.33 in, $2.50 / $2.75 out; 4 Argon $2.00 / $2.20 in, $10 / $11 out until 30 Nov 2026, then $4.00 / $4.40 in, $20 / $22 out. Thinking tokens bill as output. This confirms doc 99's rates and the S7 dates. **Endpoint decided (D2 amended):** live tests on 22 Nov 2026 found none of the three models served on `us-central1` (404) and all three served on `global`; regional endpoints also cost 10% more. The owner chose `global` for every tier, with no regional fallback (global already routes across regions). Requests may be processed outside India; build content carries no personal data and tutor prompts carry pseudonymous ids only (§8). The ledger prices both endpoint classes. The introductory rates are paid as 50% credits back, so invoices show list price minus credits; the ledger records the net rate. Newer models (`gemini-4-carbon`, `-hydrogen`, `-neon`, `gemini-embedding-2`) exist and are not adopted without a decision. **B04a exit (25 Nov 2026):** the first live call passed on `gemini-3.5-flash-lite` (global, $0.0000402); most other live calls returned Google's 403 "eligible paid billing account" (a billing-account issue, not code). The owner accepted the exit on the Flash-Lite pass; the live test for all three tiers reruns once billing is fixed, at the latest at B04b's live exit. | Project owner, 22 and 25 Nov 2026 |
 
 ---
 

@@ -11,6 +11,12 @@ from kshitij.kernel import auth, errors, health, telemetry
 from kshitij.kernel.config import Settings
 from kshitij.kernel.db import create_pool
 from kshitij.kernel.logs import configure_logging
+from kshitij.llm import api as llm_api
+from kshitij.llm.fake import FakeProvider
+from kshitij.llm.gateway import Gateway
+from kshitij.llm.ledger import Ledger
+from kshitij.llm.routing import load_routing
+from kshitij.llm.types import Provider
 
 
 def create_app(
@@ -32,9 +38,26 @@ def create_app(
     app.state.schema_head = schema_head()
     app.state.verifier = auth.TokenVerifier.from_settings(settings)
     app.state.principals = auth.PostgresPrincipalStore(pool)
+    app.state.gateway = Gateway(
+        _provider(settings),
+        Ledger(pool),
+        load_routing(),
+        settings.service_name,
+        settings.llm_daily_cap_usd,
+        (settings.vertex_location, settings.vertex_fallback_location),
+    )
 
     errors.install(app)
     telemetry.instrument(app, tracer_provider or telemetry.tracer_provider(settings))
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(llm_api.router)
     return app
+
+
+def _provider(settings: Settings) -> Provider:
+    if settings.llm_provider == "fake":
+        return FakeProvider()
+    from kshitij.llm.vertex import VertexProvider  # the SDK loads only when it is used
+
+    return VertexProvider(settings.gcp_project)
