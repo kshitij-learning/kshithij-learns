@@ -1,0 +1,357 @@
+"""The gateway on the fake provider: routing, cost across a price change, budget stop, breaker
+fallback, finish-reason handling and the result cache (the B04a unit-test list)."""
+
+import asyncio
+import datetime
+from decimal import Decimal
+
+import pytest
+from opentelemetry.sdk.trace import TracerProvider
+from pydantic import BaseModel
+
+from kshitij.llm.fake import json_response
+from kshitij.llm.gateway import Call
+from kshitij.llm.types import (
+    BudgetExceeded,
+    ModelBlocked,
+    OutputTruncated,
+    PriceMissing,
+    PromptError,
+    ProviderError,
+    ProviderRequest,
+    ProviderResponse,
+    SchemaInvalid,
+)
+from kshitij.resilience import BreakerPolicy, CircuitOpen, TimedOut
+from tests.llm.conftest import GatewayFactory, MemoryLedger
+
+
+class Sum(BaseModel):
+    answer: int
+
+
+def smoke(tier: str = "reason", **kwargs: object) -> Call:
+    return Call("smoke", "v1", tier, {"a": "2", "b": "3"}, schema=Sum, **kwargs)  # type: ignore[arg-type]
+
+
+def unavailable() -> ProviderError:
+    return ProviderError(503, True, "vertex 503")
+
+
+# --- routing and the happy path --------------------------------------------------------------
+
+
+async def test_a_call_returns_validated_data_and_writes_one_costed_row(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    gateway, provider = make_gateway(
+        json_response({"answer": 5}, input_tokens=1000, output_tokens=200)
+    )
+
+    result = await gateway.generate(smoke(run_id="run-1", entity_type="paper", entity_id="P1"))
+
+    assert result.data == {"answer": 5}
+    assert (result.model, result.location, result.cached, result.attempts) == (
+        "gemini-3.8-flash",
+        "us-central1",
+        False,
+        1,
+    )
+    # regional 3.8 Flash in Nov 2026: 1000 x $0.825 + 200 x $4.125 per million
+    assert result.cost_usd == Decimal("0.00165000")
+    ((_, row, _),) = ledger.rows
+    assert (row.status, row.run_id, row.entity_id, row.attempt) == ("ok", "run-1", "P1", 1)
+    request = provider.requests[0]
+    assert "Add 2 and 3" in request.prompt
+    assert request.response_schema == Sum.model_json_schema()
+
+
+@pytest.mark.parametrize(
+    ("tier", "model", "thinking", "max_tokens"),
+    [
+        ("reason", "gemini-3.8-flash", None, 8192),
+        ("fill", "gemini-3.5-flash-lite", "low", 4096),
+        ("chat", "gemini-3.5-flash-lite", "low", 1024),
+    ],
+)
+async def test_tiers_route_to_their_models(
+    make_gateway: GatewayFactory, tier: str, model: str, thinking: str | None, max_tokens: int
+) -> None:
+    gateway, provider = make_gateway()
+
+    await gateway.generate(smoke(tier))
+
+    request = provider.requests[0]
+    assert (request.model, request.thinking_level, request.max_output_tokens) == (
+        model,
+        thinking,
+        max_tokens,
+    )
+
+
+async def test_an_unpriced_model_is_refused_before_calling(
+    make_gateway: GatewayFactory,
+) -> None:
+    gateway, provider = make_gateway()
+
+    with pytest.raises(PriceMissing, match="gemini-4-argon"):
+        await gateway.generate(smoke("author"))
+    assert provider.requests == []
+
+
+async def test_the_trace_id_is_recorded(make_gateway: GatewayFactory, ledger: MemoryLedger) -> None:
+    gateway, _ = make_gateway()
+
+    with TracerProvider().get_tracer("t").start_as_current_span("request") as span:
+        await gateway.generate(smoke())
+
+    assert ledger.rows[0][1].trace_id == format(span.get_span_context().trace_id, "032x")
+
+
+# --- cost across a price change --------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("day", "expected"),
+    [
+        (datetime.datetime(2026, 12, 31, 23, 59, tzinfo=datetime.UTC), Decimal("0.00165000")),
+        (datetime.datetime(2027, 1, 1, 0, 0, tzinfo=datetime.UTC), Decimal("0.00330000")),
+    ],
+)
+async def test_cost_follows_the_price_in_force_on_the_day(
+    make_gateway: GatewayFactory, ledger: MemoryLedger, day: datetime.datetime, expected: Decimal
+) -> None:
+    ledger.now = day
+    gateway, _ = make_gateway(json_response({"answer": 5}, input_tokens=1000, output_tokens=200))
+
+    assert (await gateway.generate(smoke())).cost_usd == expected
+
+
+# --- budget guard ----------------------------------------------------------------------------
+
+
+async def test_the_daily_cap_stops_the_call_before_it_is_made(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    gateway, provider = make_gateway(
+        json_response({"answer": 5}, input_tokens=1_000_000), daily_cap="0.5"
+    )
+    await gateway.generate(Call("smoke", "v1", "reason", {"a": "1", "b": "1"}, schema=Sum))
+
+    with pytest.raises(BudgetExceeded, match=r"api-studio daily budget of \$0\.5") as raised:
+        await gateway.generate(smoke())
+
+    # 1,000,000 input x $0.825 + 20 output x $4.125, per million
+    assert raised.value.spent == Decimal("0.82508250")
+    assert len(provider.requests) == 1
+    assert ledger.statuses()[-1] == ("budget_stop", "us-central1")
+
+
+async def test_the_run_cap_stops_only_that_run(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    gateway, provider = make_gateway(json_response({"answer": 5}, input_tokens=1_000_000))
+    run = {"run_id": "run-7", "run_cap_usd": Decimal("0.5")}
+    await gateway.generate(Call("smoke", "v1", "reason", {"a": "1", "b": "1"}, schema=Sum, **run))  # type: ignore[arg-type]
+
+    with pytest.raises(BudgetExceeded, match="run run-7"):
+        await gateway.generate(smoke(run_id="run-7", run_cap_usd=Decimal("0.5")))
+    await gateway.generate(smoke(run_id="run-8"))  # another run is unaffected
+
+    assert len(provider.requests) == 2
+
+
+async def test_yesterdays_spend_does_not_count_today(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    gateway, _ = make_gateway(json_response({"answer": 5}, input_tokens=1_000_000), daily_cap="0.5")
+    await gateway.generate(Call("smoke", "v1", "reason", {"a": "1", "b": "1"}, schema=Sum))
+
+    ledger.now += datetime.timedelta(days=1)
+
+    assert (await gateway.generate(smoke())).data == {"answer": 5}
+
+
+# --- retry, breaker and fallback -------------------------------------------------------------
+
+
+async def test_a_retryable_error_is_retried_and_every_attempt_is_a_row(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    gateway, _ = make_gateway(unavailable(), json_response({"answer": 5}))
+
+    result = await gateway.generate(smoke())
+
+    assert result.attempts == 2
+    assert ledger.statuses() == [("error", "us-central1"), ("ok", "us-central1")]
+    assert ledger.rows[0][1].cost == 0  # Vertex charges only for 200 responses
+
+
+async def test_a_client_error_is_not_retried(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    gateway, provider = make_gateway(ProviderError(400, False, "vertex 400: bad schema"))
+
+    with pytest.raises(ProviderError, match="400"):
+        await gateway.generate(smoke())
+    assert len(provider.requests) == 1
+
+
+async def test_timeouts_are_retried_then_raised(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    async def never(request: ProviderRequest) -> ProviderResponse:
+        await asyncio.Event().wait()
+        raise AssertionError
+
+    gateway, provider = make_gateway(timeout=0.01)
+    provider.generate = never  # type: ignore[method-assign]
+
+    with pytest.raises(TimedOut):
+        await gateway.generate(smoke())
+    assert ledger.statuses() == [("timeout", "us-central1")] * 3
+
+
+async def test_an_open_breaker_falls_back_to_the_global_endpoint(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    def regional_down(request: ProviderRequest) -> ProviderResponse:
+        if request.location == "us-central1":
+            raise unavailable()
+        return json_response({"answer": 5}, input_tokens=1000, output_tokens=200)
+
+    gateway, _ = make_gateway(script=regional_down, breaker=BreakerPolicy(consecutive_failures=1))
+
+    result = await gateway.generate(smoke())
+
+    assert (result.location, result.data) == ("global", {"answer": 5})
+    assert result.cost_usd == Decimal("0.00150000")  # priced at the global rate
+    assert ledger.statuses() == [
+        ("error", "us-central1"),
+        ("circuit_open", "us-central1"),
+        ("ok", "global"),
+    ]
+
+
+async def test_without_a_fallback_an_open_breaker_is_raised(
+    make_gateway: GatewayFactory,
+) -> None:
+    gateway, _ = make_gateway(
+        unavailable(), fallback=None, breaker=BreakerPolicy(consecutive_failures=1)
+    )
+
+    with pytest.raises(CircuitOpen, match=r"gemini-3\.8-flash@us-central1"):
+        await gateway.generate(smoke())
+
+
+# --- finish reasons and output validation ----------------------------------------------------
+
+
+def finished(reason: str, text: str = "") -> ProviderResponse:
+    return ProviderResponse(text, reason, 100, 0, 10, 0)
+
+
+@pytest.mark.parametrize("reason", ["SAFETY", "RECITATION", "PROHIBITED_CONTENT", "BLOCKED"])
+async def test_blocked_output_is_raised_and_never_retried(
+    make_gateway: GatewayFactory, ledger: MemoryLedger, reason: str
+) -> None:
+    gateway, provider = make_gateway(finished(reason))
+
+    with pytest.raises(ModelBlocked, match=reason):
+        await gateway.generate(smoke())
+    assert len(provider.requests) == 1
+    assert ledger.statuses() == [("blocked", "us-central1")]
+
+
+async def test_truncated_output_is_reported(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    gateway, _ = make_gateway(finished("MAX_TOKENS", '{"answ'))
+
+    with pytest.raises(OutputTruncated, match="8192"):
+        await gateway.generate(smoke())
+    assert ledger.statuses() == [("truncated", "us-central1")]
+
+
+@pytest.mark.parametrize("text", ["not json", '{"answer": "five"}', '{"total": 5}'])
+async def test_output_that_breaks_the_schema_is_marked_and_raised(
+    make_gateway: GatewayFactory, ledger: MemoryLedger, text: str
+) -> None:
+    gateway, _ = make_gateway(finished("STOP", text))
+
+    with pytest.raises(SchemaInvalid) as raised:
+        await gateway.generate(smoke())
+    assert raised.value.text == text
+    assert ledger.statuses() == [("schema_invalid", "us-central1")]
+
+
+async def test_a_json_schema_dict_returns_parsed_json(make_gateway: GatewayFactory) -> None:
+    gateway, provider = make_gateway(json_response({"answer": 5}))
+    schema = {"type": "object", "properties": {"answer": {"type": "integer"}}}
+
+    result = await gateway.generate(
+        Call("smoke", "v1", "fill", {"a": "2", "b": "3"}, schema=schema)
+    )
+
+    assert result.data == {"answer": 5}
+    assert provider.requests[0].response_schema == schema
+
+
+async def test_without_a_schema_only_text_is_returned(make_gateway: GatewayFactory) -> None:
+    gateway, provider = make_gateway(finished("STOP", "five"))
+
+    result = await gateway.generate(Call("smoke", "v1", "chat", {"a": "2", "b": "3"}))
+
+    assert (result.text, result.data) == ("five", None)
+    assert provider.requests[0].response_schema is None
+
+
+# --- result cache and prompt registry --------------------------------------------------------
+
+
+async def test_a_repeat_call_is_served_from_the_cache_at_no_cost(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    gateway, provider = make_gateway(json_response({"answer": 5}))
+
+    first = await gateway.generate(smoke())
+    again = await gateway.generate(smoke())
+
+    assert (again.cached, again.data, again.cost_usd, again.attempts) == (
+        True,
+        first.data,
+        Decimal(0),
+        0,
+    )
+    assert len(provider.requests) == 1
+    assert ledger.statuses() == [("ok", "us-central1"), ("cache_hit", "us-central1")]
+
+
+async def test_different_inputs_or_tiers_are_not_cache_hits(make_gateway: GatewayFactory) -> None:
+    gateway, provider = make_gateway(json_response({"answer": 5}))
+
+    await gateway.generate(smoke())
+    await gateway.generate(Call("smoke", "v1", "reason", {"a": "2", "b": "4"}, schema=Sum))
+    await gateway.generate(smoke("fill"))
+
+    assert len(provider.requests) == 3
+
+
+async def test_failures_are_not_cached(make_gateway: GatewayFactory) -> None:
+    gateway, provider = make_gateway(finished("STOP", "not json"), json_response({"answer": 5}))
+
+    with pytest.raises(SchemaInvalid):
+        await gateway.generate(smoke())
+    assert (await gateway.generate(smoke())).data == {"answer": 5}
+    assert len(provider.requests) == 2
+
+
+async def test_a_changed_prompt_under_an_old_version_is_refused(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    ledger.prompts[("smoke", "v1")] = "0" * 64
+    gateway, provider = make_gateway()
+
+    with pytest.raises(PromptError, match="changed after registration"):
+        await gateway.generate(smoke())
+    assert provider.requests == []

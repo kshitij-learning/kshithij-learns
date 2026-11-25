@@ -95,11 +95,17 @@ def test_upgrading_again_changes_nothing(database_url: str) -> None:
 
 def test_each_downgrade_restores_the_previous_schema_exactly(database_url: str) -> None:
     states = {"base": snapshot(database_url)}
-    for revision in ("0001", "0002", "0003", "0004", "0005"):
+    for revision in ("0001", "0002", "0003", "0004", "0005", "0006"):
         migrate.main(["upgrade", revision])
         states[revision] = snapshot(database_url)
 
-    pairs = (("0005", "0004"), ("0004", "0003"), ("0003", "0002"), ("0002", "0001"))
+    pairs = (
+        ("0006", "0005"),
+        ("0005", "0004"),
+        ("0004", "0003"),
+        ("0003", "0002"),
+        ("0002", "0001"),
+    )
     for revision, previous in pairs:
         migrate.main(["downgrade", previous])
         assert snapshot(database_url) == states[previous], f"downgrade from {revision}"

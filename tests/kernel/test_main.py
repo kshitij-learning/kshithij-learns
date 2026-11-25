@@ -9,5 +9,5 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
     app = create_app(make_settings(keys))
 
     paths = set(app.openapi()["paths"])
-    assert paths == {"/healthz", "/readyz", "/v1/me"}
-    assert app.state.schema_head == schema_head() == "0005"
+    assert paths == {"/healthz", "/readyz", "/v1/me", "/v1/llm/generate"}
+    assert app.state.schema_head == schema_head() == "0006"

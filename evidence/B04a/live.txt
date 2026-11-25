@@ -1,0 +1,16 @@
+# B04a live Vertex AI record (project-a1336d01-6a53-4475-bb5, global endpoint)
+
+## Recorded pass (22 Nov 2026), from the test's own output line
+LIVE fill: model=gemini-3.5-flash-lite location=global status=ok finish=STOP tokens in/out/thinking=84/6/0 latency_ms=2192 cost_usd=0.00004020
+
+## 25 Nov 2026: first run passed reason and fill and failed author with 403; output lines not captured.
+
+## Run at 2026-11-25T03:39:41Z
+$ uv run pytest -m live tests/llm/test_live.py -s --no-cov
+E           kshitij.llm.types.ProviderError: vertex 403: Access requires an eligible paid billing account in a supported region, subject to our terms and policies.
+E           kshitij.llm.types.ProviderError: vertex 403: Access requires an eligible paid billing account in a supported region, subject to our terms and policies.
+E           kshitij.llm.types.ProviderError: vertex 403: Access requires an eligible paid billing account in a supported region, subject to our terms and policies.
+FAILED tests/llm/test_live.py::test_each_tier_answers_live_and_is_costed[reason]
+FAILED tests/llm/test_live.py::test_each_tier_answers_live_and_is_costed[fill]
+FAILED tests/llm/test_live.py::test_each_tier_answers_live_and_is_costed[author]
+============================== 3 failed in 12.46s ==============================

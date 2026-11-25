@@ -1,0 +1,43 @@
+Lines added since origin/main
+     3  pyproject.toml
+     9  src/kshitij/db/migrate.py
+    14  src/kshitij/db/migrations/versions/v0006.py
+     5  src/kshitij/db/sql/0006_down.sql
+    87  src/kshitij/db/sql/0006_llm_ledger.sql
+     9  src/kshitij/kernel/config.py
+     1  src/kshitij/llm/__init__.py
+   111  src/kshitij/llm/api.py
+    32  src/kshitij/llm/fake.py
+   280  src/kshitij/llm/gateway.py
+   196  src/kshitij/llm/ledger.py
+    45  src/kshitij/llm/prompts.py
+     2  src/kshitij/llm/prompts/smoke/v1.md
+    31  src/kshitij/llm/routing.py
+    26  src/kshitij/llm/routing.toml
+    86  src/kshitij/llm/types.py
+    66  src/kshitij/llm/vertex.py
+    23  src/kshitij/main.py
+     8  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     1  tests/kernel/test_config_logs_telemetry.py
+     3  tests/kernel/test_kernel_integration.py
+     2  tests/kernel/test_main.py
+     0  tests/llm/__init__.py
+   129  tests/llm/conftest.py
+   357  tests/llm/test_gateway.py
+    76  tests/llm/test_live.py
+   205  tests/llm/test_llm_integration.py
+   278  tests/llm/test_parts.py
+  2087  total
+
+Not counted (generated or copied unchanged):
+    13  docs/ARCHITECTURE_BASELINE.md
+   245  openapi.json
+   137  uv.lock
+
+Dependencies added:
+  + google-genai>=3.6.1
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

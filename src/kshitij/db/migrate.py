@@ -46,8 +46,15 @@ def schema_head() -> str:
 
 
 def run_sql(name: str) -> None:
-    """Run one SQL file from db/sql inside the current migration's transaction."""
-    op.get_bind().exec_driver_sql((HERE / "sql" / name).read_text())
+    """Run one SQL file from db/sql inside the current migration's transaction.
+
+    The file goes to psycopg with no parameters at all, so a '%' in it is a character, not a
+    placeholder (SQLAlchemy's exec_driver_sql passes an empty tuple, which psycopg parses).
+    """
+    driver = op.get_bind().connection.driver_connection
+    if driver is None:
+        raise RuntimeError("migration has no database connection")
+    driver.execute((HERE / "sql" / name).read_text())
 
 
 def main(argv: list[str] | None = None) -> int:
