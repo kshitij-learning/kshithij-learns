@@ -224,7 +224,7 @@ async def test_a_job_without_an_output_location_is_an_error(
 
 
 def test_the_storage_client_is_made_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    from google.cloud import storage  # type: ignore[import-untyped]
+    from google.cloud import storage  # type: ignore[attr-defined,import-untyped,unused-ignore]
 
     made: list[str] = []
 

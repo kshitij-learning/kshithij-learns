@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     # B04b: where Batch API jobs read requests and write results; None disables batch.
     llm_batch_bucket: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9._-]{1,220}$")
     llm_daily_cap_usd: Decimal = Field(default=Decimal(25), gt=0)  # D10: $25 build, $20 chat
+    # B07: where pipeline steps are queued. `local` runs them in this process; Cloud Tasks
+    # posts them to the worker endpoint (verified live at B09).
+    queue_provider: Literal["local", "cloud_tasks"] = "local"
+    tasks_location: str = "asia-south1"
+    worker_url: str | None = Field(default=None, pattern=r"^https://")
+    tasks_service_account: str | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     trace_exporter: Literal["none", "console"] = "none"
 
@@ -75,4 +81,16 @@ class Settings(BaseSettings):
             raise ValueError(f"{self.environment} must verify Identity Platform tokens only")
         if self.llm_provider != "vertex":
             raise ValueError(f"{self.environment} must call the real model provider")
+        if self.queue_provider != "cloud_tasks":
+            raise ValueError(f"{self.environment} must queue steps on Cloud Tasks")
+        return self
+
+    @model_validator(mode="after")
+    def _cloud_tasks_needs_a_worker(self) -> "Settings":
+        if self.queue_provider == "cloud_tasks" and not (
+            self.worker_url and self.tasks_service_account
+        ):
+            raise ValueError(
+                "Cloud Tasks needs KSHITIJ_WORKER_URL and KSHITIJ_TASKS_SERVICE_ACCOUNT"
+            )
         return self

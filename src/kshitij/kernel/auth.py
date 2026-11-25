@@ -22,7 +22,7 @@ from kshitij.kernel.config import Settings
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel
 
-Role = Literal["student", "faculty", "ops", "admin"]
+Role = Literal["student", "faculty", "ops", "admin", "worker"]
 ROLES: frozenset[str] = frozenset(get_args(Role))
 CHALLENGE = {"WWW-Authenticate": "Bearer"}
 

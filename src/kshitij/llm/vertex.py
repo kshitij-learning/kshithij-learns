@@ -204,7 +204,7 @@ class VertexProvider:
 
     def _storage(self) -> Any:
         if self._storage_client is None:
-            from google.cloud import storage  # type: ignore[import-untyped]  # batch only
+            from google.cloud import storage  # type: ignore[attr-defined,import-untyped,unused-ignore]  # batch only
 
             self._storage_client = storage.Client(project=self.project)
         return self._storage_client

@@ -22,6 +22,13 @@ from kshitij.llm.ledger import Ledger
 from kshitij.llm.routing import load_embedding_route, load_routing
 from kshitij.llm.types import Provider
 from kshitij.llm.vectors import VectorStore
+from kshitij.orchestrator import api as orchestrator_api
+from kshitij.orchestrator.dag import load_pipelines
+from kshitij.orchestrator.engine import Engine
+from kshitij.orchestrator.idempotency_store import PostgresIdempotencyStore
+from kshitij.orchestrator.queues import CloudTasksQueue, LocalQueue, Queue
+from kshitij.orchestrator.steps import DUMMY_HANDLERS
+from kshitij.resilience.idempotency import Idempotency
 
 
 def create_app(
@@ -54,6 +61,12 @@ def create_app(
     app.state.batches = Batches(app.state.gateway, pool)
     app.state.embedder = Embedder(app.state.gateway, load_embedding_route())
     app.state.vectors = VectorStore(app.state.embedder, pool)
+    queue = _queue(settings)
+    app.state.queue = queue
+    app.state.engine = Engine(pool, load_pipelines(), dict(DUMMY_HANDLERS), queue)
+    if isinstance(queue, LocalQueue):
+        queue.bind(app.state.engine.execute)
+    app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
 
     errors.install(app)
     telemetry.instrument(app, tracer_provider or telemetry.tracer_provider(settings))
@@ -62,6 +75,7 @@ def create_app(
     app.include_router(llm_api.router)
     app.include_router(embeddings_api.router)
     app.include_router(explain_api.router)
+    app.include_router(orchestrator_api.router)
     return app
 
 
@@ -71,3 +85,15 @@ def _provider(settings: Settings) -> Provider:
     from kshitij.llm.vertex import VertexProvider  # the SDK loads only when it is used
 
     return VertexProvider(settings.gcp_project, settings.llm_batch_bucket)
+
+
+def _queue(settings: Settings) -> Queue:
+    if settings.queue_provider == "local":
+        return LocalQueue()
+    # Settings guarantees both are set for Cloud Tasks.
+    return CloudTasksQueue(
+        settings.gcp_project,
+        settings.tasks_location,
+        settings.worker_url or "",
+        settings.tasks_service_account or "",
+    )

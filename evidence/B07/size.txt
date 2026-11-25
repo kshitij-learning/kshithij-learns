@@ -1,0 +1,41 @@
+Lines added since origin/main
+     1  pyproject.toml
+    14  src/kshitij/db/migrations/versions/v0010.py
+    10  src/kshitij/db/sql/0010_down.sql
+    88  src/kshitij/db/sql/0010_orchestrator.sql
+     1  src/kshitij/kernel/auth.py
+    18  src/kshitij/kernel/config.py
+     1  src/kshitij/llm/vertex.py
+    26  src/kshitij/main.py
+     1  src/kshitij/orchestrator/__init__.py
+   300  src/kshitij/orchestrator/api.py
+    90  src/kshitij/orchestrator/dag.py
+   468  src/kshitij/orchestrator/engine.py
+    41  src/kshitij/orchestrator/idempotency_store.py
+   171  src/kshitij/orchestrator/manifest.py
+    84  src/kshitij/orchestrator/pipelines.toml
+   138  src/kshitij/orchestrator/queues.py
+    44  src/kshitij/orchestrator/steps.py
+    13  tests/db/test_migrations_integration.py
+    13  tests/db/test_migrations_unit.py
+    12  tests/kernel/test_config_logs_telemetry.py
+     3  tests/kernel/test_kernel_integration.py
+     9  tests/kernel/test_main.py
+     1  tests/llm/test_vertex_batch_cache.py
+     0  tests/orchestrator/__init__.py
+   198  tests/orchestrator/test_dag_and_queues.py
+   417  tests/orchestrator/test_engine_integration.py
+   160  tests/orchestrator/test_orchestrator_api.py
+  2322  total
+
+Not counted (generated or copied unchanged):
+     4  docs/ARCHITECTURE_BASELINE.md
+   961  openapi.json
+    79  uv.lock
+
+Dependencies added:
+  + google-cloud-tasks>=2.26.0
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

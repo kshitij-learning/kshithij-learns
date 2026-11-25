@@ -1,0 +1,175 @@
+$ bash -x evidence/B07/demo.sh
+Sending build context to Docker daemon  125.1kB
+
+Step 1/18 : ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+Step 2/18 : FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
+ ---> d3b601f0c7b1
+Step 3/18 : FROM ${PYTHON_IMAGE} AS build
+ ---> 935c3c5b1235
+Step 4/18 : COPY --from=uv /uv /bin/uv
+ ---> Using cache
+ ---> 2de3793de1f9
+Step 5/18 : ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+ ---> Using cache
+ ---> f83e4c6174d9
+Step 6/18 : WORKDIR /app
+ ---> Using cache
+ ---> bee510501f90
+Step 7/18 : COPY pyproject.toml uv.lock ./
+ ---> Using cache
+ ---> ad6d9fe649e5
+Step 8/18 : RUN uv sync --frozen --no-dev --no-install-project
+ ---> Using cache
+ ---> f6014f596e99
+Step 9/18 : COPY src ./src
+ ---> Using cache
+ ---> 948fcb1f57b7
+Step 10/18 : RUN uv sync --frozen --no-dev --no-editable
+ ---> Using cache
+ ---> 05625324589b
+Step 11/18 : FROM ${PYTHON_IMAGE}
+ ---> 935c3c5b1235
+Step 12/18 : RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+ ---> Using cache
+ ---> 5924c3e1661c
+Step 13/18 : COPY --from=build /app/.venv /app/.venv
+ ---> Using cache
+ ---> 804bf3fa2df4
+Step 14/18 : ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PORT=8080
+ ---> Using cache
+ ---> 2a013922c7c3
+Step 15/18 : USER 10001
+ ---> Using cache
+ ---> 26c0a20d71aa
+Step 16/18 : EXPOSE 8080
+ ---> Using cache
+ ---> a311e14d9b48
+Step 17/18 : CMD ["sh", "-c", "exec uvicorn --factory kshitij.main:create_app --host 0.0.0.0 --port ${PORT} --no-access-log"]
+ ---> Using cache
+ ---> 33b203012184
+Step 18/18 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> dac26ed8cc8b
+Successfully built dac26ed8cc8b
+Successfully tagged kshitij-api:latest
+{"status":"ok"}
+{"status":"ready","schema_version":"0010"}
+{"type":"about:blank","title":"Unprocessable Entity","status":422,"code":"invalid_run","detail":"the manifest for Mathematics is not locked","trace_id":"3adfeb34746499a2cf615ba01a7db1c5"}
+{"subject":"Mathematics","locked_at":"2026-11-25T08:35:37.300378Z","locked_by":"demo-admin","nodes":3}
+same key, same run: d6679c91-d9d0-4300-a619-33fe06e1a539
+{"run_id":"d6679c91-d9d0-4300-a619-33fe06e1a539","pipeline":"dummy","subject":"Mathematics","chapter":null,"state":"succeeded","reason":null,"run_cap_usd":null,"started_by":"demo-ops","created_at":"2026-11-25T08:35:37.310149Z","updated_at":"2026-11-25T08:35:37.331437Z","steps":{"succeeded":9},"attention":[]}
+{"step_id":"1233afd4-89d4-4047-bcb4-05988751752d","state":"succeeded"}
+{"type":"about:blank","title":"Conflict","status":409,"code":"run_conflict","detail":"cannot pause a run that is succeeded","trace_id":"1bfde6da2b2217abca400103d4cd869c"}
+{"node":{"concept_id":"K2","subject":"Mathematics","chapter":"Functions","topic_group":"g1","position":2},"layers":[{"layer":"dummy_a","state":"approved","updated_by":"pipeline","updated_at":"2026-11-25T08:35:37.316303Z"},{"layer":"dummy_b","state":"approved","updated_by":"pipeline","updated_at":"2026-11-25T08:35:37.321700Z"},{"layer":"dummy_c","state":"approved","updated_by":"pipeline","updated_at":"2026-11-25T08:35:37.325118Z"}]}
+dummy_a|K1|succeeded|1
+dummy_b|K1|succeeded|1
+dummy_c|K1|succeeded|1
+dummy_a|K2|succeeded|1
+dummy_b|K2|succeeded|1
+dummy_c|K2|succeeded|1
+dummy_a|K3|succeeded|1
+dummy_b|K3|succeeded|1
+dummy_c|K3|succeeded|1
+1. Gate block: dummy_b on K2 comes back staged (awaiting review)
+   order so far: dummy_a:K1 dummy_a:K2 dummy_b:K1 dummy_b:K2 dummy_c:K1
+   after drain: run blocked; steps {'blocked': 1, 'pending': 3, 'succeeded': 5}
+   decision: ('gate_block', 'K2', 'dummy_c needs approved: dummy_b@node:K2')
+2. Faculty approves dummy_b on K2; the run is resumed
+   after resume: run succeeded; steps {'succeeded': 9}
+   K3 (group g2) ran only after group g1 finished: dummy_a:K3 dummy_b:K3 dummy_c:K3
+3. Budget hold: dummy_a on K3 is refused by the budget guard
+   after drain: run budget_hold; steps {'budget_hold': 1, 'pending': 2, 'succeeded': 6}
+   after resume with a $1 cap: run succeeded; steps {'succeeded': 9}
+4. Redelivery: a finished step's task arrives again
+   execute again -> succeeded; handler calls added: 0
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55432
++ DB_PORT=55432
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ JSON='Content-Type: application/json'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+time="2026-11-25T14:05:30+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
+ Image kshitij-api Building 
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-270aac59a183 Creating 
+ Container kshitij-api-run-270aac59a183 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\''), ('\''demo-admin'\'', '\''admin'\'', '\''demo-seed'\''), ('\''demo-worker'\'', '\''worker'\'', '\''demo-seed'\'');
+      INSERT INTO concept_nodes (concept_id, subject, level, name) VALUES
+        ('\''K1'\'', '\''Mathematics'\'', 5, '\''Domain'\''), ('\''K2'\'', '\''Mathematics'\'', 5, '\''Range'\''), ('\''K3'\'', '\''Mathematics'\'', 5, '\''Inverse'\'');
+      INSERT INTO node_manifest (concept_id, subject, chapter, topic_group, position) VALUES
+        ('\''K1'\'', '\''Mathematics'\'', '\''Functions'\'', '\''g1'\'', 1), ('\''K2'\'', '\''Mathematics'\'', '\''Functions'\'', '\''g1'\'', 2),
+        ('\''K3'\'', '\''Mathematics'\'', '\''Functions'\'', '\''g2'\'', 1)'
++ mint demo-ops
++ mint demo-admin
++ mint demo-worker
++ RUN='{"pipeline": "dummy", "subject": "Mathematics"}'
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"pipeline": "dummy", "subject": "Mathematics"}' http://localhost:8180/v1/runs
++ echo
++ curl -s -H @.dev-auth/demo-admin.header -H 'Content-Type: application/json' -d '{"subject": "Mathematics"}' http://localhost:8180/v1/manifest/lock
++ echo
+++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-1' -d '{"pipeline": "dummy", "subject": "Mathematics"}' http://localhost:8180/v1/runs
+++ python3 -c 'import json,sys; print(json.load(sys.stdin)["run_id"])'
++ RUN_ID=d6679c91-d9d0-4300-a619-33fe06e1a539
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-1' -d '{"pipeline": "dummy", "subject": "Mathematics"}' http://localhost:8180/v1/runs
++ python3 -c 'import json,sys; print("same key, same run:", json.load(sys.stdin)["run_id"])'
++ sleep 2
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/runs/d6679c91-d9d0-4300-a619-33fe06e1a539
++ echo
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT step_id FROM pipeline_steps WHERE step = '\''dummy_a'\'' AND entity_id = '\''K1'\'''
++ STEP=1233afd4-89d4-4047-bcb4-05988751752d
++ curl -s -H @.dev-auth/demo-worker.header -X POST http://localhost:8180/v1/steps/1233afd4-89d4-4047-bcb4-05988751752d/execute
++ echo
++ curl -s -H @.dev-auth/demo-ops.header -X POST http://localhost:8180/v1/runs/d6679c91-d9d0-4300-a619-33fe06e1a539/pause
++ echo
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/manifest/K2/layers
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT step, entity_id, state, attempts FROM pipeline_steps ORDER BY stage, topic_group, entity_id, step'
++ DATABASE_URL=postgresql://kshitij:local-dev-only@127.0.0.1:55432/kshitij
++ uv run python evidence/B07/demo.py
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]
