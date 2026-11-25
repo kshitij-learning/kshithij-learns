@@ -1,0 +1,195 @@
+$ bash -x evidence/B08/demo.sh
+Sending build context to Docker daemon  134.6kB
+
+Step 1/18 : ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+Step 2/18 : FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
+ ---> d3b601f0c7b1
+Step 3/18 : FROM ${PYTHON_IMAGE} AS build
+ ---> 935c3c5b1235
+Step 4/18 : COPY --from=uv /uv /bin/uv
+ ---> Using cache
+ ---> 2de3793de1f9
+Step 5/18 : ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+ ---> Using cache
+ ---> f83e4c6174d9
+Step 6/18 : WORKDIR /app
+ ---> Using cache
+ ---> bee510501f90
+Step 7/18 : COPY pyproject.toml uv.lock ./
+ ---> Using cache
+ ---> ad6d9fe649e5
+Step 8/18 : RUN uv sync --frozen --no-dev --no-install-project
+ ---> Using cache
+ ---> f6014f596e99
+Step 9/18 : COPY src ./src
+ ---> 9d46b6368a96
+Step 10/18 : RUN uv sync --frozen --no-dev --no-editable
+ ---> Running in e53119596296
+[91m   Building kshitij @ file:///app
+[0m[91m      Built kshitij @ file:///app
+[0m[91mPrepared 1 package in 1.40s
+[0m[91mInstalled 1 package in 3ms
+[0m[91mBytecode compiled 2943 files in 57ms
+ + kshitij==0.0.0 (from file:///app)
+[0m ---> Removed intermediate container e53119596296
+ ---> af4df939b82f
+Step 11/18 : FROM ${PYTHON_IMAGE}
+ ---> 935c3c5b1235
+Step 12/18 : RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+ ---> Using cache
+ ---> 5924c3e1661c
+Step 13/18 : COPY --from=build /app/.venv /app/.venv
+ ---> 22775a68af92
+Step 14/18 : ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PORT=8080
+ ---> Running in 5ed564da8960
+ ---> Removed intermediate container 5ed564da8960
+ ---> b38d81d9d482
+Step 15/18 : USER 10001
+ ---> Running in 8e91ea2d4663
+ ---> Removed intermediate container 8e91ea2d4663
+ ---> 97f5a46612d1
+Step 16/18 : EXPOSE 8080
+ ---> Running in 4d24eadfa175
+ ---> Removed intermediate container 4d24eadfa175
+ ---> d13221b4eed2
+Step 17/18 : CMD ["sh", "-c", "exec uvicorn --factory kshitij.main:create_app --host 0.0.0.0 --port ${PORT} --no-access-log"]
+ ---> Running in b848b5bc4ae9
+ ---> Removed intermediate container b848b5bc4ae9
+ ---> 48a40b9a9361
+Step 18/18 : LABEL com.docker.compose.image.builder=classic
+ ---> Running in 577a0bccad90
+ ---> Removed intermediate container 577a0bccad90
+ ---> 9c9242f1e670
+Successfully built 9c9242f1e670
+Successfully tagged kshitij-api:latest
+{"status":"ok"}
+{"status":"ready","schema_version":"0011"}
+queued K1: 59a6a800-a21d-4125-8f94-d05d8cb7ca5b
+queued K2: 1c9c3b19-361b-4a56-98e5-45120e9cb6ea
+queued K3: 1473d0f8-4ed4-45e7-8abd-fb7b3a9e24cc
+{"items":[{"item_id":"59a6a800-a21d-4125-8f94-d05d8cb7ca5b","kind":"dummy","subject":"Mathematics","layer":"dummy_b","scope_type":"node","scope_id":"K1","concept_id":"K1","entity_type":"concept","entity_id":"K1","draft":{"text":"Domain: the set of inputs for which f(x) is defined."},"source_ref":{"book":"NCERT Class 12 Maths","chapter":1},"flags":[],"final":null,"state":"pending","version":1,"submitted_by":"system","created_at":"2026-11-25T11:46:31.262923Z","decided_by":null,"decided_at":null},{"item_id":"1c9c3b19-361b-4a56-98e5-45120e9cb6ea","kind":"dummy","subject":"Mathematics","layer":"dummy_b","scope_type":"node","scope_id":"K2","concept_id":"K2","entity_type":"concept","entity_id":"K2","draft":{"text":"Range: the set of all inputs of f."},"source_ref":{"book":"NCERT Class 12 Maths","chapter":1},"flags":[],"final":null,"state":"pending","version":1,"submitted_by":"system","created_at":"2026-11-25T11:46:31.264934Z","decided_by":null,"decided_at":null},{"item_id":"1473d0f8-4ed4-45e7-8abd-fb7b3a9e24cc","kind":"dummy","subject":"Mathematics","layer":"dummy_b","scope_type":"node","scope_id":"K3","concept_id":"K3","entity_type":"concept","entity_id":"K3","draft":{"text":"Inverse: any function has one."},"source_ref":{"book":"NCERT Class 12 Maths","chapter":1},"flags":[],"final":null,"state":"pending","version":1,"submitted_by":"system","created_at":"2026-11-25T11:46:31.266127Z","decided_by":null,"decided_at":null}],"next_cursor":null}
+K1|dummy_b|staged
+K2|dummy_b|staged
+K3|dummy_b|staged
+{"type":"about:blank","title":"Forbidden","status":403,"code":"forbidden","detail":"Requires one of: faculty.","trace_id":"027dd1d23e6df0ab959df51f4f5b6582"}
+{"item_id":"59a6a800-a21d-4125-8f94-d05d8cb7ca5b","kind":"dummy","subject":"Mathematics","layer":"dummy_b","scope_type":"node","scope_id":"K1","concept_id":"K1","entity_type":"concept","entity_id":"K1","draft":{"text":"Domain: the set of inputs for which f(x) is defined."},"source_ref":{"book":"NCERT Class 12 Maths","chapter":1},"flags":[],"final":{"text":"Domain: the set of inputs for which f(x) is defined."},"state":"approved","version":2,"submitted_by":"system","created_at":"2026-11-25T11:46:31.262923Z","decided_by":"demo-faculty","decided_at":"2026-11-25T11:46:32.339086Z"}
+same key replays: approved
+{"type":"about:blank","title":"Conflict","status":409,"code":"review_conflict","detail":"item 59a6a800-a21d-4125-8f94-d05d8cb7ca5b is already approved","trace_id":"1e210bfbf964d69f6775485294c5d1e3"}
+{"type":"about:blank","title":"Unprocessable Entity","status":422,"code":"invalid_review","detail":"text: a non-empty string is required","trace_id":"b54d2207e16a71bbe9d5b3432a7c9490"}
+{"item_id":"1c9c3b19-361b-4a56-98e5-45120e9cb6ea","kind":"dummy","subject":"Mathematics","layer":"dummy_b","scope_type":"node","scope_id":"K2","concept_id":"K2","entity_type":"concept","entity_id":"K2","draft":{"text":"Range: the set of all inputs of f."},"source_ref":{"book":"NCERT Class 12 Maths","chapter":1},"flags":[],"final":{"text":"Range: the set of all outputs of f."},"state":"edited","version":2,"submitted_by":"system","created_at":"2026-11-25T11:46:31.264934Z","decided_by":"demo-faculty","decided_at":"2026-11-25T11:46:32.378599Z"}
+{"item_id":"1473d0f8-4ed4-45e7-8abd-fb7b3a9e24cc","kind":"dummy","subject":"Mathematics","layer":"dummy_b","scope_type":"node","scope_id":"K3","concept_id":"K3","entity_type":"concept","entity_id":"K3","draft":{"text":"Inverse: any function has one."},"source_ref":{"book":"NCERT Class 12 Maths","chapter":1},"flags":[],"final":null,"state":"rejected","version":2,"submitted_by":"system","created_at":"2026-11-25T11:46:31.266127Z","decided_by":"demo-faculty","decided_at":"2026-11-25T11:46:32.387063Z"}
+{"item_id":"1c9c3b19-361b-4a56-98e5-45120e9cb6ea","kind":"dummy","subject":"Mathematics","layer":"dummy_b","scope_type":"node","scope_id":"K2","concept_id":"K2","entity_type":"concept","entity_id":"K2","draft":{"text":"Range: the set of all inputs of f."},"source_ref":{"book":"NCERT Class 12 Maths","chapter":1},"flags":[],"final":{"text":"Range: the set of all outputs of f."},"state":"edited","version":2,"submitted_by":"system","created_at":"2026-11-25T11:46:31.264934Z","decided_by":"demo-faculty","decided_at":"2026-11-25T11:46:32.378599Z","actions":[{"action_id":"edb2b547-f04b-4c40-90e3-1c10e4cc0da7","action":"edit","version":1,"actor":"demo-faculty","diff":[{"op":"replace","path":"/text","value":"Range: the set of all outputs of f."}],"reason":null,"reason_code":null,"created_at":"2026-11-25T11:46:32.378599Z"}]}
+{"window_from":"2026-10-27","window_to":"2026-11-25","queue":[{"kind":"dummy","subject":"Mathematics","layer":"dummy_b","pending":0,"approved":1,"edited":1,"rejected":1,"oldest_pending_seconds":null,"median_pending_seconds":null,"approve_rate":"0.333","edit_rate":"0.333","reject_rate":"0.333"}],"reviewers":[{"actor":"demo-faculty","actions":3,"approved":1,"edited":1,"rejected":1,"active_hours":1,"actions_per_active_hour":"3.0"}]}
+K1|dummy_b|approved|demo-faculty
+K2|dummy_b|approved|demo-faculty
+K3|dummy_b|rejected|demo-faculty
+K1|approve|1|demo-faculty||
+K2|edit|1|demo-faculty|[{"op": "replace", "path": "/text", "value": "Range: the set of all outputs of f."}]|
+K3|reject|1|demo-faculty||factually_wrong
+K1|approved|user:demo-faculty||{review_item:59a6a800-a21d-4125-8f94-d05d8cb7ca5b}
+K2|edited|user:demo-faculty||{review_item:1c9c3b19-361b-4a56-98e5-45120e9cb6ea}
+K3|rejected|user:demo-faculty|Only bijections have an inverse.|{review_item:1473d0f8-4ed4-45e7-8abd-fb7b3a9e24cc}
+refused: the audit trail is append-only
+f
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55442
++ DB_PORT=55442
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ JSON='Content-Type: application/json'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+time="2026-11-25T17:16:16+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
+ Image kshitij-api Building 
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-2eebe835f7d9 Creating 
+ Container kshitij-api-run-2eebe835f7d9 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\''), ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\''), ('\''demo-admin'\'', '\''admin'\'', '\''demo-seed'\'')'
++ DATABASE_URL=postgresql://kshitij:local-dev-only@127.0.0.1:55442/kshitij
++ uv run python evidence/B08/submit.py
++ mint demo-faculty
++ mint demo-ops
++ mint demo-admin
+++ item K1
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT item_id FROM review_items WHERE entity_id = '\''K1'\'''
++ K1=59a6a800-a21d-4125-8f94-d05d8cb7ca5b
+++ item K2
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT item_id FROM review_items WHERE entity_id = '\''K2'\'''
++ K2=1c9c3b19-361b-4a56-98e5-45120e9cb6ea
+++ item K3
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT item_id FROM review_items WHERE entity_id = '\''K3'\'''
++ K3=1473d0f8-4ed4-45e7-8abd-fb7b3a9e24cc
++ curl -s -H @.dev-auth/demo-faculty.header 'http://localhost:8180/v1/review/items?subject=Mathematics'
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT scope_id, layer, state FROM layer_status ORDER BY 1'
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"version": 1}' http://localhost:8180/v1/review/items/59a6a800-a21d-4125-8f94-d05d8cb7ca5b/approve
++ echo
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -H 'Idempotency-Key: k1' -d '{"version": 1}' http://localhost:8180/v1/review/items/59a6a800-a21d-4125-8f94-d05d8cb7ca5b/approve
++ echo
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -H 'Idempotency-Key: k1' -d '{"version": 1}' http://localhost:8180/v1/review/items/59a6a800-a21d-4125-8f94-d05d8cb7ca5b/approve
++ python3 -c 'import json,sys; print("same key replays:", json.load(sys.stdin)["state"])'
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -d '{"version": 1}' http://localhost:8180/v1/review/items/59a6a800-a21d-4125-8f94-d05d8cb7ca5b/approve
++ echo
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -d '{"version": 1, "payload": {"text": ""}}' http://localhost:8180/v1/review/items/1c9c3b19-361b-4a56-98e5-45120e9cb6ea/edit
++ echo
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -d '{"version": 1, "payload": {"text": "Range: the set of all outputs of f."}}' http://localhost:8180/v1/review/items/1c9c3b19-361b-4a56-98e5-45120e9cb6ea/edit
++ echo
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -d '{"version": 1, "reason": "Only bijections have an inverse.", "reason_code": "factually_wrong"}' http://localhost:8180/v1/review/items/1473d0f8-4ed4-45e7-8abd-fb7b3a9e24cc/reject
++ echo
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/review/items/1c9c3b19-361b-4a56-98e5-45120e9cb6ea
++ echo
++ curl -s -H @.dev-auth/demo-admin.header http://localhost:8180/v1/review/stats
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT scope_id, layer, state, updated_by FROM layer_status ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT i.entity_id, a.action, a.version, a.actor, a.diff, a.reason_code FROM review_actions a JOIN review_items i USING (item_id) ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT entity_id, outcome, actor, reason, inputs_ref FROM decision_log WHERE kind = '\''review'\'' ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'UPDATE review_actions SET actor = '\''someone-else'\'''
+ERROR:  review_actions is append-only: the audit trail is never rewritten
+CONTEXT:  PL/pgSQL function review_actions_append_only() line 3 at RAISE
++ echo 'refused: the audit trail is append-only'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT has_table_privilege('\''student_api_role'\'', '\''review_items'\'', '\''SELECT'\'') AS runtime_can_read_staged'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

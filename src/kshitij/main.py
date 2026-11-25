@@ -29,6 +29,9 @@ from kshitij.orchestrator.idempotency_store import PostgresIdempotencyStore
 from kshitij.orchestrator.queues import CloudTasksQueue, LocalQueue, Queue
 from kshitij.orchestrator.steps import DUMMY_HANDLERS
 from kshitij.resilience.idempotency import Idempotency
+from kshitij.review import api as review_api
+from kshitij.review.model import DUMMY_KINDS
+from kshitij.review.queue import ReviewQueue
 
 
 def create_app(
@@ -67,6 +70,7 @@ def create_app(
     if isinstance(queue, LocalQueue):
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
+    app.state.review = ReviewQueue(pool, dict(DUMMY_KINDS))
 
     errors.install(app)
     telemetry.instrument(app, tracer_provider or telemetry.tracer_provider(settings))
@@ -76,6 +80,7 @@ def create_app(
     app.include_router(embeddings_api.router)
     app.include_router(explain_api.router)
     app.include_router(orchestrator_api.router)
+    app.include_router(review_api.router)
     return app
 
 

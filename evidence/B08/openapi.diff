@@ -1,0 +1,1340 @@
+--- origin/main:openapi.json
++++ current
+@@ -1,6 +1,97 @@
+ {
+   "components": {
+     "schemas": {
++      "ActionOut": {
++        "additionalProperties": false,
++        "properties": {
++          "action": {
++            "title": "Action",
++            "type": "string"
++          },
++          "action_id": {
++            "format": "uuid",
++            "title": "Action Id",
++            "type": "string"
++          },
++          "actor": {
++            "title": "Actor",
++            "type": "string"
++          },
++          "created_at": {
++            "format": "date-time",
++            "title": "Created At",
++            "type": "string"
++          },
++          "diff": {
++            "anyOf": [
++              {
++                "items": {
++                  "additionalProperties": true,
++                  "type": "object"
++                },
++                "type": "array"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Diff"
++          },
++          "reason": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Reason"
++          },
++          "reason_code": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Reason Code"
++          },
++          "version": {
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "action_id",
++          "action",
++          "version",
++          "actor",
++          "diff",
++          "reason",
++          "reason_code",
++          "created_at"
++        ],
++        "title": "ActionOut",
++        "type": "object"
++      },
++      "ApproveIn": {
++        "additionalProperties": false,
++        "properties": {
++          "version": {
++            "minimum": 1.0,
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "version"
++        ],
++        "title": "ApproveIn",
++        "type": "object"
++      },
+       "BackfillIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -730,6 +821,27 @@
+         "title": "DecisionsOut",
+         "type": "object"
+       },
++      "EditIn": {
++        "additionalProperties": false,
++        "properties": {
++          "payload": {
++            "additionalProperties": true,
++            "title": "Payload",
++            "type": "object"
++          },
++          "version": {
++            "minimum": 1.0,
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "version",
++          "payload"
++        ],
++        "title": "EditIn",
++        "type": "object"
++      },
+       "EmbedRequestIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -1193,31 +1305,6 @@
+         "title": "GenerateResponse",
+         "type": "object"
+       },
+-      "GroupOut": {
+-        "additionalProperties": false,
+-        "properties": {
+-          "key": {
+-            "anyOf": [
+-              {
+-                "type": "string"
+-              },
+-              {
+-                "type": "null"
+-              }
+-            ],
+-            "title": "Key"
+-          },
+-          "totals": {
+-            "$ref": "#/components/schemas/TotalsOut"
+-          }
+-        },
+-        "required": [
+-          "key",
+-          "totals"
+-        ],
+-        "title": "GroupOut",
+-        "type": "object"
+-      },
+       "GroupsOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -1232,7 +1319,7 @@
+           },
+           "groups": {
+             "items": {
+-              "$ref": "#/components/schemas/GroupOut"
++              "$ref": "#/components/schemas/kshitij__explain__api__GroupOut"
+             },
+             "title": "Groups",
+             "type": "array"
+@@ -1290,6 +1377,377 @@
+           "status"
+         ],
+         "title": "Health",
++        "type": "object"
++      },
++      "ItemDetailOut": {
++        "additionalProperties": false,
++        "properties": {
++          "actions": {
++            "items": {
++              "$ref": "#/components/schemas/ActionOut"
++            },
++            "title": "Actions",
++            "type": "array"
++          },
++          "concept_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Concept Id"
++          },
++          "created_at": {
++            "format": "date-time",
++            "title": "Created At",
++            "type": "string"
++          },
++          "decided_at": {
++            "anyOf": [
++              {
++                "format": "date-time",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Decided At"
++          },
++          "decided_by": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Decided By"
++          },
++          "draft": {
++            "additionalProperties": true,
++            "title": "Draft",
++            "type": "object"
++          },
++          "entity_id": {
++            "title": "Entity Id",
++            "type": "string"
++          },
++          "entity_type": {
++            "title": "Entity Type",
++            "type": "string"
++          },
++          "final": {
++            "anyOf": [
++              {
++                "additionalProperties": true,
++                "type": "object"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Final"
++          },
++          "flags": {
++            "items": {},
++            "title": "Flags",
++            "type": "array"
++          },
++          "item_id": {
++            "format": "uuid",
++            "title": "Item Id",
++            "type": "string"
++          },
++          "kind": {
++            "title": "Kind",
++            "type": "string"
++          },
++          "layer": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Layer"
++          },
++          "scope_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Scope Id"
++          },
++          "scope_type": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Scope Type"
++          },
++          "source_ref": {
++            "anyOf": [
++              {
++                "additionalProperties": true,
++                "type": "object"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Source Ref"
++          },
++          "state": {
++            "title": "State",
++            "type": "string"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          },
++          "submitted_by": {
++            "title": "Submitted By",
++            "type": "string"
++          },
++          "version": {
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "item_id",
++          "kind",
++          "subject",
++          "layer",
++          "scope_type",
++          "scope_id",
++          "concept_id",
++          "entity_type",
++          "entity_id",
++          "draft",
++          "source_ref",
++          "flags",
++          "final",
++          "state",
++          "version",
++          "submitted_by",
++          "created_at",
++          "decided_by",
++          "decided_at",
++          "actions"
++        ],
++        "title": "ItemDetailOut",
++        "type": "object"
++      },
++      "ItemOut": {
++        "additionalProperties": false,
++        "properties": {
++          "concept_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Concept Id"
++          },
++          "created_at": {
++            "format": "date-time",
++            "title": "Created At",
++            "type": "string"
++          },
++          "decided_at": {
++            "anyOf": [
++              {
++                "format": "date-time",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Decided At"
++          },
++          "decided_by": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Decided By"
++          },
++          "draft": {
++            "additionalProperties": true,
++            "title": "Draft",
++            "type": "object"
++          },
++          "entity_id": {
++            "title": "Entity Id",
++            "type": "string"
++          },
++          "entity_type": {
++            "title": "Entity Type",
++            "type": "string"
++          },
++          "final": {
++            "anyOf": [
++              {
++                "additionalProperties": true,
++                "type": "object"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Final"
++          },
++          "flags": {
++            "items": {},
++            "title": "Flags",
++            "type": "array"
++          },
++          "item_id": {
++            "format": "uuid",
++            "title": "Item Id",
++            "type": "string"
++          },
++          "kind": {
++            "title": "Kind",
++            "type": "string"
++          },
++          "layer": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Layer"
++          },
++          "scope_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Scope Id"
++          },
++          "scope_type": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Scope Type"
++          },
++          "source_ref": {
++            "anyOf": [
++              {
++                "additionalProperties": true,
++                "type": "object"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Source Ref"
++          },
++          "state": {
++            "title": "State",
++            "type": "string"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          },
++          "submitted_by": {
++            "title": "Submitted By",
++            "type": "string"
++          },
++          "version": {
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "item_id",
++          "kind",
++          "subject",
++          "layer",
++          "scope_type",
++          "scope_id",
++          "concept_id",
++          "entity_type",
++          "entity_id",
++          "draft",
++          "source_ref",
++          "flags",
++          "final",
++          "state",
++          "version",
++          "submitted_by",
++          "created_at",
++          "decided_by",
++          "decided_at"
++        ],
++        "title": "ItemOut",
++        "type": "object"
++      },
++      "ItemsOut": {
++        "additionalProperties": false,
++        "properties": {
++          "items": {
++            "items": {
++              "$ref": "#/components/schemas/ItemOut"
++            },
++            "title": "Items",
++            "type": "array"
++          },
++          "next_cursor": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Next Cursor"
++          }
++        },
++        "required": [
++          "items",
++          "next_cursor"
++        ],
++        "title": "ItemsOut",
+         "type": "object"
+       },
+       "LayerOut": {
+@@ -1627,6 +2085,41 @@
+         "title": "Ready",
+         "type": "object"
+       },
++      "RejectIn": {
++        "additionalProperties": false,
++        "properties": {
++          "reason": {
++            "maxLength": 2000,
++            "minLength": 1,
++            "title": "Reason",
++            "type": "string"
++          },
++          "reason_code": {
++            "anyOf": [
++              {
++                "maxLength": 60,
++                "pattern": "^[a-z][a-z0-9_]*$",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Reason Code"
++          },
++          "version": {
++            "minimum": 1.0,
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "version",
++          "reason"
++        ],
++        "title": "RejectIn",
++        "type": "object"
++      },
+       "ResumeIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -1647,6 +2140,50 @@
+           }
+         },
+         "title": "ResumeIn",
++        "type": "object"
++      },
++      "ReviewerOut": {
++        "additionalProperties": false,
++        "properties": {
++          "actions": {
++            "title": "Actions",
++            "type": "integer"
++          },
++          "actions_per_active_hour": {
++            "title": "Actions Per Active Hour",
++            "type": "string"
++          },
++          "active_hours": {
++            "title": "Active Hours",
++            "type": "integer"
++          },
++          "actor": {
++            "title": "Actor",
++            "type": "string"
++          },
++          "approved": {
++            "title": "Approved",
++            "type": "integer"
++          },
++          "edited": {
++            "title": "Edited",
++            "type": "integer"
++          },
++          "rejected": {
++            "title": "Rejected",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "actor",
++          "actions",
++          "approved",
++          "edited",
++          "rejected",
++          "active_hours",
++          "actions_per_active_hour"
++        ],
++        "title": "ReviewerOut",
+         "type": "object"
+       },
+       "RunIn": {
+@@ -1793,6 +2330,43 @@
+         "title": "RunOut",
+         "type": "object"
+       },
++      "StatsOut": {
++        "additionalProperties": false,
++        "properties": {
++          "queue": {
++            "items": {
++              "$ref": "#/components/schemas/kshitij__review__api__GroupOut"
++            },
++            "title": "Queue",
++            "type": "array"
++          },
++          "reviewers": {
++            "items": {
++              "$ref": "#/components/schemas/ReviewerOut"
++            },
++            "title": "Reviewers",
++            "type": "array"
++          },
++          "window_from": {
++            "format": "date",
++            "title": "Window From",
++            "type": "string"
++          },
++          "window_to": {
++            "format": "date",
++            "title": "Window To",
++            "type": "string"
++          }
++        },
++        "required": [
++          "window_from",
++          "window_to",
++          "queue",
++          "reviewers"
++        ],
++        "title": "StatsOut",
++        "type": "object"
++      },
+       "StepNote": {
+         "additionalProperties": false,
+         "properties": {
+@@ -2007,6 +2581,142 @@
+           "type"
+         ],
+         "title": "ValidationError",
++        "type": "object"
++      },
++      "kshitij__explain__api__GroupOut": {
++        "additionalProperties": false,
++        "properties": {
++          "key": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Key"
++          },
++          "totals": {
++            "$ref": "#/components/schemas/TotalsOut"
++          }
++        },
++        "required": [
++          "key",
++          "totals"
++        ],
++        "title": "GroupOut",
++        "type": "object"
++      },
++      "kshitij__review__api__GroupOut": {
++        "additionalProperties": false,
++        "properties": {
++          "approve_rate": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Approve Rate"
++          },
++          "approved": {
++            "title": "Approved",
++            "type": "integer"
++          },
++          "edit_rate": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Edit Rate"
++          },
++          "edited": {
++            "title": "Edited",
++            "type": "integer"
++          },
++          "kind": {
++            "title": "Kind",
++            "type": "string"
++          },
++          "layer": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Layer"
++          },
++          "median_pending_seconds": {
++            "anyOf": [
++              {
++                "type": "integer"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Median Pending Seconds"
++          },
++          "oldest_pending_seconds": {
++            "anyOf": [
++              {
++                "type": "integer"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Oldest Pending Seconds"
++          },
++          "pending": {
++            "title": "Pending",
++            "type": "integer"
++          },
++          "reject_rate": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Reject Rate"
++          },
++          "rejected": {
++            "title": "Rejected",
++            "type": "integer"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          }
++        },
++        "required": [
++          "kind",
++          "subject",
++          "layer",
++          "pending",
++          "approved",
++          "edited",
++          "rejected",
++          "oldest_pending_seconds",
++          "median_pending_seconds",
++          "approve_rate",
++          "edit_rate",
++          "reject_rate"
++        ],
++        "title": "GroupOut",
+         "type": "object"
+       }
+     },
+@@ -3062,6 +3772,512 @@
+         ]
+       }
+     },
++    "/v1/review/items": {
++      "get": {
++        "description": "The queue, oldest first. `state=all` lists decided items too.",
++        "operationId": "list_items_v1_review_items_get",
++        "parameters": [
++          {
++            "in": "query",
++            "name": "state",
++            "required": false,
++            "schema": {
++              "default": "pending",
++              "pattern": "^(pending|approved|edited|rejected|all)$",
++              "title": "State",
++              "type": "string"
++            }
++          },
++          {
++            "in": "query",
++            "name": "kind",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Kind"
++            }
++          },
++          {
++            "in": "query",
++            "name": "subject",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Subject"
++            }
++          },
++          {
++            "in": "query",
++            "name": "layer",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Layer"
++            }
++          },
++          {
++            "in": "query",
++            "name": "concept_id",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Concept Id"
++            }
++          },
++          {
++            "in": "query",
++            "name": "limit",
++            "required": false,
++            "schema": {
++              "default": 50,
++              "maximum": 200,
++              "minimum": 1,
++              "title": "Limit",
++              "type": "integer"
++            }
++          },
++          {
++            "in": "query",
++            "name": "cursor",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Cursor"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ItemsOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "List Items",
++        "tags": [
++          "review"
++        ]
++      }
++    },
++    "/v1/review/items/{item_id}": {
++      "get": {
++        "operationId": "get_item_v1_review_items__item_id__get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "item_id",
++            "required": true,
++            "schema": {
++              "format": "uuid",
++              "title": "Item Id",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ItemDetailOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Get Item",
++        "tags": [
++          "review"
++        ]
++      }
++    },
++    "/v1/review/items/{item_id}/approve": {
++      "post": {
++        "description": "Approve the draft as it stands. A draft that fails its kind's validator cannot be\napproved: edit it or reject it.",
++        "operationId": "approve_v1_review_items__item_id__approve_post",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "item_id",
++            "required": true,
++            "schema": {
++              "format": "uuid",
++              "title": "Item Id",
++              "type": "string"
++            }
++          },
++          {
++            "in": "header",
++            "name": "idempotency-key",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "maxLength": 200,
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Idempotency-Key"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/ApproveIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ItemOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Approve",
++        "tags": [
++          "review"
++        ]
++      }
++    },
++    "/v1/review/items/{item_id}/edit": {
++      "post": {
++        "description": "Approve with changes. The audit row keeps the JSON Patch from the draft to the edit.",
++        "operationId": "edit_v1_review_items__item_id__edit_post",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "item_id",
++            "required": true,
++            "schema": {
++              "format": "uuid",
++              "title": "Item Id",
++              "type": "string"
++            }
++          },
++          {
++            "in": "header",
++            "name": "idempotency-key",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "maxLength": 200,
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Idempotency-Key"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/EditIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ItemOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Edit",
++        "tags": [
++          "review"
++        ]
++      }
++    },
++    "/v1/review/items/{item_id}/reject": {
++      "post": {
++        "operationId": "reject_v1_review_items__item_id__reject_post",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "item_id",
++            "required": true,
++            "schema": {
++              "format": "uuid",
++              "title": "Item Id",
++              "type": "string"
++            }
++          },
++          {
++            "in": "header",
++            "name": "idempotency-key",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "maxLength": 200,
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Idempotency-Key"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/RejectIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ItemOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Reject",
++        "tags": [
++          "review"
++        ]
++      }
++    },
++    "/v1/review/stats": {
++      "get": {
++        "description": "The queue now (counts, ages, rates per kind, subject and layer) and reviewer\nthroughput over the window (default the last 30 days).",
++        "operationId": "stats_v1_review_stats_get",
++        "parameters": [
++          {
++            "in": "query",
++            "name": "subject",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Subject"
++            }
++          },
++          {
++            "in": "query",
++            "name": "from",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "From"
++            }
++          },
++          {
++            "in": "query",
++            "name": "to",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "To"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/StatsOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Stats",
++        "tags": [
++          "review"
++        ]
++      }
++    },
+     "/v1/runs": {
+       "post": {
+         "description": "Start a pipeline run over a locked manifest. A repeated Idempotency-Key returns the\nfirst run instead of starting another.",
