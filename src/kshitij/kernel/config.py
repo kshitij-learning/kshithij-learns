@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     # Only `global` serves every routed model (measured 22 Nov 2026, baseline v0.8).
     vertex_location: str = "global"
     vertex_fallback_location: str | None = None
+    # B04b: where Batch API jobs read requests and write results; None disables batch.
+    llm_batch_bucket: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9._-]{1,220}$")
     llm_daily_cap_usd: Decimal = Field(default=Decimal(25), gt=0)  # D10: $25 build, $20 chat
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     trace_exporter: Literal["none", "console"] = "none"

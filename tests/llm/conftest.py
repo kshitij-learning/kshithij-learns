@@ -11,7 +11,7 @@ import pytest
 
 from kshitij.llm.fake import FakeProvider, json_response
 from kshitij.llm.gateway import Gateway
-from kshitij.llm.ledger import CachedResult, CallRecord, Price, endpoint_of
+from kshitij.llm.ledger import CachedResult, CallRecord, ContextCache, Price, endpoint_of
 from kshitij.llm.prompts import Prompt
 from kshitij.llm.routing import load_routing
 from kshitij.llm.types import PriceMissing, PromptError, ProviderRequest, ProviderResponse
@@ -33,7 +33,9 @@ PRICES = [
     ("gemini-3.8-flash", "regional", "2027-01-01", None, D("1.65"), D("8.25"), D("0.165")),
     ("gemini-3.5-flash-lite", "regional", "2026-11-22", None, D("0.33"), D("2.75"), D("0.033")),
     ("gemini-3.5-flash-lite", "global", "2026-11-22", None, D("0.30"), D("2.50"), D("0.03")),
+    ("gemini-4-argon", "global", "2026-11-22", "2026-12-01", D("2.00"), D("10.00"), D("0.10")),
 ]
+CACHE_STORAGE = {"gemini-3.8-flash": D("1.00"), "gemini-3.5-flash-lite": D("1.00")}
 NOW = datetime.datetime(2026, 11, 25, 12, 0, tzinfo=datetime.UTC)
 
 
@@ -42,6 +44,7 @@ class MemoryLedger:
         self.rows: list[tuple[uuid.UUID, CallRecord, datetime.datetime]] = []
         self.prompts: dict[tuple[str, str], str] = {}
         self.results: dict[str, CachedResult] = {}
+        self.caches: dict[uuid.UUID, tuple[ContextCache, uuid.UUID, bool]] = {}
         self.now = NOW
 
     async def register_prompt(self, prompt: Prompt) -> None:
@@ -49,14 +52,16 @@ class MemoryLedger:
         if known != prompt.sha256:
             raise PromptError(f"{prompt.task}/{prompt.version} changed after registration")
 
-    async def price(self, model: str, location: str, on: datetime.date) -> Price:
+    async def price(
+        self, model: str, location: str, on: datetime.date, mode: str = "live"
+    ) -> Price:
         for i, (m, endpoint, start, end, inp, out, cached) in enumerate(PRICES):
             valid = datetime.date.fromisoformat(start) <= on and (
                 end is None or on < datetime.date.fromisoformat(end)
             )
-            if m == model and endpoint == endpoint_of(location) and valid:
-                return Price(i + 1, inp, out, cached)
-        raise PriceMissing(f"no live price for {model} at {location} on {on}")
+            if m == model and endpoint == endpoint_of(location) and valid and mode == "live":
+                return Price(i + 1, inp, out, cached, CACHE_STORAGE.get(model))
+        raise PriceMissing(f"no {mode} price for {model} at {location} on {on}")
 
     async def spent(
         self, service: str, run_id: str | None, since: datetime.datetime
@@ -75,6 +80,17 @@ class MemoryLedger:
 
     async def store_result(self, cache_key: str, call_id: uuid.UUID, text: str, data: Any) -> None:
         self.results[cache_key] = CachedResult(call_id, text, data)
+
+    async def record_cache(self, service: str, cache: ContextCache, call_id: uuid.UUID) -> None:
+        self.caches[cache.cache_id] = (cache, call_id, False)
+
+    async def cache_extended(self, cache: ContextCache) -> None:
+        _, call_id, deleted = self.caches[cache.cache_id]
+        self.caches[cache.cache_id] = (cache, call_id, deleted)
+
+    async def cache_deleted(self, cache: ContextCache) -> None:
+        current, call_id, _ = self.caches[cache.cache_id]
+        self.caches[cache.cache_id] = (current, call_id, True)
 
     def statuses(self) -> list[tuple[str, str]]:
         return [(r.status, r.location) for _, r, _ in self.rows]
@@ -112,6 +128,7 @@ def make_gateway(ledger: MemoryLedger) -> GatewayFactory:
         timeout: float = 60.0,
     ) -> tuple[Gateway, FakeProvider]:
         provider = FakeProvider(script or Script(*outcomes))
+        provider.now = lambda: ledger.now
         gateway = Gateway(
             provider,
             ledger,

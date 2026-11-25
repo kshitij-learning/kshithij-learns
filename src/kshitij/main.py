@@ -12,6 +12,7 @@ from kshitij.kernel.config import Settings
 from kshitij.kernel.db import create_pool
 from kshitij.kernel.logs import configure_logging
 from kshitij.llm import api as llm_api
+from kshitij.llm.batch import Batches
 from kshitij.llm.fake import FakeProvider
 from kshitij.llm.gateway import Gateway
 from kshitij.llm.ledger import Ledger
@@ -46,6 +47,7 @@ def create_app(
         settings.llm_daily_cap_usd,
         (settings.vertex_location, settings.vertex_fallback_location),
     )
+    app.state.batches = Batches(app.state.gateway, pool)
 
     errors.install(app)
     telemetry.instrument(app, tracer_provider or telemetry.tracer_provider(settings))
@@ -60,4 +62,4 @@ def _provider(settings: Settings) -> Provider:
         return FakeProvider()
     from kshitij.llm.vertex import VertexProvider  # the SDK loads only when it is used
 
-    return VertexProvider(settings.gcp_project)
+    return VertexProvider(settings.gcp_project, settings.llm_batch_bucket)

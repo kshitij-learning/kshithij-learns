@@ -1,0 +1,157 @@
+$ bash -x evidence/B04b/demo.sh
+Sending build context to Docker daemon   92.6kB
+
+Step 1/18 : ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+Step 2/18 : FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
+ ---> d3b601f0c7b1
+Step 3/18 : FROM ${PYTHON_IMAGE} AS build
+ ---> 935c3c5b1235
+Step 4/18 : COPY --from=uv /uv /bin/uv
+ ---> Using cache
+ ---> 2de3793de1f9
+Step 5/18 : ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+ ---> Using cache
+ ---> f83e4c6174d9
+Step 6/18 : WORKDIR /app
+ ---> Using cache
+ ---> bee510501f90
+Step 7/18 : COPY pyproject.toml uv.lock ./
+ ---> Using cache
+ ---> a539beb4e13f
+Step 8/18 : RUN uv sync --frozen --no-dev --no-install-project
+ ---> Using cache
+ ---> 6fd5e035972f
+Step 9/18 : COPY src ./src
+ ---> Using cache
+ ---> 551371d27a5c
+Step 10/18 : RUN uv sync --frozen --no-dev --no-editable
+ ---> Using cache
+ ---> a38664c13351
+Step 11/18 : FROM ${PYTHON_IMAGE}
+ ---> 935c3c5b1235
+Step 12/18 : RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+ ---> Using cache
+ ---> 5924c3e1661c
+Step 13/18 : COPY --from=build /app/.venv /app/.venv
+ ---> Using cache
+ ---> d419276dfc0d
+Step 14/18 : ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PORT=8080
+ ---> Using cache
+ ---> 5a233f278f5c
+Step 15/18 : USER 10001
+ ---> Using cache
+ ---> aa2e3dcef4ed
+Step 16/18 : EXPOSE 8080
+ ---> Using cache
+ ---> addd76d5165c
+Step 17/18 : CMD ["sh", "-c", "exec uvicorn --factory kshitij.main:create_app --host 0.0.0.0 --port ${PORT} --no-access-log"]
+ ---> Using cache
+ ---> 1f09cc822f13
+Step 18/18 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> 1e09386edc42
+Successfully built 1e09386edc42
+Successfully tagged kshitij-api:latest
+{"status":"ok"}
+{"status":"ready","schema_version":"0007"}
+gemini-3.5-flash-lite|batch|global|2026-11-22|0.150000|1.250000|
+gemini-3.5-flash-lite|live|global|2026-11-22|0.300000|2.500000|1.000000
+gemini-3.8-flash|batch|global|2026-11-22|0.375000|1.875000|
+gemini-3.8-flash|batch|global|2027-01-01|0.750000|3.750000|
+gemini-3.8-flash|live|global|2026-11-22|0.750000|3.750000|1.000000
+gemini-3.8-flash|live|global|2027-01-01|1.500000|7.500000|1.000000
+gemini-4-argon|batch|global|2026-11-22|1.000000|5.000000|
+gemini-4-argon|batch|global|2026-12-01|2.000000|10.000000|
+gemini-4-argon|live|global|2026-11-22|2.000000|10.000000|
+gemini-4-argon|live|global|2026-12-01|4.000000|20.000000|
+
+queued|0.01025560
+{"batch_id":"fdf99516-10e3-4493-ab60-845c7d82c9fe","parent_batch_id":null,"child_batch_id":null,"state":"running","collected":false,"task":"smoke","prompt_version":"v1","tier":"fill","model":"gemini-3.5-flash-lite","location":"global","reserved_usd":"0.0102556","cost_usd":"0","counts":{"pending":2},"items":[{"key":"q1","status":"pending","text":null,"data":null,"error":null,"cost_usd":"0"},{"key":"q2","status":"pending","text":null,"data":null,"error":null,"cost_usd":"0"}]}
+{"batch_id":"fdf99516-10e3-4493-ab60-845c7d82c9fe","parent_batch_id":null,"child_batch_id":null,"state":"succeeded","collected":true,"task":"smoke","prompt_version":"v1","tier":"fill","model":"gemini-3.5-flash-lite","location":"global","reserved_usd":"0","cost_usd":"0.0000289","counts":{"ok":2},"items":[{"key":"q1","status":"ok","text":"This is a fake model response.","data":null,"error":null,"cost_usd":"0.00001445"},{"key":"q2","status":"ok","text":"This is a fake model response.","data":null,"error":null,"cost_usd":"0.00001445"}]}
+{"batch_id":"2db21dde-8eb4-4c02-bd9a-b837dfb5cd6f","parent_batch_id":null,"child_batch_id":null,"state":"succeeded","collected":true,"task":"smoke","prompt_version":"v1","tier":"fill","model":"gemini-3.5-flash-lite","location":"global","reserved_usd":"0","cost_usd":"0","counts":{"cache_hit":2},"items":[{"key":"q1","status":"cache_hit","text":"This is a fake model response.","data":null,"error":null,"cost_usd":"0"},{"key":"q2","status":"cache_hit","text":"This is a fake model response.","data":null,"error":null,"cost_usd":"0"}]}
+succeeded|t|0.00000000|t
+succeeded|f|0.00000000|t
+batch|ok|38|7|0.00001445|batch
+batch|ok|38|7|0.00001445|batch
+batch|cache_hit|0|0|0.00000000|
+batch|cache_hit|0|0|0.00000000|
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ BODY='{"task": "smoke", "prompt_version": "v1", "tier": "fill", "items": [
+  {"key": "q1", "variables": {"a": "2", "b": "3"}},
+  {"key": "q2", "variables": {"a": "4", "b": "5"}}]}'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+time="2026-11-25T09:56:49+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
+ Image kshitij-api Building 
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-1f16b8021772 Creating 
+ Container kshitij-api-run-1f16b8021772 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT model, mode, endpoint, valid_from, input_per_mtok, output_per_mtok, cache_storage_per_mtok_hour
+      FROM model_prices WHERE endpoint = '\''global'\'' ORDER BY model, mode, valid_from'
++ mint demo-ops
+++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"task": "smoke", "prompt_version": "v1", "tier": "fill", "items": [
+  {"key": "q1", "variables": {"a": "2", "b": "3"}},
+  {"key": "q2", "variables": {"a": "4", "b": "5"}}]}' http://localhost:8180/v1/llm/batches
+++ tee /dev/stderr
+++ python3 -c 'import json,sys; print(json.load(sys.stdin)["batch_id"])'
+{"batch_id":"fdf99516-10e3-4493-ab60-845c7d82c9fe","parent_batch_id":null,"child_batch_id":null,"state":"queued","collected":false,"task":"smoke","prompt_version":"v1","tier":"fill","model":"gemini-3.5-flash-lite","location":"global","reserved_usd":"0.0102556","cost_usd":"0","counts":{"pending":2},"items":[{"key":"q1","status":"pending","text":null,"data":null,"error":null,"cost_usd":"0"},{"key":"q2","status":"pending","text":null,"data":null,"error":null,"cost_usd":"0"}]}+ BATCH=fdf99516-10e3-4493-ab60-845c7d82c9fe
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT state, reserved_usd FROM llm_batches'
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/llm/batches/fdf99516-10e3-4493-ab60-845c7d82c9fe
++ echo
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/llm/batches/fdf99516-10e3-4493-ab60-845c7d82c9fe
++ echo
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"task": "smoke", "prompt_version": "v1", "tier": "fill", "items": [
+  {"key": "q1", "variables": {"a": "2", "b": "3"}},
+  {"key": "q2", "variables": {"a": "4", "b": "5"}}]}' http://localhost:8180/v1/llm/batches
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT state, provider_job IS NOT NULL, reserved_usd, collected_at IS NOT NULL FROM llm_batches ORDER BY created_at'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT c.mode, c.status, c.input_tokens, c.output_tokens, c.cost_usd, p.mode AS priced_as
+      FROM llm_calls c LEFT JOIN model_prices p USING (price_id) ORDER BY c.created_at'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

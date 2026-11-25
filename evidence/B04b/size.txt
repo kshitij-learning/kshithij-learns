@@ -1,0 +1,39 @@
+Lines added since origin/main
+     1  pyproject.toml
+    14  src/kshitij/db/migrations/versions/v0007.py
+    12  src/kshitij/db/sql/0007_down.sql
+   102  src/kshitij/db/sql/0007_llm_batch_cache.sql
+     2  src/kshitij/kernel/config.py
+   109  src/kshitij/llm/api.py
+   480  src/kshitij/llm/batch.py
+    93  src/kshitij/llm/fake.py
+   183  src/kshitij/llm/gateway.py
+    94  src/kshitij/llm/ledger.py
+     1  src/kshitij/llm/prompts/cache_lookup/v1.md
+     2  src/kshitij/llm/prompts/cache_smoke/v1.md
+    75  src/kshitij/llm/types.py
+   198  src/kshitij/llm/vertex.py
+     3  src/kshitij/main.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     9  tests/kernel/test_main.py
+    22  tests/llm/conftest.py
+   405  tests/llm/test_batch_integration.py
+   183  tests/llm/test_cache.py
+    88  tests/llm/test_live.py
+    10  tests/llm/test_parts.py
+   303  tests/llm/test_vertex_batch_cache.py
+  2396  total
+
+Not counted (generated or copied unchanged):
+     3  docs/ARCHITECTURE_BASELINE.md
+   373  openapi.json
+   113  uv.lock
+
+Dependencies added:
+  + google-cloud-storage>=3.17.2
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

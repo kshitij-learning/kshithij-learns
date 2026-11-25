@@ -1,8 +1,9 @@
 """The provider contract and the gateway's typed failures."""
 
+import datetime
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 
 @dataclass(frozen=True)
@@ -13,6 +14,7 @@ class ProviderRequest:
     response_schema: dict[str, Any] | None
     thinking_level: str | None
     max_output_tokens: int
+    cached_content: str | None = None  # the provider's name for an explicit context cache
 
 
 @dataclass(frozen=True)
@@ -25,8 +27,57 @@ class ProviderResponse:
     thinking_tokens: int
 
 
+@dataclass(frozen=True)
+class CacheHandle:
+    """An explicit context cache as the provider reports it."""
+
+    name: str
+    tokens: int
+    expires_at: datetime.datetime
+
+
+# Our names for Batch API job states. pending = recorded here, not yet sent.
+BatchState = Literal[
+    "pending",
+    "queued",
+    "running",
+    "succeeded",
+    "partially_succeeded",
+    "failed",
+    "cancelled",
+    "expired",
+]
+TERMINAL_BATCH_STATES = frozenset(
+    {"succeeded", "partially_succeeded", "failed", "cancelled", "expired"}
+)
+# One outcome per submitted request, keyed by its label; a missing label means no result.
+BatchResults = dict[str, "ProviderResponse | ProviderError"]
+
+
 class Provider(Protocol):
     async def generate(self, request: ProviderRequest) -> ProviderResponse: ...
+
+    async def count_tokens(self, model: str, location: str, text: str) -> int: ...
+
+    async def create_cache(
+        self, model: str, location: str, text: str, ttl_seconds: int
+    ) -> CacheHandle: ...
+
+    async def update_cache(
+        self, location: str, name: str, ttl_seconds: int
+    ) -> datetime.datetime: ...
+
+    async def delete_cache(self, location: str, name: str) -> None: ...
+
+    async def submit_batch(
+        self, batch_id: str, model: str, location: str, requests: dict[str, ProviderRequest]
+    ) -> str: ...
+
+    async def batch_state(self, location: str, job: str) -> BatchState: ...
+
+    async def batch_results(
+        self, location: str, job: str, requests: dict[str, ProviderRequest]
+    ) -> BatchResults: ...
 
 
 # Finish reasons that mean the model's output was withheld: logged, routed to a human, and
@@ -84,3 +135,26 @@ class PriceMissing(LlmError):
 
 class PromptError(LlmError):
     """Unknown prompt, bad variables, or a prompt file changed under an existing version."""
+
+
+class CachingUnsupported(LlmError):
+    """The model offers no explicit context caching (4 Argon caches implicitly only)."""
+
+
+class CacheTooSmall(LlmError):
+    def __init__(self, tokens: int, minimum: int) -> None:
+        super().__init__(f"a context cache needs at least {minimum} tokens, this has {tokens}")
+        self.tokens = tokens
+        self.minimum = minimum
+
+
+class CacheUnavailable(LlmError):
+    """The cache was deleted, has expired, or belongs to another model."""
+
+
+class BatchInvalid(LlmError):
+    """A batch request that cannot be submitted as given (no items, duplicate keys)."""
+
+
+class BatchNotFound(LlmError):
+    pass

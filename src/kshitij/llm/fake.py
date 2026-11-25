@@ -1,10 +1,24 @@
 """A provider that never leaves the process: scripted for tests, canned for local dev
-(baseline §14: docker compose runs without a cloud account)."""
+(baseline §14: docker compose runs without a cloud account).
 
+It also plays the Batch API and explicit context caches: a job reports `running` for
+`batch_polls` polls and then `batch_final_state`; a request that names a live cache is
+billed as if the cached tokens were part of its input, as Vertex reports them.
+"""
+
+import datetime
 import json
 from collections.abc import Callable
+from dataclasses import dataclass, field, replace
 
-from kshitij.llm.types import ProviderRequest, ProviderResponse
+from kshitij.llm.types import (
+    BatchResults,
+    BatchState,
+    CacheHandle,
+    ProviderError,
+    ProviderRequest,
+    ProviderResponse,
+)
 
 Script = Callable[[ProviderRequest], ProviderResponse]
 
@@ -15,14 +29,90 @@ def canned(request: ProviderRequest) -> ProviderResponse:
     return ProviderResponse(text, "STOP", len(request.prompt) // 4, 0, len(text) // 4, 0)
 
 
+def tokens_of(text: str) -> int:
+    return len(text) // 4
+
+
+@dataclass
+class FakeJob:
+    requests: dict[str, ProviderRequest]
+    polls: int = 0
+    lost: set[str] = field(default_factory=set)
+
+
 class FakeProvider:
     def __init__(self, script: Script = canned) -> None:
         self.script = script
         self.requests: list[ProviderRequest] = []
+        self.caches: dict[str, CacheHandle] = {}
+        self.jobs: dict[str, FakeJob] = {}
+        self.batch_polls = 1
+        self.batch_final_state: BatchState = "succeeded"
+        self.lose_labels: set[str] = set()  # results the provider "drops" from the output
+        self.now: Callable[[], datetime.datetime] = lambda: datetime.datetime.now(datetime.UTC)
 
     async def generate(self, request: ProviderRequest) -> ProviderResponse:
         self.requests.append(request)
-        return self.script(request)
+        response = self.script(request)
+        cache = self.caches.get(request.cached_content or "")
+        if cache is not None and response.cached_tokens == 0:
+            response = replace(
+                response,
+                input_tokens=response.input_tokens + cache.tokens,
+                cached_tokens=cache.tokens,
+            )
+        return response
+
+    async def count_tokens(self, model: str, location: str, text: str) -> int:
+        return tokens_of(text)
+
+    async def create_cache(
+        self, model: str, location: str, text: str, ttl_seconds: int
+    ) -> CacheHandle:
+        name = f"fake-cache-{len(self.caches) + 1}"
+        expires = self.now() + datetime.timedelta(seconds=ttl_seconds)
+        self.caches[name] = CacheHandle(name, tokens_of(text), expires)
+        return self.caches[name]
+
+    async def update_cache(self, location: str, name: str, ttl_seconds: int) -> datetime.datetime:
+        handle = self._cache(name)
+        expires = self.now() + datetime.timedelta(seconds=ttl_seconds)
+        self.caches[name] = replace(handle, expires_at=expires)
+        return expires
+
+    async def delete_cache(self, location: str, name: str) -> None:
+        self._cache(name)
+        del self.caches[name]
+
+    def _cache(self, name: str) -> CacheHandle:
+        if name not in self.caches:
+            raise ProviderError(404, False, f"no cache {name}")
+        return self.caches[name]
+
+    async def submit_batch(
+        self, batch_id: str, model: str, location: str, requests: dict[str, ProviderRequest]
+    ) -> str:
+        name = f"fake-batch-{len(self.jobs) + 1}"
+        self.jobs[name] = FakeJob(dict(requests), lost=set(self.lose_labels))
+        return name
+
+    async def batch_state(self, location: str, job: str) -> BatchState:
+        fake = self.jobs[job]
+        fake.polls += 1
+        return "running" if fake.polls <= self.batch_polls else self.batch_final_state
+
+    async def batch_results(
+        self, location: str, job: str, requests: dict[str, ProviderRequest]
+    ) -> BatchResults:
+        results: BatchResults = {}
+        for label, request in self.jobs[job].requests.items():
+            if label in self.jobs[job].lost:
+                continue
+            try:
+                results[label] = self.script(request)
+            except ProviderError as exc:
+                results[label] = exc
+        return results
 
 
 def json_response(payload: object, **tokens: int) -> ProviderResponse:
