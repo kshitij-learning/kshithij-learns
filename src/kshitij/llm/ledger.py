@@ -81,6 +81,24 @@ class CachedResult:
 
 
 @dataclass(frozen=True)
+class Decision:
+    """One automated decision (baseline §9.2). inputs_ref items are '<entity_type>:<id>'."""
+
+    kind: str
+    entity_type: str
+    entity_id: str
+    outcome: str
+    actor: str = "system"
+    reason: str | None = None
+    confidence: Decimal | None = None
+    alternatives: dict[str, Any] | None = None
+    inputs_ref: tuple[str, ...] = ()
+    prompt_version: str | None = None
+    call_id: UUID | None = None
+    trace_id: str | None = None
+
+
+@dataclass(frozen=True)
 class ContextCache:
     """An explicit context cache the gateway created; pass it to `Call(cache=...)`."""
 
@@ -110,6 +128,7 @@ class LedgerStore(Protocol):
     async def record_cache(self, service: str, cache: ContextCache, call_id: UUID) -> None: ...
     async def cache_extended(self, cache: ContextCache) -> None: ...
     async def cache_deleted(self, cache: ContextCache) -> None: ...
+    async def record_decision(self, decision: Decision) -> UUID: ...
 
 
 def endpoint_of(location: str) -> str:
@@ -271,3 +290,36 @@ class Ledger:
                 "UPDATE llm_context_caches SET deleted_at = now() WHERE cache_id = %s",
                 (cache.cache_id,),
             )
+
+    async def record_decision(self, decision: Decision) -> UUID:
+        return await record_decision(self.pool, decision)
+
+
+async def record_decision(pool: Pool, decision: Decision) -> UUID:
+    """Append one decision_log row (the table refuses updates and deletes)."""
+    d = decision
+    async with pool.connection() as conn:
+        row = await (
+            await conn.execute(
+                "INSERT INTO decision_log (trace_id, kind, entity_type, entity_id, inputs_ref, "
+                "outcome, confidence, reason, alternatives, actor, prompt_version, call_id) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING decision_id",
+                (
+                    d.trace_id,
+                    d.kind,
+                    d.entity_type,
+                    d.entity_id,
+                    list(d.inputs_ref),
+                    d.outcome,
+                    d.confidence,
+                    d.reason,
+                    json.dumps(d.alternatives, default=str) if d.alternatives is not None else None,
+                    d.actor,
+                    d.prompt_version,
+                    d.call_id,
+                ),
+            )
+        ).fetchone()
+    if row is None:
+        raise RuntimeError("INSERT ... RETURNING returned no row")
+    return UUID(str(row[0]))

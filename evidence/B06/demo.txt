@@ -1,0 +1,150 @@
+$ bash -x evidence/B06/demo.sh
+Sending build context to Docker daemon  110.4kB
+
+Step 1/18 : ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+Step 2/18 : FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
+ ---> d3b601f0c7b1
+Step 3/18 : FROM ${PYTHON_IMAGE} AS build
+ ---> 935c3c5b1235
+Step 4/18 : COPY --from=uv /uv /bin/uv
+ ---> Using cache
+ ---> 2de3793de1f9
+Step 5/18 : ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+ ---> Using cache
+ ---> f83e4c6174d9
+Step 6/18 : WORKDIR /app
+ ---> Using cache
+ ---> bee510501f90
+Step 7/18 : COPY pyproject.toml uv.lock ./
+ ---> Using cache
+ ---> a539beb4e13f
+Step 8/18 : RUN uv sync --frozen --no-dev --no-install-project
+ ---> Using cache
+ ---> 6fd5e035972f
+Step 9/18 : COPY src ./src
+ ---> Using cache
+ ---> 87139ec7faf5
+Step 10/18 : RUN uv sync --frozen --no-dev --no-editable
+ ---> Using cache
+ ---> f23e2f08dcf6
+Step 11/18 : FROM ${PYTHON_IMAGE}
+ ---> 935c3c5b1235
+Step 12/18 : RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+ ---> Using cache
+ ---> 5924c3e1661c
+Step 13/18 : COPY --from=build /app/.venv /app/.venv
+ ---> Using cache
+ ---> a685fe9e0bf5
+Step 14/18 : ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PORT=8080
+ ---> Using cache
+ ---> c899b0eaad9c
+Step 15/18 : USER 10001
+ ---> Using cache
+ ---> 005bc0e3dbab
+Step 16/18 : EXPOSE 8080
+ ---> Using cache
+ ---> 97896cecef47
+Step 17/18 : CMD ["sh", "-c", "exec uvicorn --factory kshitij.main:create_app --host 0.0.0.0 --port ${PORT} --no-access-log"]
+ ---> Using cache
+ ---> 4709bd89e637
+Step 18/18 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> e1e2c22084e2
+Successfully built e1e2c22084e2
+Successfully tagged kshitij-api:latest
+{"status":"ok"}
+{"status":"ready","schema_version":"0009"}
+{"start":"2026-10-27T00:00:00Z","end":"2026-11-26T00:00:00Z","service":null,"totals":{"calls":3,"cost_usd":"0.00002965","input_tokens":43,"cached_tokens":0,"output_tokens":7,"thinking_tokens":0,"thinking_usd":"0","failed_usd":"0","retry_usd":"0","cache_hits":1,"saved_usd":"0.0000289"}}
+{"dimension":"model","start":"2026-10-27T00:00:00Z","end":"2026-11-26T00:00:00Z","groups":[{"key":"gemini-3.5-flash-lite","totals":{"calls":2,"cost_usd":"0.0000289","input_tokens":38,"cached_tokens":0,"output_tokens":7,"thinking_tokens":0,"thinking_usd":"0","failed_usd":"0","retry_usd":"0","cache_hits":1,"saved_usd":"0.0000289"}},{"key":"gemini-embedding-001","totals":{"calls":1,"cost_usd":"0.00000075","input_tokens":5,"cached_tokens":0,"output_tokens":0,"thinking_tokens":0,"thinking_usd":"0","failed_usd":"0","retry_usd":"0","cache_hits":0,"saved_usd":"0"}}],"next_cursor":null}
+{"entity_type":"concept","entity_id":"K1","totals":{"calls":2,"cost_usd":"0.0000289","input_tokens":38,"cached_tokens":0,"output_tokens":7,"thinking_tokens":0,"thinking_usd":"0","failed_usd":"0","retry_usd":"0","cache_hits":1,"saved_usd":"0.0000289"},"calls":[{"call_id":"4e7d816a-f973-443c-9397-a1d4b4e5db80","created_at":"2026-11-25T07:45:29.252676Z","service":"kshitij-api","task":"smoke","model":"gemini-3.5-flash-lite","status":"ok","attempt":1,"input_tokens":38,"output_tokens":7,"thinking_tokens":0,"cost_usd":"0.0000289"},{"call_id":"8e11356b-7f82-4455-b8fb-534b75748458","created_at":"2026-11-25T07:45:29.261240Z","service":"kshitij-api","task":"smoke","model":"gemini-3.5-flash-lite","status":"cache_hit","attempt":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cost_usd":"0"}],"next_cursor":null}
+{"estimates":[{"estimate_id":"concept_graph","description":"Concept graph build, passes 1-3","unit":"subject","estimate_usd":"0.1525","source":"doc 17 §2: $0.61 for 4 subjects","brick":"B10","units_seen":0,"actual_usd":null,"ratio":null,"status":"no data yet"},{"estimate_id":"concept_mapping","description":"Map one question to its concepts","unit":"question","estimate_usd":"0.00031855","source":"doc 17 §2: $2.19 for ~6,875 questions","brick":"B13","units_seen":0,"actual_usd":null,"ratio":null,"status":"no data yet"},{"estimate_id":"layer_metadata","description":"Nine-layer metadata for one concept node","unit":"concept node","estimate_usd":"0.21","source":"doc 17 §2: $0.21 per node ($96.81 for 461)","brick":"B19-B25","units_seen":0,"actual_usd":null,"ratio":null,"status":"no data yet"},{"estimate_id":"paper_extraction","description":"Transcribe and validate one exam sitting","unit":"paper sitting","estimate_usd":"0.4876","source":"doc 17 §2: $24.38 for 50 sittings","brick":"B11-B12","units_seen":0,"actual_usd":null,"ratio":null,"status":"no data yet"},{"estimate_id":"tutor_exchange","description":"One tutor exchange (two Flash-Lite calls)","unit":"exchange","estimate_usd":"0.0012","source":"baseline S3 (doc 17 §3.1 gives a stale $0.00015)","brick":"B32","units_seen":0,"actual_usd":null,"ratio":null,"status":"no data yet"}]}
+3|0.00002965|1
+(refused: the decision log is append-only)
+{"entity_type":"card","entity_id":"C1","max_depth":10,"truncated":false,"cost_usd":"0.0000289","decisions":[{"depth":0,"decision":{"decision_id":"fea0a8e3-bae3-4686-a500-22f8892004f4","trace_id":null,"kind":"review","entity_type":"card","entity_id":"C1","inputs_ref":["misconception:M1","option:Q1-B"],"outcome":"approved","confidence":null,"reason":"wording checked","alternatives":null,"actor":"user:demo-faculty","prompt_version":null,"call_id":null,"created_at":"2026-11-25T07:45:29.407919Z"}},{"depth":1,"decision":{"decision_id":"8cbc8cdd-8c16-4f47-814b-488f65d69d73","trace_id":null,"kind":"misconception_match","entity_type":"misconception","entity_id":"M1","inputs_ref":["concept:K1"],"outcome":"auto-linked","confidence":"0.820","reason":"option B divides by zero","alternatives":null,"actor":"model","prompt_version":null,"call_id":null,"created_at":"2026-11-25T07:45:29.407919Z"}},{"depth":2,"decision":{"decision_id":"0e20176e-71cb-4a73-85e0-f5dc91c69d36","trace_id":null,"kind":"concept_mapping","entity_type":"concept","entity_id":"K1","inputs_ref":[],"outcome":"mapped","confidence":"0.910","reason":"regex matched the domain phrase","alternatives":null,"actor":"system","prompt_version":null,"call_id":null,"created_at":"2026-11-25T07:45:29.407919Z"}}],"entities":[{"entity_type":"card","entity_id":"C1","depth":0,"calls":0,"cost_usd":"0"},{"entity_type":"misconception","entity_id":"M1","depth":1,"calls":0,"cost_usd":"0"},{"entity_type":"option","entity_id":"Q1-B","depth":1,"calls":0,"cost_usd":"0"},{"entity_type":"concept","entity_id":"K1","depth":2,"calls":2,"cost_usd":"0.0000289"}],"unreadable_refs":[]}
+{"decisions":[{"decision_id":"fea0a8e3-bae3-4686-a500-22f8892004f4","trace_id":null,"kind":"review","entity_type":"card","entity_id":"C1","inputs_ref":["misconception:M1","option:Q1-B"],"outcome":"approved","confidence":null,"reason":"wording checked","alternatives":null,"actor":"user:demo-faculty","prompt_version":null,"call_id":null,"created_at":"2026-11-25T07:45:29.407919Z"}],"next_cursor":null}
+faculty on /v1/cost/summary: HTTP 403
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ JSON='Content-Type: application/json'
++ SMOKE='{"task": "smoke", "prompt_version": "v1", "tier": "fill", "variables": {"a": "2", "b": "3"}, "entity_type": "concept", "entity_id": "K1"}'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+time="2026-11-25T13:15:23+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
+ Image kshitij-api Building 
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-d4c16564889b Creating 
+ Container kshitij-api-run-d4c16564889b Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\''), ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\'')'
++ mint demo-ops
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"task": "smoke", "prompt_version": "v1", "tier": "fill", "variables": {"a": "2", "b": "3"}, "entity_type": "concept", "entity_id": "K1"}' http://localhost:8180/v1/llm/generate
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"task": "smoke", "prompt_version": "v1", "tier": "fill", "variables": {"a": "2", "b": "3"}, "entity_type": "concept", "entity_id": "K1"}' http://localhost:8180/v1/llm/generate
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"task_type": "RETRIEVAL_QUERY", "texts": [{"text": "domain of a function"}]}' http://localhost:8180/v1/embeddings
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/cost/summary
++ echo
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/cost/by/model
++ echo
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/cost/entity/concept/K1
++ echo
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/cost/estimates
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT count(*), sum(cost_usd), count(*) FILTER (WHERE status = '\''cache_hit'\'') FROM llm_calls'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO decision_log (kind, entity_type, entity_id, inputs_ref, outcome, confidence, reason, actor) VALUES
+  ('\''concept_mapping'\'', '\''concept'\'', '\''K1'\'', '\''{}'\'', '\''mapped'\'', 0.910, '\''regex matched the domain phrase'\'', '\''system'\''),
+  ('\''misconception_match'\'', '\''misconception'\'', '\''M1'\'', '\''{concept:K1}'\'', '\''auto-linked'\'', 0.820, '\''option B divides by zero'\'', '\''model'\''),
+  ('\''review'\'', '\''card'\'', '\''C1'\'', '\''{misconception:M1,option:Q1-B}'\'', '\''approved'\'', NULL, '\''wording checked'\'', '\''user:demo-faculty'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'UPDATE decision_log SET outcome = '\''rejected'\'''
+ERROR:  decision_log is append-only: record a new decision instead
+CONTEXT:  PL/pgSQL function decision_log_append_only() line 3 at RAISE
++ echo '(refused: the decision log is append-only)'
++ mint demo-faculty
++ curl -s -H @.dev-auth/demo-faculty.header 'http://localhost:8180/v1/decisions/explain?entity=card:C1'
++ echo
++ curl -s -H @.dev-auth/demo-faculty.header 'http://localhost:8180/v1/decisions?kind=review'
++ echo
++ curl -s -o /dev/null -w 'faculty on /v1/cost/summary: HTTP %{http_code}\n' -H @.dev-auth/demo-faculty.header http://localhost:8180/v1/cost/summary
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

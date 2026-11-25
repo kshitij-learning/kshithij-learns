@@ -1,0 +1,1222 @@
+--- origin/main:openapi.json
++++ current
+@@ -361,6 +361,124 @@
+         "title": "BatchResponse",
+         "type": "object"
+       },
++      "CallOut": {
++        "additionalProperties": false,
++        "properties": {
++          "attempt": {
++            "title": "Attempt",
++            "type": "integer"
++          },
++          "call_id": {
++            "format": "uuid",
++            "title": "Call Id",
++            "type": "string"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "created_at": {
++            "format": "date-time",
++            "title": "Created At",
++            "type": "string"
++          },
++          "input_tokens": {
++            "title": "Input Tokens",
++            "type": "integer"
++          },
++          "model": {
++            "title": "Model",
++            "type": "string"
++          },
++          "output_tokens": {
++            "title": "Output Tokens",
++            "type": "integer"
++          },
++          "service": {
++            "title": "Service",
++            "type": "string"
++          },
++          "status": {
++            "title": "Status",
++            "type": "string"
++          },
++          "task": {
++            "title": "Task",
++            "type": "string"
++          },
++          "thinking_tokens": {
++            "title": "Thinking Tokens",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "call_id",
++          "created_at",
++          "service",
++          "task",
++          "model",
++          "status",
++          "attempt",
++          "input_tokens",
++          "output_tokens",
++          "thinking_tokens",
++          "cost_usd"
++        ],
++        "title": "CallOut",
++        "type": "object"
++      },
++      "ChainDecisionOut": {
++        "additionalProperties": false,
++        "properties": {
++          "decision": {
++            "$ref": "#/components/schemas/DecisionOut"
++          },
++          "depth": {
++            "title": "Depth",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "depth",
++          "decision"
++        ],
++        "title": "ChainDecisionOut",
++        "type": "object"
++      },
++      "ChainEntityOut": {
++        "additionalProperties": false,
++        "properties": {
++          "calls": {
++            "title": "Calls",
++            "type": "integer"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "depth": {
++            "title": "Depth",
++            "type": "integer"
++          },
++          "entity_id": {
++            "title": "Entity Id",
++            "type": "string"
++          },
++          "entity_type": {
++            "title": "Entity Type",
++            "type": "string"
++          }
++        },
++        "required": [
++          "entity_type",
++          "entity_id",
++          "depth",
++          "calls",
++          "cost_usd"
++        ],
++        "title": "ChainEntityOut",
++        "type": "object"
++      },
+       "ConceptHitOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -462,6 +580,154 @@
+           "results"
+         ],
+         "title": "ConceptSearchOut",
++        "type": "object"
++      },
++      "DecisionOut": {
++        "additionalProperties": false,
++        "properties": {
++          "actor": {
++            "title": "Actor",
++            "type": "string"
++          },
++          "alternatives": {
++            "title": "Alternatives"
++          },
++          "call_id": {
++            "anyOf": [
++              {
++                "format": "uuid",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Call Id"
++          },
++          "confidence": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Confidence"
++          },
++          "created_at": {
++            "format": "date-time",
++            "title": "Created At",
++            "type": "string"
++          },
++          "decision_id": {
++            "format": "uuid",
++            "title": "Decision Id",
++            "type": "string"
++          },
++          "entity_id": {
++            "title": "Entity Id",
++            "type": "string"
++          },
++          "entity_type": {
++            "title": "Entity Type",
++            "type": "string"
++          },
++          "inputs_ref": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Inputs Ref",
++            "type": "array"
++          },
++          "kind": {
++            "title": "Kind",
++            "type": "string"
++          },
++          "outcome": {
++            "title": "Outcome",
++            "type": "string"
++          },
++          "prompt_version": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Prompt Version"
++          },
++          "reason": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Reason"
++          },
++          "trace_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Trace Id"
++          }
++        },
++        "required": [
++          "decision_id",
++          "trace_id",
++          "kind",
++          "entity_type",
++          "entity_id",
++          "inputs_ref",
++          "outcome",
++          "confidence",
++          "reason",
++          "alternatives",
++          "actor",
++          "prompt_version",
++          "call_id",
++          "created_at"
++        ],
++        "title": "DecisionOut",
++        "type": "object"
++      },
++      "DecisionsOut": {
++        "additionalProperties": false,
++        "properties": {
++          "decisions": {
++            "items": {
++              "$ref": "#/components/schemas/DecisionOut"
++            },
++            "title": "Decisions",
++            "type": "array"
++          },
++          "next_cursor": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Next Cursor"
++          }
++        },
++        "required": [
++          "decisions",
++          "next_cursor"
++        ],
++        "title": "DecisionsOut",
+         "type": "object"
+       },
+       "EmbedRequestIn": {
+@@ -570,6 +836,197 @@
+         "title": "EmbeddingOut",
+         "type": "object"
+       },
++      "EntityCostOut": {
++        "additionalProperties": false,
++        "properties": {
++          "calls": {
++            "items": {
++              "$ref": "#/components/schemas/CallOut"
++            },
++            "title": "Calls",
++            "type": "array"
++          },
++          "entity_id": {
++            "title": "Entity Id",
++            "type": "string"
++          },
++          "entity_type": {
++            "title": "Entity Type",
++            "type": "string"
++          },
++          "next_cursor": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Next Cursor"
++          },
++          "totals": {
++            "$ref": "#/components/schemas/TotalsOut"
++          }
++        },
++        "required": [
++          "entity_type",
++          "entity_id",
++          "totals",
++          "calls",
++          "next_cursor"
++        ],
++        "title": "EntityCostOut",
++        "type": "object"
++      },
++      "EstimateOut": {
++        "additionalProperties": false,
++        "properties": {
++          "actual_usd": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Actual Usd"
++          },
++          "brick": {
++            "title": "Brick",
++            "type": "string"
++          },
++          "description": {
++            "title": "Description",
++            "type": "string"
++          },
++          "estimate_id": {
++            "title": "Estimate Id",
++            "type": "string"
++          },
++          "estimate_usd": {
++            "title": "Estimate Usd",
++            "type": "string"
++          },
++          "ratio": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Ratio"
++          },
++          "source": {
++            "title": "Source",
++            "type": "string"
++          },
++          "status": {
++            "title": "Status",
++            "type": "string"
++          },
++          "unit": {
++            "title": "Unit",
++            "type": "string"
++          },
++          "units_seen": {
++            "title": "Units Seen",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "estimate_id",
++          "description",
++          "unit",
++          "estimate_usd",
++          "source",
++          "brick",
++          "units_seen",
++          "actual_usd",
++          "ratio",
++          "status"
++        ],
++        "title": "EstimateOut",
++        "type": "object"
++      },
++      "EstimatesOut": {
++        "additionalProperties": false,
++        "properties": {
++          "estimates": {
++            "items": {
++              "$ref": "#/components/schemas/EstimateOut"
++            },
++            "title": "Estimates",
++            "type": "array"
++          }
++        },
++        "required": [
++          "estimates"
++        ],
++        "title": "EstimatesOut",
++        "type": "object"
++      },
++      "ExplanationOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "decisions": {
++            "items": {
++              "$ref": "#/components/schemas/ChainDecisionOut"
++            },
++            "title": "Decisions",
++            "type": "array"
++          },
++          "entities": {
++            "items": {
++              "$ref": "#/components/schemas/ChainEntityOut"
++            },
++            "title": "Entities",
++            "type": "array"
++          },
++          "entity_id": {
++            "title": "Entity Id",
++            "type": "string"
++          },
++          "entity_type": {
++            "title": "Entity Type",
++            "type": "string"
++          },
++          "max_depth": {
++            "title": "Max Depth",
++            "type": "integer"
++          },
++          "truncated": {
++            "title": "Truncated",
++            "type": "boolean"
++          },
++          "unreadable_refs": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Unreadable Refs",
++            "type": "array"
++          }
++        },
++        "required": [
++          "entity_type",
++          "entity_id",
++          "max_depth",
++          "truncated",
++          "cost_usd",
++          "decisions",
++          "entities",
++          "unreadable_refs"
++        ],
++        "title": "ExplanationOut",
++        "type": "object"
++      },
+       "GenerateRequest": {
+         "additionalProperties": false,
+         "properties": {
+@@ -714,6 +1171,77 @@
+           "attempts"
+         ],
+         "title": "GenerateResponse",
++        "type": "object"
++      },
++      "GroupOut": {
++        "additionalProperties": false,
++        "properties": {
++          "key": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Key"
++          },
++          "totals": {
++            "$ref": "#/components/schemas/TotalsOut"
++          }
++        },
++        "required": [
++          "key",
++          "totals"
++        ],
++        "title": "GroupOut",
++        "type": "object"
++      },
++      "GroupsOut": {
++        "additionalProperties": false,
++        "properties": {
++          "dimension": {
++            "title": "Dimension",
++            "type": "string"
++          },
++          "end": {
++            "format": "date-time",
++            "title": "End",
++            "type": "string"
++          },
++          "groups": {
++            "items": {
++              "$ref": "#/components/schemas/GroupOut"
++            },
++            "title": "Groups",
++            "type": "array"
++          },
++          "next_cursor": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Next Cursor"
++          },
++          "start": {
++            "format": "date-time",
++            "title": "Start",
++            "type": "string"
++          }
++        },
++        "required": [
++          "dimension",
++          "start",
++          "end",
++          "groups",
++          "next_cursor"
++        ],
++        "title": "GroupsOut",
+         "type": "object"
+       },
+       "HTTPValidationError": {
+@@ -905,6 +1433,43 @@
+         "title": "Ready",
+         "type": "object"
+       },
++      "SummaryOut": {
++        "additionalProperties": false,
++        "properties": {
++          "end": {
++            "format": "date-time",
++            "title": "End",
++            "type": "string"
++          },
++          "service": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Service"
++          },
++          "start": {
++            "format": "date-time",
++            "title": "Start",
++            "type": "string"
++          },
++          "totals": {
++            "$ref": "#/components/schemas/TotalsOut"
++          }
++        },
++        "required": [
++          "start",
++          "end",
++          "service",
++          "totals"
++        ],
++        "title": "SummaryOut",
++        "type": "object"
++      },
+       "TextIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -931,6 +1496,70 @@
+           "text"
+         ],
+         "title": "TextIn",
++        "type": "object"
++      },
++      "TotalsOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cache_hits": {
++            "title": "Cache Hits",
++            "type": "integer"
++          },
++          "cached_tokens": {
++            "title": "Cached Tokens",
++            "type": "integer"
++          },
++          "calls": {
++            "title": "Calls",
++            "type": "integer"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "failed_usd": {
++            "title": "Failed Usd",
++            "type": "string"
++          },
++          "input_tokens": {
++            "title": "Input Tokens",
++            "type": "integer"
++          },
++          "output_tokens": {
++            "title": "Output Tokens",
++            "type": "integer"
++          },
++          "retry_usd": {
++            "title": "Retry Usd",
++            "type": "string"
++          },
++          "saved_usd": {
++            "title": "Saved Usd",
++            "type": "string"
++          },
++          "thinking_tokens": {
++            "title": "Thinking Tokens",
++            "type": "integer"
++          },
++          "thinking_usd": {
++            "title": "Thinking Usd",
++            "type": "string"
++          }
++        },
++        "required": [
++          "calls",
++          "cost_usd",
++          "input_tokens",
++          "cached_tokens",
++          "output_tokens",
++          "thinking_tokens",
++          "thinking_usd",
++          "failed_usd",
++          "retry_usd",
++          "cache_hits",
++          "saved_usd"
++        ],
++        "title": "TotalsOut",
+         "type": "object"
+       },
+       "ValidationError": {
+@@ -1029,6 +1658,548 @@
+         ]
+       }
+     },
++    "/v1/cost/by/{dimension}": {
++      "get": {
++        "description": "The same totals per group, largest spend first.",
++        "operationId": "cost_by_v1_cost_by__dimension__get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "dimension",
++            "required": true,
++            "schema": {
++              "enum": [
++                "day",
++                "service",
++                "task",
++                "model",
++                "tier",
++                "mode",
++                "location",
++                "status",
++                "run",
++                "entity_type",
++                "prompt_version",
++                "student"
++              ],
++              "title": "Dimension",
++              "type": "string"
++            }
++          },
++          {
++            "in": "query",
++            "name": "from",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "From"
++            }
++          },
++          {
++            "in": "query",
++            "name": "to",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "To"
++            }
++          },
++          {
++            "in": "query",
++            "name": "service",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Service"
++            }
++          },
++          {
++            "in": "query",
++            "name": "limit",
++            "required": false,
++            "schema": {
++              "default": 100,
++              "maximum": 500,
++              "minimum": 1,
++              "title": "Limit",
++              "type": "integer"
++            }
++          },
++          {
++            "in": "query",
++            "name": "cursor",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Cursor"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/GroupsOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Cost By",
++        "tags": [
++          "explain"
++        ]
++      }
++    },
++    "/v1/cost/entity/{entity_type}/{entity_id}": {
++      "get": {
++        "description": "Which calls produced a record, and what they cost (all time).",
++        "operationId": "cost_entity_v1_cost_entity__entity_type___entity_id__get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "entity_type",
++            "required": true,
++            "schema": {
++              "title": "Entity Type",
++              "type": "string"
++            }
++          },
++          {
++            "in": "path",
++            "name": "entity_id",
++            "required": true,
++            "schema": {
++              "title": "Entity Id",
++              "type": "string"
++            }
++          },
++          {
++            "in": "query",
++            "name": "limit",
++            "required": false,
++            "schema": {
++              "default": 100,
++              "maximum": 500,
++              "minimum": 1,
++              "title": "Limit",
++              "type": "integer"
++            }
++          },
++          {
++            "in": "query",
++            "name": "cursor",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Cursor"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/EntityCostOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Cost Entity",
++        "tags": [
++          "explain"
++        ]
++      }
++    },
++    "/v1/cost/estimates": {
++      "get": {
++        "description": "Each planning estimate (doc 17) next to the measured cost per unit.",
++        "operationId": "cost_estimates_v1_cost_estimates_get",
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/EstimatesOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Cost Estimates",
++        "tags": [
++          "explain"
++        ]
++      }
++    },
++    "/v1/cost/summary": {
++      "get": {
++        "description": "Totals for a window: spend, tokens by type, and the shares on thinking, failures,\nretries and what the result cache saved.",
++        "operationId": "cost_summary_v1_cost_summary_get",
++        "parameters": [
++          {
++            "in": "query",
++            "name": "from",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "From"
++            }
++          },
++          {
++            "in": "query",
++            "name": "to",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "To"
++            }
++          },
++          {
++            "in": "query",
++            "name": "service",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Service"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/SummaryOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Cost Summary",
++        "tags": [
++          "explain"
++        ]
++      }
++    },
++    "/v1/decisions": {
++      "get": {
++        "description": "Decisions, newest first.",
++        "operationId": "list_decisions_v1_decisions_get",
++        "parameters": [
++          {
++            "in": "query",
++            "name": "from",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "From"
++            }
++          },
++          {
++            "in": "query",
++            "name": "to",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "format": "date",
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "To"
++            }
++          },
++          {
++            "in": "query",
++            "name": "kind",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Kind"
++            }
++          },
++          {
++            "description": "'<entity_type>:<entity_id>'",
++            "in": "query",
++            "name": "entity",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "description": "'<entity_type>:<entity_id>'",
++              "title": "Entity"
++            }
++          },
++          {
++            "in": "query",
++            "name": "trace_id",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Trace Id"
++            }
++          },
++          {
++            "in": "query",
++            "name": "limit",
++            "required": false,
++            "schema": {
++              "default": 50,
++              "maximum": 200,
++              "minimum": 1,
++              "title": "Limit",
++              "type": "integer"
++            }
++          },
++          {
++            "in": "query",
++            "name": "cursor",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Cursor"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/DecisionsOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "List Decisions",
++        "tags": [
++          "explain"
++        ]
++      }
++    },
++    "/v1/decisions/explain": {
++      "get": {
++        "description": "The decisions behind a record, the decisions those rest on, and every call's cost.",
++        "operationId": "explain_v1_decisions_explain_get",
++        "parameters": [
++          {
++            "description": "'<entity_type>:<entity_id>'",
++            "in": "query",
++            "name": "entity",
++            "required": true,
++            "schema": {
++              "description": "'<entity_type>:<entity_id>'",
++              "title": "Entity",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ExplanationOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Explain",
++        "tags": [
++          "explain"
++        ]
++      }
++    },
+     "/v1/embeddings": {
+       "post": {
+         "description": "Unit-length vectors for up to 100 texts; all or nothing.",

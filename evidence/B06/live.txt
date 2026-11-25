@@ -1,0 +1,59 @@
+# B06 live record (project-a1336d01-6a53-4475-bb5), 25 Nov 2026
+
+## Live run of the whole smoke suite except the batch job, about 07:00 UTC
+All six tests (B04a tiers, B04b cache, B05 embeddings, B06 cost API) got:
+  vertex 403: Access requires an eligible paid billing account in a supported region
+The same tiers and the cache had passed at about 06:00 UTC (see evidence/B05/live.txt).
+
+## Retry loop: the B05 embeddings and B06 cost-API live tests, every 2 minutes, 07:13 to 07:42 UTC
+attempt 1 at 07:12:25
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.71s ========================
+attempt 2 at 07:14:31
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.55s ========================
+attempt 3 at 07:16:37
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 5.10s ========================
+attempt 4 at 07:18:44
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 5.79s ========================
+attempt 5 at 07:20:51
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.82s ========================
+attempt 6 at 07:22:57
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.82s ========================
+attempt 7 at 07:25:03
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.85s ========================
+attempt 8 at 07:27:09
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.35s ========================
+attempt 9 at 07:29:15
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.86s ========================
+attempt 10 at 07:31:20
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 5.24s ========================
+attempt 11 at 07:33:27
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.67s ========================
+attempt 12 at 07:35:33
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.76s ========================
+attempt 13 at 07:37:39
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.90s ========================
+attempt 14 at 07:39:45
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 15.00s =======================
+attempt 15 at 07:42:01
+    raise failed.exceptions[0] from None
+======================= 2 failed, 5 deselected in 4.78s ========================
+
+## The exactness check the live test makes, done offline instead
+tests/explain/test_explain_integration.py::test_every_summary_figure_equals_the_raw_ledger_sums and
+::test_the_cost_endpoints_explain_the_smoke_calls run the B04/B05 smoke calls (fake provider) and
+compare every API figure with raw llm_calls sums: both pass (pytest.txt). demo.txt shows the same
+in the built image: summary 3 calls / $0.00002965 / 1 cache hit = the raw SELECT.

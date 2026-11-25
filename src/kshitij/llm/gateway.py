@@ -16,7 +16,7 @@ from typing import Any
 from opentelemetry import trace
 from pydantic import BaseModel, ValidationError
 
-from kshitij.llm.ledger import CallRecord, ContextCache, LedgerStore
+from kshitij.llm.ledger import CallRecord, ContextCache, Decision, LedgerStore
 from kshitij.llm.prompts import Prompt, load_prompt
 from kshitij.llm.routing import Route, Tier
 from kshitij.llm.types import (
@@ -146,7 +146,8 @@ class Gateway:
         await self.check_budget(call.run_id, call.run_cap_usd, base(self.primary, 0, "budget_stop"))
         try:
             outcome = await self._attempts(call, route, text, base, self.primary)
-        except CircuitOpen:
+        except CircuitOpen as exc:
+            await self._route_decision(call, route, exc)
             if self.fallback is None:
                 raise
             outcome = await self._attempts(call, route, text, base, self.fallback)
@@ -227,8 +228,49 @@ class Gateway:
         elif run_cap_usd is not None and over(run, run_cap_usd):
             breach = BudgetExceeded(f"run {run_id}", run_cap_usd, run + estimate)
         if breach is not None:
-            await self.ledger.record(refusal)
+            call_id = await self.ledger.record(refusal)
+            await self.ledger.record_decision(
+                Decision(
+                    kind="budget_stop",
+                    entity_type=refusal.entity_type or "llm_call",
+                    entity_id=refusal.entity_id or str(call_id),
+                    outcome="refused",
+                    reason=str(breach),
+                    alternatives={
+                        "cap": breach.cap,
+                        "limit_usd": str(breach.limit),
+                        "spent_usd": str(breach.spent),
+                        "estimate_usd": str(estimate),
+                    },
+                    prompt_version=refusal.prompt_version,
+                    call_id=call_id,
+                    trace_id=refusal.trace_id,
+                )
+            )
             raise breach
+
+    async def _route_decision(self, call: Call, route: Route, exc: CircuitOpen) -> None:
+        """§9.2 model_route: written only when routing departs from the plan (decision 2)."""
+        context = trace.get_current_span().get_span_context()
+        await self.ledger.record_decision(
+            Decision(
+                kind="model_route",
+                entity_type=call.entity_type or "task",
+                entity_id=call.entity_id or f"{call.task}/{call.version}",
+                outcome=f"fallback to {self.fallback}" if self.fallback else "refused",
+                reason=f"circuit {exc.name} is open",
+                alternatives={
+                    "tier": call.tier,
+                    "model": route.model,
+                    "primary": self.primary,
+                    "fallback": self.fallback,
+                    "breaker": "open",
+                    "retry_after_s": round(exc.retry_after, 1),
+                },
+                prompt_version=call.version,
+                trace_id=format(context.trace_id, "032x") if context.is_valid else None,
+            )
+        )
 
     # --- explicit context caches (B04b) --------------------------------------------------
 
