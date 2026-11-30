@@ -1,0 +1,20 @@
+--- origin/main:openapi.json
++++ current
+@@ -2068,6 +2068,17 @@
+       "Ready": {
+         "additionalProperties": false,
+         "properties": {
++          "content_version": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Content Version"
++          },
+           "schema_version": {
+             "title": "Schema Version",
+             "type": "string"

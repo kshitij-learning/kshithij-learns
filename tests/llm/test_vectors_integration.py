@@ -337,3 +337,38 @@ def test_embedding_endpoint_errors(api: TestClient) -> None:
     assert (bare.status_code, bare.json()["code"]) == (409, "not_embedded")
     assert (titled.status_code, titled.json()["code"]) == (422, "invalid_embedding")
     assert (missing.status_code, missing.json()["code"]) == (404, "not_found")
+
+
+async def test_fixture_rows_are_never_embedded_or_returned(pool: Pool, database_url: str) -> None:
+    """B29 decision 1: fixture content shares the tables but never enters build-time search."""
+    from kshitij.content import fixture
+
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        fixture.load(conn, fixture.read_spec(), "test")
+    store, _ = make_store(pool)
+
+    concepts = await store.backfill("concepts")
+    questions = await store.backfill("questions")
+    with psycopg.connect(database_url, autocommit=True) as conn:  # even with stolen vectors
+        stamp = (
+            "embedding_model = r.embedding_model, embedding_dim = r.embedding_dim, "
+            "embedding_task = r.embedding_task, embedding_text_sha256 = r.embedding_text_sha256, "
+            "embedded_at = r.embedded_at"
+        )
+        conn.execute(
+            "UPDATE concept_nodes f SET embedding = r.embedding, "  # noqa: S608 - fixed text
+            + stamp
+            + " FROM concept_nodes r WHERE f.fixture AND r.concept_id = 'MAT.FUNC.DOMAIN'"
+        )
+        conn.execute(
+            "UPDATE questions f SET question_embedding = r.question_embedding, "  # noqa: S608
+            + stamp
+            + " FROM questions r WHERE f.fixture AND r.question_id = "
+            "(SELECT min(question_id) FROM questions WHERE NOT fixture)"
+        )
+    concept_hits, _ = await store.search_concepts("domain of a function", k=50)
+    question_hits, _ = await store.search_questions(query="domain", k=50)
+
+    assert (concepts.embedded, questions.embedded) == (8, len(QUESTIONS))
+    assert not any(h.concept_id.startswith("FIX.") for h in concept_hits)
+    assert not any(h.question_id.startswith("FIX_") for h in question_hits)

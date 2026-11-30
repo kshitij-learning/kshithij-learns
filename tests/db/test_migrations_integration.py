@@ -108,11 +108,13 @@ def test_each_downgrade_restores_the_previous_schema_exactly(database_url: str) 
         "0010",
         "0011",
         "0012",
+        "0013",
     ):
         migrate.main(["upgrade", revision])
         states[revision] = snapshot(database_url)
 
     pairs = (
+        ("0013", "0012"),
         ("0012", "0011"),
         ("0011", "0010"),
         ("0010", "0009"),

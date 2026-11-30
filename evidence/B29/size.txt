@@ -1,0 +1,31 @@
+Lines added since origin/main
+     1  src/kshitij/content/__init__.py
+   161  src/kshitij/content/cards.py
+   517  src/kshitij/content/fixture.py
+   675  src/kshitij/content/fixtures/functions_domain.json
+    14  src/kshitij/db/migrations/versions/v0013.py
+   105  src/kshitij/db/sql/0013_cards.sql
+    14  src/kshitij/db/sql/0013_down.sql
+     3  src/kshitij/kernel/config.py
+    23  src/kshitij/kernel/health.py
+     7  src/kshitij/llm/vectors.py
+     0  tests/content/__init__.py
+   194  tests/content/test_cards.py
+   218  tests/content/test_fixture_integration.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     7  tests/kernel/test_kernel_integration.py
+     1  tests/kernel/test_main.py
+    35  tests/llm/test_vectors_integration.py
+  1979  total
+
+Not counted (generated or copied unchanged):
+     3  docs/ARCHITECTURE_BASELINE.md
+    11  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

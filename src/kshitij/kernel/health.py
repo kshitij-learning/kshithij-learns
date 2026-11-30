@@ -20,6 +20,7 @@ class Health(StrictModel):
 class Ready(StrictModel):
     status: Literal["ready"]
     schema_version: str
+    content_version: str | None = None
 
 
 @router.get("/healthz", response_model=Health)
@@ -42,4 +43,25 @@ async def readyz(request: Request) -> Ready:
     found = str(row[0]) if row else "none"
     if found != expected:
         raise ApiError(503, "not_ready", f"Schema is at {found}; this build needs {expected}.")
-    return Ready(status="ready", schema_version=found)
+    version = request.app.state.settings.content_version
+    if version is not None:
+        await _content_is_servable(request, version)
+    return Ready(status="ready", schema_version=found, content_version=version)
+
+
+async def _content_is_servable(request: Request, version: str) -> None:
+    """The pinned content version must be published, and prod never serves a fixture (§8)."""
+    try:
+        async with request.app.state.pool.connection(timeout=2) as conn:
+            cursor = await conn.execute(
+                "SELECT state, fixture FROM content_versions WHERE version_id = %s", (version,)
+            )
+            row = await cursor.fetchone()
+    except (psycopg.Error, PoolTimeout) as exc:
+        raise ApiError(503, "not_ready", "Database unreachable.") from exc
+    if row is None:
+        raise ApiError(503, "not_ready", f"Content version {version} does not exist.")
+    if row[0] != "published":
+        raise ApiError(503, "not_ready", f"Content version {version} is {row[0]}, not published.")
+    if row[1] and request.app.state.settings.environment == "prod":
+        raise ApiError(503, "not_ready", f"prod refuses fixture content ({version}).")

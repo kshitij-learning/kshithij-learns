@@ -1,0 +1,269 @@
+$ bash -x evidence/B29/demo.sh
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.12kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#6 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d 0.0s done
+#6 DONE 0.0s
+
+#7 [build 1/7] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#7 resolve docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 29.93kB done
+#8 DONE 0.0s
+
+#9 [build 3/7] WORKDIR /app
+#9 CACHED
+
+#10 [build 2/7] COPY --from=uv /uv /bin/uv
+#10 CACHED
+
+#11 [build 4/7] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [build 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#12 CACHED
+
+#13 [build 6/7] COPY src ./src
+#13 DONE 0.0s
+
+#14 [build 7/7] RUN uv sync --frozen --no-dev --no-editable
+#14 0.418    Building kshitij @ file:///app
+#14 1.862       Built kshitij @ file:///app
+#14 1.905 Prepared 1 package in 1.48s
+#14 1.915 Installed 1 package in 9ms
+#14 2.290 Bytecode compiled 2998 files in 372ms
+#14 2.290  + kshitij==0.0.0 (from file:///app)
+#14 DONE 2.3s
+
+#15 [stage-2 2/3] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+#15 CACHED
+
+#16 [stage-2 3/3] COPY --from=build /app/.venv /app/.venv
+#16 DONE 0.6s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 5.2s done
+#17 exporting manifest sha256:92b2138e9a2615de8894fcd760008cf510584b3c570516db31fc9d5804cc0ed3 done
+#17 exporting config sha256:6332c28af0c893564d446330e34ebe18dc12f2cb8187e8c1bfc6e260a70fb46c done
+#17 exporting attestation manifest sha256:244abd5cfa3afee3258be11fb5a6dac641fa6acccced2f52ec1090701e95c0da done
+#17 exporting manifest list sha256:40adc6f9f855c6e80a11082ac97b7eadf48e8c984a7b061a93fd9e3579caaae4 done
+#17 naming to docker.io/library/kshitij-api:latest done
+#17 unpacking to docker.io/library/kshitij-api:latest
+#17 unpacking to docker.io/library/kshitij-api:latest 1.7s done
+#17 DONE 7.0s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+fixture fixture-functions-domain-v1: 26 cards valid
+refused: fixture content is loaded only in dev and staging, not prod
+exit 2 (refused)
+fixture fixture-functions-domain-v1: 26 cards loaded and published
+fixture fixture-functions-domain-v1: already loaded
+fixture-functions-domain-v1|t|published|owner
+concept_fallback|7
+execution_slip|9
+misconception|10
+concepts|5|0
+questions|10|0
+approved fixture rows|0|0
+{
+    "probe": {
+        "prompt": "If $\\log_{0.5} t \\ge 0$, which is true?",
+        "options": [
+            {
+                "text": "$t \\ge 1$",
+                "label": "A"
+            },
+            {
+                "text": "$0 < t \\le 1$",
+                "label": "B"
+            },
+            {
+                "text": "$t \\le 0$",
+                "label": "C"
+            },
+            {
+                "text": "$t > 0.5$",
+                "label": "D"
+            }
+        ],
+        "probe_id": 1,
+        "correct_label": "B",
+        "misconception_id": "FIX.MIS.FUNC_DOMAIN.01"
+    },
+    "card_type": "misconception",
+    "concept_id": "FIX.MAT.FUNC.DOMAIN",
+    "how_to_fix": "Before removing a log, check its base. If the base lies between 0 and 1, reverse the inequality, and keep the argument positive.",
+    "provenance": {
+        "fixture": true,
+        "approved_at": "2026-11-30",
+        "approved_by": "fixture, checked by the project owner",
+        "content_version": "fixture-functions-domain-v1",
+        "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
+        "distractor_template_id": null
+    },
+    "root_belief": "You treated a log with base less than 1 like a log with base greater than 1. With a base less than 1, $\\log_b t$ goes down as $t$ goes up, so the inequality flips.",
+    "concept_name": "Domain of a function",
+    "prereq_hints": [
+        {
+            "why": "Whether $\\log_b t$ increases or decreases depends on the base.",
+            "name": "Properties of logarithms",
+            "concept_id": "FIX.MAT.LOG.PROPS"
+        }
+    ],
+    "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
+    "why_it_felt_right": "Almost every log inequality you have solved used base $10$, $e$ or $2$, where the direction of the inequality stays the same.",
+    "what_you_calculated": "You solved $\\log_{0.5}(x - 1) \\ge 0$ as $x - 1 \\ge 1$, which gives $x \\ge 2$."
+}
+refused: published cards cannot change
+{"status":"ready","schema_version":"0013","content_version":"fixture-functions-domain-v1"}
+503 {"type":"about:blank","title":"Service Unavailable","status":503,"code":"not_ready","detail":"prod refuses fixture content (fixture-functions-domain-v1)."}
+fixture removed: {"student_answers": 0, "student_gap_profiles": 0, "diagnostic_cards": 26, "diagnostic_probes": 4, "question_options": 32, "questions": 10, "misconception_concept_links": 4, "misconceptions": 4, "content_versions": 1, "concept_nodes": 5}
+0
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55442
++ DB_PORT=55442
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ URL=postgresql://kshitij:local-dev-only@db:5432/kshitij
++ VERSION=fixture-functions-domain-v1
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Healthy 
+ Container kshitij-db-1 Healthy 
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-89efe71934da Creating 
+ Container kshitij-api-run-89efe71934da Created 
+++ docker-compose images api --format json
+++ python3 -c 'import json,sys; d=json.load(sys.stdin); d=d[0] if isinstance(d,list) else d; print(d["Repository"]+":"+d["Tag"])'
++ IMAGE=kshitij-api:latest
++++ docker-compose ps -q db
+++ docker inspect 7d830ee68ec0fa26e3e81e65f8c138781af1e5feeed4b67bbec9dd05557ef86f --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}'
++ NET=kshitij_default
++ ARGS=(check)
++ job
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij kshitij-api:latest python -m kshitij.content.fixture check
++ ARGS=(load)
++ job -e DEPLOY_ENVIRONMENT=prod
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=prod kshitij-api:latest python -m kshitij.content.fixture load
++ echo 'exit 2 (refused)'
++ ARGS=(load --by owner)
++ job -e DEPLOY_ENVIRONMENT=dev
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api:latest python -m kshitij.content.fixture load --by owner
++ ARGS=(load)
++ job -e DEPLOY_ENVIRONMENT=dev
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api:latest python -m kshitij.content.fixture load
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT version_id, fixture, state, published_by FROM content_versions'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT card_type, count(*) FROM diagnostic_cards GROUP BY 1 ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''concepts'\'', count(*) FILTER (WHERE fixture), count(*) FILTER (WHERE NOT fixture) FROM concept_nodes
+      UNION ALL SELECT '\''questions'\'', count(*) FILTER (WHERE fixture), count(*) FILTER (WHERE NOT fixture) FROM questions
+      UNION ALL SELECT '\''approved fixture rows'\'', count(*) FILTER (WHERE faculty_approved), 0 FROM misconceptions WHERE fixture'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT jsonb_pretty(card) FROM diagnostic_cards c JOIN question_options o USING (option_id)
+      WHERE c.question_id = '\''FIX_Q01'\'' AND o.option_label = '\''B'\'''
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'UPDATE diagnostic_cards SET card_type = card_type'
+ERROR:  cards of published version fixture-functions-domain-v1 cannot change
+CONTEXT:  PL/pgSQL function diagnostic_cards_frozen() line 9 at RAISE
++ echo 'refused: published cards cannot change'
++ serve b29-dev -v '/Users/vadlamani-personal/Desktop/untitled folder/kshitij/.dev-auth/jwks.json:/run/dev-auth/jwks.json:ro' -e KSHITIJ_AUTH_JWKS_FILE=/run/dev-auth/jwks.json
++ local name=b29-dev
++ shift
++ docker run --detach --name b29-dev --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e KSHITIJ_GCP_PROJECT=local-dev -e KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v1 -v '/Users/vadlamani-personal/Desktop/untitled folder/kshitij/.dev-auth/jwks.json:/run/dev-auth/jwks.json:ro' -e KSHITIJ_AUTH_JWKS_FILE=/run/dev-auth/jwks.json kshitij-api:latest
+++ seq 1 30
++ for _ in '$(seq 1 30)'
+++ docker exec b29-dev python -c 'import urllib.request,urllib.error
+try: print(urllib.request.urlopen('\''http://localhost:8080/readyz'\'').read().decode())
+except urllib.error.HTTPError as e: print(e.code, e.read().decode())'
++ out=
++ sleep 1
++ for _ in '$(seq 1 30)'
+++ docker exec b29-dev python -c 'import urllib.request,urllib.error
+try: print(urllib.request.urlopen('\''http://localhost:8080/readyz'\'').read().decode())
+except urllib.error.HTTPError as e: print(e.code, e.read().decode())'
++ out=
++ sleep 1
++ for _ in '$(seq 1 30)'
+++ docker exec b29-dev python -c 'import urllib.request,urllib.error
+try: print(urllib.request.urlopen('\''http://localhost:8080/readyz'\'').read().decode())
+except urllib.error.HTTPError as e: print(e.code, e.read().decode())'
++ out='{"status":"ready","schema_version":"0013","content_version":"fixture-functions-domain-v1"}'
++ echo '{"status":"ready","schema_version":"0013","content_version":"fixture-functions-domain-v1"}'
++ break
++ docker rm -f b29-dev
++ serve b29-prod -e KSHITIJ_ENVIRONMENT=prod -e KSHITIJ_LLM_PROVIDER=vertex -e KSHITIJ_QUEUE_PROVIDER=cloud_tasks -e KSHITIJ_WORKER_URL=https://worker.example -e KSHITIJ_TASKS_SERVICE_ACCOUNT=tasks@example.iam.gserviceaccount.com -e KSHITIJ_GCP_PROJECT=local-prod
++ local name=b29-prod
++ shift
++ docker run --detach --name b29-prod --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e KSHITIJ_GCP_PROJECT=local-dev -e KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v1 -e KSHITIJ_ENVIRONMENT=prod -e KSHITIJ_LLM_PROVIDER=vertex -e KSHITIJ_QUEUE_PROVIDER=cloud_tasks -e KSHITIJ_WORKER_URL=https://worker.example -e KSHITIJ_TASKS_SERVICE_ACCOUNT=tasks@example.iam.gserviceaccount.com -e KSHITIJ_GCP_PROJECT=local-prod kshitij-api:latest
+++ seq 1 30
++ for _ in '$(seq 1 30)'
+++ docker exec b29-prod python -c 'import urllib.request,urllib.error
+try: print(urllib.request.urlopen('\''http://localhost:8080/readyz'\'').read().decode())
+except urllib.error.HTTPError as e: print(e.code, e.read().decode())'
++ out=
++ sleep 1
++ for _ in '$(seq 1 30)'
+++ docker exec b29-prod python -c 'import urllib.request,urllib.error
+try: print(urllib.request.urlopen('\''http://localhost:8080/readyz'\'').read().decode())
+except urllib.error.HTTPError as e: print(e.code, e.read().decode())'
++ out='503 {"type":"about:blank","title":"Service Unavailable","status":503,"code":"not_ready","detail":"prod refuses fixture content (fixture-functions-domain-v1)."}'
++ echo '503 {"type":"about:blank","title":"Service Unavailable","status":503,"code":"not_ready","detail":"prod refuses fixture content (fixture-functions-domain-v1)."}'
++ break
++ docker rm -f b29-prod
++ ARGS=(unload)
++ job -e DEPLOY_ENVIRONMENT=dev
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api:latest python -m kshitij.content.fixture unload
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT count(*) FROM diagnostic_cards'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]
