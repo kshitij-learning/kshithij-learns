@@ -1,5 +1,7 @@
-# Baseline §14 CI. pytest includes the migration integration tests (testcontainers uses the
-# runner's Docker); the image job repeats the migrations with the built image. Vitest joins at B40.
+# Baseline §14 CI/CD. pytest includes the migration integration tests (testcontainers uses the
+# runner's Docker); the image job repeats the migrations with the built image. Vitest joins at
+# B40. A merge to main then deploys to dev (B09): migrations first, then both services, then
+# the smoke test.
 name: ci
 
 on:
@@ -12,7 +14,12 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push replaces a PR's run; a deploy from main always finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PROJECT: project-a1336d01-6a53-4475-bb5
+  REGION: asia-south1
 
 jobs:
   checks:
@@ -50,6 +57,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build --tag kshitij:ci .
+      - name: Every module imports inside the image (no test-only dependency at runtime)
+        run: |
+          docker run --rm --entrypoint python kshitij:ci -c "
+          import importlib, pkgutil, kshitij
+          names = [m.name for m in pkgutil.walk_packages(kshitij.__path__, 'kshitij.')
+                   if not m.name.startswith('kshitij.db.migrations')]
+          for name in names: importlib.import_module(name)
+          print(len(names), 'modules import')"
       - name: Container smoke test
         run: |
           # No database: liveness must still answer (readiness is checked after the migrations).
@@ -76,3 +91,50 @@ jobs:
           docker run --detach --name ready --network ci --publish 8081:8080 -e KSHITIJ_GCP_PROJECT=ci \
             -e DATABASE_URL=postgresql://kshitij:ci-only@db:5432/kshitij kshitij:ci
           curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8081/readyz
+
+  terraform:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+      - run: terraform fmt -check -recursive infra
+      - run: terraform -chdir=infra/dev init -backend=false -input=false
+      - run: terraform -chdir=infra/dev validate
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks, secrets, image, terraform]
+    runs-on: ubuntu-24.04
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write  # Workload Identity Federation: no key files (§14)
+    env:
+      IMAGE: asia-south1-docker.pkg.dev/project-a1336d01-6a53-4475-bb5/kshitij/api:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/548372255010/locations/global/workloadIdentityPools/github/providers/kshithij-learns
+          service_account: kshitij-deployer@project-a1336d01-6a53-4475-bb5.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build --tag "$IMAGE" .
+          docker push "$IMAGE"
+      - name: Migrate (a Cloud Run job, before any revision goes live)
+        run: |
+          gcloud run jobs update kshitij-migrate --image "$IMAGE" --region "$REGION" --quiet
+          gcloud run jobs execute kshitij-migrate --region "$REGION" --wait
+          gcloud run jobs update kshitij-db-admin --image "$IMAGE" --region "$REGION" --quiet
+          gcloud run jobs update kshitij-smoke --image "$IMAGE" --region "$REGION" --quiet
+      - name: Deploy the services
+        run: |
+          for service in kshitij-api kshitij-worker; do
+            gcloud run deploy "$service" --image "$IMAGE" --region "$REGION" --quiet
+          done
+      - name: Smoke test (a job running as the smoke account, inside the project)
+        run: gcloud run jobs execute kshitij-smoke --region "$REGION" --wait

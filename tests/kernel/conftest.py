@@ -55,8 +55,8 @@ def keys(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return directory
 
 
-def make_settings(keys: Path, **overrides: str) -> Settings:
-    values = {
+def make_settings(keys: Path, **overrides: object) -> Settings:
+    values: dict[str, object] = {
         "gcp_project": PROJECT,
         "database_url": "postgresql://unused@127.0.0.1:1/none",
         "auth_jwks_file": str(keys / "jwks.json"),

@@ -1,0 +1,56 @@
+Lines added since origin/main
+     7  .gcloudignore
+    65  .github/workflows/ci.yml
+     1  .gitignore
+    22  README.md
+     5  infra/dev/.gitignore
+    43  infra/dev/.terraform.lock.hcl
+    26  infra/dev/budget.tf
+    97  infra/dev/database.tf
+   119  infra/dev/identities.tf
+    58  infra/dev/main.tf
+    57  infra/dev/monitoring.tf
+    29  infra/dev/network.tf
+    31  infra/dev/outputs.tf
+    30  infra/dev/registry.tf
+   193  infra/dev/run.tf
+    32  infra/dev/tasks.tf
+    43  infra/dev/variables.tf
+     3  pyproject.toml
+    42  src/kshitij/db/demo_seed.py
+    14  src/kshitij/db/migrations/versions/v0012.py
+    76  src/kshitij/db/roles.py
+     7  src/kshitij/db/sql/0012_down.sql
+    22  src/kshitij/db/sql/0012_service_role.sql
+    78  src/kshitij/kernel/auth.py
+    16  src/kshitij/kernel/config.py
+    18  src/kshitij/kernel/telemetry.py
+     2  src/kshitij/llm/vertex.py
+     4  src/kshitij/main.py
+     1  src/kshitij/ops/__init__.py
+   121  src/kshitij/ops/smoke.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+    77  tests/db/test_roles_integration.py
+     2  tests/kernel/conftest.py
+    83  tests/kernel/test_auth.py
+    60  tests/kernel/test_config_logs_telemetry.py
+     3  tests/kernel/test_kernel_integration.py
+     1  tests/kernel/test_main.py
+     2  tests/llm/test_parts.py
+     0  tests/ops/__init__.py
+   109  tests/ops/test_smoke.py
+  1603  total
+
+Not counted (generated or copied unchanged):
+     3  docs/ARCHITECTURE_BASELINE.md
+    52  uv.lock
+
+Dependencies added:
+  + httpx2>=2.16.2
+  + opentelemetry-exporter-gcp-trace>=1.15.0
+  + requests>=2.32
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

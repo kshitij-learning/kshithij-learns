@@ -37,7 +37,11 @@ Settings come from environment variables only (`src/kshitij/kernel/config.py`); 
 | `KSHITIJ_GCP_PROJECT` | yes | Identity Platform tokens must be issued for this project |
 | `KSHITIJ_ENVIRONMENT` | no | `dev` (default), `staging`, `prod`; staging and prod accept Google-signed tokens only |
 | `KSHITIJ_AUTH_JWKS_FILE` | dev only | Local key set from `make dev-keys` |
-| `KSHITIJ_TRACE_EXPORTER` | no | `none` (default) or `console` |
+| `KSHITIJ_TRACE_EXPORTER` | no | `none` (default), `console` or `cloud_trace` |
+| `KSHITIJ_LLM_PROVIDER` | no | `fake` (default) or `vertex`; staging and prod must use `vertex` |
+| `KSHITIJ_QUEUE_PROVIDER` | no | `local` (default) or `cloud_tasks`, which needs `KSHITIJ_WORKER_URL` and `KSHITIJ_TASKS_SERVICE_ACCOUNT` |
+| `KSHITIJ_SERVICE_ACCOUNTS` | no | JSON list of service-account emails whose Google-signed ID tokens are accepted; needs `KSHITIJ_SERVICE_AUDIENCE` (this service's URL) |
+| `KSHITIJ_DB_POOL_MAX_SIZE` | no | `10` (default); the dev database allows about 25 connections, so dev uses 4 |
 | `KSHITIJ_LOG_LEVEL` | no | `INFO` (default) |
 
 A dev token for local calls, after `make up`:
@@ -45,6 +49,23 @@ A dev token for local calls, after `make up`:
 ```bash
 uv run python -m tools.dev_token mint .dev-auth --uid demo-student --project local-dev
 ```
+
+## Cloud (dev)
+
+`infra/dev` is the Terraform for the dev project (baseline §14, B09). It is planned and applied
+by hand, after review, as the signed-in owner account (this machine's application-default
+credentials impersonate the app's service account, which cannot create infrastructure):
+
+```bash
+cd infra/dev
+export GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)  # valid for one hour
+terraform init && terraform plan -out=dev.tfplan
+```
+
+A merge to `main` deploys to dev from GitHub Actions: the image, then the `kshitij-migrate`
+job, then both services, then the `kshitij-smoke` job (readiness and sign-in, as the smoke
+account). `gcloud run jobs execute kshitij-smoke --args=demo` runs the B09 demo: a dummy
+pipeline run through Cloud Tasks.
 
 ## Working on a brick
 

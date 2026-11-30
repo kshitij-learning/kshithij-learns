@@ -1,0 +1,58 @@
+$ bash -x evidence/B09/demo.sh
+NAME              DATABASE_VERSION  TIER         DATA_DISK_TYPE  IPV4_ENABLED  ENABLED  STATUS
+kshitij-dev-pg16  POSTGRES_16       db-f1-micro  PD_HDD          False         True     RUNNABLE
+NAME            LATEST_READY_REVISION_NAME
+kshitij-api     kshitij-api-00002-jw2
+kshitij-worker  kshitij-worker-00002-8d7
+NAME
+kshitij-db-admin
+kshitij-migrate
+kshitij-smoke
+QUEUE_NAME     STATE
+default        RUNNING
+layers         RUNNING
+mapping        RUNNING
+matching       RUNNING
+transcription  RUNNING
+{"status":"ready","schema_version":"0012"}
+{"type":"about:blank","title":"Unauthorized","status":401,"code":"unauthenticated","detail":"A bearer token is required.","trace_id":"7528f7057ff840f88d118ed8003bffc5"}
+worker, unsigned caller: 403
+readyz: 200 {"schema_version": "0012", "status": "ready"}
+me: 200 {"roles": ["ops", "admin"], "student_id": null, "user_id": "kshitij-smoke@project-a1336d01-6a53-4475-bb5.iam.gserviceaccount.com"}
+lock: 200 {"locked_at": "2026-11-29T11:52:07.158218Z", "locked_by": "kshitij-smoke@project-a1336d01-6a53-4475-bb5.iam.gserviceaccount.com", "nodes": 3, "subject": "Mathematics"}
+start run: 201 {"attention": [], "chapter": null, "created_at": "2026-11-30T03:26:38.196679Z", "pipeline": "dummy", "reason": null, "run_cap_usd": null, "run_id": "51cd554b-3c79-45b3-a7ae-a9880b184816", "started_by": "kshitij-smoke@project-a1336d01-6a53-4475-bb5.iam.gserviceaccount.com", "state": "running", "steps
+run finished:  {"run_id": "51cd554b-3c79-45b3-a7ae-a9880b184816", "state": "succeeded", "steps": {"succeeded": 9}, "attention": []}
+demo: ok:  
+trace 02c5c045b7bec8bcb238d1dfa5c0fffb: 152 spans
+  API   POST /v1/runs: 1
+  worker POST /v1/steps/{step_id}/execute: 9
+  database statements: 102
++ set -euo pipefail
++ P=project-a1336d01-6a53-4475-bb5
++ R=asia-south1
++ API=https://kshitij-api-548372255010.asia-south1.run.app
++ WORKER=https://kshitij-worker-548372255010.asia-south1.run.app
++ gcloud sql instances list --project project-a1336d01-6a53-4475-bb5 '--format=table(name,databaseVersion,settings.tier,settings.dataDiskType,settings.ipConfiguration.ipv4Enabled,settings.backupConfiguration.enabled,state)'
++ gcloud run services list --project project-a1336d01-6a53-4475-bb5 --region asia-south1 '--format=table(metadata.name,status.latestReadyRevisionName)'
++ gcloud run jobs list --project project-a1336d01-6a53-4475-bb5 --region asia-south1 '--format=table(metadata.name)'
++ gcloud tasks queues list --project project-a1336d01-6a53-4475-bb5 --location asia-south1 '--format=table(name.basename(),state)'
++ curl -s https://kshitij-api-548372255010.asia-south1.run.app/readyz
++ echo
++ curl -s https://kshitij-api-548372255010.asia-south1.run.app/v1/me
++ echo
++ curl -s -o /dev/null -w 'worker, unsigned caller: %{http_code}\n' https://kshitij-worker-548372255010.asia-south1.run.app/readyz
+++ gcloud run jobs execute kshitij-smoke --project project-a1336d01-6a53-4475-bb5 --region asia-south1 --args=demo --wait '--format=value(metadata.name)'
+Creating execution...
+Provisioning resources.....................done
+Starting execution....................................................done
+Running execution..................................................................................................................................................done
+Done.
+Execution [kshitij-smoke-7n9b2] has successfully completed.
+
+View details about this execution by running:
+gcloud run jobs executions describe kshitij-smoke-7n9b2
+
+Or visit https://console.cloud.google.com/run/jobs/executions/details/asia-south1/kshitij-smoke-7n9b2?project=548372255010
++ EXECUTION=kshitij-smoke-7n9b2
++ uv run python evidence/B09/transcript.py kshitij-smoke-7n9b2
+[demo: exit 0]

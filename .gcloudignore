@@ -1,0 +1,7 @@
+# Cloud Build uploads only what the image needs (the same set as .dockerignore): never local
+# keys, Terraform state, plans or variables.
+/*
+!/Dockerfile
+!/pyproject.toml
+!/uv.lock
+!/src/

@@ -13,7 +13,7 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import Any
 
-import httpx
+import httpx2
 from google import genai
 from google.genai import errors, types
 
@@ -58,7 +58,7 @@ async def _vertex[T](call: Callable[[], Awaitable[T]]) -> T:
         raise ProviderError(
             exc.code, classify(exc.code), f"vertex {exc.code}: {exc.message}"
         ) from exc
-    except httpx.TransportError as exc:
+    except httpx2.TransportError as exc:  # google-genai 3.x sends requests with httpx2
         raise ProviderError(None, True, f"vertex unreachable: {exc}") from exc
 
 

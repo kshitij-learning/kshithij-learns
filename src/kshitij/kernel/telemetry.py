@@ -1,7 +1,10 @@
 """OpenTelemetry tracing for HTTP and database calls (baseline §10).
 
-Export to Cloud Trace is wired at B09, where it can be verified against the real backend;
-until then spans go nowhere, or to the console when KSHITIJ_TRACE_EXPORTER=console.
+Spans go to Cloud Trace when KSHITIJ_TRACE_EXPORTER=cloud_trace (B09), to the console with
+`console`, and nowhere by default. A request arriving with a W3C traceparent (from a client, or
+from Cloud Tasks carrying the API's trace to the worker) continues that trace. It is recorded
+even when the caller's edge chose not to sample it: Cloud Run's front end samples few
+requests, and a pipeline step's trace is only useful whole.
 """
 
 from collections.abc import Awaitable, Callable
@@ -12,7 +15,8 @@ from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.psycopg import PsycopgInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter, SpanExporter
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON, ParentBased
 
 from kshitij.kernel.config import Settings
 
@@ -24,9 +28,18 @@ def tracer_provider(settings: Settings) -> TracerProvider:
     resource = Resource.create(
         {"service.name": settings.service_name, "deployment.environment": settings.environment}
     )
-    provider = TracerProvider(resource=resource)
+    provider = TracerProvider(
+        resource=resource, sampler=ParentBased(ALWAYS_ON, remote_parent_not_sampled=ALWAYS_ON)
+    )
+    exporter: SpanExporter | None = None
     if settings.trace_exporter == "console":
-        provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))
+        exporter = ConsoleSpanExporter()
+    elif settings.trace_exporter == "cloud_trace":
+        from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
+
+        exporter = CloudTraceSpanExporter(project_id=settings.gcp_project)  # type: ignore[no-untyped-call]
+    if exporter is not None:
+        provider.add_span_processor(BatchSpanProcessor(exporter))
     return provider
 
 

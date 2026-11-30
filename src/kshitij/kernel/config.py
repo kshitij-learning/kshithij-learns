@@ -13,6 +13,8 @@ GOOGLE_JWKS_URL = (
     "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
 )
 GOOGLE_ISSUER_PREFIX = "https://securetoken.google.com/"
+# Google-signed OIDC tokens of service accounts (Cloud Tasks, the smoke test): B09.
+GOOGLE_OIDC_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs"
 
 
 class Settings(BaseSettings):
@@ -46,8 +48,13 @@ class Settings(BaseSettings):
     tasks_location: str = "asia-south1"
     worker_url: str | None = Field(default=None, pattern=r"^https://")
     tasks_service_account: str | None = None
+    # B09: service accounts whose Google-signed ID tokens this service accepts, and the
+    # audience those tokens must name (this service's URL). Roles still come from user_roles,
+    # keyed by the account's email.
+    service_accounts: list[str] = Field(default_factory=list)
+    service_audience: str | None = Field(default=None, pattern=r"^https://")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
-    trace_exporter: Literal["none", "console"] = "none"
+    trace_exporter: Literal["none", "console", "cloud_trace"] = "none"
 
     @property
     def issuer(self) -> str:
@@ -83,6 +90,14 @@ class Settings(BaseSettings):
             raise ValueError(f"{self.environment} must call the real model provider")
         if self.queue_provider != "cloud_tasks":
             raise ValueError(f"{self.environment} must queue steps on Cloud Tasks")
+        return self
+
+    @model_validator(mode="after")
+    def _service_accounts_need_an_audience(self) -> "Settings":
+        if self.service_accounts and not self.service_audience:
+            raise ValueError("KSHITIJ_SERVICE_ACCOUNTS needs KSHITIJ_SERVICE_AUDIENCE")
+        if any("@" not in account for account in self.service_accounts):
+            raise ValueError("KSHITIJ_SERVICE_ACCOUNTS holds service account emails")
         return self
 
     @model_validator(mode="after")

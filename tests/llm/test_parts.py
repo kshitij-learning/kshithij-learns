@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-import httpx
+import httpx2
 import pytest
 from google.genai import errors, types
 from pydantic import ValidationError
@@ -224,7 +224,7 @@ async def test_vertex_requests_carry_schema_thinking_and_limits(
         (errors.ClientError(429, {"error": {"message": "quota"}}), 429, True),
         (errors.ClientError(400, {"error": {"message": "bad"}}), 400, False),
         (errors.ServerError(503, {"error": {"message": "down"}}), 503, True),
-        (httpx.ConnectError("refused"), None, True),
+        (httpx2.ConnectError("refused"), None, True),
     ],
 )
 async def test_vertex_errors_are_classified(

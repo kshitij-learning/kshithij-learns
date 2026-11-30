@@ -1,6 +1,11 @@
 """Sign-in and roles (baseline §8, D8): verify the Identity Platform ID token, then load the
 caller's roles and student id from the database.
 
+Service accounts (the Cloud Tasks caller, the deploy smoke test) present Google-signed ID
+tokens instead (B09). Only listed accounts are accepted, the token must name this service as
+its audience, and the account's email is its user id, so its roles come from `user_roles`
+like anyone else's.
+
 Identity is never a request argument: endpoints receive a Principal built from the verified
 token, so no caller can act as someone else.
 """
@@ -18,7 +23,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
 
-from kshitij.kernel.config import Settings
+from kshitij.kernel.config import GOOGLE_OIDC_JWKS_URL, Settings
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel
 
@@ -48,42 +53,96 @@ class LocalKeys:
         raise jwt.PyJWKClientError(f"no local key with kid {kid!r}")
 
 
-class TokenVerifier:
-    """Checks signature, expiry, issuer and audience; returns the user id (the `sub` claim)."""
+Keys = jwt.PyJWKClient | LocalKeys
+GOOGLE_OIDC_ISSUERS = ("https://accounts.google.com", "accounts.google.com")
 
-    def __init__(self, keys: jwt.PyJWKClient | LocalKeys, issuer: str, audience: str) -> None:
+
+class ServiceIdentities:
+    """Google-signed ID tokens of listed service accounts; returns the account's email."""
+
+    def __init__(self, keys: Keys, audience: str, accounts: frozenset[str]) -> None:
+        self.keys = keys
+        self.audience = audience
+        self.accounts = accounts
+
+    def verify(self, token: str) -> str:
+        claims = _decode(
+            self.keys, token, self.audience, list(GOOGLE_OIDC_ISSUERS), ["email", "sub"]
+        )
+        email = claims.get("email")
+        if claims.get("email_verified") is not True or email not in self.accounts:
+            raise ApiError(401, "unauthenticated", "Not an accepted service account.", CHALLENGE)
+        return str(email)
+
+
+class TokenVerifier:
+    """Checks signature, expiry, issuer and audience; returns the user id (the `sub` claim),
+    or a listed service account's email for a Google-signed service token."""
+
+    def __init__(
+        self, keys: Keys, issuer: str, audience: str, services: ServiceIdentities | None = None
+    ) -> None:
         self.keys = keys
         self.issuer = issuer
         self.audience = audience
+        self.services = services
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "TokenVerifier":
-        keys: jwt.PyJWKClient | LocalKeys
+        keys: Keys
         if settings.auth_jwks_file is not None:
             keys = LocalKeys(settings.auth_jwks_file)
         else:
             keys = jwt.PyJWKClient(settings.auth_jwks_url, cache_keys=True, timeout=5)
-        return cls(keys, settings.issuer, settings.audience)
+        services = None
+        if settings.service_accounts and settings.service_audience:
+            # Dev may sign service tokens with its local keys too; Google's otherwise.
+            service_keys: Keys = (
+                keys
+                if isinstance(keys, LocalKeys)
+                else jwt.PyJWKClient(GOOGLE_OIDC_JWKS_URL, cache_keys=True, timeout=5)
+            )
+            services = ServiceIdentities(
+                service_keys, settings.service_audience, frozenset(settings.service_accounts)
+            )
+        return cls(keys, settings.issuer, settings.audience, services)
 
     def verify(self, token: str) -> str:
-        try:
-            key = self.keys.get_signing_key_from_jwt(token).key
-            claims = jwt.decode(
-                token,
-                key,
-                algorithms=["RS256"],
-                audience=self.audience,
-                issuer=self.issuer,
-                options={"require": ["exp", "iat", "sub", "aud", "iss"]},
-            )
-        except jwt.PyJWKClientConnectionError as exc:
-            raise ApiError(503, "auth_unavailable", "Signing keys could not be fetched.") from exc
-        except jwt.PyJWTError as exc:
-            raise ApiError(401, "unauthenticated", "Invalid or expired token.", CHALLENGE) from exc
+        if self.services is not None and _issuer(token) in GOOGLE_OIDC_ISSUERS:
+            return self.services.verify(token)
+        claims = _decode(self.keys, token, self.audience, [self.issuer], ["sub"])
         subject = claims["sub"]
         if not isinstance(subject, str) or not subject:
             raise ApiError(401, "unauthenticated", "Token has no subject.", CHALLENGE)
         return subject
+
+
+def _issuer(token: str) -> object:
+    """The unverified `iss`, only to choose which keys verify the token."""
+    try:
+        return jwt.decode(token, options={"verify_signature": False}).get("iss")
+    except jwt.PyJWTError as exc:
+        raise ApiError(401, "unauthenticated", "Invalid or expired token.", CHALLENGE) from exc
+
+
+def _decode(
+    keys: Keys, token: str, audience: str, issuers: list[str], required: list[str]
+) -> dict[str, object]:
+    try:
+        key = keys.get_signing_key_from_jwt(token).key
+        claims: dict[str, object] = jwt.decode(
+            token,
+            key,
+            algorithms=["RS256"],
+            audience=audience,
+            issuer=issuers,
+            options={"require": ["exp", "iat", "aud", "iss", *required]},
+        )
+    except jwt.PyJWKClientConnectionError as exc:
+        raise ApiError(503, "auth_unavailable", "Signing keys could not be fetched.") from exc
+    except jwt.PyJWTError as exc:
+        raise ApiError(401, "unauthenticated", "Invalid or expired token.", CHALLENGE) from exc
+    return claims
 
 
 class PrincipalStore(Protocol):
