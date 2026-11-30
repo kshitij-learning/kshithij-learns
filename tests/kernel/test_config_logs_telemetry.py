@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from pydantic import ValidationError
 
@@ -214,3 +215,62 @@ def test_shared_environments_queue_on_cloud_tasks_with_a_worker() -> None:
         Settings(environment="staging", **base)  # type: ignore[arg-type]
     with pytest.raises(ValidationError, match="KSHITIJ_WORKER_URL"):
         Settings(queue_provider="cloud_tasks", **base)  # type: ignore[arg-type]
+
+
+def test_cloud_trace_exports_to_the_settings_project(
+    keys: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from opentelemetry.exporter import cloud_trace
+
+    recorder = InMemorySpanExporter()
+    projects: list[str] = []
+
+    def fake(project_id: str) -> InMemorySpanExporter:
+        projects.append(project_id)
+        return recorder
+
+    monkeypatch.setattr(cloud_trace, "CloudTraceSpanExporter", fake)
+    provider = telemetry.tracer_provider(make_settings(keys, trace_exporter="cloud_trace"))
+    provider.get_tracer("test").start_span("exported").end()
+    provider.force_flush()
+
+    assert projects == ["test-project"]
+    assert [span.name for span in recorder.get_finished_spans()] == ["exported"]
+
+
+def test_a_trace_the_edge_did_not_sample_is_still_recorded(keys: Path) -> None:
+    from opentelemetry import context
+    from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+
+    recorder = InMemorySpanExporter()
+    provider = telemetry.tracer_provider(make_settings(keys))
+    provider.add_span_processor(SimpleSpanProcessor(recorder))
+    unsampled = {"traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00"}
+    token = context.attach(TraceContextTextMapPropagator().extract(unsampled))
+    try:
+        provider.get_tracer("test").start_span("step").end()
+    finally:
+        context.detach(token)
+
+    (span,) = recorder.get_finished_spans()
+    assert format(span.context.trace_id, "032x") == "0af7651916cd43dd8448eb211c80319c"
+
+
+@pytest.mark.parametrize(
+    ("values", "message"),
+    [
+        ({"service_accounts": '["tasks@p.iam.gserviceaccount.com"]'}, "needs KSHITIJ_SERVICE_AUD"),
+        (
+            {"service_accounts": '["not-an-email"]', "service_audience": "https://w.run.app"},
+            "service account emails",
+        ),
+        ({"service_audience": "http://insecure"}, "should match pattern"),
+    ],
+)
+def test_service_account_settings_are_checked(
+    keys: Path, monkeypatch: pytest.MonkeyPatch, values: dict[str, str], message: str
+) -> None:
+    for name, value in values.items():
+        monkeypatch.setenv(f"KSHITIJ_{name.upper()}", value)
+    with pytest.raises(ValueError, match=message):
+        make_settings(keys)

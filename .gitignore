@@ -9,3 +9,4 @@ __pycache__/
 *.json.key
 .DS_Store
 .dev-auth/
+.terraform-recovered/

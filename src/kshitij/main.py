@@ -41,11 +41,14 @@ def create_app(
     configure_logging(settings)
     pool = create_pool(settings)
 
+    provider = tracer_provider or telemetry.tracer_provider(settings)
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         await pool.open(wait=False)
         yield
         await pool.close()
+        provider.force_flush()  # Cloud Run sends SIGTERM before an instance goes away
 
     app = FastAPI(title="Kshitij API", version="0.0.0", lifespan=lifespan)
     app.state.settings = settings
@@ -73,7 +76,7 @@ def create_app(
     app.state.review = ReviewQueue(pool, dict(DUMMY_KINDS))
 
     errors.install(app)
-    telemetry.instrument(app, tracer_provider or telemetry.tracer_provider(settings))
+    telemetry.instrument(app, provider)
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(llm_api.router)

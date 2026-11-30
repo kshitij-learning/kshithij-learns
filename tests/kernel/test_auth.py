@@ -171,3 +171,86 @@ def test_settings_type_is_used_by_the_app(keys: Path) -> None:
 
     assert isinstance(app.state.settings, Settings)
     assert app.state.verifier.audience == "test-project"
+
+
+TASKS = "tasks@test-project.iam.gserviceaccount.com"
+WORKER = "https://kshitij-worker-123.asia-south1.run.app"
+
+
+def service_token(keys: Path, **claims: object) -> str:
+    """Shaped like a Google-signed ID token of a service account (Cloud Tasks' OIDC token)."""
+    values: dict[str, object] = {
+        "iss": "https://accounts.google.com",
+        "aud": WORKER,
+        "sub": "108000000000000000001",
+        "email": TASKS,
+        "email_verified": True,
+    }
+    values.update(claims)
+    return dev_token.mint(keys, "ignored", "ignored", claims=values)
+
+
+@pytest.fixture
+def service_client(keys: Path, principals: FakePrincipals) -> TestClient:
+    settings = make_settings(
+        keys,
+        service_accounts=[TASKS],
+        service_audience=WORKER,
+    )
+    app = create_app(settings)
+    app.state.principals = principals
+    return TestClient(app)
+
+
+def test_a_listed_service_account_signs_in_as_its_email(
+    service_client: TestClient, keys: Path, principals: FakePrincipals
+) -> None:
+    principals.roles[TASKS] = frozenset({"worker"})
+
+    response = service_client.get("/v1/me", headers=bearer(service_token(keys)))
+    user = service_client.get("/v1/me", headers=bearer(token(keys)))
+
+    assert response.json() == {"user_id": TASKS, "roles": ["worker"], "student_id": None}
+    assert user.json()["user_id"] == "user-1"  # Identity Platform tokens work as before
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {"email": "someone@test-project.iam.gserviceaccount.com"},
+        {"email_verified": False},
+        {"email_verified": None},
+        {"aud": "https://kshitij-api-123.asia-south1.run.app"},
+        {"email": None},
+        {"iss": "accounts.google.com", "exp": 1},
+    ],
+    ids=["unlisted", "unverified", "no verified flag", "other audience", "no email", "expired"],
+)
+def test_other_service_tokens_are_refused(
+    service_client: TestClient, keys: Path, claims: dict[str, object]
+) -> None:
+    response = service_client.get("/v1/me", headers=bearer(service_token(keys, **claims)))
+
+    assert (response.status_code, response.json()["code"]) == (401, "unauthenticated")
+
+
+def test_service_tokens_are_refused_where_none_are_listed(client: TestClient, keys: Path) -> None:
+    response = client.get("/v1/me", headers=bearer(service_token(keys)))
+    garbage = client.get("/v1/me", headers=bearer("not.a.jwt"))
+
+    assert response.status_code == garbage.status_code == 401
+
+
+def test_production_service_tokens_use_googles_keys(keys: Path) -> None:
+    from kshitij.kernel.auth import ServiceIdentities, TokenVerifier
+    from kshitij.kernel.config import GOOGLE_OIDC_JWKS_URL
+
+    settings = make_settings(keys, service_accounts=[TASKS], service_audience=WORKER)
+    local = TokenVerifier.from_settings(settings)
+    google = TokenVerifier.from_settings(
+        Settings(**{**settings.model_dump(), "auth_jwks_file": None})
+    )
+
+    assert isinstance(local.services, ServiceIdentities)
+    assert isinstance(google.services, ServiceIdentities)
+    assert google.services.keys.uri == GOOGLE_OIDC_JWKS_URL  # type: ignore[union-attr]
