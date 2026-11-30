@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     # keyed by the account's email.
     service_accounts: list[str] = Field(default_factory=list)
     service_audience: str | None = Field(default=None, pattern=r"^https://")
+    # B29: the published content version the runtime serves. /readyz refuses a version that
+    # does not exist or is not published, and in prod one marked fixture (baseline §8).
+    content_version: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9._-]{2,80}$")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     trace_exporter: Literal["none", "console", "cloud_trace"] = "none"
 

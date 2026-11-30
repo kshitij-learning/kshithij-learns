@@ -92,7 +92,7 @@ class VectorStore:
             rows = await (
                 await conn.execute(
                     "SELECT concept_id, name, subject, level, 1 - (embedding <=> %(v)s::vector) "
-                    "FROM concept_nodes WHERE embedding_model = %(model)s "
+                    "FROM concept_nodes WHERE NOT fixture AND embedding_model = %(model)s "
                     "AND embedding_dim = %(dim)s "
                     "AND (%(subject)s::text IS NULL OR subject = %(subject)s) "
                     "AND (%(level)s::int IS NULL OR level = %(level)s) "
@@ -121,7 +121,8 @@ class VectorStore:
                 await conn.execute(
                     "SELECT question_id, subject, question_text, "
                     "1 - (question_embedding <=> %(v)s::vector) FROM questions "
-                    "WHERE embedding_model = %(model)s AND embedding_dim = %(dim)s "
+                    "WHERE NOT fixture AND embedding_model = %(model)s "
+                    "AND embedding_dim = %(dim)s "
                     "AND (%(subject)s::text IS NULL OR subject = %(subject)s) "
                     "AND question_id IS DISTINCT FROM %(exclude)s "
                     "ORDER BY question_embedding <=> %(v)s::vector, question_id LIMIT %(k)s",
@@ -209,7 +210,8 @@ class VectorStore:
     async def _concepts(
         self, ids: list[str] | None
     ) -> list[tuple[str, EmbedText, tuple[str, int, str] | None]]:
-        where = "concept_id = ANY(%(ids)s)" if ids is not None else "true"
+        # Fixture concepts are never embedded or searched (B29 decision 1).
+        where = "NOT fixture AND " + ("concept_id = ANY(%(ids)s)" if ids is not None else "true")
         async with self.pool.connection() as conn:
             rows = await (
                 await conn.execute(CONCEPT_TEXTS.format(where=where), {"ids": ids})
@@ -230,8 +232,8 @@ class VectorStore:
             rows = await (
                 await conn.execute(
                     "SELECT question_id, question_text, embedding_model, embedding_dim, "
-                    "embedding_text_sha256 FROM questions "
-                    "WHERE %(ids)s::text[] IS NULL OR question_id = ANY(%(ids)s) "
+                    "embedding_text_sha256 FROM questions WHERE NOT fixture "
+                    "AND (%(ids)s::text[] IS NULL OR question_id = ANY(%(ids)s)) "
                     "ORDER BY question_id",
                     {"ids": ids},
                 )
