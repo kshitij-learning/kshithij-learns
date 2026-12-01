@@ -4,11 +4,13 @@ The job runs as the smoke service account and signs in with that account's own G
 ID token from the metadata server, so nobody outside the project has to act as it (the
 organization's domain policy forbids that; baseline v0.14).
 
-    python -m kshitij.ops.smoke smoke   health, readiness, and the account's roles
+    python -m kshitij.ops.smoke smoke   readiness and the account's roles; where content is
+                                        pinned, the practice loop too (B30)
     python -m kshitij.ops.smoke demo    lock the dummy manifest, start the dummy run through
                                         Cloud Tasks, and wait until it succeeds
 
-API_URL names the API. Each line printed is JSON, so the job's log reads as a transcript.
+API_URL names the API; SMOKE_CONCEPT the topic the practice check uses (default the
+fixture's Functions chapter). Each line printed is JSON, so the job's log reads as a transcript.
 """
 
 import argparse
@@ -46,13 +48,43 @@ def expect(reply: Reply, status: int, step: str) -> Any:
     return reply.body
 
 
-def smoke(call: Call, auth: dict[str, str]) -> None:
+def smoke(call: Call, auth: dict[str, str], concept: str = "FIX.MAT.FUNC") -> None:
     # /healthz is reserved by Cloud Run's front end on run.app URLs (it answers 404 there), so
     # only the startup probe, inside the instance, uses it. Readiness implies liveness.
-    expect(call("GET", "/readyz", None, {}), 200, "readyz")
+    ready = expect(call("GET", "/readyz", None, {}), 200, "readyz")
     me = expect(call("GET", "/v1/me", None, auth), 200, "me")
     if not {"ops", "admin"} <= set(me["roles"]):
         raise SmokeFailed(f"the smoke account lacks ops and admin: {me['roles']}")
+    if ready.get("content_version"):
+        practice(call, auth, concept)
+
+
+def practice(call: Call, auth: dict[str, str], concept: str) -> None:
+    """The B30 loop on served content: a question comes back without its key; every wrong
+    answer gets a card and the right one none; the report reads the card back."""
+    served = expect(
+        call("GET", f"/v1/practice/next?concept_id={concept}", None, auth), 200, "practice next"
+    )
+    question = served["question"]
+    labels = [o["label"] for o in question["options"]]
+    tries = [{"option_label": label} for label in labels] or [{"numeric_answer": "-999999"}]
+    right, wrong = 0, []
+    for answer in tries:
+        keyed = {**auth, "Idempotency-Key": f"smoke-{uuid.uuid4().hex}"}
+        body = {"question_id": question["question_id"], **answer}
+        out = expect(call("POST", "/v1/answers", body, keyed), 201, "answer")
+        if out["is_correct"] == (out["card"] is not None):
+            raise SmokeFailed(
+                f"answer {out['answer_id']}: a card must come with a wrong answer only"
+            )
+        right += out["is_correct"]
+        if not out["is_correct"]:
+            wrong.append(out)
+    if not wrong or (labels and right != 1):
+        raise SmokeFailed(f"{question['question_id']}: {right} right, {len(wrong)} wrong")
+    report = expect(call("GET", f"/v1/reports/{wrong[0]['answer_id']}", None, auth), 200, "report")
+    if report["card"] != wrong[0]["card"]:
+        raise SmokeFailed("the report does not show the card the answer returned")
 
 
 def demo(call: Call, auth: dict[str, str], timeout: float = 300, poll: float = 2) -> dict[str, Any]:
@@ -109,7 +141,10 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
     base = os.environ["API_URL"].rstrip("/")
     auth = {"Authorization": f"Bearer {id_token(base)}"}
     try:
-        (smoke if args.command == "smoke" else demo)(http(base), auth)
+        if args.command == "smoke":
+            smoke(http(base), auth, os.environ.get("SMOKE_CONCEPT", "FIX.MAT.FUNC"))
+        else:
+            demo(http(base), auth)
     except SmokeFailed as exc:
         say("failed", reason=str(exc))
         return 1

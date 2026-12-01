@@ -406,6 +406,8 @@ UNLOAD = (
     # Dev and staging answers and gap rows that point at fixture content go first.
     "DELETE FROM student_answers WHERE question_id IN "
     "(SELECT question_id FROM questions WHERE fixture)",
+    "DELETE FROM chapter_tests WHERE content_version IN "
+    "(SELECT version_id FROM content_versions WHERE fixture)",
     "DELETE FROM student_gap_profiles WHERE concept_id IN "
     "(SELECT concept_id FROM concept_nodes WHERE fixture)",
     "DELETE FROM diagnostic_cards WHERE content_version IN "

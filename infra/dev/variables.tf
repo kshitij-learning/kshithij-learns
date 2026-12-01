@@ -41,3 +41,12 @@ variable "llm_batch_bucket" {
   type        = string
   default     = "kshitij-dev-llm-batch"
 }
+
+variable "content_version" {
+  description = <<-EOT
+    The published content version the API serves (KSHITIJ_CONTENT_VERSION; B29, B30). Empty
+    means none is pinned. Load the version before pinning it, or /readyz fails.
+  EOT
+  type        = string
+  default     = "fixture-functions-domain-v1"
+}
