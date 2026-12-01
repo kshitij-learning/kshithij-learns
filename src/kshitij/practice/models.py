@@ -1,4 +1,5 @@
-"""Request and response bodies for practice, answers and chapter tests (§12; B30).
+"""Request and response bodies for practice, answers, chapter tests (§12; B30), probes and
+the gap profile (B31).
 
 No body carries an answer key before the answer is marked: questions go out as text and
 options only (decision 1), and a chapter test's answers are revealed only once it is
@@ -14,6 +15,7 @@ from pydantic import Field, model_validator
 from kshitij.content.cards import Card
 from kshitij.kernel.models import StrictModel
 from kshitij.practice.content import Question
+from kshitij.practice.gap_store import Evidence, Gap
 from kshitij.practice.store import AnswerRow
 
 Label = Annotated[str, Field(pattern=r"^[A-D]$")]
@@ -118,3 +120,79 @@ class ChapterTestOut(StrictModel):
     questions: list[TestQuestionOut]
     answers: list[AnswerOut]
     result: ResultOut | None
+
+
+class ProbeAnswerIn(StrictModel):
+    answer_id: int = Field(ge=1)
+    option_label: Label
+
+
+class EvidenceOut(StrictModel):
+    event: str
+    weight: float
+    answer_id: int
+    probe_answer_id: int | None
+    gap_before: float
+    gap_after: float
+    confirmed_after: bool
+    recorded_at: datetime.datetime
+
+    @classmethod
+    def of(cls, e: Evidence) -> "EvidenceOut":
+        return cls(
+            event=e.event,
+            weight=e.weight,
+            answer_id=e.answer_id,
+            probe_answer_id=e.probe_answer_id,
+            gap_before=round(e.gap_before, 4),
+            gap_after=round(e.gap_after, 4),
+            confirmed_after=e.confirmed_after,
+            recorded_at=e.recorded_at,
+        )
+
+
+class GapOut(StrictModel):
+    concept_id: str
+    concept_name: str
+    # alpha / (alpha + beta): how likely a gap is. `observations` is how much evidence is
+    # behind it (system confidence, doc 01 §9.1), so 0.6 from 2 answers reads unlike 0.6
+    # from 20.
+    gap_probability: float
+    alpha: float
+    beta: float
+    observations: float
+    confirmed: bool
+    attempts: int
+    last_updated: datetime.datetime | None
+    evidence: list[EvidenceOut]
+
+    @classmethod
+    def of(cls, g: Gap) -> "GapOut":
+        p = g.profile
+        return cls(
+            concept_id=g.concept_id,
+            concept_name=g.concept_name,
+            gap_probability=round(p.mean, 4),
+            alpha=p.alpha,
+            beta=p.beta,
+            observations=p.observations,
+            confirmed=p.confirmed,
+            attempts=p.attempts,
+            last_updated=g.last_updated,
+            evidence=[EvidenceOut.of(e) for e in g.evidence],
+        )
+
+
+class GapsOut(StrictModel):
+    gaps: list[GapOut]
+
+
+class ProbeAnswerOut(StrictModel):
+    probe_answer_id: int
+    probe_id: int
+    answer_id: int
+    option_label: str
+    is_correct: bool
+    correct_label: str
+    answered_at: datetime.datetime
+    gaps: list[GapOut]

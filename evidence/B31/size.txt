@@ -1,0 +1,34 @@
+Lines added since origin/main
+     7  src/kshitij/content/fixture.py
+    14  src/kshitij/db/migrations/versions/v0015.py
+    11  src/kshitij/db/sql/0015_down.sql
+    74  src/kshitij/db/sql/0015_gaps.sql
+     2  src/kshitij/main.py
+    21  src/kshitij/ops/smoke.py
+     8  src/kshitij/practice/api.py
+    11  src/kshitij/practice/chapter_tests.py
+    17  src/kshitij/practice/content.py
+   117  src/kshitij/practice/gap_api.py
+   212  src/kshitij/practice/gap_store.py
+    97  src/kshitij/practice/gaps.py
+    79  src/kshitij/practice/models.py
+     6  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     3  tests/kernel/test_main.py
+    37  tests/ops/test_smoke.py
+   111  tests/practice/test_gaps.py
+   297  tests/practice/test_gaps_integration.py
+     5  tools/loadtest.py
+  1134  total
+
+Not counted (generated or copied unchanged):
+     6  docs/ARCHITECTURE_BASELINE.md
+   362  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

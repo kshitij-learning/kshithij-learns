@@ -1427,6 +1427,63 @@
         "title": "EstimatesOut",
         "type": "object"
       },
+      "EvidenceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "integer"
+          },
+          "confirmed_after": {
+            "title": "Confirmed After",
+            "type": "boolean"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "gap_after": {
+            "title": "Gap After",
+            "type": "number"
+          },
+          "gap_before": {
+            "title": "Gap Before",
+            "type": "number"
+          },
+          "probe_answer_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probe Answer Id"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "event",
+          "weight",
+          "answer_id",
+          "probe_answer_id",
+          "gap_before",
+          "gap_after",
+          "confirmed_after",
+          "recorded_at"
+        ],
+        "title": "EvidenceOut",
+        "type": "object"
+      },
       "ExecuteOut": {
         "additionalProperties": false,
         "properties": {
@@ -1550,6 +1607,93 @@
           "unreadable_refs"
         ],
         "title": "ExplanationOut",
+        "type": "object"
+      },
+      "GapOut": {
+        "additionalProperties": false,
+        "properties": {
+          "alpha": {
+            "title": "Alpha",
+            "type": "number"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "beta": {
+            "title": "Beta",
+            "type": "number"
+          },
+          "concept_id": {
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "concept_name": {
+            "title": "Concept Name",
+            "type": "string"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceOut"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "gap_probability": {
+            "title": "Gap Probability",
+            "type": "number"
+          },
+          "last_updated": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Updated"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "number"
+          }
+        },
+        "required": [
+          "concept_id",
+          "concept_name",
+          "gap_probability",
+          "alpha",
+          "beta",
+          "observations",
+          "confirmed",
+          "attempts",
+          "last_updated",
+          "evidence"
+        ],
+        "title": "GapOut",
+        "type": "object"
+      },
+      "GapsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/GapOut"
+            },
+            "title": "Gaps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gaps"
+        ],
+        "title": "GapsOut",
         "type": "object"
       },
       "GenerateRequest": {
@@ -2550,6 +2694,80 @@
           "correct_label"
         ],
         "title": "Probe",
+        "type": "object"
+      },
+      "ProbeAnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "minimum": 1.0,
+            "title": "Answer Id",
+            "type": "integer"
+          },
+          "option_label": {
+            "pattern": "^[A-D]$",
+            "title": "Option Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "option_label"
+        ],
+        "title": "ProbeAnswerIn",
+        "type": "object"
+      },
+      "ProbeAnswerOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "integer"
+          },
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "correct_label": {
+            "title": "Correct Label",
+            "type": "string"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/GapOut"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "is_correct": {
+            "title": "Is Correct",
+            "type": "boolean"
+          },
+          "option_label": {
+            "title": "Option Label",
+            "type": "string"
+          },
+          "probe_answer_id": {
+            "title": "Probe Answer Id",
+            "type": "integer"
+          },
+          "probe_id": {
+            "title": "Probe Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "probe_answer_id",
+          "probe_id",
+          "answer_id",
+          "option_label",
+          "is_correct",
+          "correct_label",
+          "answered_at",
+          "gaps"
+        ],
+        "title": "ProbeAnswerOut",
         "type": "object"
       },
       "ProbeOption": {
@@ -3601,7 +3819,7 @@
     },
     "/v1/answers": {
       "post": {
-        "description": "Mark an answer and return its card: a wrong answer always gets one (misconception,\nexecution slip or concept fallback), a right one none. In a chapter test the mark and\nthe card are withheld until the test is finished.",
+        "description": "Mark an answer and return its card: a wrong answer always gets one (misconception,\nexecution slip or concept fallback), a right one none. The student's gap profile is\nupdated in the same transaction. In a chapter test the mark and the card are withheld,\nand the gap profile left alone, until the test is finished.",
         "operationId": "submit_answer_v1_answers_post",
         "parameters": [
           {
@@ -3776,7 +3994,7 @@
     },
     "/v1/chapter-tests/{test_id}/finish": {
       "post": {
-        "description": "Close the test and reveal its marks and cards. Finishing twice changes nothing.",
+        "description": "Close the test and reveal its marks and cards; its answers then update the gap\nprofile. Finishing twice changes nothing.",
         "operationId": "finish_test_v1_chapter_tests__test_id__finish_post",
         "parameters": [
           {
@@ -4820,6 +5038,79 @@
         ]
       }
     },
+    "/v1/me/gaps": {
+      "get": {
+        "description": "The student's gap profile, most likely gap first. Each concept carries its latest\n`evidence` rows: what moved it, by how much, and when.",
+        "operationId": "my_gaps_v1_me_gaps_get",
+        "parameters": [
+          {
+            "description": "Only these concepts (repeatable).",
+            "in": "query",
+            "name": "concept_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only these concepts (repeatable).",
+              "title": "Concept Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "evidence",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 50,
+              "minimum": 0,
+              "title": "Evidence",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Gaps",
+        "tags": [
+          "gaps"
+        ]
+      }
+    },
     "/v1/practice/next": {
       "get": {
         "description": "The next question under a topic: one the student has not practised yet, else the one\npractised longest ago. Only covered questions are served (decision 4).",
@@ -4866,6 +5157,75 @@
         "summary": "Next Question",
         "tags": [
           "practice"
+        ]
+      }
+    },
+    "/v1/probes/{probe_id}/answer": {
+      "post": {
+        "description": "Answer the probe on one of the student's wrong answers. Right suggests the wrong answer\nwas a slip; wrong is evidence of the gap. Either way the gap profile moves, and the\nconcepts it moved come back. One probe answer per answer.",
+        "operationId": "answer_probe_v1_probes__probe_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "probe_id",
+            "required": true,
+            "schema": {
+              "title": "Probe Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeAnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer Probe",
+        "tags": [
+          "gaps"
         ]
       }
     },

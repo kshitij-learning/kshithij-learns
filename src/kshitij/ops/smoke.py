@@ -61,7 +61,8 @@ def smoke(call: Call, auth: dict[str, str], concept: str = "FIX.MAT.FUNC") -> No
 
 def practice(call: Call, auth: dict[str, str], concept: str) -> None:
     """The B30 loop on served content: a question comes back without its key; every wrong
-    answer gets a card and the right one none; the report reads the card back."""
+    answer gets a card and the right one none; the report reads the card back. Then, where
+    a card carries a probe, the B31 loop."""
     served = expect(
         call("GET", f"/v1/practice/next?concept_id={concept}", None, auth), 200, "practice next"
     )
@@ -85,6 +86,25 @@ def practice(call: Call, auth: dict[str, str], concept: str) -> None:
     report = expect(call("GET", f"/v1/reports/{wrong[0]['answer_id']}", None, auth), 200, "report")
     if report["card"] != wrong[0]["card"]:
         raise SmokeFailed("the report does not show the card the answer returned")
+    probed = next((w for w in wrong if w["card"].get("probe")), None)
+    if probed is not None:
+        probe_gap(call, auth, probed)
+
+
+def probe_gap(call: Call, auth: dict[str, str], wrong: dict[str, Any]) -> None:
+    """The B31 loop: answering the card's probe moves the gap profile, and /v1/me/gaps shows
+    the probe as the latest evidence."""
+    probe = wrong["card"]["probe"]
+    keyed = {**auth, "Idempotency-Key": f"smoke-{uuid.uuid4().hex}"}
+    body = {"answer_id": wrong["answer_id"], "option_label": probe["correct_label"]}
+    out = expect(call("POST", f"/v1/probes/{probe['probe_id']}/answer", body, keyed), 201, "probe")
+    if not out["is_correct"] or not out["gaps"]:
+        raise SmokeFailed(f"probe {probe['probe_id']}: marked wrong, or no gap moved")
+    concept = out["gaps"][0]["concept_id"]
+    found = expect(call("GET", f"/v1/me/gaps?concept_id={concept}", None, auth), 200, "gaps")
+    latest = found["gaps"][0]["evidence"][0] if found["gaps"] else {}
+    if latest.get("probe_answer_id") != out["probe_answer_id"]:
+        raise SmokeFailed(f"{concept}: the probe answer is not the latest evidence")
 
 
 def demo(call: Call, auth: dict[str, str], timeout: float = 300, poll: float = 2) -> dict[str, Any]:
