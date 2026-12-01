@@ -180,3 +180,44 @@ jobs:
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$WEB/api/v1/me")" = 401
       - name: Smoke test (a job running as the smoke account, inside the project)
         run: gcloud run jobs execute kshitij-smoke --region "$REGION" --wait
+
+  e2e:
+    # B42: the student loop, played in a browser against the deployed dev app as the test
+    # account. The test number's code comes from Secret Manager and is never printed.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/548372255010/locations/global/workloadIdentityPools/github/providers/kshithij-learns
+          service_account: kshitij-deployer@project-a1336d01-6a53-4475-bb5.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Student loop against dev
+        env:
+          KSHITIJ_WEB_URL: https://kshitij-web-548372255010.asia-south1.run.app
+        run: |
+          secret=$(gcloud secrets versions access latest --secret kshitij-dev-test-phone --project "$PROJECT")
+          KSHITIJ_TEST_PHONE=$(jq -r .phone <<<"$secret")
+          KSHITIJ_TEST_CODE=$(jq -r .code <<<"$secret")
+          echo "::add-mask::$KSHITIJ_TEST_CODE"
+          export KSHITIJ_TEST_PHONE KSHITIJ_TEST_CODE
+          pnpm e2e

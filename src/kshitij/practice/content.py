@@ -95,6 +95,7 @@ class ContentCache:
         self._questions: dict[tuple[str, str], Question] = {}
         self._subtrees: dict[tuple[str, str], tuple[str, ...]] = {}
         self._links: dict[tuple[str, str], list[str]] = {}
+        self._served: dict[str, tuple[Question, ...]] = {}
 
     async def question(
         self, conn: Conn, version: str, question_id: str
@@ -131,6 +132,21 @@ class ContentCache:
             await self._load(conn, version, missing)
         questions = (self._questions.get((version, i)) for i in ids)
         return tuple(q for q in questions if q is not None and q.covered)
+
+    async def served(self, conn: Conn, version: str) -> tuple[Question, ...]:
+        """Every covered question in `version`, loaded once per version (B42 topics)."""
+        cached = self._served.get(version)
+        if cached is None:
+            rows = await (
+                await conn.execute(
+                    "SELECT DISTINCT question_id FROM diagnostic_cards WHERE content_version = %s",
+                    (version,),
+                )
+            ).fetchall()
+            loaded = await self._load(conn, version, [str(r[0]) for r in rows])
+            cached = tuple(q for _, q in sorted(loaded.items()) if q.covered)
+            self._served[version] = cached
+        return cached
 
     async def links(self, conn: Conn, version: str, misconception_id: str) -> list[str]:
         """The concepts a misconception belongs to (doc 15 §5.1a), as served in `version`."""
@@ -178,6 +194,7 @@ class ContentCache:
         if len(self._questions) + len(loaded) > self.max_questions:
             self._questions.clear()  # versions are few and small; a refill is cheap
             self._links.clear()
+            self._served.clear()
         self._questions.update({(version, qid): q for qid, q in loaded.items()})
         return loaded
 

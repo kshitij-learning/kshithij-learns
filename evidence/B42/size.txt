@@ -1,0 +1,47 @@
+Lines added since origin/main
+    41  .github/workflows/ci.yml
+    12  infra/dev/web.tf
+     2  src/kshitij/main.py
+    17  src/kshitij/practice/content.py
+    94  src/kshitij/practice/topics.py
+     1  tests/kernel/test_main.py
+    79  tests/practice/test_topics.py
+   130  web/e2e/sign-in.spec.ts
+     7  web/src/app/app/layout.tsx
+    79  web/src/app/app/page.tsx
+    61  web/src/app/app/practice/[concept]/page.tsx
+    29  web/src/app/app/progress/page.tsx
+    32  web/src/app/app/report/[answerId]/page.tsx
+    90  web/src/app/app/test/[testId]/page.tsx
+     3  web/src/app/globals.css
+    66  web/src/components/student/AnswerBox.tsx
+    56  web/src/components/student/GapList.test.tsx
+    76  web/src/components/student/GapList.tsx
+    90  web/src/components/student/ProbePanel.tsx
+    44  web/src/components/student/QuestionView.test.tsx
+    81  web/src/components/student/QuestionView.tsx
+    68  web/src/components/student/ReportCard.test.tsx
+   119  web/src/components/student/ReportCard.tsx
+    32  web/src/components/student/States.tsx
+    38  web/src/components/student/StudentShell.test.tsx
+    72  web/src/components/student/StudentShell.tsx
+    36  web/src/components/student/WhyPanel.tsx
+   193  web/src/components/student/interactive.test.tsx
+    61  web/src/lib/api-types.ts
+    66  web/src/lib/errors.test.ts
+    81  web/src/lib/errors.ts
+    17  web/src/lib/online.ts
+    16  web/src/lib/types.ts
+   198  web/src/test/fixture-cards.json
+  2087  total
+
+Not counted (generated or copied unchanged):
+     5  docs/ARCHITECTURE_BASELINE.md
+    90  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.
