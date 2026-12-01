@@ -1,0 +1,4 @@
+# Settings only; the web app is a single package.
+overrides:
+  # Firebase pulls in @grpc/grpc-js 1.9 (GHSA-m9gg-hp2v-232j, high); patched from 1.13.6.
+  "@grpc/grpc-js": ">=1.13.6"

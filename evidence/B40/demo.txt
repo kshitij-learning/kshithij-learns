@@ -1,0 +1,105 @@
+$ bash -x evidence/B40/demo.sh
+[?25l[36m?[39m [1mThe modules directory at "/repo/web/node_modules" will be removed and reinstalled from scratch. Proceed?[22m [2m(Y/n)[22m [2m‣[22m [36mtrue[39m[4D[?25h
+> kshitij-web@0.0.0 lint /repo/web
+> eslint . --max-warnings 0
+
+
+> kshitij-web@0.0.0 typecheck /repo/web
+> tsc --noEmit
+
+
+> kshitij-web@0.0.0 test /repo/web
+> vitest run --coverage
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/repo/web[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m src/components/Guarded.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/lib/hooks.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/components/FixtureBanner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/lib/auth.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/math.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/proxy.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/app/api/routes.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/guard.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/config.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 16:12:36
+[2m   Duration [22m 9.25s[2m (environment 69%, setup 22%, import 3%, worker 3%, tests 2%, transform 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 10 times[39m[2m · 5.76s total, 69% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   99.34 |    95.32 |   97.77 |     100 |                   
+ app/api/health    |     100 |      100 |     100 |     100 |                   
+  route.ts         |     100 |      100 |     100 |     100 |                   
+ ...i/v1/[...path] |     100 |      100 |     100 |     100 |                   
+  route.ts         |     100 |      100 |     100 |     100 |                   
+ components        |     100 |    93.75 |     100 |     100 |                   
+  ...ureBanner.tsx |     100 |      100 |     100 |     100 |                   
+  Guarded.tsx      |     100 |       90 |     100 |     100 | 18                
+  Math.tsx         |     100 |      100 |     100 |     100 |                   
+  Shell.tsx        |     100 |      100 |     100 |     100 |                   
+ components/ui     |     100 |    66.66 |     100 |     100 |                   
+  button.tsx       |     100 |    66.66 |     100 |     100 | 14                
+  card.tsx         |     100 |      100 |     100 |     100 |                   
+  input.tsx        |     100 |      100 |     100 |     100 |                   
+ lib               |   99.19 |    96.59 |   96.87 |     100 |                   
+  api.ts           |     100 |    85.71 |     100 |     100 | 29                
+  auth.tsx         |      96 |    93.33 |      90 |     100 | 59                
+  cn.ts            |     100 |      100 |     100 |     100 |                   
+  config.ts        |     100 |      100 |     100 |     100 |                   
+  guard.ts         |     100 |    96.96 |     100 |     100 | 42                
+  math.ts          |     100 |      100 |     100 |     100 |                   
+  proxy.ts         |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
+
+> kshitij-web@0.0.0 check:api /repo/web
+> openapi-typescript ../openapi.json --output /tmp/kshitij-api-types.ts && diff -u src/lib/api-types.ts /tmp/kshitij-api-types.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../openapi.json → /tmp/kshitij-api-types.ts [97.6ms]
+No known vulnerabilities found
+sha256:47b4e8aa44785bdcda9411a100ceae463a0586ec779cb56868401cd6df936361
+web app on localhost:3000, signing in to project-a1336d01-6a53-4475-bb5 (test numbers only)
+{"status":"ok"}
+GET /sign-in -> 200
+{"type":"about:blank","title":"Unauthorized","status":401,"code":"unauthenticated","detail":"A bearer token is required.","trace_id":"b0d4cfeac964173d3046d12207ed2690"}
+GET /api/v1/me without a token -> 401 (from the dev API, through the proxy)
+1000
+image size 315MB
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/sign-in.spec.ts:15:1 › a signed-out visitor is sent to sign in (246ms)
+  ✓  2 e2e/sign-in.spec.ts:21:1 › sign in with the test number lands in the right area (6.3s)
+
+  2 passed (7.0s)
++ set -euo pipefail
++ API=https://kshitij-api-548372255010.asia-south1.run.app
++ node22 'corepack enable >/dev/null 2>&1; pnpm install --frozen-lockfile --store-dir /store --reporter=silent && pnpm lint --max-warnings 0 && pnpm typecheck && pnpm test && pnpm check:api && pnpm audit --prod --audit-level high'
++ docker run --rm -m 1800m -v '/Users/vadlamani-personal/Desktop/untitled folder/kshitij:/repo' -w /repo/web -v kshitij-pnpm-store:/store -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 node:22-alpine sh -c 'corepack enable >/dev/null 2>&1; pnpm install --frozen-lockfile --store-dir /store --reporter=silent && pnpm lint --max-warnings 0 && pnpm typecheck && pnpm test && pnpm check:api && pnpm audit --prod --audit-level high'
++ docker build --memory 1500m --quiet --tag kshitij-web:b40 web
++ docker rm -f b40-web
++ trap 'docker rm -f b40-web >/dev/null 2>&1 || true' EXIT
++ bash evidence/B40/signin.sh start https://kshitij-api-548372255010.asia-south1.run.app
++ curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:3000/api/health
++ echo
++ curl --fail --silent --output /dev/null --write-out 'GET /sign-in -> %{http_code}\n' http://localhost:3000/sign-in
++ curl --silent --write-out '\nGET /api/v1/me without a token -> %{http_code} (from the dev API, through the proxy)\n' http://localhost:3000/api/v1/me
++ docker exec b40-web id -u
++ docker image ls kshitij-web:b40 --format 'image size {{.Size}}'
++ bash evidence/B40/signin.sh playwright
++ cp web/test-results/app.png evidence/B40/app.png
++ rm -rf web/test-results
++ docker rm -f b40-web
+[demo: exit 0]

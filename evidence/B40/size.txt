@@ -1,0 +1,68 @@
+Lines added since origin/main
+    46  .github/workflows/ci.yml
+     9  .gitignore
+     9  infra/dev/outputs.tf
+     9  infra/dev/variables.tf
+   149  infra/dev/web.tf
+     8  web/.dockerignore
+    21  web/Dockerfile
+    50  web/e2e/sign-in.spec.ts
+    15  web/eslint.config.mjs
+    12  web/next.config.ts
+    53  web/package.json
+    10  web/playwright.config.ts
+  6478  web/pnpm-lock.yaml
+     4  web/pnpm-workspace.yaml
+     3  web/postcss.config.mjs
+     0  web/public/.gitkeep
+     4  web/src/app/api/health/route.ts
+    26  web/src/app/api/routes.test.ts
+    12  web/src/app/api/v1/[...path]/route.ts
+    68  web/src/app/app/page.tsx
+    60  web/src/app/globals.css
+    23  web/src/app/layout.tsx
+    25  web/src/app/no-access/page.tsx
+    12  web/src/app/ops/page.tsx
+     6  web/src/app/page.tsx
+   133  web/src/app/sign-in/page.tsx
+    12  web/src/app/studio/page.tsx
+    19  web/src/components/FixtureBanner.test.tsx
+    15  web/src/components/FixtureBanner.tsx
+    65  web/src/components/Guarded.test.tsx
+    34  web/src/components/Guarded.tsx
+    21  web/src/components/Math.tsx
+    20  web/src/components/Providers.tsx
+    24  web/src/components/Shell.tsx
+    20  web/src/components/ui/button.tsx
+     7  web/src/components/ui/card.tsx
+    16  web/src/components/ui/input.tsx
+  3241  web/src/lib/api-types.ts
+    28  web/src/lib/api.test.ts
+    44  web/src/lib/api.ts
+    81  web/src/lib/auth.test.tsx
+    71  web/src/lib/auth.tsx
+     6  web/src/lib/cn.ts
+    41  web/src/lib/config.test.ts
+    32  web/src/lib/config.ts
+    24  web/src/lib/firebase.ts
+    58  web/src/lib/guard.test.ts
+    49  web/src/lib/guard.ts
+    61  web/src/lib/hooks.test.tsx
+    52  web/src/lib/math.test.tsx
+    52  web/src/lib/math.ts
+    68  web/src/lib/proxy.test.ts
+    55  web/src/lib/proxy.ts
+    23  web/tsconfig.json
+    21  web/vitest.config.ts
+     1  web/vitest.setup.ts
+ 11506  total
+
+Not counted (generated or copied unchanged):
+     3  docs/ARCHITECTURE_BASELINE.md
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.
