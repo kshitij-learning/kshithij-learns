@@ -1,0 +1,198 @@
+{
+  "_note": "Generated from the B29 fixture (kshitij.content.fixture) for the B42 component tests.",
+  "cards": {
+    "misconception": {
+      "concept_id": "FIX.MAT.FUNC.DOMAIN",
+      "concept_name": "Domain of a function",
+      "provenance": {
+        "content_version": "fixture-functions-domain-v1",
+        "fixture": true,
+        "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
+        "distractor_template_id": null,
+        "approved_by": "fixture, checked by the project owner",
+        "approved_at": "2026-11-30"
+      },
+      "card_type": "misconception",
+      "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
+      "what_you_calculated": "You solved $\\log_{0.5}(x - 1) \\ge 0$ as $x - 1 \\ge 1$, which gives $x \\ge 2$.",
+      "why_it_felt_right": "Almost every log inequality you have solved used base $10$, $e$ or $2$, where the direction of the inequality stays the same.",
+      "root_belief": "You treated a log with base less than 1 like a log with base greater than 1. With a base less than 1, $\\log_b t$ goes down as $t$ goes up, so the inequality flips.",
+      "how_to_fix": "Before removing a log, check its base. If the base lies between 0 and 1, reverse the inequality, and keep the argument positive.",
+      "prereq_hints": [
+        {
+          "concept_id": "FIX.MAT.LOG.PROPS",
+          "name": "Properties of logarithms",
+          "why": "Whether $\\log_b t$ increases or decreases depends on the base."
+        }
+      ],
+      "probe": {
+        "probe_id": 1,
+        "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
+        "prompt": "If $\\log_{0.5} t \\ge 0$, which is true?",
+        "options": [
+          {
+            "label": "A",
+            "text": "$t \\ge 1$"
+          },
+          {
+            "label": "B",
+            "text": "$0 < t \\le 1$"
+          },
+          {
+            "label": "C",
+            "text": "$t \\le 0$"
+          },
+          {
+            "label": "D",
+            "text": "$t > 0.5$"
+          }
+        ],
+        "correct_label": "B"
+      }
+    },
+    "execution_slip": {
+      "concept_id": "FIX.MAT.FUNC.DOMAIN",
+      "concept_name": "Domain of a function",
+      "provenance": {
+        "content_version": "fixture-functions-domain-v1",
+        "fixture": true,
+        "misconception_id": null,
+        "distractor_template_id": null,
+        "approved_by": "fixture, checked by the project owner",
+        "approved_at": "2026-11-30"
+      },
+      "card_type": "execution_slip",
+      "slip_pattern": {
+        "pattern_id": "endpoint_check",
+        "name": "Included or dropped an end point"
+      },
+      "what_happened": "You solved the inequality correctly but included $x = 1$, where $\\log_{0.5}(x - 1) = \\log_{0.5} 0$ is undefined.",
+      "correct_step": "The log needs $x - 1 > 0$, so $x = 1$ is excluded: the domain is $(1, 2]$."
+    },
+    "concept_fallback/unmapped_option": {
+      "concept_id": "FIX.MAT.FUNC.DOMAIN",
+      "concept_name": "Domain of a function",
+      "provenance": {
+        "content_version": "fixture-functions-domain-v1",
+        "fixture": true,
+        "misconception_id": null,
+        "distractor_template_id": null,
+        "approved_by": "fixture, checked by the project owner",
+        "approved_at": "2026-11-30"
+      },
+      "card_type": "concept_fallback",
+      "reason": "unmapped_option",
+      "solution_path": [
+        "The square root needs $4 - x^2 \\ge 0$ and the denominator needs $\\sqrt{4 - x^2} \\ne 0$, so $4 - x^2 > 0$.",
+        "$x^2 < 4$ gives $-2 < x < 2$.",
+        "The domain is $(-2, 2)$."
+      ],
+      "top_misconceptions": [
+        {
+          "misconception_id": "FIX.MIS.FUNC_DOMAIN.02",
+          "statement": "A square root in a denominator only needs a non-negative radicand."
+        },
+        {
+          "misconception_id": "FIX.MIS.FUNC_DOMAIN.03",
+          "statement": "For a nested function, one of its conditions is enough to fix the domain."
+        }
+      ],
+      "prereq_hints": [
+        {
+          "concept_id": "FIX.MAT.INEQ",
+          "name": "Solving inequalities",
+          "why": "Strict and non-strict inequalities give different end points."
+        }
+      ],
+      "probe": {
+        "probe_id": 2,
+        "misconception_id": "FIX.MIS.FUNC_DOMAIN.02",
+        "prompt": "For which $x$ is $\\frac{1}{\\sqrt{x}}$ defined?",
+        "options": [
+          {
+            "label": "A",
+            "text": "$x \\ge 0$"
+          },
+          {
+            "label": "B",
+            "text": "$x > 0$"
+          },
+          {
+            "label": "C",
+            "text": "$x \\ne 0$"
+          },
+          {
+            "label": "D",
+            "text": "All real $x$"
+          }
+        ],
+        "correct_label": "B"
+      }
+    },
+    "concept_fallback/numeric": {
+      "concept_id": "FIX.MAT.FUNC.DOMAIN",
+      "concept_name": "Domain of a function",
+      "provenance": {
+        "content_version": "fixture-functions-domain-v1",
+        "fixture": true,
+        "misconception_id": null,
+        "distractor_template_id": null,
+        "approved_by": "fixture, checked by the project owner",
+        "approved_at": "2026-11-30"
+      },
+      "card_type": "concept_fallback",
+      "reason": "numeric",
+      "solution_path": [
+        "The log needs $\\frac{x - 1}{5} > 0$, so $x > 1$.",
+        "The square root needs $\\log_{1/2}\\left(\\frac{x - 1}{5}\\right) \\ge 0$. The base $\\frac{1}{2}$ is less than 1, so this means $0 < \\frac{x - 1}{5} \\le 1$, which gives $x \\le 6$.",
+        "The domain is $(1, 6]$, which holds the integers $2, 3, 4, 5, 6$: five of them."
+      ],
+      "top_misconceptions": [
+        {
+          "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
+          "statement": "For $\\log_b t$ with $0 < b < 1$, the inequality $\\log_b t \\ge 0$ gives $t \\ge 1$, as it would for $b > 1$."
+        },
+        {
+          "misconception_id": "FIX.MIS.FUNC_DOMAIN.03",
+          "statement": "For a nested function, one of its conditions is enough to fix the domain."
+        }
+      ],
+      "prereq_hints": [
+        {
+          "concept_id": "FIX.MAT.LOG.PROPS",
+          "name": "Properties of logarithms",
+          "why": "Whether $\\log_b t$ increases or decreases depends on the base."
+        },
+        {
+          "concept_id": "FIX.MAT.INEQ",
+          "name": "Solving inequalities",
+          "why": "The domain is the intersection of the solution sets of all the conditions."
+        }
+      ],
+      "probe": {
+        "probe_id": 1,
+        "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
+        "prompt": "If $\\log_{0.5} t \\ge 0$, which is true?",
+        "options": [
+          {
+            "label": "A",
+            "text": "$t \\ge 1$"
+          },
+          {
+            "label": "B",
+            "text": "$0 < t \\le 1$"
+          },
+          {
+            "label": "C",
+            "text": "$t \\le 0$"
+          },
+          {
+            "label": "D",
+            "text": "$t > 0.5$"
+          }
+        ],
+        "correct_label": "B"
+      }
+    }
+  }
+}

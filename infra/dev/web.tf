@@ -39,6 +39,10 @@ resource "google_identity_platform_config" "default" {
   }
 
   sign_in {
+    email { # off, as Google stores it; stated so plans show no drift
+      enabled           = false
+      password_required = false
+    }
     phone_number {
       enabled            = true
       test_phone_numbers = { (local.test_phone) = random_password.test_phone_code.result }
@@ -146,4 +150,12 @@ resource "google_cloud_run_v2_service" "web" {
     ignore_changes = [template[0].containers[0].image, client, client_version]
   }
   depends_on = [google_project_service.apis]
+}
+
+# After every deploy, CI signs in with the test number and plays the student loop against
+# dev (B42 decision 2). The deployer may read this one secret, and no other.
+resource "google_secret_manager_secret_iam_member" "deployer_test_phone" {
+  secret_id = google_secret_manager_secret.test_phone.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.deployer.email}"
 }

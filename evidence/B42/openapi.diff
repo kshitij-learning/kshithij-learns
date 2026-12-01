@@ -1,0 +1,106 @@
+--- origin/main:openapi.json
++++ current
+@@ -3513,6 +3513,69 @@
+         "title": "TopMisconception",
+         "type": "object"
+       },
++      "TopicOut": {
++        "additionalProperties": false,
++        "properties": {
++          "concept_id": {
++            "title": "Concept Id",
++            "type": "string"
++          },
++          "level": {
++            "title": "Level",
++            "type": "integer"
++          },
++          "name": {
++            "title": "Name",
++            "type": "string"
++          },
++          "parent_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Parent Id"
++          },
++          "questions": {
++            "title": "Questions",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "concept_id",
++          "name",
++          "level",
++          "parent_id",
++          "questions"
++        ],
++        "title": "TopicOut",
++        "type": "object"
++      },
++      "TopicsOut": {
++        "additionalProperties": false,
++        "properties": {
++          "content_version": {
++            "title": "Content Version",
++            "type": "string"
++          },
++          "topics": {
++            "items": {
++              "$ref": "#/components/schemas/TopicOut"
++            },
++            "title": "Topics",
++            "type": "array"
++          }
++        },
++        "required": [
++          "content_version",
++          "topics"
++        ],
++        "title": "TopicsOut",
++        "type": "object"
++      },
+       "TotalsOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -6154,6 +6217,33 @@
+           "orchestrator"
+         ]
+       }
++    },
++    "/v1/topics": {
++      "get": {
++        "description": "Subjects, chapters and topics with covered questions in the pinned version, with how\nmany each holds (its own and everything below it).",
++        "operationId": "topics_v1_topics_get",
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/TopicsOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Topics",
++        "tags": [
++          "practice"
++        ]
++      }
+     }
+   }
+ }

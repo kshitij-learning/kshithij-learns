@@ -1,68 +1,93 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-import { FixtureBanner } from "@/components/FixtureBanner";
-import { Guarded } from "@/components/Guarded";
-import { MathText } from "@/components/Math";
-import { Shell } from "@/components/Shell";
+import { ErrorNote, Skeleton } from "@/components/student/States";
+import { useTopics } from "@/components/student/StudentShell";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useApi, useMe } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { idempotencyKey, unwrap } from "@/lib/errors";
 
-/** The student area's shell (B40): who is signed in, and one served question with its maths
- * rendered. The player, report card and probe arrive in B42. */
-function StudentHome() {
-  const { config } = useAuth();
+const SIZES = [5, 10, 20];
+
+/** Topics to practise, and chapter tests (§3 "practice by topic", "chapter test"). */
+export default function Topics() {
+  const topics = useTopics();
   const me = useMe();
   const api = useApi();
-  const next = useQuery({
-    queryKey: ["practice-next", config.shellTopic],
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/v1/practice/next", {
-        params: { query: { concept_id: config.shellTopic } },
-      });
-      if (error || !data) throw new Error(`practice ${response.status}`);
-      return { question: data.question, version: response.headers.get("x-content-version") };
-    },
+  const router = useRouter();
+  const [size, setSize] = useState(10);
+  const start = useMutation({
+    mutationFn: async (chapter: string) =>
+      (
+        await unwrap(
+          api.POST("/v1/chapter-tests", {
+            params: { header: { "idempotency-key": idempotencyKey() } },
+            body: { chapter_id: chapter, size },
+          }),
+        )
+      ).data,
+    onSuccess: (test) => router.push(`/app/test/${test.test_id}`),
   });
 
-  return (
-    <>
-      <FixtureBanner version={next.data?.version} />
-      <Shell title="Practice">
-        <section className="space-y-4">
-          <p className="text-sm text-muted-fg">
-            Signed in as a student{me.data?.roles.length ? ` (roles: ${me.data.roles.join(", ")})` : ""}.
-          </p>
-          <Card>
-            <h2 className="mb-3 font-semibold">A question from {config.shellTopic}</h2>
-            {next.isPending && <p className="text-muted-fg">Loading…</p>}
-            {next.isError && <p className="text-danger">No question could be loaded.</p>}
-            {next.data && (
-              <div data-testid="question">
-                <MathText text={next.data.question.text} className="block leading-relaxed" />
-                <ol className="mt-4 space-y-2">
-                  {next.data.question.options.map((o) => (
-                    <li key={o.label} className="flex gap-2">
-                      <span className="font-medium">{o.label}.</span>
-                      <MathText text={o.text} />
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-          </Card>
-        </section>
-      </Shell>
-    </>
-  );
-}
+  if (topics.isPending) return <Skeleton lines={5} />;
+  if (topics.isError) return <ErrorNote error={topics.error} />;
+  const list = topics.data.topics;
+  if (!list.length) return <p className="text-muted-fg">No topics have questions yet.</p>;
 
-export default function StudentPage() {
   return (
-    <Guarded>
-      <StudentHome />
-    </Guarded>
+    <section className="space-y-4">
+      <h1 className="text-xl font-semibold">Choose a topic</h1>
+      {me.data && <p className="sr-only">Signed in as a student (roles: {me.data.roles.join(", ")}).</p>}
+      <Card className="flex flex-wrap items-center gap-2 text-sm">
+        <label htmlFor="size">Chapter test size</label>
+        <select
+          id="size"
+          value={size}
+          onChange={(e) => setSize(Number(e.target.value))}
+          className="rounded-md border border-border bg-bg px-2 py-1"
+        >
+          {SIZES.map((n) => (
+            <option key={n} value={n}>
+              {n} questions
+            </option>
+          ))}
+        </select>
+      </Card>
+      {start.isError && <ErrorNote error={start.error} />}
+      <ul className="space-y-2">
+        {list.map((t) => (
+          <li
+            key={t.concept_id}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3"
+            style={{ marginLeft: `${Math.min(t.level - 1, 3)}rem` }}
+          >
+            <span>
+              <span className={t.level <= 2 ? "font-semibold" : ""}>{t.name}</span>{" "}
+              <span className="text-sm text-muted-fg">
+                · {t.questions} {t.questions === 1 ? "question" : "questions"}
+              </span>
+            </span>
+            <span className="flex gap-2">
+              <Link
+                href={`/app/practice/${encodeURIComponent(t.concept_id)}`}
+                className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-fg"
+              >
+                Practise
+              </Link>
+              {t.level === 2 && (
+                <Button variant="ghost" onClick={() => start.mutate(t.concept_id)} disabled={start.isPending}>
+                  Chapter test
+                </Button>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -13,6 +13,7 @@
   --primary-fg: #ffffff;
   --ring: #1d4ed8;
   --danger: #b91c1c;
+  --success: #15803d;
   --warning-bg: #fef3c7;
   --warning-fg: #78350f;
   --warning-border: #f59e0b;
@@ -30,6 +31,7 @@
     --primary-fg: #0b1120;
     --ring: #93c5fd;
     --danger: #f87171;
+    --success: #4ade80;
     --warning-bg: #422006;
     --warning-fg: #fde68a;
     --warning-border: #b45309;
@@ -47,6 +49,7 @@
   --color-primary-fg: var(--primary-fg);
   --color-ring: var(--ring);
   --color-danger: var(--danger);
+  --color-success: var(--success);
   --color-warning-bg: var(--warning-bg);
   --color-warning-fg: var(--warning-fg);
   --color-warning-border: var(--warning-border);

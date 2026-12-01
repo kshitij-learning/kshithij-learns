@@ -1,16 +1,46 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
-// B40 exit: sign in to dev Identity Platform with the test phone number. The number and its
-// code come from Secret Manager (kshitij-dev-test-phone) through the environment, never git.
-// KSHITIJ_EXPECT says where the account should land: "no-access" before it is given the
-// student role, "app" after.
+// B40 and B42 exits against dev: sign in with the test number, then play the student loop
+// on the fixture. The number and its code come from Secret Manager (kshitij-dev-test-phone)
+// through the environment, never git. The account keeps its history in dev, so nothing here
+// depends on which question comes first: each question is read and answered on purpose.
 const phone = process.env.KSHITIJ_TEST_PHONE ?? "";
 const code = process.env.KSHITIJ_TEST_CODE ?? "";
-const expectArea = process.env.KSHITIJ_EXPECT ?? "app";
-// Dev scales to zero, so the first /v1/me after sign-in may wait for an API cold start.
+// Dev scales to zero, so the first request after sign-in may wait for an API cold start.
 const SETTLE = 20_000;
+// Fixture options (B29): A is always right; B shows a misconception except on these.
+const NO_MISCONCEPTION_B = new Set(["FIX_Q05"]);
 
 test.skip(!phone || !code, "KSHITIJ_TEST_PHONE and KSHITIJ_TEST_CODE are not set");
+test.describe.configure({ mode: "serial" });
+
+let shot = 0;
+async function snap(page: Page, name: string) {
+  shot += 1;
+  await page.screenshot({ path: `test-results/${String(shot).padStart(2, "0")}-${name}.png`, fullPage: true });
+}
+
+async function signIn(page: Page) {
+  await page.goto("/sign-in");
+  await page.getByLabel("Phone number").fill(phone);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByLabel(/Code sent to/).fill(code);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/app$/, { timeout: SETTLE });
+}
+
+async function served(page: Page) {
+  const box = page.locator("[data-question-id]");
+  await expect(box).toBeVisible({ timeout: SETTLE });
+  return {
+    id: (await box.getAttribute("data-question-id")) ?? "",
+    numeric: (await box.getAttribute("data-question-type")) === "numeric",
+  };
+}
+
+async function next(page: Page) {
+  await page.getByRole("button", { name: "Next question" }).click();
+}
 
 test("a signed-out visitor is sent to sign in", async ({ page }) => {
   await page.goto("/app");
@@ -18,33 +48,103 @@ test("a signed-out visitor is sent to sign in", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
-test("sign in with the test number lands in the right area", async ({ page }) => {
-  await page.goto("/sign-in");
-  await page.getByLabel("Phone number").fill(phone);
-  await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel(/Code sent to/).fill(code);
-  await page.getByRole("button", { name: "Sign in" }).click();
+test("the student loop on fixture content", async ({ page }) => {
+  test.setTimeout(240_000);
+  await signIn(page);
 
-  if (expectArea === "no-access") {
-    await expect(page).toHaveURL(/\/no-access$/, { timeout: SETTLE });
-    await expect(page.getByTestId("uid")).not.toBeEmpty();
-    console.log(`signed in; account id ${await page.getByTestId("uid").textContent()}`);
-    await page.screenshot({ path: "test-results/no-access.png", fullPage: true });
-    return;
+  // Topics, with the fixture banner.
+  await expect(page.getByRole("heading", { name: "Choose a topic" })).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByRole("status").filter({ hasText: "Practice content (fixture)" })).toBeVisible();
+  await snap(page, "topics");
+  const domain = page.getByRole("listitem").filter({ hasText: "Domain of a function" });
+  await domain.getByRole("link", { name: "Practise" }).click();
+
+  // A wrong answer with a misconception card, its provenance, and its probe moving the gap.
+  let q = await served(page);
+  for (let i = 0; q.numeric || NO_MISCONCEPTION_B.has(q.id); i += 1) {
+    expect(i).toBeLessThan(10);
+    if (q.numeric) await page.getByLabel("Your answer (a number)").fill("5");
+    else await page.getByRole("radio", { name: /^A\./ }).check();
+    await page.getByRole("button", { name: "Submit" }).click();
+    await next(page);
+    q = await served(page);
+  }
+  await page.getByRole("radio", { name: /^B\./ }).check();
+  await page.getByRole("button", { name: "Submit" }).click();
+  const card = page.getByRole("region", { name: "Report card" });
+  await expect(card).toHaveAttribute("data-card-type", "misconception");
+  await expect(card.getByText("The belief behind it")).toBeVisible();
+  await expect(card.locator(".katex").first()).toBeVisible();
+  await card.getByText("Why am I seeing this?").click();
+  await expect(card.getByText(/practice fixture/)).toBeVisible();
+  await snap(page, "misconception-card");
+  const probe = page.getByLabel("Probe");
+  await probe.getByRole("radio").first().check();
+  await probe.getByRole("button", { name: "Check" }).click();
+  await expect(probe.getByRole("status")).toContainText(/%.*→.*%/);
+  await snap(page, "probe");
+
+  // One right answer and one numeric answer, whichever comes first.
+  let right = false;
+  let numeric = false;
+  for (let i = 0; !(right && numeric); i += 1) {
+    expect(i).toBeLessThan(12);
+    await next(page);
+    q = await served(page);
+    if (q.numeric && !numeric) {
+      await page.getByLabel("Your answer (a number)").fill("0");
+      await page.getByRole("button", { name: "Submit" }).click();
+      await expect(page.getByRole("region", { name: "Report card" })).toHaveAttribute(
+        "data-card-type",
+        "concept_fallback",
+      );
+      await snap(page, "numeric");
+      numeric = true;
+    } else if (!q.numeric && !right) {
+      await page.getByRole("radio", { name: /^A\./ }).check();
+      await page.getByRole("button", { name: "Submit" }).click();
+      await expect(page.getByText(/^Correct/)).toBeVisible();
+      await snap(page, "right-answer");
+      right = true;
+    } else {
+      if (q.numeric) await page.getByLabel("Your answer (a number)").fill("5");
+      else await page.getByRole("radio", { name: /^A\./ }).check();
+      await page.getByRole("button", { name: "Submit" }).click();
+    }
   }
 
-  await expect(page).toHaveURL(/\/app$/, { timeout: SETTLE });
-  await expect(page.getByText(/Signed in as a student \(roles: student/)).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("Practice content (fixture)");
-  const question = page.getByTestId("question");
-  await expect(question).toBeVisible();
-  await expect(question.locator(".katex").first()).toBeVisible();
-  await page.screenshot({ path: "test-results/app.png", fullPage: true });
+  // Progress shows the gap profile.
+  await page.getByRole("link", { name: "Progress" }).click();
+  await expect(page.getByRole("meter", { name: /Domain of a function/ })).toBeVisible({ timeout: SETTLE });
+  await snap(page, "progress");
 
-  // Studio and Ops are refused to a student: sent back to /app.
+  // A five-question chapter test: no marks while open, then the score and every card.
+  await page.getByRole("link", { name: "Topics" }).click();
+  await page.getByLabel("Chapter test size").selectOption("5");
+  await page.getByRole("listitem").filter({ hasText: /^Functions/ }).getByRole("button", { name: "Chapter test" }).click();
+  await expect(page).toHaveURL(/\/app\/test\//, { timeout: SETTLE });
+  for (let i = 0; i < 5; i += 1) {
+    q = await served(page);
+    if (q.numeric) await page.getByLabel("Your answer (a number)").fill("5");
+    else await page.getByRole("radio", { name: i % 2 ? /^B\./ : /^A\./ }).check();
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.locator(`[data-question-id="${q.id}"]`)).toHaveCount(0);
+  }
+  await expect(page.getByText("All questions answered.")).toBeVisible();
+  await snap(page, "test-answered");
+  await page.getByRole("button", { name: "Finish test" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /You got \d of 5 right/ })).toBeVisible();
+  await snap(page, "test-finished");
+
+  // A report reopened from the finished test.
+  await page.getByRole("link", { name: "open report" }).first().click();
+  await expect(page).toHaveURL(/\/app\/report\/\d+$/);
+  await expect(page.getByRole("status").filter({ hasText: /Correct|Not quite/ })).toBeVisible({ timeout: SETTLE });
+  await snap(page, "report");
+
+  // The Studio is refused to a student, and sign-out works.
   await page.goto("/studio");
-  await expect(page).toHaveURL(/\/app$/);
-
+  await expect(page).toHaveURL(/\/app$/, { timeout: SETTLE });
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in/);
 });
