@@ -12,6 +12,7 @@ from kshitij.kernel import auth, errors, health, telemetry
 from kshitij.kernel.config import Settings
 from kshitij.kernel.db import create_pool
 from kshitij.kernel.logs import configure_logging
+from kshitij.kernel.timing import ServerTiming
 from kshitij.llm import api as llm_api
 from kshitij.llm import embeddings_api
 from kshitij.llm.batch import Batches
@@ -28,6 +29,9 @@ from kshitij.orchestrator.engine import Engine
 from kshitij.orchestrator.idempotency_store import PostgresIdempotencyStore
 from kshitij.orchestrator.queues import CloudTasksQueue, LocalQueue, Queue
 from kshitij.orchestrator.steps import DUMMY_HANDLERS
+from kshitij.practice import api as practice_api
+from kshitij.practice import chapter_tests
+from kshitij.practice.content import ContentCache
 from kshitij.resilience.idempotency import Idempotency
 from kshitij.review import api as review_api
 from kshitij.review.model import DUMMY_KINDS
@@ -74,6 +78,7 @@ def create_app(
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
     app.state.review = ReviewQueue(pool, dict(DUMMY_KINDS))
+    app.state.content = ContentCache()
 
     errors.install(app)
     telemetry.instrument(app, provider)
@@ -84,6 +89,9 @@ def create_app(
     app.include_router(explain_api.router)
     app.include_router(orchestrator_api.router)
     app.include_router(review_api.router)
+    app.include_router(practice_api.router)
+    app.include_router(chapter_tests.router)
+    app.add_middleware(ServerTiming)  # outermost: times everything inside
     return app
 
 

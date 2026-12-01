@@ -36,3 +36,15 @@ async def student_transaction(
             "SELECT set_config('app.current_student_id', %s, true)", (str(student_id),)
         )
         yield conn
+
+
+@asynccontextmanager
+async def runtime_transaction(
+    pool: AsyncConnectionPool[AsyncConnection[tuple[object, ...]]], student_id: UUID
+) -> AsyncIterator[AsyncConnection[tuple[object, ...]]]:
+    """A student transaction run as student_api_role (B30 decision 1): its grants decide what
+    the runtime may read or write, and row-level security which rows. SET LOCAL ROLE ends
+    with the transaction, like the student id."""
+    async with student_transaction(pool, student_id) as conn:
+        await conn.execute("SET LOCAL ROLE student_api_role")
+        yield conn

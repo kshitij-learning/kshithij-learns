@@ -107,3 +107,94 @@ def test_the_seed_refuses_outside_dev(
     assert (
         capsys.readouterr().out.splitlines()[-1] == "demo manifest: 3 new nodes, 0 already present"
     )
+
+
+def test_where_content_is_pinned_the_smoke_test_plays_the_practice_loop(
+    database_url: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from kshitij.content import fixture
+
+    migrate.main(["upgrade", "head"])
+    dev_token.init(tmp_path)
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        fixture.load(conn, fixture.read_spec(), "owner")
+        demo_seed.student(conn, "smoke", "Smoke", "t")
+        for role in ("ops", "admin"):
+            conn.execute(
+                "INSERT INTO user_roles (auth_uid, role, granted_by) VALUES ('smoke', %s, 't')",
+                (role,),
+            )
+    settings = make_settings(
+        tmp_path, database_url=database_url, content_version="fixture-functions-domain-v1"
+    )
+    auth = {"Authorization": f"Bearer {dev_token.mint(tmp_path, 'smoke', 'test-project')}"}
+    with TestClient(create_app(settings)) as client:
+        smoke(adapter(client), auth)
+
+    out = capsys.readouterr().out
+    assert out.count('"step": "answer"') == 4  # FIX_Q01 has four options
+    assert '"step": "report"' in out
+
+
+def practice_replies(answers: list[dict[str, Any]], report: dict[str, Any]) -> Any:
+    replies = iter(
+        [
+            Reply(200, {"status": "ready", "content_version": "v1"}, {}),
+            Reply(200, {"roles": ["ops", "admin", "student"]}, {}),
+            Reply(
+                200,
+                {"question": {"question_id": "Q", "options": [{"label": "A"}, {"label": "B"}]}},
+                {},
+            ),
+            *(Reply(201, a, {}) for a in answers),
+            Reply(200, report, {}),
+        ]
+    )
+    return lambda *_: next(replies)
+
+
+@pytest.mark.parametrize(
+    ("answers", "report"),
+    [
+        # a right answer with a card
+        ([{"answer_id": 1, "is_correct": True, "card": {}}], {}),
+        # no option is right
+        (
+            [{"answer_id": 1, "is_correct": False, "card": {"c": 1}}] * 2,
+            {"card": {"c": 1}},
+        ),
+        # the report shows another card
+        (
+            [
+                {"answer_id": 1, "is_correct": False, "card": {"c": 1}},
+                {"answer_id": 2, "is_correct": True, "card": None},
+            ],
+            {"card": {"c": 2}},
+        ),
+    ],
+)
+def test_the_practice_check_fails_on_a_wrong_loop(
+    answers: list[dict[str, Any]], report: dict[str, Any]
+) -> None:
+    with pytest.raises(SmokeFailed):
+        smoke(practice_replies(answers, report), {})
+
+
+def test_demo_students_are_seeded_once_and_never_in_prod(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], database_url: str
+) -> None:
+    migrate.main(["upgrade", "head"])
+    monkeypatch.setenv("DEPLOY_ENVIRONMENT", "prod")
+    assert demo_seed.main(["student", "s-1"]) == 2
+    monkeypatch.setenv("DEPLOY_ENVIRONMENT", "staging")
+    assert demo_seed.main(["student", "s-1", "--name", "Asha"]) == 0
+    assert demo_seed.main(["student", "s-1"]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-2].endswith("for s-1: created")
+    assert lines[-1].endswith("for s-1: already present")
+    with psycopg.connect(database_url) as conn:
+        assert conn.execute(
+            "SELECT s.name, count(r.*) FROM students s JOIN user_roles r USING (auth_uid) "
+            "WHERE r.role = 'student' GROUP BY 1"
+        ).fetchall() == [("Asha", 1)]

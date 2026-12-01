@@ -57,10 +57,17 @@ resource "google_cloud_run_v2_service" "app" {
         startup_cpu_boost = false
       }
       dynamic "env" {
-        for_each = merge(local.common_env, {
-          KSHITIJ_SERVICE_NAME     = each.key
-          KSHITIJ_SERVICE_AUDIENCE = each.value.url
-        })
+        for_each = merge(
+          local.common_env,
+          {
+            KSHITIJ_SERVICE_NAME     = each.key
+            KSHITIJ_SERVICE_AUDIENCE = each.value.url
+          },
+          # Only the API serves content (B30); the worker never reads cards.
+          each.value.public && var.content_version != "" ? {
+            KSHITIJ_CONTENT_VERSION = var.content_version
+          } : {},
+        )
         content {
           name  = env.key
           value = env.value

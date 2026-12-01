@@ -1,0 +1,163 @@
+$ bash -x evidence/B30/demo.sh
+fixture fixture-functions-domain-v1: 26 cards loaded and published
+student 5871a779-1e11-4ca5-a99a-c6c5533abc99 for student-a: created
+student 6c80fdd5-62e6-4d94-a64a-a2a424493818 for student-b: created
+student 5871a779-1e11-4ca5-a99a-c6c5533abc99 for student-a: already present
+20 load-test students
+{"status":"ready","schema_version":"0014","content_version":"fixture-functions-domain-v1"}
+{"step": "readyz", "status": 200, "body": {"status": "ready", "schema_version": "0014", "content_version": "fixture-functions-domain-v1"}, "server_timing": "app;dur=1.7"}
+{"step": "practice next (student A)", "status": 200, "question_id": "FIX_Q01", "fields": ["concept_id", "options", "question_id", "question_type", "text"], "options": ["A", "B", "C", "D"], "key_in_payload": false, "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=7.3"}
+{"step": "wrong answer \u2192 misconception", "status": 201, "question_id": "FIX_Q01", "option": "B", "answer_id": 1, "is_correct": false, "correct_answer": "A", "card_type": "misconception", "misconception_id": "FIX.MIS.FUNC_DOMAIN.01", "reason": null, "approved_by": "fixture, checked by the project owner", "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=3.2"}
+{"step": "wrong answer \u2192 execution_slip", "status": 201, "question_id": "FIX_Q01", "option": "D", "answer_id": 2, "is_correct": false, "correct_answer": "A", "card_type": "execution_slip", "misconception_id": null, "reason": null, "approved_by": "fixture, checked by the project owner", "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=3.2"}
+{"step": "wrong answer \u2192 concept_fallback", "status": 201, "question_id": "FIX_Q02", "option": "D", "answer_id": 3, "is_correct": false, "correct_answer": "A", "card_type": "concept_fallback", "misconception_id": null, "reason": "unmapped_option", "approved_by": "fixture, checked by the project owner", "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=1.9"}
+{"step": "right answer", "status": 201, "question_id": "FIX_Q01", "option": "A", "answer_id": 4, "is_correct": true, "correct_answer": "A", "card_type": null, "misconception_id": null, "reason": null, "approved_by": null, "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=2.2"}
+{"step": "numeric 5.0 (key 5)", "status": 201, "answer_id": 5, "is_correct": true, "correct_answer": "5", "card_type": null, "misconception_id": null, "reason": null, "approved_by": null, "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=2.1"}
+{"step": "numeric 4", "status": 201, "answer_id": 6, "is_correct": false, "correct_answer": "5", "card_type": "concept_fallback", "misconception_id": null, "reason": "numeric", "approved_by": "fixture, checked by the project owner", "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=2.2"}
+{"step": "report, own answer", "status": 200, "same_as_answer": true, "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=1.2"}
+{"step": "report, student B reads A's answer", "status": 404, "code": "not_found", "server_timing": "app;dur=1.0"}
+{"step": "same Idempotency-Key twice", "status": 201, "same_answer_id": true, "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=0.9"}
+{"step": "no Idempotency-Key", "status": 422, "server_timing": "app;dur=0.7"}
+{"step": "no student role", "status": 403, "server_timing": "app;dur=0.6"}
+{"step": "chapter test start (size 5)", "status": 201, "questions": ["FIX_Q04", "FIX_Q05", "FIX_Q10", "FIX_Q03", "FIX_Q09"], "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=8.2"}
+{"step": "chapter test answer", "status": 201, "question_id": "FIX_Q04", "is_correct": null, "card": null, "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=2.5"}
+{"step": "chapter test answer", "status": 201, "question_id": "FIX_Q05", "is_correct": null, "card": null, "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=2.4"}
+{"step": "chapter test answer", "status": 201, "question_id": "FIX_Q10", "is_correct": null, "card": null, "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=2.9"}
+{"step": "report before finish", "status": 409, "code": "test_not_finished", "server_timing": "app;dur=1.6"}
+{"step": "student B reads A's test", "status": 404, "server_timing": "app;dur=1.3"}
+{"step": "finish", "status": 200, "result": {"total": 5, "answered": 3, "correct": 2}, "answers": [{"answer_id": 8, "is_correct": true, "correct_answer": "A", "card_type": null, "misconception_id": null, "reason": null, "approved_by": null}, {"answer_id": 9, "is_correct": true, "correct_answer": "A", "card_type": null, "misconception_id": null, "reason": null, "approved_by": null}, {"answer_id": 10, "is_correct": false, "correct_answer": "6", "card_type": "concept_fallback", "misconception_id": null, "reason": "numeric", "approved_by": "fixture, checked by the project owner"}], "content_version": "fixture-functions-domain-v1", "server_timing": "app;dur=2.3"}
+{"step": "answer after finish", "status": 409, "code": "test_finished", "server_timing": "app;dur=1.5"}
+t
+answers seen|10
+tests seen|1
+t
+answers seen|0
+tests seen|0
+answers stored|10|1
+{
+  "next": {
+    "requests": 12623,
+    "server_ms": {
+      "p50": 3.7,
+      "p95": 11.6,
+      "p99": 23.5
+    },
+    "client_ms": {
+      "p50": 6.3,
+      "p95": 16.6,
+      "p99": 31.4
+    },
+    "budget_p95_ms": 100.0,
+    "within_budget": true
+  },
+  "answer": {
+    "requests": 6317,
+    "server_ms": {
+      "p50": 6.6,
+      "p95": 20.2,
+      "p99": 36.7
+    },
+    "client_ms": {
+      "p50": 9.1,
+      "p95": 26.4,
+      "p99": 43.8
+    },
+    "budget_p95_ms": 150.0,
+    "within_budget": true
+  },
+  "report": {
+    "requests": 2104,
+    "server_ms": {
+      "p50": 3.6,
+      "p95": 10.4,
+      "p99": 16.0
+    },
+    "client_ms": {
+      "p50": 6.0,
+      "p95": 15.7,
+      "p99": 26.0
+    },
+    "budget_p95_ms": 100.0,
+    "within_budget": true
+  },
+  "throughput_rps": 183.0,
+  "errors": 0
+}
+answers after load|6567
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55442
++ DB_PORT=55442
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ URL=postgresql://kshitij:local-dev-only@db:5432/kshitij
++ VERSION=fixture-functions-domain-v1
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose build --quiet api
+ Image kshitij-api Building 
+ Image kshitij-api Built 
++ docker-compose up --detach --wait --quiet-pull db
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+++ docker-compose config --images
+++ grep -v pgvector
+++ head -1
++ IMAGE=kshitij-api
++++ docker-compose ps -q db
+++ docker inspect 2afccbbdbe0117e48b55ab06fa5c1265ec47f53ae5ab536e1718dd7e0946f5a8 --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}'
++ NET=kshitij_default
++ job python -m kshitij.db.migrate upgrade head
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.migrate upgrade head
++ job python -m kshitij.content.fixture load --by owner
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.content.fixture load --by owner
++ job python -m kshitij.db.demo_seed student student-a --name 'Student A'
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.demo_seed student student-a --name 'Student A'
++ job python -m kshitij.db.demo_seed student student-b --name 'Student B'
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.demo_seed student student-b --name 'Student B'
++ job python -m kshitij.db.demo_seed student student-a
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.demo_seed student student-a
++ job python -c 'from kshitij.db import demo_seed; import os, psycopg
+with psycopg.connect(os.environ['\''DATABASE_URL'\''], autocommit=True) as c:
+    print(sum(demo_seed.student(c, f'\''load-{i:03d}'\'', '\''Load'\'', '\''demo'\'')[1] for i in range(1, 21)), '\''load-test students'\'')'
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -c 'from kshitij.db import demo_seed; import os, psycopg
+with psycopg.connect(os.environ['\''DATABASE_URL'\''], autocommit=True) as c:
+    print(sum(demo_seed.student(c, f'\''load-{i:03d}'\'', '\''Load'\'', '\''demo'\'')[1] for i in range(1, 21)), '\''load-test students'\'')'
++ docker rm -f b30-api
++ trap 'docker rm -f b30-api >/dev/null 2>&1 || true' EXIT
++ docker run --detach --name b30-api --network kshitij_default -p 127.0.0.1:8180:8080 -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e KSHITIJ_GCP_PROJECT=local-dev -e KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v1 -e KSHITIJ_AUTH_JWKS_FILE=/run/dev-auth/jwks.json -v '/Users/vadlamani-personal/Desktop/untitled folder/kshitij/.dev-auth/jwks.json:/run/dev-auth/jwks.json:ro' kshitij-api
++ curl --fail --silent --retry 30 --retry-all-errors --retry-delay 1 http://localhost:8180/readyz
++ echo
++ PYTHONPATH=.
++ uv run python evidence/B30/walkthrough.py http://localhost:8180 .dev-auth
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT student_id FROM students WHERE auth_uid = '\''student-a'\'''
++ A=5871a779-1e11-4ca5-a99a-c6c5533abc99
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT student_id FROM students WHERE auth_uid = '\''student-b'\'''
++ B=6c80fdd5-62e6-4d94-a64a-a2a424493818
++ for who in '"$A"' '"$B"'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'BEGIN; SET LOCAL ROLE student_api_role; SELECT set_config('\''app.current_student_id'\'', '\''5871a779-1e11-4ca5-a99a-c6c5533abc99'\'', true) IS NOT NULL;
+        SELECT '\''answers seen'\'', count(*) FROM student_answers; SELECT '\''tests seen'\'', count(*) FROM chapter_tests; COMMIT;'
++ for who in '"$A"' '"$B"'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'BEGIN; SET LOCAL ROLE student_api_role; SELECT set_config('\''app.current_student_id'\'', '\''6c80fdd5-62e6-4d94-a64a-a2a424493818'\'', true) IS NOT NULL;
+        SELECT '\''answers seen'\'', count(*) FROM student_answers; SELECT '\''tests seen'\'', count(*) FROM chapter_tests; COMMIT;'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''answers stored'\'', count(*), count(DISTINCT student_id) FROM student_answers'
++ uv run python -m tools.loadtest --base http://localhost:8180 --keys .dev-auth --project local-dev --students 20 --seconds 120
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''answers after load'\'', count(*) FROM student_answers'
++ docker rm -f b30-api
++ docker-compose down --volumes
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed 
++ docker rm -f b30-api
+[demo: exit 0]

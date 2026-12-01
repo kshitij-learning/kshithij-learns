@@ -77,6 +77,179 @@
         "title": "ActionOut",
         "type": "object"
       },
+      "AnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter_test_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Test Id"
+          },
+          "numeric_answer": {
+            "anyOf": [
+              {
+                "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numeric Answer"
+          },
+          "option_label": {
+            "anyOf": [
+              {
+                "pattern": "^[A-D]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option Label"
+          },
+          "question_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
+      "AnswerOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "integer"
+          },
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "card": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "concept_fallback": "#/components/schemas/ConceptFallbackCard",
+                    "execution_slip": "#/components/schemas/ExecutionSlipCard",
+                    "misconception": "#/components/schemas/MisconceptionCard"
+                  },
+                  "propertyName": "card_type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MisconceptionCard"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExecutionSlipCard"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ConceptFallbackCard"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card"
+          },
+          "chapter_test_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Test Id"
+          },
+          "content_version": {
+            "title": "Content Version",
+            "type": "string"
+          },
+          "correct_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct Answer"
+          },
+          "is_correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Correct"
+          },
+          "numeric_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numeric Answer"
+          },
+          "option_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option Label"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_id",
+          "question_id",
+          "chapter_test_id",
+          "option_label",
+          "numeric_answer",
+          "is_correct",
+          "correct_answer",
+          "card",
+          "content_version",
+          "answered_at"
+        ],
+        "title": "AnswerOut",
+        "type": "object"
+      },
       "ApproveIn": {
         "additionalProperties": false,
         "properties": {
@@ -568,6 +741,179 @@
           "cost_usd"
         ],
         "title": "ChainEntityOut",
+        "type": "object"
+      },
+      "ChapterTestIn": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter_id": {
+            "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "size": {
+            "default": 10,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chapter_id"
+        ],
+        "title": "ChapterTestIn",
+        "type": "object"
+      },
+      "ChapterTestOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "content_version": {
+            "title": "Content Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/TestQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "test_id": {
+            "format": "uuid",
+            "title": "Test Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "test_id",
+          "chapter_id",
+          "content_version",
+          "created_at",
+          "finished_at",
+          "questions",
+          "answers",
+          "result"
+        ],
+        "title": "ChapterTestOut",
+        "type": "object"
+      },
+      "ConceptFallbackCard": {
+        "additionalProperties": false,
+        "properties": {
+          "card_type": {
+            "const": "concept_fallback",
+            "title": "Card Type",
+            "type": "string"
+          },
+          "concept_id": {
+            "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "concept_name": {
+            "maxLength": 2000,
+            "title": "Concept Name",
+            "type": "string"
+          },
+          "prereq_hints": {
+            "items": {
+              "$ref": "#/components/schemas/PrereqHint"
+            },
+            "maxItems": 2,
+            "title": "Prereq Hints",
+            "type": "array"
+          },
+          "probe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Probe"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "reason": {
+            "enum": [
+              "numeric",
+              "unmapped_option"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "solution_path": {
+            "items": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Solution Path",
+            "type": "array"
+          },
+          "top_misconceptions": {
+            "items": {
+              "$ref": "#/components/schemas/TopMisconception"
+            },
+            "maxItems": 3,
+            "title": "Top Misconceptions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "concept_id",
+          "concept_name",
+          "provenance",
+          "card_type",
+          "reason",
+          "solution_path",
+          "top_misconceptions",
+          "prereq_hints",
+          "probe"
+        ],
+        "title": "ConceptFallbackCard",
         "type": "object"
       },
       "ConceptHitOut": {
@@ -1099,6 +1445,53 @@
           "state"
         ],
         "title": "ExecuteOut",
+        "type": "object"
+      },
+      "ExecutionSlipCard": {
+        "additionalProperties": false,
+        "properties": {
+          "card_type": {
+            "const": "execution_slip",
+            "title": "Card Type",
+            "type": "string"
+          },
+          "concept_id": {
+            "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "concept_name": {
+            "maxLength": 2000,
+            "title": "Concept Name",
+            "type": "string"
+          },
+          "correct_step": {
+            "maxLength": 2000,
+            "title": "Correct Step",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "slip_pattern": {
+            "$ref": "#/components/schemas/SlipPattern"
+          },
+          "what_happened": {
+            "maxLength": 2000,
+            "title": "What Happened",
+            "type": "string"
+          }
+        },
+        "required": [
+          "concept_id",
+          "concept_name",
+          "provenance",
+          "card_type",
+          "slip_pattern",
+          "what_happened",
+          "correct_step"
+        ],
+        "title": "ExecutionSlipCard",
         "type": "object"
       },
       "ExplanationOut": {
@@ -1910,6 +2303,103 @@
         "title": "Me",
         "type": "object"
       },
+      "MisconceptionCard": {
+        "additionalProperties": false,
+        "properties": {
+          "card_type": {
+            "const": "misconception",
+            "title": "Card Type",
+            "type": "string"
+          },
+          "concept_id": {
+            "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "concept_name": {
+            "maxLength": 2000,
+            "title": "Concept Name",
+            "type": "string"
+          },
+          "how_to_fix": {
+            "maxLength": 2000,
+            "title": "How To Fix",
+            "type": "string"
+          },
+          "misconception_id": {
+            "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+            "title": "Misconception Id",
+            "type": "string"
+          },
+          "prereq_hints": {
+            "items": {
+              "$ref": "#/components/schemas/PrereqHint"
+            },
+            "maxItems": 2,
+            "title": "Prereq Hints",
+            "type": "array"
+          },
+          "probe": {
+            "$ref": "#/components/schemas/Probe"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "root_belief": {
+            "maxLength": 2000,
+            "title": "Root Belief",
+            "type": "string"
+          },
+          "what_you_calculated": {
+            "maxLength": 2000,
+            "title": "What You Calculated",
+            "type": "string"
+          },
+          "why_it_felt_right": {
+            "maxLength": 2000,
+            "title": "Why It Felt Right",
+            "type": "string"
+          }
+        },
+        "required": [
+          "concept_id",
+          "concept_name",
+          "provenance",
+          "card_type",
+          "misconception_id",
+          "what_you_calculated",
+          "why_it_felt_right",
+          "root_belief",
+          "how_to_fix",
+          "prereq_hints",
+          "probe"
+        ],
+        "title": "MisconceptionCard",
+        "type": "object"
+      },
+      "NextOut": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/QuestionOut"
+          },
+          "questions_in_topic": {
+            "title": "Questions In Topic",
+            "type": "integer"
+          },
+          "seen_before": {
+            "title": "Seen Before",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "question",
+          "seen_before",
+          "questions_in_topic"
+        ],
+        "title": "NextOut",
+        "type": "object"
+      },
       "NodeLayersOut": {
         "additionalProperties": false,
         "properties": {
@@ -1965,6 +2455,189 @@
         "title": "NodeOut",
         "type": "object"
       },
+      "OptionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "text"
+        ],
+        "title": "OptionOut",
+        "type": "object"
+      },
+      "PrereqHint": {
+        "additionalProperties": false,
+        "properties": {
+          "concept_id": {
+            "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 2000,
+            "title": "Name",
+            "type": "string"
+          },
+          "why": {
+            "maxLength": 2000,
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "concept_id",
+          "name",
+          "why"
+        ],
+        "title": "PrereqHint",
+        "type": "object"
+      },
+      "Probe": {
+        "additionalProperties": false,
+        "description": "A 30-second check (L8). Its key travels with it, so an answer can be marked (B31).",
+        "properties": {
+          "correct_label": {
+            "pattern": "^[A-D]$",
+            "title": "Correct Label",
+            "type": "string"
+          },
+          "misconception_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Misconception Id"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ProbeOption"
+            },
+            "maxItems": 4,
+            "minItems": 2,
+            "title": "Options",
+            "type": "array"
+          },
+          "probe_id": {
+            "minimum": 1.0,
+            "title": "Probe Id",
+            "type": "integer"
+          },
+          "prompt": {
+            "maxLength": 2000,
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "probe_id",
+          "misconception_id",
+          "prompt",
+          "options",
+          "correct_label"
+        ],
+        "title": "Probe",
+        "type": "object"
+      },
+      "ProbeOption": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "pattern": "^[A-D]$",
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "text"
+        ],
+        "title": "ProbeOption",
+        "type": "object"
+      },
+      "Provenance": {
+        "additionalProperties": false,
+        "description": "Why this card (\u00a79.3): option -> misconception -> template -> content_version, and who\napproved it. Fixture cards say so, and name who checked them.",
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Approved By",
+            "type": "string"
+          },
+          "content_version": {
+            "title": "Content Version",
+            "type": "string"
+          },
+          "distractor_template_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distractor Template Id"
+          },
+          "fixture": {
+            "title": "Fixture",
+            "type": "boolean"
+          },
+          "misconception_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Misconception Id"
+          }
+        },
+        "required": [
+          "content_version",
+          "fixture",
+          "misconception_id",
+          "distractor_template_id",
+          "approved_by",
+          "approved_at"
+        ],
+        "title": "Provenance",
+        "type": "object"
+      },
       "QuestionHitOut": {
         "additionalProperties": false,
         "properties": {
@@ -1992,6 +2665,47 @@
           "similarity"
         ],
         "title": "QuestionHitOut",
+        "type": "object"
+      },
+      "QuestionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "concept_id": {
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          },
+          "question_type": {
+            "enum": [
+              "MCQ",
+              "numeric"
+            ],
+            "title": "Question Type",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "concept_id",
+          "question_type",
+          "text",
+          "options"
+        ],
+        "title": "QuestionOut",
         "type": "object"
       },
       "QuestionSearchIn": {
@@ -2131,6 +2845,30 @@
           "reason_code"
         ],
         "title": "RejectIn",
+        "type": "object"
+      },
+      "ResultOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "answered",
+          "correct"
+        ],
+        "title": "ResultOut",
         "type": "object"
       },
       "ResumeIn": {
@@ -2343,6 +3081,27 @@
         "title": "RunOut",
         "type": "object"
       },
+      "SlipPattern": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 2000,
+            "title": "Name",
+            "type": "string"
+          },
+          "pattern_id": {
+            "pattern": "^[a-z][a-z0-9_]{2,60}$",
+            "title": "Pattern Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern_id",
+          "name"
+        ],
+        "title": "SlipPattern",
+        "type": "object"
+      },
       "StatsOut": {
         "additionalProperties": false,
         "properties": {
@@ -2464,6 +3223,29 @@
         "title": "SummaryOut",
         "type": "object"
       },
+      "TestQuestionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "question": {
+            "$ref": "#/components/schemas/QuestionOut"
+          }
+        },
+        "required": [
+          "position",
+          "question",
+          "answered"
+        ],
+        "title": "TestQuestionOut",
+        "type": "object"
+      },
       "TextIn": {
         "additionalProperties": false,
         "properties": {
@@ -2490,6 +3272,27 @@
           "text"
         ],
         "title": "TextIn",
+        "type": "object"
+      },
+      "TopMisconception": {
+        "additionalProperties": false,
+        "properties": {
+          "misconception_id": {
+            "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+            "title": "Misconception Id",
+            "type": "string"
+          },
+          "statement": {
+            "maxLength": 2000,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "misconception_id",
+          "statement"
+        ],
+        "title": "TopMisconception",
         "type": "object"
       },
       "TotalsOut": {
@@ -2793,6 +3596,230 @@
         "summary": "Readyz",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/answers": {
+      "post": {
+        "description": "Mark an answer and return its card: a wrong answer always gets one (misconception,\nexecution slip or concept fallback), a right one none. In a chapter test the mark and\nthe card are withheld until the test is finished.",
+        "operationId": "submit_answer_v1_answers_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Answer",
+        "tags": [
+          "practice"
+        ]
+      }
+    },
+    "/v1/chapter-tests": {
+      "post": {
+        "description": "Start a chapter test. Only covered questions are drawn, so every wrong answer has a\ncard; a chapter with fewer covered questions than `size` gives a shorter test.",
+        "operationId": "start_test_v1_chapter_tests_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterTestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Test",
+        "tags": [
+          "practice"
+        ]
+      }
+    },
+    "/v1/chapter-tests/{test_id}": {
+      "get": {
+        "description": "The test, which questions are answered and, once finished, the score and every card.",
+        "operationId": "get_test_v1_chapter_tests__test_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Test Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Test",
+        "tags": [
+          "practice"
+        ]
+      }
+    },
+    "/v1/chapter-tests/{test_id}/finish": {
+      "post": {
+        "description": "Close the test and reveal its marks and cards. Finishing twice changes nothing.",
+        "operationId": "finish_test_v1_chapter_tests__test_id__finish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Test Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Finish Test",
+        "tags": [
+          "practice"
         ]
       }
     },
@@ -3790,6 +4817,103 @@
         "summary": "Me",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/v1/practice/next": {
+      "get": {
+        "description": "The next question under a topic: one the student has not practised yet, else the one\npractised longest ago. Only covered questions are served (decision 4).",
+        "operationId": "next_question_v1_practice_next_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "concept_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
+              "title": "Concept Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Next Question",
+        "tags": [
+          "practice"
+        ]
+      }
+    },
+    "/v1/reports/{answer_id}": {
+      "get": {
+        "description": "The card shown for one of the student's own answers. Another student's answer reads as\nnot found.",
+        "operationId": "report_v1_reports__answer_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "answer_id",
+            "required": true,
+            "schema": {
+              "title": "Answer Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report",
+        "tags": [
+          "practice"
         ]
       }
     },
