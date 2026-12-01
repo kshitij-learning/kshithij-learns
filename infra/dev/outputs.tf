@@ -29,3 +29,12 @@ output "tasks_account" {
 output "database_instance" {
   value = google_sql_database_instance.main.name
 }
+
+output "web_url" {
+  value = local.web_url
+}
+
+output "test_phone_secret" {
+  description = "gcloud secrets versions access latest --secret <this>: the dev test number and code."
+  value       = google_secret_manager_secret.test_phone.secret_id
+}

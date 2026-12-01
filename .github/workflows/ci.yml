@@ -1,7 +1,8 @@
 # Baseline §14 CI/CD. pytest includes the migration integration tests (testcontainers uses the
-# runner's Docker); the image job repeats the migrations with the built image. Vitest joins at
-# B40. A merge to main then deploys to dev (B09): migrations first, then both services, then
-# the smoke test.
+# runner's Docker); the image job repeats the migrations with the built image. The web job
+# (B40) runs ESLint, tsc, Vitest, the generated-client check and the Next.js build. A merge to
+# main then deploys to dev (B09): migrations first, then the API services, then the web app,
+# then the smoke test.
 name: ci
 
 on:
@@ -92,6 +93,37 @@ jobs:
             -e DATABASE_URL=postgresql://kshitij:ci-only@db:5432/kshitij kshitij:ci
           curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8081/readyz
 
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint --max-warnings 0
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: The generated API client matches openapi.json
+        run: pnpm check:api
+      - name: Dependency audit
+        run: pnpm audit --prod --audit-level high
+      - run: docker build --tag kshitij-web:ci .
+      - name: Container smoke test
+        run: |
+          docker run --detach --name web --publish 3000:3000 -e KSHITIJ_API_URL=http://127.0.0.1:1 kshitij-web:ci
+          curl --fail --silent --retry 15 --retry-all-errors --retry-delay 1 http://localhost:3000/api/health
+          curl --fail --silent --output /dev/null http://localhost:3000/sign-in
+          docker exec web id -u | grep -qv '^0$'
+
   terraform:
     runs-on: ubuntu-24.04
     steps:
@@ -105,7 +137,7 @@ jobs:
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [checks, secrets, image, terraform]
+    needs: [checks, secrets, image, web, terraform]
     runs-on: ubuntu-24.04
     environment: dev
     permissions:
@@ -113,6 +145,7 @@ jobs:
       id-token: write  # Workload Identity Federation: no key files (§14)
     env:
       IMAGE: asia-south1-docker.pkg.dev/project-a1336d01-6a53-4475-bb5/kshitij/api:${{ github.sha }}
+      WEB_IMAGE: asia-south1-docker.pkg.dev/project-a1336d01-6a53-4475-bb5/kshitij/web:${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: google-github-actions/auth@v2
@@ -125,6 +158,8 @@ jobs:
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           docker build --tag "$IMAGE" .
           docker push "$IMAGE"
+          docker build --tag "$WEB_IMAGE" web
+          docker push "$WEB_IMAGE"
       - name: Migrate (a Cloud Run job, before any revision goes live)
         run: |
           gcloud run jobs update kshitij-migrate --image "$IMAGE" --region "$REGION" --quiet
@@ -136,5 +171,12 @@ jobs:
           for service in kshitij-api kshitij-worker; do
             gcloud run deploy "$service" --image "$IMAGE" --region "$REGION" --quiet
           done
+          gcloud run deploy kshitij-web --image "$WEB_IMAGE" --region "$REGION" --quiet
+      - name: Web smoke test (the app serves sign-in and reaches the API through its proxy)
+        run: |
+          WEB=https://kshitij-web-548372255010.asia-south1.run.app
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 3 "$WEB/api/health"
+          curl --fail --silent --output /dev/null "$WEB/sign-in"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$WEB/api/v1/me")" = 401
       - name: Smoke test (a job running as the smoke account, inside the project)
         run: gcloud run jobs execute kshitij-smoke --region "$REGION" --wait

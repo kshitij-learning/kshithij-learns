@@ -50,3 +50,12 @@ variable "content_version" {
   type        = string
   default     = "fixture-functions-domain-v1"
 }
+
+variable "web_image" {
+  description = <<-EOT
+    Image kshitij-web is created from (B40). Google's public placeholder, because the web
+    image is built by CI on amd64 runners; the first deploy from main replaces it.
+  EOT
+  type        = string
+  default     = "us-docker.pkg.dev/cloudrun/container/hello"
+}

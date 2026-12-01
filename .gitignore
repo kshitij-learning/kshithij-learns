@@ -10,3 +10,12 @@ __pycache__/
 .DS_Store
 .dev-auth/
 .terraform-recovered/
+web/node_modules/
+web/.next/
+web/coverage/
+web/test-results/
+web/playwright-report/
+web/next-env.d.ts
+web/*.tsbuildinfo
+.pnpm-store/
+web/.pnpm-store/
