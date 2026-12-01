@@ -1,0 +1,173 @@
+$ bash -x evidence/B31/demo.sh
+fixture fixture-functions-domain-v1: 26 cards loaded and published
+25 students
+FIX.MIS.FUNC_DOMAIN.01 -> FIX.MAT.FUNC.DOMAIN
+FIX.MIS.FUNC_DOMAIN.02 -> FIX.MAT.FUNC.DOMAIN
+FIX.MIS.FUNC_DOMAIN.03 -> FIX.MAT.LOG.PROPS
+FIX.MIS.FUNC_DOMAIN.04 -> FIX.MAT.FUNC.DOMAIN, FIX.MAT.INEQ
+{"status":"ready","schema_version":"0015","content_version":"fixture-functions-domain-v1"}
+{"step": "readyz", "body": {"status": "ready", "schema_version": "0015", "content_version": "fixture-functions-domain-v1"}}
+{"step": "trajectory", "event": "wrong answer FIX_Q01 B (misconception)", "alpha": 2.0, "beta": 1.0, "gap_probability": 0.6667, "confirmed": false, "expected": [2.0, 1.0, 0.6667, false], "matches": true}
+{"step": "trajectory", "event": "probe 1 answered A (key B)", "alpha": 3.0, "beta": 1.0, "gap_probability": 0.75, "confirmed": true, "expected": [3.0, 1.0, 0.75, true], "matches": true}
+{"step": "trajectory", "event": "right answer FIX_Q02 A", "alpha": 3.0, "beta": 2.0, "gap_probability": 0.6, "confirmed": true, "expected": [3.0, 2.0, 0.6, true], "matches": true}
+{"step": "trajectory", "event": "right answer FIX_Q03 A", "alpha": 3.0, "beta": 3.0, "gap_probability": 0.5, "confirmed": true, "expected": [3.0, 3.0, 0.5, true], "matches": true}
+{"step": "trajectory", "event": "right answer FIX_Q04 A", "alpha": 3.0, "beta": 4.0, "gap_probability": 0.4286, "confirmed": true, "expected": [3.0, 4.0, 0.4286, true], "matches": true}
+{"step": "trajectory", "event": "right answer FIX_Q05 A", "alpha": 3.0, "beta": 5.0, "gap_probability": 0.375, "confirmed": true, "expected": [3.0, 5.0, 0.375, true], "matches": true}
+{"step": "trajectory", "event": "right answer FIX_Q06 A", "alpha": 3.0, "beta": 6.0, "gap_probability": 0.3333, "confirmed": false, "expected": [3.0, 6.0, 0.3333, false], "matches": true}
+{"step": "evidence behind it, oldest first", "rows": [["misconception", 1.0, 0.5, 0.6667, false], ["probe_wrong", 1.0, 0.6667, 0.75, true], ["correct", 1.0, 0.75, 0.6, true], ["correct", 1.0, 0.6, 0.5, true], ["correct", 1.0, 0.5, 0.4286, true], ["correct", 1.0, 0.4286, 0.375, true], ["correct", 1.0, 0.375, 0.3333, false]]}
+{"step": "slip FIX_Q01 D (student B)", "gap": {"alpha": 1.0, "beta": 1.0, "gap_probability": 0.5, "confirmed": false, "attempts": 1}}
+{"step": "unmapped option FIX_Q02 D", "card_type": "concept_fallback", "gap": {"alpha": 1.5, "beta": 1.0, "gap_probability": 0.6, "confirmed": false, "attempts": 2}}
+{"step": "its probe answered right", "is_correct": true, "gap": {"alpha": 1.5, "beta": 2.0, "gap_probability": 0.4286, "confirmed": false, "attempts": 3}}
+{"step": "cross-concept misconception FIX.MIS.FUNC_DOMAIN.04 (FIX_Q04 B)", "misconception": "FIX.MIS.FUNC_DOMAIN.04", "gaps": {"FIX.MAT.FUNC.DOMAIN": {"alpha": 1.5, "beta": 1.0, "gap_probability": 0.6, "confirmed": false, "attempts": 1}, "FIX.MAT.INEQ": {"alpha": 1.5, "beta": 1.0, "gap_probability": 0.6, "confirmed": false, "attempts": 1}}}
+{"step": "supporting-concept misconception FIX.MIS.FUNC_DOMAIN.03 (FIX_Q01 C)", "misconception": "FIX.MIS.FUNC_DOMAIN.03", "gaps": {"FIX.MAT.LOG.PROPS": {"alpha": 2.0, "beta": 1.0, "gap_probability": 0.6667, "confirmed": false, "attempts": 1}}}
+{"step": "3 answers in an open test", "gaps": {}}
+{"step": "finish #1", "gap": {"alpha": 4.0, "beta": 1.0, "gap_probability": 0.8, "confirmed": true, "attempts": 3}}
+{"step": "finish #2", "gap": {"alpha": 4.0, "beta": 1.0, "gap_probability": 0.8, "confirmed": true, "attempts": 3}}
+{"step": "second probe answer", "status": 409, "code": "already_answered"}
+{"step": "student B probes A's answer", "status": 404, "code": "not_found"}
+{"step": "student B reads gaps", "concepts": ["FIX.MAT.FUNC.DOMAIN"]}
+{"step": "trajectory mismatches", "count": 0}
+gap rows seen|1
+evidence seen|7
+probe answers seen|1
+gap rows seen|1
+evidence seen|3
+probe answers seen|1
+gap rows stored|6|5
+alpha changed by another student|0
+{
+  "next": {
+    "requests": 12620,
+    "server_ms": {
+      "p50": 3.4,
+      "p95": 11.1,
+      "p99": 20.1
+    },
+    "client_ms": {
+      "p50": 5.9,
+      "p95": 15.3,
+      "p99": 24.2
+    },
+    "budget_p95_ms": 100.0,
+    "within_budget": true
+  },
+  "answer": {
+    "requests": 6326,
+    "server_ms": {
+      "p50": 7.7,
+      "p95": 21.3,
+      "p99": 38.0
+    },
+    "client_ms": {
+      "p50": 10.0,
+      "p95": 25.8,
+      "p99": 41.6
+    },
+    "budget_p95_ms": 150.0,
+    "within_budget": true
+  },
+  "report": {
+    "requests": 2103,
+    "server_ms": {
+      "p50": 3.3,
+      "p95": 10.7,
+      "p99": 20.9
+    },
+    "client_ms": {
+      "p50": 5.7,
+      "p95": 14.6,
+      "p99": 26.2
+    },
+    "budget_p95_ms": 100.0,
+    "within_budget": true
+  },
+  "throughput_rps": 183.0,
+  "errors": 0
+}
+after load: evidence rows|6902|by event|concept_fallback,correct,execution_slip,misconception,probe_right,probe_wrong
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55442
++ DB_PORT=55442
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ URL=postgresql://kshitij:local-dev-only@db:5432/kshitij
++ VERSION=fixture-functions-domain-v1
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose build --quiet api
+ Image kshitij-api Building 
+ Image kshitij-api Built 
++ docker-compose up --detach --wait --quiet-pull db
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+++ docker-compose config --images
+++ grep -v pgvector
+++ head -1
++ IMAGE=kshitij-api
++++ docker-compose ps -q db
+++ docker inspect 85c85c2c61ebc746bae970e139d2800770f10201c67b4d5a885da61d8e861a84 --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}'
++ NET=kshitij_default
++ job python -m kshitij.db.migrate upgrade head
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.migrate upgrade head
++ job python -m kshitij.content.fixture load --by owner
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.content.fixture load --by owner
++ job python -c 'from kshitij.db import demo_seed; import os, psycopg
+with psycopg.connect(os.environ['\''DATABASE_URL'\''], autocommit=True) as c:
+    uids = [f'\''student-{x}'\'' for x in '\''abcde'\''] + [f'\''load-{i:03d}'\'' for i in range(1, 21)]
+    print(sum(demo_seed.student(c, u, u, '\''demo'\'')[1] for u in uids), '\''students'\'')'
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -c 'from kshitij.db import demo_seed; import os, psycopg
+with psycopg.connect(os.environ['\''DATABASE_URL'\''], autocommit=True) as c:
+    uids = [f'\''student-{x}'\'' for x in '\''abcde'\''] + [f'\''load-{i:03d}'\'' for i in range(1, 21)]
+    print(sum(demo_seed.student(c, u, u, '\''demo'\'')[1] for u in uids), '\''students'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO misconception_concept_links VALUES ('\''FIX.MIS.FUNC_DOMAIN.04'\'', '\''FIX.MAT.INEQ'\'');
+      DELETE FROM misconception_concept_links WHERE misconception_id = '\''FIX.MIS.FUNC_DOMAIN.03'\'';
+      INSERT INTO misconception_concept_links VALUES ('\''FIX.MIS.FUNC_DOMAIN.03'\'', '\''FIX.MAT.LOG.PROPS'\'');
+      SELECT misconception_id || '\'' -> '\'' || string_agg(concept_id, '\'', '\'' ORDER BY concept_id)
+      FROM misconception_concept_links WHERE misconception_id LIKE '\''FIX.%'\'' GROUP BY misconception_id ORDER BY 1;'
++ docker rm -f b31-api
++ trap 'docker rm -f b31-api >/dev/null 2>&1 || true' EXIT
++ docker run --detach --name b31-api --network kshitij_default -p 127.0.0.1:8180:8080 -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e KSHITIJ_GCP_PROJECT=local-dev -e KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v1 -e KSHITIJ_AUTH_JWKS_FILE=/run/dev-auth/jwks.json -v '/Users/vadlamani-personal/Desktop/untitled folder/kshitij/.dev-auth/jwks.json:/run/dev-auth/jwks.json:ro' kshitij-api
++ curl --fail --silent --retry 30 --retry-all-errors --retry-delay 1 http://localhost:8180/readyz
++ echo
++ PYTHONPATH=.
++ uv run python evidence/B31/walkthrough.py http://localhost:8180 .dev-auth
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT student_id FROM students WHERE auth_uid = '\''student-a'\'''
++ A=d5378312-0b51-440f-abaa-da5d9c9f33d7
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT student_id FROM students WHERE auth_uid = '\''student-b'\'''
++ B=2eda223c-cfe2-4c3f-95d8-2a18ccb38782
++ for who in '"$A"' '"$B"'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'BEGIN; SET LOCAL ROLE student_api_role; SELECT set_config('\''app.current_student_id'\'', '\''d5378312-0b51-440f-abaa-da5d9c9f33d7'\'', true) IS NOT NULL;
+        SELECT '\''gap rows seen'\'', count(*) FROM student_gap_profiles; SELECT '\''evidence seen'\'', count(*) FROM gap_evidence;
+        SELECT '\''probe answers seen'\'', count(*) FROM probe_answers;
+        UPDATE student_gap_profiles SET posterior_alpha = 99 WHERE student_id <> '\''d5378312-0b51-440f-abaa-da5d9c9f33d7'\''; COMMIT;'
++ grep -v '^t$'
++ for who in '"$A"' '"$B"'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'BEGIN; SET LOCAL ROLE student_api_role; SELECT set_config('\''app.current_student_id'\'', '\''2eda223c-cfe2-4c3f-95d8-2a18ccb38782'\'', true) IS NOT NULL;
+        SELECT '\''gap rows seen'\'', count(*) FROM student_gap_profiles; SELECT '\''evidence seen'\'', count(*) FROM gap_evidence;
+        SELECT '\''probe answers seen'\'', count(*) FROM probe_answers;
+        UPDATE student_gap_profiles SET posterior_alpha = 99 WHERE student_id <> '\''2eda223c-cfe2-4c3f-95d8-2a18ccb38782'\''; COMMIT;'
++ grep -v '^t$'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''gap rows stored'\'', count(*), count(DISTINCT student_id) FROM student_gap_profiles'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''alpha changed by another student'\'', count(*) FROM student_gap_profiles WHERE posterior_alpha = 99'
++ uv run python -m tools.loadtest --base http://localhost:8180 --keys .dev-auth --project local-dev --students 20 --seconds 120
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''after load: evidence rows'\'', count(*), '\''by event'\'', string_agg(DISTINCT event, '\'','\'') FROM gap_evidence'
++ docker rm -f b31-api
++ docker-compose down --volumes
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed 
++ docker rm -f b31-api
+[demo: exit 0]

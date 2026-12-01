@@ -403,7 +403,13 @@ def _probe_id(card: AnyCard) -> int | None:
 
 
 UNLOAD = (
-    # Dev and staging answers and gap rows that point at fixture content go first.
+    # Dev and staging answers and gap rows that point at fixture content go first: the
+    # evidence and probe answers that refer to those answers before the answers themselves.
+    "DELETE FROM gap_evidence WHERE answer_id IN (SELECT answer_id FROM student_answers "
+    "WHERE question_id IN (SELECT question_id FROM questions WHERE fixture)) "
+    "OR concept_id IN (SELECT concept_id FROM concept_nodes WHERE fixture)",
+    "DELETE FROM probe_answers WHERE answer_id IN (SELECT answer_id FROM student_answers "
+    "WHERE question_id IN (SELECT question_id FROM questions WHERE fixture))",
     "DELETE FROM student_answers WHERE question_id IN "
     "(SELECT question_id FROM questions WHERE fixture)",
     "DELETE FROM chapter_tests WHERE content_version IN "

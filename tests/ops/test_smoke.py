@@ -134,9 +134,11 @@ def test_where_content_is_pinned_the_smoke_test_plays_the_practice_loop(
     out = capsys.readouterr().out
     assert out.count('"step": "answer"') == 4  # FIX_Q01 has four options
     assert '"step": "report"' in out
+    assert '"step": "probe"' in out  # B31: the card's probe moves the gap profile
+    assert '"step": "gaps"' in out
 
 
-def practice_replies(answers: list[dict[str, Any]], report: dict[str, Any]) -> Any:
+def practice_replies(answers: list[dict[str, Any]], report: dict[str, Any], *more: Reply) -> Any:
     replies = iter(
         [
             Reply(200, {"status": "ready", "content_version": "v1"}, {}),
@@ -148,6 +150,7 @@ def practice_replies(answers: list[dict[str, Any]], report: dict[str, Any]) -> A
             ),
             *(Reply(201, a, {}) for a in answers),
             Reply(200, report, {}),
+            *more,
         ]
     )
     return lambda *_: next(replies)
@@ -178,6 +181,39 @@ def test_the_practice_check_fails_on_a_wrong_loop(
 ) -> None:
     with pytest.raises(SmokeFailed):
         smoke(practice_replies(answers, report), {})
+
+
+PROBED: list[dict[str, Any]] = [
+    {"answer_id": 1, "is_correct": False, "card": {"probe": {"probe_id": 4, "correct_label": "B"}}},
+    {"answer_id": 2, "is_correct": True, "card": None},
+]
+
+
+@pytest.mark.parametrize(
+    "more",
+    [
+        # the right probe answer is marked wrong
+        [Reply(201, {"is_correct": False, "gaps": [{"concept_id": "C"}]}, {})],
+        # the probe moved no gap
+        [Reply(201, {"is_correct": True, "gaps": []}, {})],
+        # the gap profile does not show the probe as the latest evidence
+        [
+            Reply(
+                201, {"is_correct": True, "probe_answer_id": 9, "gaps": [{"concept_id": "C"}]}, {}
+            ),
+            Reply(200, {"gaps": [{"evidence": [{"probe_answer_id": 8}]}]}, {}),
+        ],
+        [
+            Reply(
+                201, {"is_correct": True, "probe_answer_id": 9, "gaps": [{"concept_id": "C"}]}, {}
+            ),
+            Reply(200, {"gaps": []}, {}),
+        ],
+    ],
+)
+def test_the_probe_check_fails_when_the_gap_does_not_move(more: list[Reply]) -> None:
+    with pytest.raises(SmokeFailed):
+        smoke(practice_replies(PROBED, {"card": PROBED[0]["card"]}, *more), {})
 
 
 def test_demo_students_are_seeded_once_and_never_in_prod(

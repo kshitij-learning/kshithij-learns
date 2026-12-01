@@ -30,7 +30,7 @@ from kshitij.orchestrator.idempotency_store import PostgresIdempotencyStore
 from kshitij.orchestrator.queues import CloudTasksQueue, LocalQueue, Queue
 from kshitij.orchestrator.steps import DUMMY_HANDLERS
 from kshitij.practice import api as practice_api
-from kshitij.practice import chapter_tests
+from kshitij.practice import chapter_tests, gap_api
 from kshitij.practice.content import ContentCache
 from kshitij.resilience.idempotency import Idempotency
 from kshitij.review import api as review_api
@@ -91,6 +91,7 @@ def create_app(
     app.include_router(review_api.router)
     app.include_router(practice_api.router)
     app.include_router(chapter_tests.router)
+    app.include_router(gap_api.router)
     app.add_middleware(ServerTiming)  # outermost: times everything inside
     return app
 

@@ -1,7 +1,8 @@
 """Load test for the runtime path (B30 exit: p95 < 100 ms under load; baseline §4.2).
 
 Simulated students, each signed in with a dev token, loop over a fixed mix of 6 practice
-fetches, 3 answers and 1 report read, with a short pause between requests. Latency is read
+fetches, 3 answers (any option, so right and wrong, each updating the gap profile; B31) and
+1 report read, with a short pause between requests. Latency is read
 from the server's own Server-Timing header (server p95, as §4.2 states its budgets) and
 also measured at the client. Samples from the warm-up are dropped.
 
@@ -16,6 +17,7 @@ import argparse
 import asyncio
 import itertools
 import json
+import random
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -26,6 +28,7 @@ import httpx
 from tools import dev_token
 
 MIX = ["next"] * 6 + ["answer"] * 3 + ["report"]
+PICK = random.Random(31)  # noqa: S311 - not security; any option, so wrong answers (and their gap updates) are in the mix
 BUDGET_MS = {"next": 100.0, "answer": 150.0, "report": 100.0}  # §4.2
 
 
@@ -67,7 +70,7 @@ async def student(
             body = (
                 {"numeric_answer": "0"}
                 if question["question_type"] == "numeric"
-                else {"option_label": question["options"][0]["label"]}
+                else {"option_label": PICK.choice(question["options"])["label"]}
             )
             headers = {**auth, "Idempotency-Key": f"{token[-12:]}-{next(keys)}-{time.time_ns()}"}
             request = client.build_request(

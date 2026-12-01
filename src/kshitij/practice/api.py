@@ -16,7 +16,7 @@ from opentelemetry import trace
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.db import runtime_transaction
 from kshitij.kernel.errors import ApiError
-from kshitij.practice import store
+from kshitij.practice import gap_store, store
 from kshitij.practice.content import Conn, ContentCache, Question, StoredCard
 from kshitij.practice.marking import AnswerShapeError, mark
 from kshitij.practice.models import AnswerIn, AnswerOut, NextOut, QuestionOut
@@ -109,6 +109,10 @@ async def _submit(request: Request, sid: UUID, version: str, body: AnswerIn) -> 
             raise ApiError(409, "already_answered", "This test question is answered.") from exc
         except psycopg.errors.RaiseException as exc:  # the test closed under us
             raise ApiError(409, "test_finished", "This chapter test is finished.") from exc
+        if body.chapter_test_id is None:  # a test's answers count when it is finished
+            await gap_store.record_answer(
+                conn, content(request), sid, row.answer_id, version, question, marked.card
+            )
     note(marked.card, hit)
     return AnswerOut.of(row, question, reveal=body.chapter_test_id is None)
 
@@ -122,8 +126,9 @@ async def submit_answer(
     idempotency_key: Annotated[str, Header(min_length=1, max_length=200)],
 ) -> AnswerOut:
     """Mark an answer and return its card: a wrong answer always gets one (misconception,
-    execution slip or concept fallback), a right one none. In a chapter test the mark and
-    the card are withheld until the test is finished."""
+    execution slip or concept fallback), a right one none. The student's gap profile is
+    updated in the same transaction. In a chapter test the mark and the card are withheld,
+    and the gap profile left alone, until the test is finished."""
     sid, version = student_id(principal), pinned(request)
 
     async def run() -> dict[str, Any]:

@@ -14,7 +14,7 @@ from fastapi import APIRouter, Header, Request, Response
 
 from kshitij.kernel.db import runtime_transaction
 from kshitij.kernel.errors import ApiError
-from kshitij.practice import store
+from kshitij.practice import gap_store, store
 from kshitij.practice.api import Student, content, pinned, student_id
 from kshitij.practice.content import Question
 from kshitij.practice.models import (
@@ -52,7 +52,8 @@ async def _view(request: Request, sid: UUID, test_id: UUID, *, finish: bool) -> 
         test = await store.get_test(conn, test_id, lock=finish)
         if test is None:
             raise ApiError(404, "not_found", f"No chapter test {test_id}.")
-        if finish and test.finished_at is None:
+        closing = finish and test.finished_at is None
+        if closing:
             await store.finish(conn, test_id)
             test = await store.get_test(conn, test_id)
             assert test is not None  # noqa: S101 - just updated under lock
@@ -63,6 +64,12 @@ async def _view(request: Request, sid: UUID, test_id: UUID, *, finish: bool) -> 
             if question is None:
                 raise ApiError(404, "not_found", f"{qid} is no longer served.")
             questions[qid] = question
+        if closing:  # the answers reach the gap profile once, when the test closes
+            for a in answers:
+                q = questions[a.question_id]
+                await gap_store.record_answer(
+                    conn, cache, sid, a.answer_id, test.content_version, q, q.card(a.card_id)
+                )
     reveal = test.finished_at is not None
     answered = {a.question_id for a in answers}
     return ChapterTestOut(
@@ -136,7 +143,8 @@ async def get_test(
 async def finish_test(
     test_id: UUID, request: Request, response: Response, principal: Student
 ) -> ChapterTestOut:
-    """Close the test and reveal its marks and cards. Finishing twice changes nothing."""
+    """Close the test and reveal its marks and cards; its answers then update the gap
+    profile. Finishing twice changes nothing."""
     out = await _view(request, student_id(principal), test_id, finish=True)
     response.headers["X-Content-Version"] = out.content_version
     return out

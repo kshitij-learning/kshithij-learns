@@ -46,5 +46,7 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/chapter-tests",
         "/v1/chapter-tests/{test_id}",
         "/v1/chapter-tests/{test_id}/finish",
+        "/v1/probes/{probe_id}/answer",
+        "/v1/me/gaps",
     }
-    assert app.state.schema_head == schema_head() == "0014"
+    assert app.state.schema_head == schema_head() == "0015"

@@ -83,10 +83,13 @@ def test_head_adds_identity_tables_and_student_row_security(database_url: str) -
     assert state["row_security"] == [
         ("chapter_test_questions",),
         ("chapter_tests",),
+        ("gap_evidence",),
+        ("probe_answers",),
         ("student_answers",),
         ("student_gap_profiles",),
     ]
-    assert len(state["policies"]) == 9  # 4 from 0005, 5 for chapter tests (0014)
+    # 4 from 0005, 5 for chapter tests (0014), 5 for gaps, probes and evidence (0015)
+    assert len(state["policies"]) == 14
 
 
 def test_upgrading_again_changes_nothing(database_url: str) -> None:
@@ -115,11 +118,13 @@ def test_each_downgrade_restores_the_previous_schema_exactly(database_url: str) 
         "0012",
         "0013",
         "0014",
+        "0015",
     ):
         migrate.main(["upgrade", revision])
         states[revision] = snapshot(database_url)
 
     pairs = (
+        ("0015", "0014"),
         ("0014", "0013"),
         ("0013", "0012"),
         ("0012", "0011"),
