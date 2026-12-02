@@ -14,6 +14,7 @@ vi.mock("@/components/Shell", () => ({
   ),
 }));
 vi.mock("@/lib/online", () => ({ useOnline: () => true }));
+vi.mock("@/lib/auth", () => ({ useAuth: () => ({ config: { tutorEnabled: true }, user: { uid: "u" }, token: async () => null }) }));
 const GET = vi.fn();
 vi.mock("@/lib/api", () => ({ useApi: () => ({ GET }) }));
 
@@ -34,5 +35,8 @@ describe("StudentShell", () => {
     expect(screen.getByRole("link", { name: "Topics" })).not.toHaveAttribute("aria-current");
     expect(await screen.findByText(/Practice content \(fixture\)/)).toBeInTheDocument();
     expect(GET).toHaveBeenCalledWith("/v1/topics");
+    screen.getByRole("button", { name: "Ask the tutor" }).click();
+    expect(await screen.findByRole("dialog", { name: "Tutor" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ask the tutor" })).toBeNull();
   });
 });

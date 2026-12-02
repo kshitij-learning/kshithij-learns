@@ -5,6 +5,7 @@
 const REQUEST_HEADERS = ["authorization", "content-type", "accept", "idempotency-key"];
 const RESPONSE_HEADERS = [
   "content-type",
+  "cache-control", // the tutor's stream says no-cache (B43)
   "x-content-version",
   "server-timing",
   "www-authenticate",

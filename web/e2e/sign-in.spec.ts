@@ -176,3 +176,49 @@ test("the student loop on fixture content", async ({ page }) => {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in/);
 });
+
+test("the tutor answers in the panel, keeps the conversation, and restores it", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page);
+  await page.getByRole("button", { name: "Ask the tutor" }).click();
+  const panel = page.getByRole("dialog", { name: "Tutor" });
+  await expect(panel).toBeVisible();
+
+  // The live model may answer or decline; either way the stream must finish without an error.
+  await panel.getByLabel("Your question").fill("Why was my last answer wrong?");
+  await panel.getByRole("button", { name: "Send" }).click();
+  const first = panel.getByTestId("tutor-turn").first();
+  await expect(first).toBeVisible();
+  await expect(first.getByLabel("What the tutor is doing")).toHaveCount(0, { timeout: SETTLE + 20_000 });
+  await expect(first).not.toBeEmpty();
+  await expect(first.getByRole("alert")).toHaveCount(0);
+  const sources = first.getByRole("list", { name: "Sources" });
+  if (await sources.count()) {
+    await expect(sources.getByRole("listitem").first()).toBeVisible();
+  }
+  await snap(page, "tutor-answer");
+
+  await panel.getByLabel("Your question").fill("And how do I fix it?");
+  await panel.getByRole("button", { name: "Send" }).click();
+  await expect(panel.getByTestId("tutor-turn")).toHaveCount(2, { timeout: SETTLE + 20_000 });
+  await expect(panel.getByRole("button", { name: "Send" })).toBeVisible({ timeout: SETTLE + 20_000 });
+
+  await page.reload();
+  await page.getByRole("button", { name: "Ask the tutor" }).click();
+  await expect(page.getByRole("dialog", { name: "Tutor" }).getByText("And how do I fix it?")).toBeVisible({
+    timeout: SETTLE,
+  });
+  await snap(page, "tutor-restored");
+
+  // Locally the chat service allows only a few messages a day, so its limit can be shown.
+  if (process.env.KSHITIJ_E2E_TUTOR_LIMIT) {
+    const again = page.getByRole("dialog", { name: "Tutor" });
+    for (let i = 0; i < 2; i += 1) {
+      await again.getByLabel("Your question").fill(`One more ${i}`);
+      await again.getByRole("button", { name: "Send" }).click();
+      await expect(again.getByRole("button", { name: "Send" })).toBeVisible({ timeout: SETTLE });
+    }
+    await expect(again.locator('[data-outcome="limit"]')).toContainText("today's limit");
+    await snap(page, "tutor-limit");
+  }
+});
