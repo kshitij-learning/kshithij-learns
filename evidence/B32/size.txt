@@ -1,0 +1,53 @@
+Lines added since origin/main
+     1  .github/workflows/ci.yml
+     4  infra/dev/outputs.tf
+    15  infra/dev/run.tf
+    50  infra/dev/tutor.tf
+     2  pyproject.toml
+    14  src/kshitij/db/migrations/versions/v0016.py
+     3  src/kshitij/db/sql/0016_down.sql
+   112  src/kshitij/db/sql/0016_tutor.sql
+     8  src/kshitij/kernel/config.py
+    15  src/kshitij/llm/fake.py
+   107  src/kshitij/llm/gateway.py
+    28  src/kshitij/llm/prompts/tutor/v1.md
+    12  src/kshitij/llm/prompts/tutor_cite/v1.md
+    50  src/kshitij/llm/types.py
+    86  src/kshitij/llm/vertex.py
+    12  src/kshitij/main.py
+    25  src/kshitij/ops/smoke.py
+    16  src/kshitij/practice/store.py
+     0  src/kshitij/tutor/__init__.py
+   223  src/kshitij/tutor/agent.py
+   247  src/kshitij/tutor/api.py
+   132  src/kshitij/tutor/guards.py
+   144  src/kshitij/tutor/store.py
+   293  src/kshitij/tutor/tools.py
+    58  src/kshitij/tutor/wiring.py
+     8  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     1  tests/kernel/test_main.py
+    79  tests/llm/test_vertex_batch_cache.py
+    25  tests/ops/test_smoke.py
+     0  tests/tutor/__init__.py
+   134  tests/tutor/conftest.py
+   117  tests/tutor/test_guards.py
+   112  tests/tutor/test_tools_integration.py
+   261  tests/tutor/test_tutor_integration.py
+     6  tools/openapi_snapshot.py
+   136  web/src/lib/api-types.ts
+  2541  total
+
+Not counted (generated or copied unchanged):
+     4  docs/ARCHITECTURE_BASELINE.md
+   194  openapi.json
+   294  uv.lock
+
+Dependencies added:
+  + langgraph-checkpoint-postgres>=3.2.1
+  + langgraph>=1.2.25
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

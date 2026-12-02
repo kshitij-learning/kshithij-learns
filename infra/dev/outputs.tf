@@ -38,3 +38,7 @@ output "test_phone_secret" {
   description = "gcloud secrets versions access latest --secret <this>: the dev test number and code."
   value       = google_secret_manager_secret.test_phone.secret_id
 }
+
+output "chat_url" {
+  value = local.chat_url
+}

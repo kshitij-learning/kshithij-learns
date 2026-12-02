@@ -168,7 +168,7 @@ jobs:
           gcloud run jobs update kshitij-smoke --image "$IMAGE" --region "$REGION" --quiet
       - name: Deploy the services
         run: |
-          for service in kshitij-api kshitij-worker; do
+          for service in kshitij-api kshitij-worker kshitij-chat; do
             gcloud run deploy "$service" --image "$IMAGE" --region "$REGION" --quiet
           done
           gcloud run deploy kshitij-web --image "$WEB_IMAGE" --region "$REGION" --quiet

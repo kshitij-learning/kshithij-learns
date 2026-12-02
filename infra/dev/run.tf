@@ -20,6 +20,15 @@ locals {
   services = {
     "kshitij-api"    = { url = local.api_url, public = true }
     "kshitij-worker" = { url = local.worker_url, public = false }
+    "kshitij-chat"   = { url = local.chat_url, public = true } # B32: the chat bulkhead
+  }
+  # Only the chat service runs the tutor (B32 decision 3); dev caps chat at $5 a day and 30
+  # messages per student (decision 5). The flag is also the tutor's kill switch.
+  chat_env = {
+    KSHITIJ_TUTOR_ENABLED        = "true"
+    KSHITIJ_TUTOR_DAILY_MESSAGES = "30"
+    KSHITIJ_LLM_DAILY_CAP_USD    = "5"
+    KSHITIJ_MODEL_ARMOR_TEMPLATE = google_model_armor_template.tutor.id
   }
 }
 
@@ -63,10 +72,11 @@ resource "google_cloud_run_v2_service" "app" {
             KSHITIJ_SERVICE_NAME     = each.key
             KSHITIJ_SERVICE_AUDIENCE = each.value.url
           },
-          # Only the API serves content (B30); the worker never reads cards.
+          # The API and the chat service serve content (B30, B32); the worker never does.
           each.value.public && var.content_version != "" ? {
             KSHITIJ_CONTENT_VERSION = var.content_version
           } : {},
+          each.key == "kshitij-chat" ? local.chat_env : {},
         )
         content {
           name  = env.key
@@ -189,6 +199,10 @@ resource "google_cloud_run_v2_job" "smoke" {
         env {
           name  = "API_URL"
           value = local.api_url
+        }
+        env {
+          name  = "CHAT_URL" # B32: one tutor question after each deploy
+          value = local.chat_url
         }
       }
     }

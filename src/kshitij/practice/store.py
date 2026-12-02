@@ -154,3 +154,19 @@ async def finish(conn: Conn, test_id: UUID) -> None:
         "UPDATE chapter_tests SET finished_at = now() WHERE test_id = %s AND finished_at IS NULL",
         (test_id,),
     )
+
+
+async def recent_answers(conn: Conn, student_id: UUID, limit: int) -> list[AnswerRow]:
+    """The student's latest answers whose marks are visible: practice answers, and answers
+    in finished chapter tests (B32 tutor)."""
+    rows = await (
+        await conn.execute(
+            "SELECT answer_id, question_id, chosen_option_id, numeric_answer, is_correct, "
+            "card_id, content_version, chapter_test_id, answered_at FROM student_answers "
+            "WHERE student_id = %s AND (chapter_test_id IS NULL OR chapter_test_id IN "
+            "(SELECT test_id FROM chapter_tests WHERE finished_at IS NOT NULL)) "
+            "ORDER BY answered_at DESC, answer_id DESC LIMIT %s",
+            (student_id, limit),
+        )
+    ).fetchall()
+    return [_answer(r) for r in rows]

@@ -17,6 +17,8 @@ from kshitij.llm.types import (
     BatchResults,
     BatchState,
     CacheHandle,
+    ConverseRequest,
+    ConverseResponse,
     EmbedRequest,
     EmbedResponse,
     ProviderError,
@@ -25,6 +27,13 @@ from kshitij.llm.types import (
 )
 
 Script = Callable[[ProviderRequest], ProviderResponse]
+Dialogue = Callable[[ConverseRequest], ConverseResponse]
+
+
+def plain_reply(request: ConverseRequest) -> ConverseResponse:
+    """A canned final answer with no tool calls (local dev without a cloud account)."""
+    text = "This is a fake tutor reply."
+    return ConverseResponse(text, "STOP", 100, 0, len(text) // 4, 0)
 
 
 def canned(request: ProviderRequest) -> ProviderResponse:
@@ -56,6 +65,8 @@ class FakeProvider:
         self.embed_script: Callable[[EmbedRequest], EmbedResponse] | None = None
         self.lose_labels: set[str] = set()  # results the provider "drops" from the output
         self.now: Callable[[], datetime.datetime] = lambda: datetime.datetime.now(datetime.UTC)
+        self.dialogue: Dialogue = plain_reply
+        self.conversations: list[ConverseRequest] = []
 
     async def generate(self, request: ProviderRequest) -> ProviderResponse:
         self.requests.append(request)
@@ -68,6 +79,10 @@ class FakeProvider:
                 cached_tokens=cache.tokens,
             )
         return response
+
+    async def converse(self, request: ConverseRequest) -> ConverseResponse:
+        self.conversations.append(request)
+        return self.dialogue(request)
 
     async def count_tokens(self, model: str, location: str, text: str) -> int:
         return tokens_of(text)

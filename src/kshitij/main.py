@@ -48,9 +48,16 @@ def create_app(
     provider = tracer_provider or telemetry.tracer_provider(settings)
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await pool.open(wait=False)
+        tutor_pool = getattr(app.state, "tutor_pool", None)
+        if tutor_pool is not None:
+            from kshitij.tutor import wiring
+
+            await wiring.start(app)
         yield
+        if tutor_pool is not None:
+            await tutor_pool.close()
         await pool.close()
         provider.force_flush()  # Cloud Run sends SIGTERM before an instance goes away
 
@@ -93,6 +100,10 @@ def create_app(
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)
     app.include_router(topics.router)
+    if settings.tutor_enabled:  # the chat bulkhead only (B32 decision 3); also the kill switch
+        from kshitij.tutor import wiring
+
+        wiring.install(app, settings)
     app.add_middleware(ServerTiming)  # outermost: times everything inside
     return app
 

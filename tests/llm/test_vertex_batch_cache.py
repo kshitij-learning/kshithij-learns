@@ -349,3 +349,82 @@ async def test_an_embedding_without_statistics_counts_no_tokens(
     done = await provider.embed(EmbedRequest("m", "global", "x", "RETRIEVAL_QUERY", 1))
 
     assert done.tokens == 0
+
+
+# --- B32: conversations with tools -----------------------------------------------------------
+
+
+async def test_converse_declares_tools_and_returns_calls_with_their_signatures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from kshitij.llm.types import ConverseRequest, ToolCall, ToolSpec, Turn
+
+    call_part = types.Part(
+        function_call=types.FunctionCall(name="get_probe", args={"misconception_id": "M"}, id="c1"),
+        thought_signature=b"sig",
+    )
+    response = types.GenerateContentResponse(
+        candidates=[
+            types.Candidate(
+                content=types.Content(
+                    role="model", parts=[types.Part(text="Let me look."), call_part]
+                ),
+                finish_reason=types.FinishReason.STOP,
+            )
+        ],
+        usage_metadata=types.GenerateContentResponseUsageMetadata(
+            prompt_token_count=120, candidates_token_count=9
+        ),
+    )
+    models = Recorder(generate_content=response)
+    provider = provider_with(monkeypatch, models=models)
+    request = ConverseRequest(
+        "gemini-3.5-flash-lite",
+        "global",
+        "You are the tutor.",
+        (
+            Turn("user", "Why?"),
+            Turn("model", calls=(ToolCall("get_my_gap_profile", {}, "c0", b"s0"),)),
+            Turn("tool", name="get_my_gap_profile", result={"ids": []}),
+        ),
+        (ToolSpec("get_probe", "The probe.", {"type": "object"}),),
+        "low",
+        1024,
+    )
+
+    out = await provider.converse(request)
+
+    assert out.text == "Let me look."
+    assert out.calls == (ToolCall("get_probe", {"misconception_id": "M"}, "c1", b"sig"),)
+    assert (out.input_tokens, out.output_tokens, out.finish_reason) == (120, 9, "STOP")
+    sent = models.calls[0][1]
+    config = sent["config"]
+    assert config.system_instruction == "You are the tutor."
+    assert config.tools[0].function_declarations[0].name == "get_probe"
+    assert config.automatic_function_calling.disable is True
+    roles = [c.role for c in sent["contents"]]
+    assert roles == ["user", "model", "user"]
+    assert sent["contents"][1].parts[0].thought_signature == b"s0"
+    assert sent["contents"][2].parts[0].function_response.name == "get_my_gap_profile"
+    await provider.converse(
+        ConverseRequest("m", "global", "s", (Turn("user", "hi"),), (), None, 64)
+    )
+    assert models.calls[1][1]["config"].tools is None  # no tools offered, none declared
+
+
+def test_results_of_calls_made_together_go_back_together() -> None:
+    from kshitij.llm.types import ToolCall, Turn
+
+    out = vertex.contents(
+        (
+            Turn("user", "Why?"),
+            Turn("model", calls=(ToolCall("a", {}, "c1", b"s"), ToolCall("b", {}, "c2"))),
+            Turn("tool", name="a", result={"ids": []}, call_id="c1"),
+            Turn("tool", name="b", result={"ids": []}, call_id="c2"),
+            Turn("model", "Done."),
+        )
+    )
+
+    assert [c.role for c in out] == ["user", "model", "user", "model"]
+    responses = [p.function_response for p in out[2].parts or []]
+    assert [(r.name, r.id) for r in responses if r] == [("a", "c1"), ("b", "c2")]
