@@ -57,14 +57,14 @@ test("Demo 1", async ({ page }) => {
   await pause(page);
 
   // 3. Her confirmed gap, with the evidence behind it.
-  await page.getByRole("link", { name: "Progress" }).click();
+  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Progress" }).click();
   const meter = page.getByRole("meter", { name: /Domain of a function/ });
   await expect(meter).toBeVisible({ timeout: SETTLE });
   await expect(page.getByText("· confirmed")).toBeVisible();
   await pause(page);
 
   // 4–6. A misconception card, its provenance, and the probe moving the gap.
-  await page.getByRole("link", { name: "Topics" }).click();
+  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Topics" }).click();
   await page.getByRole("listitem").filter({ hasText: "Domain of a function" }).getByRole("link", { name: "Practise" }).click();
   for (let i = 0; i < 12; i += 1) {
     const box = page.locator("[data-question-id]");
@@ -118,7 +118,7 @@ test("Demo 1", async ({ page }) => {
   await page.getByRole("button", { name: "Close the tutor" }).click().catch(() => undefined);
 
   // 10. A five-question chapter test.
-  await page.getByRole("link", { name: "Topics" }).click();
+  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Topics" }).click();
   await page.getByLabel("Chapter test size").selectOption("5");
   await page.getByRole("listitem").filter({ hasText: /^Functions/ }).getByRole("button", { name: "Chapter test" }).click();
   for (let i = 0; i < 5; i += 1) {
@@ -137,7 +137,7 @@ test("Demo 1", async ({ page }) => {
 
   // 11. A fresh student: nothing yet.
   await signIn(page, "demo-student-fresh", /\/app$/);
-  await page.getByRole("link", { name: "Progress" }).click();
+  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Progress" }).click();
   await expect(page.getByText(/Answer a few questions/)).toBeVisible({ timeout: SETTLE });
   await pause(page);
   await signOut(page);

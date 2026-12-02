@@ -125,3 +125,23 @@ None.
 Approve B41 by merging the PR once CI passes. I'll then reset dev, record Demo 1 with its faculty part live, and add the recording.
 
 Next is **B18, the build loop** (Generate → Validate → Repair → escalate → human queue) on the fake model. It needs nothing from you. B11 onward needs the NTA papers.
+
+## Demo 1, live in dev (after merge, 2 Dec 2026)
+
+**Result: met in dev.** Demo 1, now with its faculty part, played end to end against dev and was recorded.
+
+1. **Deploy:** the main run for `cfce7d3` passed every job, including the deploy and the live `e2e` job.
+2. **Reset:** `demo-reset` seeded the demo accounts and staged the eight Studio drafts.
+3. **Recording:** `demo1.spec.ts` passed in 45 seconds against `https://kshitij-web-548372255010.asia-south1.run.app`.
+   - **Files:** the video is `demo1-dev.webm`, the log is `demo1-dev.txt`, and the Studio screens are in `screens-dev/`.
+   - **The tutor:** the live model answered Asha's question and declined to solve a new problem.
+   - **The Studio:**
+     - Approving the flagged draft was refused, and the screen rolled back.
+     - Faculty edited the draft, rejected one with *Duplicate*, and bulk-approved two.
+     - The stats showed the decisions.
+4. **Reset again:**
+   - **Students:** Asha is back to her 13 seeded answers.
+   - **Drafts:** the four decided drafts are staged again, so all 8 are pending.
+   - **Audit trail:** the decisions stay.
+
+**Found on the way:** the first live attempt failed before the Studio, in the student part. The practice page showed a second "Topics" link in its text, so the test's "click Topics" was ambiguous. That was a fragile locator from B45. Both e2e specs now click the links in the student nav only.
