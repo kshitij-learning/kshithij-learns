@@ -4,9 +4,9 @@ import { FixtureBanner, isFixture } from "@/components/FixtureBanner";
 
 describe("FixtureBanner", () => {
   it("shows on fixture content and names the version", () => {
-    render(<FixtureBanner version="fixture-functions-domain-v1" />);
+    render(<FixtureBanner version="fixture-functions-domain-v2" />);
     expect(screen.getByRole("status")).toHaveTextContent("Practice content (fixture)");
-    expect(screen.getByRole("status")).toHaveTextContent("fixture-functions-domain-v1");
+    expect(screen.getByRole("status")).toHaveTextContent("fixture-functions-domain-v2");
   });
 
   it("stays hidden on real content or before the version is known", () => {

@@ -1,0 +1,225 @@
+$ bash -x evidence/B29-v2/demo.sh
+[?25l[36m?[39m [1mThe modules directory at "/repo/web/node_modules" will be removed and reinstalled from scratch. Proceed?[22m [2m(Y/n)[22m [2m‣[22m [36mtrue[39m[4D[?25h
+> kshitij-web@0.0.0 lint /repo/web
+> eslint . --max-warnings 0
+
+
+> kshitij-web@0.0.0 typecheck /repo/web
+> tsc --noEmit
+
+
+> kshitij-web@0.0.0 test /repo/web
+> vitest run --coverage
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/repo/web[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m src/components/student/interactive.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 701[2mms[22m[39m
+   [32m✓[39m AnswerBox [2m(3)[22m
+     [33m[2m✓[22m[39m retries a dropped connection with the same key, so the answer is recorded once[33m 517[2mms[22m[39m
+ [32m✓[39m src/components/student/ReportCard.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+ [32m✓[39m src/components/student/QuestionView.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m src/components/student/StudentShell.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m src/components/Guarded.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m src/components/student/GapList.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/lib/hooks.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/components/FixtureBanner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/lib/auth.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/math.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/proxy.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/app/api/routes.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/errors.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/guard.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/config.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m86 passed[39m[22m[90m (86)[39m
+[2m   Start at [22m 01:43:04
+[2m   Duration [22m 17.21s[2m (environment 68%, setup 18%, tests 7%, import 4%, worker 3%, transform 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 16 times[39m[2m · 10.72s total, 68% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   98.64 |    95.74 |   98.03 |     100 |                   
+ app/api/health    |     100 |      100 |     100 |     100 |                   
+  route.ts         |     100 |      100 |     100 |     100 |                   
+ ...i/v1/[...path] |     100 |      100 |     100 |     100 |                   
+  route.ts         |     100 |      100 |     100 |     100 |                   
+ components        |     100 |    93.75 |     100 |     100 |                   
+  ...ureBanner.tsx |     100 |      100 |     100 |     100 |                   
+  Guarded.tsx      |     100 |       90 |     100 |     100 | 18                
+  Math.tsx         |     100 |      100 |     100 |     100 |                   
+  Shell.tsx        |     100 |      100 |     100 |     100 |                   
+ ...onents/student |      98 |    93.87 |     100 |     100 |                   
+  AnswerBox.tsx    |      95 |     92.3 |     100 |     100 | 32                
+  GapList.tsx      |     100 |       90 |     100 |     100 | 58-63             
+  ProbePanel.tsx   |     100 |      100 |     100 |     100 |                   
+  QuestionView.tsx |     100 |    94.11 |     100 |     100 | 62                
+  ReportCard.tsx   |   93.33 |       95 |     100 |     100 | 17                
+  States.tsx       |     100 |      100 |     100 |     100 |                   
+  StudentShell.tsx |     100 |      100 |     100 |     100 |                   
+  WhyPanel.tsx     |     100 |     87.5 |     100 |     100 | 22                
+ components/ui     |     100 |      100 |     100 |     100 |                   
+  button.tsx       |     100 |      100 |     100 |     100 |                   
+  card.tsx         |     100 |      100 |     100 |     100 |                   
+  input.tsx        |     100 |      100 |     100 |     100 |                   
+ lib               |    98.8 |    97.45 |   95.55 |     100 |                   
+  api.ts           |     100 |    85.71 |     100 |     100 | 29                
+  auth.tsx         |      96 |    93.33 |      90 |     100 | 59                
+  cn.ts            |     100 |      100 |     100 |     100 |                   
+  config.ts        |     100 |      100 |     100 |     100 |                   
+  errors.ts        |     100 |      100 |     100 |     100 |                   
+  guard.ts         |     100 |    96.96 |     100 |     100 | 42                
+  math.ts          |     100 |      100 |     100 |     100 |                   
+  online.ts        |   88.88 |      100 |      80 |     100 |                   
+  proxy.ts         |     100 |      100 |     100 |     100 |                   
+  types.ts         |       0 |        0 |       0 |       0 |                   
+-------------------|---------|----------|---------|---------|-------------------
+
+> kshitij-web@0.0.0 check:api /repo/web
+> openapi-typescript ../openapi.json --output /tmp/kshitij-api-types.ts && diff -u src/lib/api-types.ts /tmp/kshitij-api-types.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../openapi.json → /tmp/kshitij-api-types.ts [109.3ms]
+No known vulnerabilities found
+fixture fixture-functions-domain-v2: 26 cards loaded and published
+student ad7f7e77-75ef-415a-a3d9-82325e88c109 for RdBvv6Ajv8ZDI8lhofJa0pyP9Bm2: created
+question key|FIX_Q01|C
+question key|FIX_Q02|B
+question key|FIX_Q03|D
+question key|FIX_Q04|A
+question key|FIX_Q05|B
+question key|FIX_Q06|D
+question key|FIX_Q07|C
+question key|FIX_Q08|A
+probe key|1|C
+probe key|2|A
+probe key|3|D
+probe key|4|B
+keys per letter|A|2
+keys per letter|B|2
+keys per letter|C|2
+keys per letter|D|2
+guard: every question answer key is A: spread the keys across A-D
+sha256:fe12c75a672cc3f5f98c1d18853325608e7f19ed831348b1c81a63cc73161f9e
+web app on localhost:3000 -> local API; sign-in through project-a1336d01-6a53-4475-bb5 (test numbers only)
+{"status":"ok"}
+{"status":"ready","schema_version":"0015","content_version":"fixture-functions-domain-v2"}
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/sign-in.spec.ts:73:1 › a signed-out visitor is sent to sign in (254ms)
+  ✓  2 e2e/sign-in.spec.ts:79:1 › the student loop on fixture content (9.1s)
+
+  2 passed (9.9s)
+01-topics.png
+02-misconception-card.png
+03-probe.png
+04-right-answer.png
+05-numeric.png
+06-progress.png
+07-test-answered.png
+08-test-finished.png
+09-report.png
+answers|14|3|5
+probe answers|1
+gap rows|FIX.MAT.FUNC.DOMAIN|0.273|f
+chapter tests finished|1
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55442
++ DB_PORT=55442
++ URL=postgresql://kshitij:local-dev-only@db:5432/kshitij
++ VERSION=fixture-functions-domain-v2
++ PROJECT=project-a1336d01-6a53-4475-bb5
++ TEST_UID=RdBvv6Ajv8ZDI8lhofJa0pyP9Bm2
++ node22 'corepack enable >/dev/null 2>&1; pnpm install --frozen-lockfile --store-dir /store --reporter=silent && pnpm lint --max-warnings 0 && pnpm typecheck && pnpm test && pnpm check:api && pnpm audit --prod --audit-level high'
++ docker run --rm -m 1800m -v '/Users/vadlamani-personal/Desktop/untitled folder/kshitij:/repo' -w /repo/web -v kshitij-pnpm-store:/store -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 node:22-alpine sh -c 'corepack enable >/dev/null 2>&1; pnpm install --frozen-lockfile --store-dir /store --reporter=silent && pnpm lint --max-warnings 0 && pnpm typecheck && pnpm test && pnpm check:api && pnpm audit --prod --audit-level high'
++ docker-compose down --volumes
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed 
++ docker-compose build --quiet api
+ Image kshitij-api Building 
+ Image kshitij-api Built 
++ docker-compose up --detach --wait --quiet-pull db
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+++ docker-compose config --images
+++ grep -v pgvector
+++ head -1
++ IMAGE=kshitij-api
++++ docker-compose ps -q db
+++ docker inspect df20be0af92d45fc472af136bfb6add8229cd1e2be29b7b88e22167292cc8006 --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}'
++ NET=kshitij_default
++ job python -m kshitij.db.migrate upgrade head
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.migrate upgrade head
++ job python -m kshitij.content.fixture load --by owner
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.content.fixture load --by owner
++ job python -m kshitij.db.demo_seed student RdBvv6Ajv8ZDI8lhofJa0pyP9Bm2 --name 'Test student'
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.demo_seed student RdBvv6Ajv8ZDI8lhofJa0pyP9Bm2 --name 'Test student'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc '
+  SELECT '\''question key'\'', question_id, option_label FROM question_options WHERE is_correct ORDER BY question_id;
+  SELECT '\''probe key'\'', probe_id, correct_label FROM diagnostic_probes ORDER BY probe_id;
+  SELECT '\''keys per letter'\'', option_label, count(*) FROM question_options WHERE is_correct GROUP BY 1, 2 ORDER BY 2;'
++ job python -c '
+from kshitij.content import fixture
+try:
+    fixture.spread('\''question'\'', ['\''A'\''] * 8)
+except ValueError as e:
+    print('\''guard:'\'', e)'
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -c '
+from kshitij.content import fixture
+try:
+    fixture.spread('\''question'\'', ['\''A'\''] * 8)
+except ValueError as e:
+    print('\''guard:'\'', e)'
++ docker rm -f v2-api v2-web
++ trap 'docker rm -f v2-api v2-web >/dev/null 2>&1 || true' EXIT
++ docker run --detach --name v2-api --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e KSHITIJ_GCP_PROJECT=project-a1336d01-6a53-4475-bb5 -e KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 kshitij-api
++ docker build --memory 1500m --quiet --tag kshitij-web:v2 web
++ bash evidence/B29-v2/stack.sh web kshitij_default
++ curl --fail --silent --retry 20 --retry-all-errors --retry-delay 1 http://localhost:3000/api/health
++ echo
++ docker exec v2-web wget -qO- http://v2-api:8080/readyz
++ echo
++ bash evidence/B29-v2/stack.sh playwright
++ mkdir -p evidence/B29-v2/screens
++ cp web/test-results/01-topics.png web/test-results/02-misconception-card.png web/test-results/03-probe.png web/test-results/04-right-answer.png web/test-results/05-numeric.png web/test-results/06-progress.png web/test-results/07-test-answered.png web/test-results/08-test-finished.png web/test-results/09-report.png evidence/B29-v2/screens/
++ ls evidence/B29-v2/screens
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc '
+  SELECT '\''answers'\'', count(*), count(*) FILTER (WHERE NOT is_correct), count(*) FILTER (WHERE chapter_test_id IS NOT NULL) FROM student_answers;
+  SELECT '\''probe answers'\'', count(*) FROM probe_answers;
+  SELECT '\''gap rows'\'', concept_id, round((posterior_alpha / (posterior_alpha + posterior_beta))::numeric, 3), confirmed_gap FROM student_gap_profiles;
+  SELECT '\''chapter tests finished'\'', count(*) FROM chapter_tests WHERE finished_at IS NOT NULL;'
++ rm -rf web/test-results
++ docker rm -f v2-api v2-web
++ docker-compose down --volumes
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed 
++ docker rm -f v2-api v2-web
+[demo: exit 0]

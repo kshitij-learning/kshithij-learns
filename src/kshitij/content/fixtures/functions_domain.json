@@ -1,9 +1,9 @@
 {
   "version": {
-    "version_id": "fixture-functions-domain-v1",
-    "label": "Fixture: Functions, domain of a function (B29)",
+    "version_id": "fixture-functions-domain-v2",
+    "label": "Fixture: Functions, domain of a function (B29; v2 spreads the answer keys)",
     "checked_by": "checked by the project owner",
-    "checked_on": "2026-11-30"
+    "checked_on": "2026-12-02"
   },
   "concepts": [
     {
@@ -106,18 +106,18 @@
         },
         {
           "label": "B",
-          "text": "$0 < t \\le 1$"
+          "text": "$t \\le 0$"
         },
         {
           "label": "C",
-          "text": "$t \\le 0$"
+          "text": "$0 < t \\le 1$"
         },
         {
           "label": "D",
           "text": "$t > 0.5$"
         }
       ],
-      "correct_label": "B",
+      "correct_label": "C",
       "practice_probe": "Solve $\\log_{1/3}(2t) \\ge 0$ and explain each step."
     },
     {
@@ -127,11 +127,11 @@
       "options": [
         {
           "label": "A",
-          "text": "$x \\ge 0$"
+          "text": "$x > 0$"
         },
         {
           "label": "B",
-          "text": "$x > 0$"
+          "text": "$x \\ge 0$"
         },
         {
           "label": "C",
@@ -142,7 +142,7 @@
           "text": "All real $x$"
         }
       ],
-      "correct_label": "B",
+      "correct_label": "A",
       "practice_probe": "Find the domain of $\\frac{1}{\\sqrt{9 - x}}$."
     },
     {
@@ -156,18 +156,18 @@
         },
         {
           "label": "B",
-          "text": "$x \\ge 1$"
-        },
-        {
-          "label": "C",
           "text": "$x \\ge 0$"
         },
         {
-          "label": "D",
+          "label": "C",
           "text": "$x > 1$"
+        },
+        {
+          "label": "D",
+          "text": "$x \\ge 1$"
         }
       ],
-      "correct_label": "B",
+      "correct_label": "D",
       "practice_probe": "Find the domain of $\\sqrt{\\log_3(x - 2)}$ and state each condition you used."
     },
     {
@@ -215,7 +215,7 @@
       "question_id": "FIX_Q01",
       "type": "MCQ",
       "text": "What is the domain of $f(x) = \\sqrt{\\log_{0.5}(x - 1)}$?",
-      "correct_answer": "A",
+      "correct_answer": "C",
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "solution_path": [
         "The log needs $x - 1 > 0$, so $x > 1$.",
@@ -230,11 +230,6 @@
       "options": [
         {
           "label": "A",
-          "text": "$(1, 2]$",
-          "correct": true
-        },
-        {
-          "label": "B",
           "text": "$[2, \\infty)$",
           "correct": false,
           "diagnosis": {
@@ -244,7 +239,7 @@
           }
         },
         {
-          "label": "C",
+          "label": "B",
           "text": "$(1, \\infty)$",
           "correct": false,
           "diagnosis": {
@@ -252,6 +247,11 @@
             "misconception_id": "FIX.MIS.FUNC_DOMAIN.03",
             "what_you_calculated": "You used only $x - 1 > 0$, the condition for the log, and dropped $\\log_{0.5}(x - 1) \\ge 0$, the condition for the square root."
           }
+        },
+        {
+          "label": "C",
+          "text": "$(1, 2]$",
+          "correct": true
         },
         {
           "label": "D",
@@ -270,7 +270,7 @@
       "question_id": "FIX_Q02",
       "type": "MCQ",
       "text": "What is the domain of $f(x) = \\frac{1}{\\sqrt{4 - x^2}}$?",
-      "correct_answer": "A",
+      "correct_answer": "B",
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "solution_path": [
         "The square root needs $4 - x^2 \\ge 0$ and the denominator needs $\\sqrt{4 - x^2} \\ne 0$, so $4 - x^2 > 0$.",
@@ -285,11 +285,6 @@
       "options": [
         {
           "label": "A",
-          "text": "$(-2, 2)$",
-          "correct": true
-        },
-        {
-          "label": "B",
           "text": "$[-2, 2]$",
           "correct": false,
           "diagnosis": {
@@ -297,6 +292,11 @@
             "misconception_id": "FIX.MIS.FUNC_DOMAIN.02",
             "what_you_calculated": "You solved $4 - x^2 \\ge 0$, which allows $x = \\pm 2$, where the denominator is $\\sqrt{0} = 0$."
           }
+        },
+        {
+          "label": "B",
+          "text": "$(-2, 2)$",
+          "correct": true
         },
         {
           "label": "C",
@@ -323,7 +323,7 @@
       "question_id": "FIX_Q03",
       "type": "MCQ",
       "text": "What is the domain of $f(x) = \\sqrt{\\log_{1/3}(2x - 3)}$?",
-      "correct_answer": "A",
+      "correct_answer": "D",
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "solution_path": [
         "The log needs $2x - 3 > 0$, so $x > \\frac{3}{2}$.",
@@ -338,11 +338,6 @@
       "options": [
         {
           "label": "A",
-          "text": "$\\left(\\frac{3}{2}, 2\\right]$",
-          "correct": true
-        },
-        {
-          "label": "B",
           "text": "$[2, \\infty)$",
           "correct": false,
           "diagnosis": {
@@ -352,7 +347,7 @@
           }
         },
         {
-          "label": "C",
+          "label": "B",
           "text": "$\\left(\\frac{3}{2}, \\infty\\right)$",
           "correct": false,
           "diagnosis": {
@@ -362,7 +357,7 @@
           }
         },
         {
-          "label": "D",
+          "label": "C",
           "text": "$\\left(\\frac{3}{2}, 2\\right)$",
           "correct": false,
           "diagnosis": {
@@ -371,6 +366,11 @@
             "what_happened": "You solved $\\log_{1/3}(2x - 3) > 0$ instead of $\\ge 0$, which drops $x = 2$.",
             "correct_step": "At $x = 2$, $\\log_{1/3} 1 = 0$ and $\\sqrt{0} = 0$ is defined, so $x = 2$ belongs: the domain is $\\left(\\frac{3}{2}, 2\\right]$."
           }
+        },
+        {
+          "label": "D",
+          "text": "$\\left(\\frac{3}{2}, 2\\right]$",
+          "correct": true
         }
       ]
     },
@@ -430,7 +430,7 @@
       "question_id": "FIX_Q05",
       "type": "MCQ",
       "text": "What is the domain of $f(x) = \\log_2(x^2 - 5x + 6)$?",
-      "correct_answer": "A",
+      "correct_answer": "B",
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "solution_path": [
         "The log needs $x^2 - 5x + 6 > 0$.",
@@ -444,11 +444,6 @@
       "options": [
         {
           "label": "A",
-          "text": "$(-\\infty, 2) \\cup (3, \\infty)$",
-          "correct": true
-        },
-        {
-          "label": "B",
           "text": "$(2, 3)$",
           "correct": false,
           "diagnosis": {
@@ -457,6 +452,11 @@
             "what_happened": "You solved $(x - 2)(x - 3) > 0$ but took the interval between the roots, where the product is negative.",
             "correct_step": "A product of two factors is positive outside its roots: $x < 2$ or $x > 3$."
           }
+        },
+        {
+          "label": "B",
+          "text": "$(-\\infty, 2) \\cup (3, \\infty)$",
+          "correct": true
         },
         {
           "label": "C",
@@ -483,7 +483,7 @@
       "question_id": "FIX_Q06",
       "type": "MCQ",
       "text": "What is the domain of $f(x) = \\frac{1}{\\sqrt{x - 3}}$?",
-      "correct_answer": "A",
+      "correct_answer": "D",
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "solution_path": [
         "The square root needs $x - 3 \\ge 0$ and the denominator needs $\\sqrt{x - 3} \\ne 0$, so $x - 3 > 0$.",
@@ -497,11 +497,6 @@
       "options": [
         {
           "label": "A",
-          "text": "$(3, \\infty)$",
-          "correct": true
-        },
-        {
-          "label": "B",
           "text": "$[3, \\infty)$",
           "correct": false,
           "diagnosis": {
@@ -511,7 +506,7 @@
           }
         },
         {
-          "label": "C",
+          "label": "B",
           "text": "$(-\\infty, 3)$",
           "correct": false,
           "diagnosis": {
@@ -522,12 +517,17 @@
           }
         },
         {
-          "label": "D",
+          "label": "C",
           "text": "$\\mathbb{R} \\setminus \\{3\\}$",
           "correct": false,
           "diagnosis": {
             "type": "unmapped"
           }
+        },
+        {
+          "label": "D",
+          "text": "$(3, \\infty)$",
+          "correct": true
         }
       ]
     },
@@ -535,7 +535,7 @@
       "question_id": "FIX_Q07",
       "type": "MCQ",
       "text": "What is the domain of $f(x) = \\sqrt{\\log_{0.1}(x + 2)}$?",
-      "correct_answer": "A",
+      "correct_answer": "C",
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "solution_path": [
         "The log needs $x + 2 > 0$, so $x > -2$.",
@@ -550,11 +550,6 @@
       "options": [
         {
           "label": "A",
-          "text": "$(-2, -1]$",
-          "correct": true
-        },
-        {
-          "label": "B",
           "text": "$[-1, \\infty)$",
           "correct": false,
           "diagnosis": {
@@ -564,7 +559,7 @@
           }
         },
         {
-          "label": "C",
+          "label": "B",
           "text": "$(-2, \\infty)$",
           "correct": false,
           "diagnosis": {
@@ -572,6 +567,11 @@
             "misconception_id": "FIX.MIS.FUNC_DOMAIN.03",
             "what_you_calculated": "You used only $x + 2 > 0$, the condition for the log, and dropped $\\log_{0.1}(x + 2) \\ge 0$, the condition for the square root."
           }
+        },
+        {
+          "label": "C",
+          "text": "$(-2, -1]$",
+          "correct": true
         },
         {
           "label": "D",
