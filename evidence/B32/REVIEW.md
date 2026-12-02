@@ -113,11 +113,17 @@ Their own dependencies arrive with them (`langchain-core` among them). No LangCh
 
 ## After merge (dev)
 
-1. **Apply the rest of the Terraform:** `terraform apply` creates `kshitij-chat` (scale to zero, about $0 idle) and gives the smoke job `CHAT_URL`.
-2. **Deploy:** the CI deploy ships the new image to all three services, then the smoke job asks the tutor one question live.
-3. **Check:** I run the smoke job again after the apply and report it.
+`kshitij-chat` and the smoke job's `CHAT_URL` were created **before** merge, on your OK (2 Dec 2026). The merge's deploy needs the service to exist.
 
-The tutor can't be used from the web app until B43 adds the chat panel.
+- **Startup image:** the current main image refused to start, because the app rejects settings it does not know (the tutor ones). So the service started from this branch's image, built here as `api:b32-pre-75c2b96`.
+- **Readiness until merge:** `/readyz` reports "schema is at 0015; this build needs 0016" until the merge's migration runs.
+
+On merge, the CI deploy:
+1. runs migration 0016;
+2. deploys the merge's image to `kshitij-api`, `kshitij-worker` and `kshitij-chat`;
+3. runs the smoke job, which now also asks the tutor one question live (about $0.001).
+
+I report that result. The tutor can't be used from the web app until B43 adds the chat panel.
 
 ## Open questions
 
