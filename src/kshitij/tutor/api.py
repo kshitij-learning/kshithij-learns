@@ -219,7 +219,9 @@ async def send(body: MessageIn, request: Request, principal: Student) -> Streami
     return StreamingResponse(
         stream(),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        # no-transform: proxies and compressors (the web's Next.js server) pass it through
+        # unbuffered, so progress reaches the student as it happens (B43).
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
 
 

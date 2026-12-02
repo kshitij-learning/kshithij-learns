@@ -126,6 +126,7 @@ resource "google_cloud_run_v2_service" "web" {
       dynamic "env" {
         for_each = {
           KSHITIJ_API_URL            = local.api_url
+          KSHITIJ_CHAT_URL           = local.chat_url # B43: the tutor's routes go to the chat bulkhead
           KSHITIJ_FIREBASE_API_KEY   = google_apikeys_key.web.key_string
           KSHITIJ_FIREBASE_PROJECT   = var.project
           KSHITIJ_AUTH_TEST_NUMBERS  = "true" # dev: test numbers only, no reCAPTCHA

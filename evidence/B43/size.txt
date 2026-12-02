@@ -1,0 +1,29 @@
+Lines added since origin/main
+     1  infra/dev/web.tf
+    13  src/kshitij/llm/fake.py
+     3  src/kshitij/tutor/api.py
+    17  tests/tutor/test_guards.py
+    46  web/e2e/sign-in.spec.ts
+     3  web/src/app/api/v1/[...path]/route.ts
+    10  web/src/app/app/report/[answerId]/page.tsx
+     4  web/src/components/student/StudentShell.test.tsx
+    24  web/src/components/student/StudentShell.tsx
+    37  web/src/components/tutor/TutorContext.tsx
+   152  web/src/components/tutor/TutorPanel.test.tsx
+   247  web/src/components/tutor/TutorPanel.tsx
+    12  web/src/lib/config.test.ts
+    10  web/src/lib/config.ts
+     1  web/src/lib/proxy.ts
+   107  web/src/lib/tutor.test.ts
+   153  web/src/lib/tutor.ts
+   840  total
+
+Not counted (generated or copied unchanged):
+     3  docs/ARCHITECTURE_BASELINE.md
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

@@ -1,4 +1,4 @@
-import { apiUrl, publicConfig } from "@/lib/config";
+import { apiUrl, publicConfig, upstream } from "@/lib/config";
 
 describe("publicConfig", () => {
   it("reads the environment", () => {
@@ -16,6 +16,7 @@ describe("publicConfig", () => {
       testNumbersOnly: true,
       environment: "dev",
       shellTopic: "MAT.X",
+      tutorEnabled: false,
     });
   });
 
@@ -37,5 +38,15 @@ describe("apiUrl", () => {
   it("drops a trailing slash and requires a value", () => {
     expect(apiUrl({ KSHITIJ_API_URL: "https://api/" })).toBe("https://api");
     expect(() => apiUrl({})).toThrow("KSHITIJ_API_URL");
+  });
+});
+
+describe("upstream", () => {
+  it("sends the tutor's routes to the chat service and the rest to the API", () => {
+    const env = { KSHITIJ_API_URL: "https://api", KSHITIJ_CHAT_URL: "https://chat/" };
+    expect(upstream(["tutor", "messages"], env)).toBe("https://chat");
+    expect(upstream(["practice", "next"], env)).toBe("https://api");
+    expect(upstream(["tutor", "messages"], { KSHITIJ_API_URL: "https://api" })).toBe("https://api");
+    expect(publicConfig(env).tutorEnabled).toBe(true);
   });
 });

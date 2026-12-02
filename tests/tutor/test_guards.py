@@ -115,3 +115,20 @@ def test_why_a_reply_failed_grounding() -> None:
     assert guards.why_not("[[none]]", {"a:1"}) == "said none"
     assert guards.why_not("x [[a:2]]", {"a:1"}) == "cited unknown ['a:2']"
     assert guards.why_not("$x [[a:1]]", {"a:1"}) == "unbalanced LaTeX"
+
+
+def test_the_fake_model_looks_up_recent_answers_then_cites_one() -> None:
+    from kshitij.llm.fake import plain_reply
+    from kshitij.llm.types import ConverseRequest, ToolSpec, Turn
+
+    tools = (ToolSpec("get_my_recent_reports", "x", {}),)
+    first = plain_reply(ConverseRequest("m", "l", "s", (Turn("user", "hi"),), tools, None, 64))
+    assert first.calls[0].name == "get_my_recent_reports"
+
+    after = (Turn("user", "hi"), Turn("model", calls=first.calls))
+    found = (*after, Turn("tool", name="get_my_recent_reports", result={"ids": ["answer:7"]}))
+    assert plain_reply(ConverseRequest("m", "l", "s", found, tools, None, 64)).text.endswith(
+        "[[answer:7]]"
+    )
+    empty = (*after, Turn("tool", name="get_my_recent_reports", result={"ids": []}))
+    assert plain_reply(ConverseRequest("m", "l", "s", empty, tools, None, 64)).text == "[[none]]"

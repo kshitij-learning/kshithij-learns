@@ -24,6 +24,7 @@ from kshitij.llm.types import (
     ProviderError,
     ProviderRequest,
     ProviderResponse,
+    ToolCall,
 )
 
 Script = Callable[[ProviderRequest], ProviderResponse]
@@ -31,8 +32,18 @@ Dialogue = Callable[[ConverseRequest], ConverseResponse]
 
 
 def plain_reply(request: ConverseRequest) -> ConverseResponse:
-    """A canned final answer with no tool calls (local dev without a cloud account)."""
-    text = "This is a fake tutor reply."
+    """A canned tutor turn for local dev without a cloud account (B43): look at the student's
+    recent answers, then answer citing the first id they returned (or [[none]])."""
+    last = request.turns[-1] if request.turns else None
+    if request.tools and (last is None or last.role == "user"):
+        call = ToolCall("get_my_recent_reports", {"limit": 5}, "fake-1")
+        return ConverseResponse("", "STOP", 100, 0, 10, 0, calls=(call,))
+    ids = [i for t in request.turns if t.role == "tool" for i in (t.result or {}).get("ids", [])]
+    text = (
+        f"This is the fake tutor. I looked at your recent answers. [[{ids[0]}]]"
+        if ids
+        else "[[none]]"
+    )
     return ConverseResponse(text, "STOP", 100, 0, len(text) // 4, 0)
 
 
