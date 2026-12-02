@@ -244,6 +244,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/demo/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demo Reset
+         * @description Back to the start state: the demo students' answers, probes, tests, gaps and tutor
+         *     conversations are removed, then seeded again. No other student's rows can be touched.
+         */
+        post: operations["demo_reset_v1_demo_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/demo/seed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demo Seed
+         * @description Create whatever is missing of the demo accounts and Asha's history. Running it again
+         *     changes nothing.
+         */
+        post: operations["demo_seed_v1_demo_seed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/embeddings": {
         parameters: {
             query?: never;
@@ -821,6 +863,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountOut */
+        AccountOut: {
+            /** Auth Uid */
+            auth_uid: string;
+            /** Roles */
+            roles: string[];
+            /** Seeded */
+            seeded: {
+                [key: string]: number;
+            };
+            /** Student */
+            student: boolean;
+        };
         /** ActionOut */
         ActionOut: {
             /** Action */
@@ -1866,6 +1921,17 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** ResetOut */
+        ResetOut: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountOut"][];
+            /** Content Version */
+            content_version: string;
+            /** Removed */
+            removed: {
+                [key: string]: number;
+            };
+        };
         /** ResultOut */
         ResultOut: {
             /** Answered */
@@ -1945,6 +2011,13 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** SeedOut */
+        SeedOut: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountOut"][];
+            /** Content Version */
+            content_version: string;
         };
         /** SlipPattern */
         SlipPattern: {
@@ -2493,6 +2566,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    demo_reset_v1_demo_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResetOut"];
+                };
+            };
+        };
+    };
+    demo_seed_v1_demo_seed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeedOut"];
                 };
             };
         };

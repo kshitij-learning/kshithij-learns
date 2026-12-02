@@ -1,6 +1,41 @@
 {
   "components": {
     "schemas": {
+      "AccountOut": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_uid": {
+            "title": "Auth Uid",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "seeded": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Seeded",
+            "type": "object"
+          },
+          "student": {
+            "title": "Student",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "auth_uid",
+          "roles",
+          "student",
+          "seeded"
+        ],
+        "title": "AccountOut",
+        "type": "object"
+      },
       "ActionOut": {
         "additionalProperties": false,
         "properties": {
@@ -3165,6 +3200,36 @@
         "title": "RejectIn",
         "type": "object"
       },
+      "ResetOut": {
+        "additionalProperties": false,
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "content_version": {
+            "title": "Content Version",
+            "type": "string"
+          },
+          "removed": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Removed",
+            "type": "object"
+          }
+        },
+        "required": [
+          "content_version",
+          "accounts",
+          "removed"
+        ],
+        "title": "ResetOut",
+        "type": "object"
+      },
       "ResultOut": {
         "additionalProperties": false,
         "properties": {
@@ -3397,6 +3462,28 @@
           "attention"
         ],
         "title": "RunOut",
+        "type": "object"
+      },
+      "SeedOut": {
+        "additionalProperties": false,
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "content_version": {
+            "title": "Content Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content_version",
+          "accounts"
+        ],
+        "title": "SeedOut",
         "type": "object"
       },
       "SlipPattern": {
@@ -4743,6 +4830,60 @@
         "summary": "Explain",
         "tags": [
           "explain"
+        ]
+      }
+    },
+    "/v1/demo/reset": {
+      "post": {
+        "description": "Back to the start state: the demo students' answers, probes, tests, gaps and tutor\nconversations are removed, then seeded again. No other student's rows can be touched.",
+        "operationId": "demo_reset_v1_demo_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Demo Reset",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/v1/demo/seed": {
+      "post": {
+        "description": "Create whatever is missing of the demo accounts and Asha's history. Running it again\nchanges nothing.",
+        "operationId": "demo_seed_v1_demo_seed_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Demo Seed",
+        "tags": [
+          "demo"
         ]
       }
     },

@@ -1,0 +1,34 @@
+Lines added since origin/main
+    45  infra/dev/web.tf
+    14  src/kshitij/db/migrations/versions/v0017.py
+    31  src/kshitij/db/sql/0017_demo.sql
+    14  src/kshitij/db/sql/0017_down.sql
+     0  src/kshitij/demo/__init__.py
+    86  src/kshitij/demo/accounts.py
+    54  src/kshitij/demo/api.py
+   282  src/kshitij/demo/seed.py
+     4  src/kshitij/main.py
+    15  src/kshitij/ops/smoke.py
+     4  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     0  tests/demo/__init__.py
+     5  tests/demo/conftest.py
+   190  tests/demo/test_demo_integration.py
+     3  tests/kernel/test_kernel_integration.py
+     3  tests/kernel/test_main.py
+    17  tests/ops/test_smoke.py
+   147  web/e2e/demo1.spec.ts
+   113  web/src/lib/api-types.ts
+  1029  total
+
+Not counted (generated or copied unchanged):
+     4  docs/ARCHITECTURE_BASELINE.md
+    44  docs/DEMO1.md
+   141  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

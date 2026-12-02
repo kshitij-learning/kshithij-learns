@@ -8,6 +8,8 @@ organization's domain policy forbids that; baseline v0.14).
                                         pinned, the practice loop too (B30)
     python -m kshitij.ops.smoke demo    lock the dummy manifest, start the dummy run through
                                         Cloud Tasks, and wait until it succeeds
+    python -m kshitij.ops.smoke demo-reset  put the Demo 1 accounts back to their start state
+                                        (B45; dev and staging), and check Asha's story
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
 question (B32); SMOKE_CONCEPT the topic the practice check uses (default the
@@ -150,6 +152,16 @@ def tutor(call: Call, auth: dict[str, str]) -> dict[str, Any]:
     return dict(done)
 
 
+def demo_reset(call: Call, auth: dict[str, str]) -> dict[str, Any]:
+    """B45: reset the demo, then check the start state Demo 1 relies on."""
+    out = expect(call("POST", "/v1/demo/reset", None, auth), 200, "demo reset")
+    accounts = {a["auth_uid"]: a for a in out["accounts"]}
+    asha = accounts.get("demo-student-asha", {}).get("seeded", {})
+    if asha.get("answers", 0) < 1 or "demo-admin" not in accounts:
+        raise SmokeFailed(f"demo reset: unexpected start state {out['accounts']}")
+    return dict(out)
+
+
 def http(base: str) -> Call:  # pragma: no cover - exercised live by the job
     import requests
 
@@ -178,7 +190,7 @@ def id_token(audience: str) -> str:  # pragma: no cover - needs the metadata ser
 
 def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's entry point
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["smoke", "demo"])
+    parser.add_argument("command", choices=["smoke", "demo", "demo-reset"])
     args = parser.parse_args(argv)
     base = os.environ["API_URL"].rstrip("/")
     auth = {"Authorization": f"Bearer {id_token(base)}"}
@@ -187,6 +199,8 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             smoke(http(base), auth, os.environ.get("SMOKE_CONCEPT", "FIX.MAT.FUNC"))
             if chat := os.environ.get("CHAT_URL", "").rstrip("/"):
                 tutor(http(chat), {"Authorization": f"Bearer {id_token(chat)}"})
+        elif args.command == "demo-reset":
+            demo_reset(http(base), auth)
         else:
             demo(http(base), auth)
     except SmokeFailed as exc:

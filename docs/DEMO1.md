@@ -1,0 +1,44 @@
+# Demo 1: the student walkthrough (about 10 minutes)
+
+Baseline §3, Milestone 3. Everything runs on **fixture content**: ten hand-written questions
+on Functions → Domain of a function, labelled as fixture on every screen. Real past-paper
+content replaces it at B25 without any change to what is shown here.
+
+## Before you start
+
+1. Reset the demo so every account is at its start state:
+
+   ```bash
+   gcloud run jobs execute kshitij-smoke --args=demo-reset --region asia-south1 --wait
+   ```
+
+2. Get the demo sign-ins (test numbers; no SMS is sent):
+
+   ```bash
+   gcloud secrets versions access latest --secret kshitij-dev-demo-accounts
+   ```
+
+3. Open https://kshitij-web-548372255010.asia-south1.run.app in a fresh browser window.
+
+## The walkthrough
+
+| # | Do | Say |
+|---|---|---|
+| 1 | Sign in as **Asha** (`demo-student-asha`'s number and code) | Students sign in by phone. This is a test number, so nothing is sent. |
+| 2 | **Topics** | The yellow banner says this is practice content, not past papers. Topics come from the content that is published and fully covered. |
+| 3 | **Progress** | Asha has practised a little. Her gap in *Domain of a function* is **confirmed**: two signs of it, not one. Each line says what moved it. |
+| 4 | **Practise** *Domain of a function*; pick the option that treats a log base below 1 like one above 1 | Every wrong answer gets a card. This one names the belief behind the mistake, how to fix it, and what to revise first. |
+| 5 | Open **Why am I seeing this?** | Every card shows where it came from and who checked it. |
+| 6 | Answer the **quick check** | A 30-second probe separates a slip from a real gap. Watch the gap move. |
+| 7 | **Ask the tutor**: "Why was my last answer wrong?" | The tutor explains Asha's own work only. It shows what it is looking at, then answers, citing her report card. |
+| 8 | Click the **Your answer** chip | Every claim links back to its source. |
+| 9 | Ask the tutor "Solve this for me: find the domain of sqrt(x - 3)" | It will not solve new problems: it explains the student's own work (D9). |
+| 10 | **Topics → Chapter test** (5 questions), answer, **Finish** | No marks until the end; then the score and every card. |
+| 11 | Sign out; sign in as the **fresh student** | A first visit: no history, nothing to show yet in Progress. |
+| 12 | Sign out; sign in as **demo admin** | The Studio and Ops screens are placeholders until B41 and B44. |
+
+## After the demo
+
+Reset again (step 1) so the next run starts the same way.
+
+The faculty part of the demo (reviewing content in the Studio) is added when B41 lands.

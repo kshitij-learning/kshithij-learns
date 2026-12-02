@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from kshitij.db import demo_seed, migrate
 from kshitij.main import create_app
-from kshitij.ops.smoke import Reply, SmokeFailed, demo, smoke, tutor
+from kshitij.ops.smoke import Reply, SmokeFailed, demo, demo_reset, smoke, tutor
 from tests.kernel.conftest import make_settings
 from tools import dev_token
 
@@ -258,3 +258,19 @@ def test_the_tutor_check_passes_on_an_answer_or_a_decline(outcome: str) -> None:
 def test_the_tutor_check_fails_on_anything_else(reply: Reply) -> None:
     with pytest.raises(SmokeFailed):
         tutor(lambda *_: reply, {})
+
+
+def test_the_demo_reset_checks_the_start_state() -> None:
+    good = {
+        "accounts": [
+            {"auth_uid": "demo-student-asha", "seeded": {"answers": 13}},
+            {"auth_uid": "demo-admin", "seeded": {}},
+        ],
+        "removed": {},
+    }
+    assert demo_reset(lambda *_: Reply(200, good, {}), {}) == good
+    empty: dict[str, Any] = {"accounts": [], "removed": {}}
+    with pytest.raises(SmokeFailed):
+        demo_reset(lambda *_: Reply(200, empty, {}), {})
+    with pytest.raises(SmokeFailed):
+        demo_reset(lambda *_: Reply(403, good, {}), {})
