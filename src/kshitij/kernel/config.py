@@ -56,6 +56,14 @@ class Settings(BaseSettings):
     # B29: the published content version the runtime serves. /readyz refuses a version that
     # does not exist or is not published, and in prod one marked fixture (baseline §8).
     content_version: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9._-]{2,80}$")
+    # B32: the tutor. Off unless this service is the chat bulkhead (kshitij-chat); the kill
+    # switch is the same flag. Model Armor screens every tutor input and output and fails
+    # closed; None (local dev and tests) skips the screen.
+    tutor_enabled: bool = False
+    tutor_daily_messages: int = Field(default=30, ge=1)  # D10
+    model_armor_template: str | None = Field(
+        default=None, pattern=r"^projects/[^/]+/locations/[a-z0-9-]+/templates/[A-Za-z0-9_-]+$"
+    )
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     trace_exporter: Literal["none", "console", "cloud_trace"] = "none"
 

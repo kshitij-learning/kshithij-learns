@@ -1,6 +1,7 @@
 """The smoke test and the B09 exit demo (B09), driven against the real app in-process with
 its local queue, a migrated database seeded by `demo_seed`, and a dev-signed token."""
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from kshitij.db import demo_seed, migrate
 from kshitij.main import create_app
-from kshitij.ops.smoke import Reply, SmokeFailed, demo, smoke
+from kshitij.ops.smoke import Reply, SmokeFailed, demo, smoke, tutor
 from tests.kernel.conftest import make_settings
 from tools import dev_token
 
@@ -234,3 +235,26 @@ def test_demo_students_are_seeded_once_and_never_in_prod(
             "SELECT s.name, count(r.*) FROM students s JOIN user_roles r USING (auth_uid) "
             "WHERE r.role = 'student' GROUP BY 1"
         ).fetchall() == [("Asha", 1)]
+
+
+def stream(*events: tuple[str, dict[str, Any]]) -> str:
+    return "".join(f"event: {e}\ndata: {json.dumps(d)}\n\n" for e, d in events)
+
+
+@pytest.mark.parametrize("outcome", ["answered", "declined"])
+def test_the_tutor_check_passes_on_an_answer_or_a_decline(outcome: str) -> None:
+    body = stream(("conversation", {"conversation_id": "c"}), ("done", {"outcome": outcome}))
+    assert tutor(lambda *_: Reply(200, body, {}), {})["outcome"] == outcome
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        Reply(200, stream(("done", {"outcome": "fallback"})), {}),
+        Reply(200, stream(("error", {"code": "internal"})), {}),
+        Reply(404, {"detail": "Not Found"}, {}),
+    ],
+)
+def test_the_tutor_check_fails_on_anything_else(reply: Reply) -> None:
+    with pytest.raises(SmokeFailed):
+        tutor(lambda *_: reply, {})

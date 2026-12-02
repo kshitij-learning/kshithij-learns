@@ -8,7 +8,7 @@ import hashlib
 import json
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import Any
@@ -25,6 +25,8 @@ from kshitij.llm.types import (
     CacheTooSmall,
     CacheUnavailable,
     CachingUnsupported,
+    ConverseRequest,
+    ConverseResponse,
     LlmError,
     ModelBlocked,
     OutputTruncated,
@@ -33,6 +35,9 @@ from kshitij.llm.types import (
     ProviderRequest,
     ProviderResponse,
     SchemaInvalid,
+    ToolCall,
+    ToolSpec,
+    Turn,
 )
 from kshitij.resilience import (
     BreakerPolicy,
@@ -81,6 +86,31 @@ class Result:
     data: Any
     cost_usd: Decimal
     cached: bool
+    attempts: int
+
+
+@dataclass(frozen=True)
+class ConverseCall:
+    """A conversation step: the system prompt (a registered prompt), the turns so far, and
+    the tools the model may call."""
+
+    task: str
+    version: str
+    tier: Tier
+    turns: tuple[Turn, ...]
+    tools: tuple[ToolSpec, ...] = ()
+    variables: dict[str, str] = field(default_factory=dict)
+    entity_type: str | None = None
+    entity_id: str | None = None
+    student_ref: str | None = None
+
+
+@dataclass(frozen=True)
+class ConverseResult:
+    call_id: Any
+    text: str
+    calls: tuple[ToolCall, ...]
+    cost_usd: Decimal
     attempts: int
 
 
@@ -163,6 +193,59 @@ class Gateway:
             outcome.record.cost,
             False,
             outcome.record.attempt,
+        )
+
+    async def converse(self, call: ConverseCall) -> ConverseResult:
+        """One model step of a conversation with tools (B32): the same budget, breaker,
+        bulkhead, retry and ledger as `generate`, never cached (every turn is new)."""
+        route = self.routes[call.tier]
+        prompt = load_prompt(call.task, call.version)
+        await self.ledger.register_prompt(prompt)
+        base = self.recorder(
+            prompt,
+            call.tier,
+            route.model,
+            entity_type=call.entity_type,
+            entity_id=call.entity_id,
+            student_ref=call.student_ref,
+            cache_key=None,
+        )
+        await self.check_budget(None, None, base(self.primary, 0, "budget_stop"))
+
+        def request(location: str) -> ConverseRequest:
+            return ConverseRequest(
+                route.model,
+                location,
+                prompt.render(call.variables),
+                call.turns,
+                call.tools,
+                route.thinking_level,
+                route.max_output_tokens,
+            )
+
+        async def at(location: str) -> _Attempt:
+            ask = request(location)
+            return await self._loop(
+                call.tier,
+                route,
+                location,
+                base,
+                lambda: self.provider.converse(ask),
+                lambda response: evaluate(response, None, route),
+            )
+
+        try:
+            outcome = await at(self.primary)
+        except CircuitOpen:
+            if self.fallback is None:
+                raise
+            outcome = await at(self.fallback)
+        if outcome.error is not None:
+            raise outcome.error
+        response = outcome.response
+        calls = response.calls if isinstance(response, ConverseResponse) else ()
+        return ConverseResult(
+            outcome.call_id, response.text, calls, outcome.record.cost, outcome.record.attempt
         )
 
     def _record(
@@ -385,8 +468,6 @@ class Gateway:
     async def _attempts(
         self, call: Call, route: Route, prompt: str, base: Callable[..., CallRecord], location: str
     ) -> _Attempt:
-        """Retry (outermost) → bulkhead → breaker → timeout → provider, at one location."""
-        price = await self.ledger.price(route.model, location, self.today().date())
         request = ProviderRequest(
             route.model,
             location,
@@ -396,8 +477,28 @@ class Gateway:
             route.max_output_tokens,
             call.cache.provider_name if call.cache else None,
         )
+        return await self._loop(
+            call.tier,
+            route,
+            location,
+            base,
+            lambda: self.provider.generate(request),
+            lambda response: evaluate(response, call.schema, route),
+        )
+
+    async def _loop(
+        self,
+        tier: Tier,
+        route: Route,
+        location: str,
+        base: Callable[..., CallRecord],
+        send: Callable[[], Awaitable[ProviderResponse]],
+        check: Callable[[ProviderResponse], tuple[str, Any, LlmError | None]],
+    ) -> _Attempt:
+        """Retry (outermost) → bulkhead → breaker → timeout → provider, at one location."""
+        price = await self.ledger.price(route.model, location, self.today().date())
         breaker = self.breaker(route.model, location)
-        bulkhead = self.bulkheads[call.tier]
+        bulkhead = self.bulkheads[tier]
         attempts = 0
 
         async def attempt() -> _Attempt:
@@ -405,14 +506,12 @@ class Gateway:
             attempts += 1
             started = time.perf_counter()
             try:
-                response = await with_timeout(
-                    route.model, self.timeout_seconds, lambda: self.provider.generate(request)
-                )
+                response = await with_timeout(route.model, self.timeout_seconds, send)
             except (TimedOut, ProviderError) as exc:
                 status = "timeout" if isinstance(exc, TimedOut) else "error"
                 await self.ledger.record(base(location, attempts, status, latency_ms=_ms(started)))
                 raise
-            status, data, error = evaluate(response, call.schema, route)
+            status, data, error = check(response)
             record = base(
                 location, attempts, status, response=response, latency_ms=_ms(started), price=price
             )

@@ -14,8 +14,12 @@ from kshitij.main import create_app
 
 SNAPSHOT = Path("openapi.json")
 
-# The schema does not depend on configuration; the app is built but never started.
-SCHEMA_ONLY = Settings(gcp_project="openapi", database_url="postgresql://openapi@localhost/none")
+# The schema does not depend on configuration; the app is built but never started. The
+# tutor is mounted too (only the chat service serves it, B32), so the one contract covers
+# every service.
+SCHEMA_ONLY = Settings(
+    gcp_project="openapi", database_url="postgresql://openapi@localhost/none", tutor_enabled=True
+)
 
 
 def render() -> str:

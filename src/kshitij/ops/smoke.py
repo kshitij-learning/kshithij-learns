@@ -9,7 +9,8 @@ organization's domain policy forbids that; baseline v0.14).
     python -m kshitij.ops.smoke demo    lock the dummy manifest, start the dummy run through
                                         Cloud Tasks, and wait until it succeeds
 
-API_URL names the API; SMOKE_CONCEPT the topic the practice check uses (default the
+API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
+question (B32); SMOKE_CONCEPT the topic the practice check uses (default the
 fixture's Functions chapter). Each line printed is JSON, so the job's log reads as a transcript.
 """
 
@@ -128,6 +129,27 @@ def demo(call: Call, auth: dict[str, str], timeout: float = 300, poll: float = 2
     return dict(run)
 
 
+TUTOR_OUTCOMES = {"answered", "declined"}  # a cap or a failed guard means something is wrong
+
+
+def tutor(call: Call, auth: dict[str, str]) -> dict[str, Any]:
+    """B32: one question to the tutor; the stream must finish with an answer or the fixed
+    decline, never a fallback, a budget stop, a block or an error."""
+    reply = call("POST", "/v1/tutor/messages", {"text": "What should I revise first?"}, auth)
+    if reply.status != 200 or not isinstance(reply.body, str):
+        raise SmokeFailed(f"tutor: expected a stream, got {reply.status}")
+    events = [
+        (lines["event"], json.loads(lines["data"]))
+        for block in reply.body.strip().split("\n\n")
+        if (lines := dict(line.split(": ", 1) for line in block.splitlines()))
+    ]
+    say("tutor", events=[e for e, _ in events])
+    done = next((d for e, d in events if e == "done"), None)
+    if done is None or done["outcome"] not in TUTOR_OUTCOMES:
+        raise SmokeFailed(f"tutor: ended {done or events[-1]}")
+    return dict(done)
+
+
 def http(base: str) -> Call:  # pragma: no cover - exercised live by the job
     import requests
 
@@ -163,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
     try:
         if args.command == "smoke":
             smoke(http(base), auth, os.environ.get("SMOKE_CONCEPT", "FIX.MAT.FUNC"))
+            if chat := os.environ.get("CHAT_URL", "").rstrip("/"):
+                tutor(http(chat), {"Authorization": f"Bearer {id_token(chat)}"})
         else:
             demo(http(base), auth)
     except SmokeFailed as exc:

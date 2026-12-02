@@ -21,11 +21,15 @@ from kshitij.llm.types import (
     BatchResults,
     BatchState,
     CacheHandle,
+    ConverseRequest,
+    ConverseResponse,
     EmbedRequest,
     EmbedResponse,
     ProviderError,
     ProviderRequest,
     ProviderResponse,
+    ToolCall,
+    Turn,
 )
 
 RETRYABLE_STATUS = frozenset({408, 429})
@@ -92,6 +96,51 @@ class VertexProvider:
             )
         )
         return to_response(response)
+
+    async def converse(self, request: ConverseRequest) -> ConverseResponse:
+        """A multi-turn call with function declarations (B32). Tools are only declared: the
+        SDK's automatic function calling stays off, so every call returns to the gateway."""
+        config = types.GenerateContentConfig(
+            system_instruction=request.system,
+            max_output_tokens=request.max_output_tokens,
+            thinking_config=types.ThinkingConfig(thinking_level=request.thinking_level.upper())  # type: ignore[arg-type]
+            if request.thinking_level
+            else None,
+            tools=[
+                types.Tool(
+                    function_declarations=[
+                        types.FunctionDeclaration(
+                            name=t.name,
+                            description=t.description,
+                            parameters_json_schema=t.parameters,
+                        )
+                        for t in request.tools
+                    ]
+                )
+            ]
+            if request.tools
+            else None,
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+        )
+        response = await _vertex(
+            lambda: self._client(request.location).aio.models.generate_content(
+                model=request.model, contents=contents(request.turns), config=config
+            )
+        )
+        base = to_response(response)
+        candidate = response.candidates[0] if response.candidates else None
+        parts = (candidate.content.parts or []) if candidate and candidate.content else []
+        calls = tuple(
+            ToolCall(
+                name=p.function_call.name or "",
+                args=dict(p.function_call.args or {}),
+                call_id=p.function_call.id,
+                signature=p.thought_signature,
+            )
+            for p in parts
+            if p.function_call is not None
+        )
+        return ConverseResponse(**base.__dict__, calls=calls)
 
     async def count_tokens(self, model: str, location: str, text: str) -> int:
         counted = await _vertex(
@@ -251,6 +300,43 @@ def parse_line(
         return label, ProviderError(code, classify(code), f"vertex batch: {status[:500]}")
     response = types.GenerateContentResponse.model_validate(line.get("response") or {})
     return label, to_response(response)
+
+
+def contents(turns: tuple[Turn, ...]) -> list[types.Content]:
+    """Our turns as Gemini content. The results of calls the model made together go back
+    together, in one content with one function response per call (Gemini refuses them
+    split across contents)."""
+    out: list[types.Content] = []
+    for turn in turns:
+        if turn.role == "tool":
+            part = types.Part(
+                function_response=types.FunctionResponse(
+                    name=turn.name or "", response=turn.result or {}, id=turn.call_id
+                )
+            )
+            last = out[-1] if out else None
+            if last is not None and last.parts and last.parts[0].function_response is not None:
+                last.parts.append(part)
+            else:
+                out.append(types.Content(role="user", parts=[part]))
+        else:
+            out.append(content(turn))
+    return out
+
+
+def content(turn: Turn) -> types.Content:
+    """A student or model turn as Gemini content."""
+    if turn.role == "model":
+        parts = [types.Part(text=turn.text)] if turn.text else []
+        parts += [
+            types.Part(
+                function_call=types.FunctionCall(name=c.name, args=c.args, id=c.call_id),
+                thought_signature=c.signature,
+            )
+            for c in turn.calls
+        ]
+        return types.Content(role="model", parts=parts)
+    return types.Content(role="user", parts=[types.Part(text=turn.text)])
 
 
 def to_response(response: types.GenerateContentResponse) -> ProviderResponse:

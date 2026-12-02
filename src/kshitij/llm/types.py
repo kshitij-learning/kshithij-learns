@@ -27,6 +27,54 @@ class ProviderResponse:
     thinking_tokens: int
 
 
+@dataclass(frozen=True)
+class ToolSpec:
+    """A function the model may call (B32): a name, what it does, its JSON-schema input."""
+
+    name: str
+    description: str
+    parameters: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    name: str
+    args: dict[str, Any]
+    call_id: str | None = None
+    # Gemini 3 returns an opaque signature with each function call and needs it back on the
+    # next turn; it is carried, never read.
+    signature: bytes | None = None
+
+
+@dataclass(frozen=True)
+class Turn:
+    """One turn of a conversation: the student's text, the model's text or tool calls, or a
+    tool's result for one call."""
+
+    role: Literal["user", "model", "tool"]
+    text: str = ""
+    calls: tuple[ToolCall, ...] = ()
+    name: str | None = None  # the tool, for a tool turn
+    result: dict[str, Any] | None = None
+    call_id: str | None = None  # which call a tool turn answers
+
+
+@dataclass(frozen=True)
+class ConverseRequest:
+    model: str
+    location: str
+    system: str
+    turns: tuple[Turn, ...]
+    tools: tuple[ToolSpec, ...]
+    thinking_level: str | None
+    max_output_tokens: int
+
+
+@dataclass(frozen=True)
+class ConverseResponse(ProviderResponse):
+    calls: tuple[ToolCall, ...] = ()
+
+
 # Embedding task types for gemini-embedding-001 (Vertex task-types page, 25 Nov 2026).
 TaskType = Literal[
     "RETRIEVAL_DOCUMENT",
@@ -84,6 +132,8 @@ BatchResults = dict[str, "ProviderResponse | ProviderError"]
 
 class Provider(Protocol):
     async def generate(self, request: ProviderRequest) -> ProviderResponse: ...
+
+    async def converse(self, request: ConverseRequest) -> ConverseResponse: ...
 
     async def count_tokens(self, model: str, location: str, text: str) -> int: ...
 
