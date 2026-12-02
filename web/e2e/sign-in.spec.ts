@@ -142,12 +142,12 @@ test("the student loop on fixture content", async ({ page }) => {
   }
 
   // Progress shows the gap profile.
-  await page.getByRole("link", { name: "Progress" }).click();
+  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Progress" }).click();
   await expect(page.getByRole("meter", { name: /Domain of a function/ })).toBeVisible({ timeout: SETTLE });
   await snap(page, "progress");
 
   // A five-question chapter test: no marks while open, then the score and every card.
-  await page.getByRole("link", { name: "Topics" }).click();
+  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Topics" }).click();
   await page.getByLabel("Chapter test size").selectOption("5");
   await page.getByRole("listitem").filter({ hasText: /^Functions/ }).getByRole("button", { name: "Chapter test" }).click();
   await expect(page).toHaveURL(/\/app\/test\//, { timeout: SETTLE });
