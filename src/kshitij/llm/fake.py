@@ -47,9 +47,29 @@ def plain_reply(request: ConverseRequest) -> ConverseResponse:
     return ConverseResponse(text, "STOP", 100, 0, len(text) // 4, 0)
 
 
+AUTHOR_MODEL = "gemini-4-argon"
+
+
+def build_dummy(request: ProviderRequest) -> str:
+    """B18's dummy contract, played so its exit runs locally: the first answer breaks both
+    rules, the repair fixes one, the escalation passes; a "stubborn" entity never passes."""
+    if "stubborn" in request.prompt:
+        return json.dumps({"title": "", "summary": "no"})
+    if request.model == AUTHOR_MODEL:
+        return json.dumps(
+            {"title": "Domain of a function", "summary": "Every condition on x must hold."}
+        )
+    if "[[build_repair]]" in request.prompt:
+        return json.dumps({"title": "Domain of a function", "summary": "Too short"})
+    return json.dumps({"title": "", "summary": "Too short"})
+
+
 def canned(request: ProviderRequest) -> ProviderResponse:
     """Valid-looking output of a plausible size: '{}' for schema calls, a sentence otherwise."""
-    text = "{}" if request.response_schema else "This is a fake model response."
+    if "[[build_dummy]]" in request.prompt:
+        text = build_dummy(request)
+    else:
+        text = "{}" if request.response_schema else "This is a fake model response."
     return ProviderResponse(text, "STOP", len(request.prompt) // 4, 0, len(text) // 4, 0)
 
 

@@ -170,6 +170,9 @@ BLOCKED_REASONS = frozenset(
 class LlmError(Exception):
     """Base class for gateway failures."""
 
+    # The ledger row of the call that failed, when the gateway made one (the B18 loop cites it).
+    call_id: Any = None
+
 
 class ProviderError(LlmError):
     """The provider answered with an error, or could not be reached."""

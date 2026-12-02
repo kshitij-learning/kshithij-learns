@@ -1,0 +1,32 @@
+Lines added since origin/main
+     2  src/kshitij/build/__init__.py
+   158  src/kshitij/build/api.py
+    88  src/kshitij/build/contract.py
+    59  src/kshitij/build/dummy.py
+   259  src/kshitij/build/loop.py
+    47  src/kshitij/build/pipeline.py
+    21  src/kshitij/llm/fake.py
+     1  src/kshitij/llm/gateway.py
+     3  src/kshitij/llm/prompts/build_dummy/v1.md
+    12  src/kshitij/llm/prompts/build_repair/v1.md
+     3  src/kshitij/llm/types.py
+    11  src/kshitij/main.py
+    13  src/kshitij/review/queue.py
+     0  tests/build_loop/__init__.py
+     5  tests/build_loop/conftest.py
+   179  tests/build_loop/test_build_api.py
+   300  tests/build_loop/test_loop.py
+     2  tests/kernel/test_main.py
+   180  web/src/lib/api-types.ts
+  1343  total
+
+Not counted (generated or copied unchanged):
+     4  docs/ARCHITECTURE_BASELINE.md
+   370  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

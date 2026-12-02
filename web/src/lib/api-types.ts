@@ -61,6 +61,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/build/contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contracts */
+        get: operations["contracts_v1_build_contracts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/build/{contract}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run
+         * @description Run one entity through the loop now: generate, check, repair once, escalate once,
+         *     then stage it for review or put it in the human queue. An entity already waiting for
+         *     review is skipped.
+         */
+        post: operations["run_v1_build__contract__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/chapter-tests": {
         parameters: {
             query?: never;
@@ -973,6 +1012,26 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AttemptOut */
+        AttemptOut: {
+            /** Cached */
+            cached: boolean;
+            /** Call Id */
+            call_id: string | null;
+            /** Cost Usd */
+            cost_usd: string;
+            /** Number */
+            number: number;
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "generate" | "repair" | "escalate";
+            /** Tier */
+            tier: string;
+            /** Violations */
+            violations: components["schemas"]["ViolationOut"][];
+        };
         /** BackfillIn */
         BackfillIn: {
             /** Ids */
@@ -1086,6 +1145,35 @@ export interface components {
             task: string;
             /** Tier */
             tier: string;
+        };
+        /** BuildRunIn */
+        BuildRunIn: {
+            /** Concept Id */
+            concept_id?: string | null;
+            /** Entity Id */
+            entity_id: string;
+            /** Run Cap Usd */
+            run_cap_usd?: number | string | null;
+            /** Subject */
+            subject: string;
+        };
+        /** BuildRunOut */
+        BuildRunOut: {
+            /** Attempts */
+            attempts: components["schemas"]["AttemptOut"][];
+            /** Contract */
+            contract: string;
+            /** Cost Usd */
+            cost_usd: string;
+            /** Entity Id */
+            entity_id: string;
+            /** Item Id */
+            item_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "staged" | "human" | "skipped";
         };
         /** BulkIn */
         BulkIn: {
@@ -1277,6 +1365,32 @@ export interface components {
             model: string;
             /** Results */
             results: components["schemas"]["ConceptHitOut"][];
+        };
+        /** ContractOut */
+        ContractOut: {
+            /** Description */
+            description: string;
+            /** Entity Type */
+            entity_type: string;
+            /** Escalate To */
+            escalate_to: string | null;
+            /** Name */
+            name: string;
+            /** Review Kind */
+            review_kind: string;
+            /** Rules */
+            rules: string[];
+            /** Task */
+            task: string;
+            /** Tier */
+            tier: string;
+            /** Version */
+            version: string;
+        };
+        /** ContractsOut */
+        ContractsOut: {
+            /** Contracts */
+            contracts: components["schemas"]["ContractOut"][];
         };
         /** ConversationOut */
         ConversationOut: {
@@ -2254,6 +2368,15 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** ViolationOut */
+        ViolationOut: {
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
+            /** Rule */
+            rule: string;
+        };
         /** GroupOut */
         kshitij__explain__api__GroupOut: {
             /** Key */
@@ -2362,6 +2485,63 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contracts_v1_build_contracts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractsOut"];
+                };
+            };
+        };
+    };
+    run_v1_build__contract__run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                contract: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildRunOut"];
                 };
             };
             /** @description Validation Error */
