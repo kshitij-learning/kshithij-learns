@@ -158,3 +158,22 @@ def test_manifest_access_and_errors(api: TestClient) -> None:
     assert len(paged["nodes"]) == 2
     assert paged["next_cursor"] is not None
     assert paged["locks"] == {"Mathematics": None}
+
+
+def test_the_manifest_lists_layer_states_on_request(api: TestClient, database_url: str) -> None:
+    """B41: the Studio's manifest board reads every node's layer states in one call."""
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        conn.execute(
+            "INSERT INTO layer_status (scope_type, scope_id, layer, state, updated_by) VALUES "
+            "('node', 'K1', 'L1', 'approved', 'f'), ('node', 'K1', 'L2', 'staged', 'f'), "
+            "('subject', 'Mathematics', 'L9_vocab', 'pending', 'f')"
+        )
+    with api:
+        faculty = as_user(api, "faculty-1")
+        plain = api.get("/v1/manifest", headers=faculty).json()
+        board = api.get("/v1/manifest?layers=true", headers=faculty).json()
+
+    assert {n["layers"] for n in plain["nodes"]} == {None}
+    assert [(n["concept_id"], n["layers"]) for n in board["nodes"]] == [
+        ("K1", {"L1": "approved", "L2": "staged"}), ("K2", {}), ("K3", {}),
+    ]  # fmt: skip

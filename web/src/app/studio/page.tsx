@@ -1,12 +1,13 @@
-import { Guarded } from "@/components/Guarded";
-import { Shell } from "@/components/Shell";
+"use client";
 
-export default function StudioPage() {
+import { Suspense } from "react";
+
+import { QueueView } from "@/components/studio/QueueView";
+
+export default function StudioQueue() {
   return (
-    <Guarded>
-      <Shell title="Faculty Studio">
-        <p className="text-muted-fg">The review queue arrives in B41.</p>
-      </Shell>
-    </Guarded>
+    <Suspense>
+      <QueueView />
+    </Suspense>
   );
 }

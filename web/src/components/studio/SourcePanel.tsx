@@ -1,0 +1,53 @@
+"use client";
+
+import { MathText } from "@/components/Math";
+import { cn } from "@/lib/cn";
+import { sourceOf } from "@/lib/studio";
+
+/** What the draft was made from, beside the draft (§13): text, a page image, or a question's
+ * options with the one under review marked. */
+export function SourcePanel({ sourceRef }: { sourceRef: Record<string, unknown> | null | undefined }) {
+  const source = sourceOf(sourceRef);
+  return (
+    <section aria-label="Source" className="space-y-2 rounded-lg border border-border bg-surface p-4">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-fg">Source</h2>
+      {"title" in source && source.title && <p className="text-sm font-medium">{source.title}</p>}
+      {source.kind === "none" && <p className="text-sm text-muted-fg">No source was recorded for this draft.</p>}
+      {source.kind === "text" && (
+        <p className="whitespace-pre-wrap text-sm">
+          <MathText text={source.text} />
+        </p>
+      )}
+      {source.kind === "image" && (
+        // A page image from storage (B11/B12); its size is unknown, so next/image is not used.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={source.url} alt={source.alt} className="max-w-full rounded border border-border" />
+      )}
+      {source.kind === "options" && (
+        <div className="space-y-2 text-sm">
+          <p>
+            <MathText text={source.stem} />
+          </p>
+          <ol className="space-y-1">
+            {source.options.map((o) => (
+              <li
+                key={o.label}
+                data-highlight={o.label === source.highlight ? "true" : undefined}
+                className={cn(
+                  "rounded-md border p-2",
+                  o.label === source.highlight ? "border-warning-border bg-warning-bg text-warning-fg" : "border-border",
+                )}
+              >
+                <span className="font-medium">{o.label}.</span> <MathText text={o.text} />
+                {o.label === source.highlight && <span className="ml-2 text-xs font-medium">Under review</span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {source.kind === "other" && (
+        <pre className="overflow-x-auto whitespace-pre-wrap text-xs">{JSON.stringify(source.value, null, 2)}</pre>
+      )}
+    </section>
+  );
+}

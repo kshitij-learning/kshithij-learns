@@ -1,15 +1,15 @@
 """The review queue over HTTP (baseline §12; B08).
 
 GET /v1/review/items, GET /v1/review/items/{id} and GET /v1/review/stats: faculty, ops and
-admin. POST /v1/review/items/{id}/approve|edit|reject: faculty only (admin is not a
-superuser). Every action names the item `version` it was taken on and honours
-Idempotency-Key. Drafts enter the queue from producers in code (`ReviewQueue.submit`), not
-over HTTP.
+admin. POST /v1/review/items/{id}/approve|edit|reject and POST /v1/review/items/bulk (B41):
+faculty only (admin is not a superuser). Every action names the item `version` it was taken
+on; the single-item actions honour Idempotency-Key. Drafts enter the queue from producers in
+code (`ReviewQueue.submit`), not over HTTP.
 """
 
 import datetime
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query, Request
@@ -229,6 +229,74 @@ async def reject(
     idempotency_key: IdempotencyKey = None,
 ) -> ItemOut:
     return await _act(request, principal, item_id, "reject", body, idempotency_key)
+
+
+BULK_MAX = 50
+
+
+class BulkTarget(StrictModel):
+    item_id: UUID
+    version: int = Field(ge=1)
+
+
+class BulkIn(StrictModel):
+    action: Literal["approve", "reject"]
+    items: list[BulkTarget] = Field(min_length=1, max_length=BULK_MAX)
+    reason: str | None = Field(default=None, min_length=1, max_length=2000)
+    reason_code: RejectCode | None = None
+
+
+class BulkResult(StrictModel):
+    item_id: UUID
+    ok: bool
+    item: ItemOut | None
+    code: str | None
+    detail: str | None
+
+
+class BulkOut(StrictModel):
+    results: list[BulkResult]
+    done: int
+    refused: int
+
+
+@router.post("/items/bulk", response_model=BulkOut)
+async def bulk(body: BulkIn, request: Request, principal: Faculty) -> BulkOut:
+    """Approve or reject up to 50 items (B41 decision 1). Each item is its own action, with its
+    own version check, audit row and decision, so one refusal leaves the rest standing; the
+    results say which. A repeated request finds the items decided and reports a conflict for
+    each, so nothing is decided twice. There is no bulk edit."""
+    if len({t.item_id for t in body.items}) != len(body.items):
+        raise ApiError(422, "invalid_review", "an item is listed more than once")
+    if body.action == "reject" and (body.reason is None or body.reason_code is None):
+        raise ApiError(422, "invalid_review", "a bulk rejection needs a reason and a reason code")
+    queue = _queue(request)
+    results = []
+    for target in body.items:
+        try:
+            decided = await queue.act(
+                target.item_id,
+                body.action,
+                principal.user_id,
+                target.version,
+                reason=body.reason if body.action == "reject" else None,
+                reason_code=body.reason_code if body.action == "reject" else None,
+            )
+        except (ReviewError, ReviewConflict, UnknownItem) as exc:
+            error = _error(exc)
+            results.append(
+                BulkResult(
+                    item_id=target.item_id, ok=False, item=None, code=error.code, detail=str(exc)
+                )
+            )
+            continue
+        results.append(
+            BulkResult(
+                item_id=target.item_id, ok=True, item=ItemOut.of(decided), code=None, detail=None
+            )
+        )
+    done = sum(r.ok for r in results)
+    return BulkOut(results=results, done=done, refused=len(results) - done)
 
 
 class GroupOut(StrictModel):

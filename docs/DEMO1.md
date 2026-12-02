@@ -1,4 +1,4 @@
-# Demo 1: the student walkthrough (about 10 minutes)
+# Demo 1: the student walkthrough and the Studio (about 13 minutes)
 
 Baseline §3, Milestone 3. Everything runs on **fixture content**: ten hand-written questions
 on Functions → Domain of a function, labelled as fixture on every screen. Real past-paper
@@ -35,10 +35,16 @@ content replaces it at B25 without any change to what is shown here.
 | 9 | Ask the tutor "Solve this for me: find the domain of sqrt(x - 3)" | It will not solve new problems: it explains the student's own work (D9). |
 | 10 | **Topics → Chapter test** (5 questions), answer, **Finish** | No marks until the end; then the score and every card. |
 | 11 | Sign out; sign in as the **fresh student** | A first visit: no history, nothing to show yet in Progress. |
-| 12 | Sign out; sign in as **demo admin** | The Studio and Ops screens are placeholders until B41 and B44. |
+| 12 | Sign out; sign in as **demo admin** | Faculty land in the **Studio's review queue**. These eight drafts match a wrong option to a misconception, the kind of record the pipeline stages for review. They are drafted from the fixture. |
+| 13 | Open **FIX_Q08:B** (flagged); press **a** | The source sits beside the draft, with the option under review marked. The draft has no *why_held*, so approving it as it stands is refused, with the reason. Nothing is approved that fails its checks. |
+| 14 | Press **e**, write a *why_held*, **Save and approve** | An edit approves with the change; the audit keeps exactly what was changed. |
+| 15 | Press **n**, then **r**: code *Duplicate*, a reason, **Reject** | Every rejection carries one of eight codes and a reason, so the pipeline learns what went wrong. |
+| 16 | Press **u** for the queue; **x**, **j**, **x**; **Approve selected** | Keyboard-first and bulk actions: review throughput sets the project's pace. Press **?** for every shortcut. |
+| 17 | **Stats**, then **Manifest**, then `/ops` | Review stats per kind and per reviewer. The manifest board fills when the concept graph (B10) is approved. The Ops Console arrives with B44. |
 
 ## After the demo
 
 Reset again (step 1) so the next run starts the same way.
 
-The faculty part of the demo (reviewing content in the Studio) is added when B41 lands.
+The reset also puts every Studio draft back in the queue. Decisions from earlier runs stay in
+the audit trail and the stats: the trail is never rewritten.

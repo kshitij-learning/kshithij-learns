@@ -188,3 +188,82 @@ def test_a_scripted_pick_that_does_not_exist_is_refused(world: World) -> None:
 
 def seed_version(world: World) -> str:
     return str(world.rows("SELECT version_id FROM content_versions WHERE fixture")[0][0])
+
+
+def pending_demo_items(world: World) -> list[tuple[str, str]]:
+    return world.rows(
+        "SELECT entity_id, state FROM review_items WHERE kind = 'demo_review' "
+        "AND state = 'pending' ORDER BY entity_id"
+    )
+
+
+def test_the_studio_drafts_are_staged_once_and_staged_again_by_reset(world: World) -> None:
+    """B41 decision 3: eight drafts from fixture v2; seeding twice stages nothing more; after
+    faculty decide some, reset puts them back in the queue and keeps the decisions."""
+    auth = admin(world)
+    first = world.client.post("/v1/demo/seed", headers=auth).json()
+    second = world.client.post("/v1/demo/seed", headers=auth).json()
+    staged = pending_demo_items(world)
+
+    assert (first["review_items_staged"], second["review_items_staged"]) == (8, 0)
+    assert [e for e, _ in staged] == [
+        "FIX_Q01:A", "FIX_Q01:B", "FIX_Q02:A", "FIX_Q03:A",
+        "FIX_Q04:B", "FIX_Q06:A", "FIX_Q07:B", "FIX_Q08:B",
+    ]  # fmt: skip
+
+    faculty = world.auth("demo-admin")  # the demo admin holds the faculty role
+    items = world.client.get("/v1/review/items?kind=demo_review", headers=faculty).json()["items"]
+    by_entity = {i["entity_id"]: i for i in items}
+    done = world.client.post(
+        f"/v1/review/items/{by_entity['FIX_Q01:A']['item_id']}/approve",
+        json={"version": 1},
+        headers=faculty,
+    )
+    incomplete = by_entity["FIX_Q08:B"]
+    refused = world.client.post(
+        f"/v1/review/items/{incomplete['item_id']}/approve", json={"version": 1}, headers=faculty
+    )
+    edited = world.client.post(
+        f"/v1/review/items/{incomplete['item_id']}/edit",
+        json={"version": 1, "payload": {**incomplete["draft"], "why_held": "It looks familiar."}},
+        headers=faculty,
+    )
+    reset = world.client.post("/v1/demo/reset", headers=auth).json()
+
+    assert done.status_code == 200, done.text
+    assert incomplete["flags"][0]["code"] == "why_held_missing"
+    assert incomplete["source_ref"]["highlight"] == "B"
+    assert (refused.status_code, refused.json()["code"]) == (422, "invalid_review")
+    assert "why_held" in refused.json()["detail"]
+    assert edited.json()["state"] == "edited"
+    assert reset["review_items_staged"] == 2
+    assert len(pending_demo_items(world)) == 8
+    assert world.rows(
+        "SELECT state, count(*) FROM review_items WHERE kind = 'demo_review' "
+        "AND state <> 'pending' GROUP BY 1 ORDER BY 1"
+    ) == [("approved", 1), ("edited", 1)]  # the audit trail keeps what was decided
+
+
+def test_the_demo_drafts_validator() -> None:
+    from kshitij.demo.review import drafts, validate
+
+    complete = drafts()[0].payload
+    assert validate(complete) == []
+    assert validate({**complete, "why_held": complete["statement"]}) == [
+        "why_held: must not restate the statement"
+    ]
+    assert validate({}) == [
+        f"{name}: a non-empty string is required"
+        for name in ("question_id", "option_label", "misconception_id", "statement", "why_held")
+    ]
+
+
+def test_prod_registers_no_demo_review_kind() -> None:
+    prod = Settings.model_construct(
+        gcp_project="p", database_url="postgresql://x@localhost/none", environment="prod"
+    )
+    dev = Settings.model_construct(
+        gcp_project="p", database_url="postgresql://x@localhost/none", environment="dev"
+    )
+    assert "demo_review" not in create_app(prod).state.review.kinds
+    assert "demo_review" in create_app(dev).state.review.kinds

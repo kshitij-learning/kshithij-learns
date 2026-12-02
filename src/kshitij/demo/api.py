@@ -1,11 +1,12 @@
 """Demo seed and reset over HTTP (baseline §12; B45 decision 3). Mounted only in dev and
-staging, admin only. Reset removes the demo students' own rows and seeds again."""
+staging, admin only. Reset removes the demo students' own rows and seeds again; both stage
+the Studio's demo drafts that are not pending (B41)."""
 
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
 
-from kshitij.demo import seed
+from kshitij.demo import review, seed
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.models import StrictModel
 from kshitij.practice.api import content, pinned
@@ -24,6 +25,7 @@ class AccountOut(StrictModel):
 class SeedOut(StrictModel):
     content_version: str
     accounts: list[AccountOut]
+    review_items_staged: int
 
 
 class ResetOut(SeedOut):
@@ -32,23 +34,29 @@ class ResetOut(SeedOut):
 
 @router.post("/seed", response_model=SeedOut)
 async def demo_seed(request: Request, _: Admin) -> SeedOut:
-    """Create whatever is missing of the demo accounts and Asha's history. Running it again
-    changes nothing."""
+    """Create whatever is missing of the demo accounts, Asha's history and the Studio's staged
+    items. Running it again changes nothing."""
     version = pinned(request)
     accounts: list[dict[str, Any]] = await seed.seed(
         request.app.state.pool, content(request), version
     )
-    return SeedOut(content_version=version, accounts=[AccountOut(**a) for a in accounts])
+    return SeedOut(
+        content_version=version,
+        accounts=[AccountOut(**a) for a in accounts],
+        review_items_staged=await review.stage(request.app.state.review),
+    )
 
 
 @router.post("/reset", response_model=ResetOut)
 async def demo_reset(request: Request, _: Admin) -> ResetOut:
     """Back to the start state: the demo students' answers, probes, tests, gaps and tutor
-    conversations are removed, then seeded again. No other student's rows can be touched."""
+    conversations are removed, then seeded again, and every decided Studio draft is staged
+    again (decisions stay in the audit trail). No other student's rows can be touched."""
     version = pinned(request)
     result = await seed.reset(request.app.state.pool, content(request), version)
     return ResetOut(
         content_version=version,
         accounts=[AccountOut(**a) for a in result["accounts"]],
         removed=result["removed"],
+        review_items_staged=await review.stage(request.app.state.review),
     )

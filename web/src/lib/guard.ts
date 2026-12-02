@@ -8,16 +8,24 @@ export type Session =
 
 export type Decision = { kind: "wait" } | { kind: "allow" } | { kind: "redirect"; to: string };
 
+// Who may open each area. Ops may read the Studio's queue (B41 decision 4); the API refuses
+// their actions anyway.
 const AREAS: Record<string, readonly string[]> = {
   "/app": ["student"],
-  "/studio": ["faculty", "admin"],
+  "/studio": ["faculty", "admin", "ops"],
   "/ops": ["ops", "admin"],
 };
+// Where each role starts, in this order: ops start in the Ops Console, not the Studio.
+const HOMES: readonly [string, readonly string[]][] = [
+  ["/app", ["student"]],
+  ["/studio", ["faculty", "admin"]],
+  ["/ops", ["ops"]],
+];
 
 /** Where someone with these roles starts: the first area they may enter. */
 export function landing(roles: readonly string[]): string {
-  for (const [area, allowed] of Object.entries(AREAS)) {
-    if (allowed.some((r) => roles.includes(r))) return area;
+  for (const [home, allowed] of HOMES) {
+    if (allowed.some((r) => roles.includes(r))) return home;
   }
   return "/no-access";
 }

@@ -126,6 +126,21 @@ class Manifest:
         more = len(rows) > size
         return page, locks, encode_cursor({"id": page[-1].concept_id}) if more else None
 
+    async def layer_states(self, concept_ids: list[str]) -> dict[str, dict[str, str]]:
+        """Each node's layer states (layer -> state), for the Studio's manifest board (B41)."""
+        async with self.pool.connection() as conn:
+            rows = await (
+                await conn.execute(
+                    "SELECT scope_id, layer, state FROM layer_status "
+                    "WHERE scope_type = 'node' AND scope_id = ANY(%s) ORDER BY scope_id, layer",
+                    (concept_ids,),
+                )
+            ).fetchall()
+        out: dict[str, dict[str, str]] = {c: {} for c in concept_ids}
+        for scope_id, layer, state in rows:
+            out[str(scope_id)][str(layer)] = str(state)
+        return out
+
     async def layers(self, concept_id: str) -> tuple[ManifestNode, list[Layer]]:
         async with self.pool.connection() as conn:
             node = await (

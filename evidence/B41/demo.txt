@@ -1,0 +1,292 @@
+$ bash -x evidence/B41/demo.sh
+[?25l[36m?[39m [1mThe modules directory at "/repo/web/node_modules" will be removed and reinstalled from scratch. Proceed?[22m [2m(Y/n)[22m [2m‣[22m [36mtrue[39m[4D[?25h
+> kshitij-web@0.0.0 lint /repo/web
+> eslint . --max-warnings 0
+
+
+> kshitij-web@0.0.0 typecheck /repo/web
+> tsc --noEmit
+
+
+> kshitij-web@0.0.0 test /repo/web
+> vitest run --coverage
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/repo/web[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m src/components/student/interactive.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 694[2mms[22m[39m
+   [32m✓[39m AnswerBox [2m(3)[22m
+     [33m[2m✓[22m[39m retries a dropped connection with the same key, so the answer is recorded once[33m 519[2mms[22m[39m
+ [32m✓[39m src/components/studio/RecordView.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32m✓[39m src/components/studio/QueueView.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 175[2mms[22m[39m
+ [32m✓[39m src/components/student/ReportCard.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+ [32m✓[39m src/components/tutor/TutorPanel.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [32m✓[39m src/components/studio/boards.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 105[2mms[22m[39m
+ [32m✓[39m src/components/student/QuestionView.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m src/components/student/StudentShell.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32m✓[39m src/components/studio/SourcePanel.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m src/components/Guarded.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/components/student/GapList.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/hooks.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/lib/auth.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/components/FixtureBanner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/lib/math.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/studio.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/tutor.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/proxy.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/app/api/routes.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/errors.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/config.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/guard.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+[2m      Tests [22m [1m[32m149 passed[39m[22m[90m (149)[39m
+[2m   Start at [22m 14:13:14
+[2m   Duration [22m 23.12s[2m (environment 65%, setup 19%, tests 9%, import 4%, worker 3%, transform 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 23 times[39m[2m · 13.59s total, 65% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   97.54 |    91.96 |   97.01 |    98.8 |                   
+ app/api/health    |     100 |      100 |     100 |     100 |                   
+  route.ts         |     100 |      100 |     100 |     100 |                   
+ ...i/v1/[...path] |     100 |      100 |     100 |     100 |                   
+  route.ts         |     100 |      100 |     100 |     100 |                   
+ components        |     100 |    89.47 |     100 |     100 |                   
+  ...ureBanner.tsx |     100 |      100 |     100 |     100 |                   
+  Guarded.tsx      |     100 |       90 |     100 |     100 | 18                
+  Math.tsx         |     100 |      100 |     100 |     100 |                   
+  Shell.tsx        |     100 |       80 |     100 |     100 | 23                
+ ...onents/student |   98.13 |    94.23 |     100 |     100 |                   
+  AnswerBox.tsx    |      95 |     92.3 |     100 |     100 | 32                
+  GapList.tsx      |     100 |       90 |     100 |     100 | 58-63             
+  ProbePanel.tsx   |     100 |      100 |     100 |     100 |                   
+  QuestionView.tsx |     100 |    94.11 |     100 |     100 | 62                
+  ReportCard.tsx   |   93.33 |       95 |     100 |     100 | 17                
+  States.tsx       |     100 |      100 |     100 |     100 |                   
+  StudentShell.tsx |     100 |      100 |     100 |     100 |                   
+  WhyPanel.tsx     |     100 |     87.5 |     100 |     100 | 22                
+ components/studio |   96.48 |    87.24 |   95.52 |   97.33 |                   
+  EditForm.tsx     |     100 |    86.84 |     100 |     100 | 32-34,65,69-72    
+  ...festBoard.tsx |     100 |     87.5 |     100 |     100 | 47,83             
+  QueueView.tsx    |   97.43 |    92.64 |   97.14 |   98.52 | 134               
+  RecordView.tsx   |   89.83 |    76.66 |   79.16 |   87.75 | ...07-113,123,130 
+  RejectFields.tsx |     100 |    83.33 |     100 |     100 | 23                
+  SourcePanel.tsx  |     100 |      100 |     100 |     100 |                   
+  StatsView.tsx    |     100 |      100 |     100 |     100 |                   
+  StudioShell.tsx  |     100 |      100 |     100 |     100 |                   
+  hooks.ts         |   94.73 |    74.35 |     100 |     100 | ...99-105,139-143 
+  testkit.tsx      |     100 |      100 |     100 |     100 |                   
+ components/tutor  |   95.57 |    91.89 |   97.14 |   97.84 |                   
+  TutorContext.tsx |   92.85 |    66.66 |     100 |     100 | 35                
+  TutorPanel.tsx   |   95.95 |    92.95 |   96.66 |    97.5 | 32,115            
+ components/ui     |     100 |      100 |     100 |     100 |                   
+  button.tsx       |     100 |      100 |     100 |     100 |                   
+  card.tsx         |     100 |      100 |     100 |     100 |                   
+  input.tsx        |     100 |      100 |     100 |     100 |                   
+ lib               |    98.8 |    96.28 |   97.29 |     100 |                   
+  api.ts           |     100 |    85.71 |     100 |     100 | 29                
+  auth.tsx         |      96 |    93.33 |      90 |     100 | 59                
+  cn.ts            |     100 |      100 |     100 |     100 |                   
+  config.ts        |     100 |      100 |     100 |     100 |                   
+  errors.ts        |     100 |      100 |     100 |     100 |                   
+  guard.ts         |     100 |    96.96 |     100 |     100 | 50                
+  math.ts          |     100 |      100 |     100 |     100 |                   
+  online.ts        |   88.88 |      100 |      80 |     100 |                   
+  proxy.ts         |     100 |      100 |     100 |     100 |                   
+  studio.ts        |   98.91 |    95.91 |     100 |     100 | 148,156,166,192   
+  tutor.ts         |   98.61 |    93.75 |     100 |     100 | 59,93,150         
+  types.ts         |       0 |        0 |       0 |       0 |                   
+-------------------|---------|----------|---------|---------|-------------------
+
+> kshitij-web@0.0.0 check:api /repo/web
+> openapi-typescript ../openapi.json --output /tmp/kshitij-api-types.ts && diff -u src/lib/api-types.ts /tmp/kshitij-api-types.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../openapi.json → /tmp/kshitij-api-types.ts [112.3ms]
+No known vulnerabilities found
+fixture fixture-functions-domain-v2: 26 cards loaded and published
+student 55c76c97-ab1d-4106-90d8-e60ee0087a7b for RdBvv6Ajv8ZDI8lhofJa0pyP9Bm2: created
+seed 1: [('demo-student-asha', {'answers': 13, 'probe_answers': 2, 'chapter_tests': 1}), ('demo-student-fresh', {}), ('demo-admin', {})] review items staged: 8
+seed 2: [('demo-student-asha', {}), ('demo-student-fresh', {}), ('demo-admin', {})] review items staged: 0
+demo-student-asha|13|0.533 confirmed true
+demo-student-fresh|0|
+review items|pending|8
+sha256:170bb17cc88e23b902ca2eb3b23d88696b8d81de98454ec87d3b20bb29ef9205
+web app on localhost:3000 -> local API and chat service; sign-in through project-a1336d01-6a53-4475-bb5 (test numbers only)
+{"status":"ok"}
+{"status":"ready","schema_version":"0017","content_version":"fixture-functions-domain-v2"}
+{"status":"ready","schema_version":"0017","content_version":"fixture-functions-domain-v2"}
+
+Running 4 tests using 1 worker
+
+  -  1 e2e/demo1.spec.ts:51:1 › Demo 1
+  ✓  2 e2e/sign-in.spec.ts:73:1 › a signed-out visitor is sent to sign in (296ms)
+  ✓  3 e2e/sign-in.spec.ts:79:1 › the student loop on fixture content (10.7s)
+  ✓  4 e2e/sign-in.spec.ts:180:1 › the tutor answers in the panel, keeps the conversation, and restores it (6.4s)
+
+  1 skipped
+  3 passed (18.0s)
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/demo1.spec.ts:51:1 › Demo 1 (35.4s)
+
+  1 passed (35.6s)
+after Demo 1 (Asha has practised more; faculty decided four drafts):
+demo-student-asha|19|0.581 confirmed true
+demo-student-fresh|0|
+review items|approved|2
+review items|edited|1
+review items|pending|4
+review items|rejected|1
+review actions|approve||2
+review actions|edit||1
+review actions|reject|duplicate|1
+reset removed: {'checkpoint_writes': 22, 'checkpoint_blobs': 14, 'checkpoints': 10, 'tutor_conversations': 1, 'gap_evidence': 22, 'probe_answers': 3, 'student_answers': 19, 'chapter_tests': 2, 'student_gap_profiles': 1} review items staged again: 4
+after reset (back to the seeded start; decisions kept in the audit trail):
+demo-student-asha|13|0.533 confirmed true
+demo-student-fresh|0|
+review items|approved|2
+review items|edited|1
+review items|pending|8
+review items|rejected|1
+review actions|approve||2
+review actions|edit||1
+review actions|reject|duplicate|1
+-rw-r--r--@ 1 vadlamani-personal  staff  1641294 Dec  2 19:44 evidence/B41/demo1-local.webm
+13-studio-queue.png
+14-studio-refused.png
+15-studio-edited.png
+16-studio-bulk.png
+17-studio-stats.png
+answers|27|11|10
+probe answers|3
+gap rows|FIX.MAT.FUNC.DOMAIN|0.290|f
+gap rows|FIX.MAT.FUNC.DOMAIN|0.533|t
+chapter tests finished|2
+tutor replies|answered|3
+tutor replies|limit|1
+tutor tool steps|get_my_recent_reports|3
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55442
++ DB_PORT=55442
++ URL=postgresql://kshitij:local-dev-only@db:5432/kshitij
++ VERSION=fixture-functions-domain-v2
++ PROJECT=project-a1336d01-6a53-4475-bb5
++ TEST_UID=RdBvv6Ajv8ZDI8lhofJa0pyP9Bm2
++ node22 'corepack enable >/dev/null 2>&1; pnpm install --frozen-lockfile --store-dir /store --reporter=silent && pnpm lint --max-warnings 0 && pnpm typecheck && pnpm test && pnpm check:api && pnpm audit --prod --audit-level high'
++ docker run --rm -m 1800m -v '/Users/vadlamani-personal/Desktop/untitled folder/kshitij:/repo' -w /repo/web -v kshitij-pnpm-store:/store -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 node:22-alpine sh -c 'corepack enable >/dev/null 2>&1; pnpm install --frozen-lockfile --store-dir /store --reporter=silent && pnpm lint --max-warnings 0 && pnpm typecheck && pnpm test && pnpm check:api && pnpm audit --prod --audit-level high'
+[90mstderr[2m | src/components/student/StudentShell.test.tsx[2m > [22m[2mStudentShell[2m > [22m[2mshows the nav, marks the current page, and the fixture banner from /v1/topics
+[22m[39mAn update to TutorProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
++ docker-compose down --volumes
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed 
++ docker-compose build --quiet api
+ Image kshitij-api Building 
+ Image kshitij-api Built 
++ docker-compose up --detach --wait --quiet-pull db
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+++ docker-compose config --images
+++ grep -v pgvector
+++ head -1
++ IMAGE=kshitij-api
++++ docker-compose ps -q db
+++ docker inspect 9e64b4f83c156e12b579ee3bc430152af65c5083349bf1c6f7c45c490184efe4 --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}'
++ NET=kshitij_default
++ job python -m kshitij.db.migrate upgrade head
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.migrate upgrade head
++ job python -m kshitij.content.fixture load --by owner
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.content.fixture load --by owner
++ job python -m kshitij.db.demo_seed student RdBvv6Ajv8ZDI8lhofJa0pyP9Bm2 --name 'Test student'
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api python -m kshitij.db.demo_seed student RdBvv6Ajv8ZDI8lhofJa0pyP9Bm2 --name 'Test student'
++ DEMO=KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2
++ job env KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 python -m kshitij.demo.seed seed
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api env KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 python -m kshitij.demo.seed seed
++ python3 -c 'import json,sys; d=json.load(sys.stdin); print('\''seed 1:'\'', [(a['\''auth_uid'\''], a['\''seeded'\'']) for a in d['\''accounts'\'']], '\''review items staged:'\'', d['\''review_items_staged'\''])'
++ job env KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 python -m kshitij.demo.seed seed
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api env KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 python -m kshitij.demo.seed seed
++ python3 -c 'import json,sys; d=json.load(sys.stdin); print('\''seed 2:'\'', [(a['\''auth_uid'\''], a['\''seeded'\'']) for a in d['\''accounts'\'']], '\''review items staged:'\'', d['\''review_items_staged'\''])'
++ STATE='SELECT s.auth_uid, (SELECT count(*) FROM student_answers a WHERE a.student_id = s.student_id), (SELECT round((posterior_alpha / (posterior_alpha + posterior_beta))::numeric, 3) || '\'' confirmed '\'' || confirmed_gap FROM student_gap_profiles g WHERE g.student_id = s.student_id) FROM students s WHERE s.demo ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT s.auth_uid, (SELECT count(*) FROM student_answers a WHERE a.student_id = s.student_id), (SELECT round((posterior_alpha / (posterior_alpha + posterior_beta))::numeric, 3) || '\'' confirmed '\'' || confirmed_gap FROM student_gap_profiles g WHERE g.student_id = s.student_id) FROM students s WHERE s.demo ORDER BY 1'
++ REVIEW='SELECT '\''review items'\'', state, count(*) FROM review_items WHERE kind = '\''demo_review'\'' GROUP BY 2 ORDER BY 2; SELECT '\''review actions'\'', action, reason_code, count(*) FROM review_actions GROUP BY 2, 3 ORDER BY 2;'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''review items'\'', state, count(*) FROM review_items WHERE kind = '\''demo_review'\'' GROUP BY 2 ORDER BY 2; SELECT '\''review actions'\'', action, reason_code, count(*) FROM review_actions GROUP BY 2, 3 ORDER BY 2;'
++ docker rm -f b41-api b41-chat b41-web
++ trap 'docker rm -f b41-api b41-chat b41-web >/dev/null 2>&1 || true' EXIT
++ docker run --detach --name b41-api --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e KSHITIJ_GCP_PROJECT=project-a1336d01-6a53-4475-bb5 -e KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 kshitij-api
++ docker run --detach --name b41-chat --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e KSHITIJ_GCP_PROJECT=project-a1336d01-6a53-4475-bb5 -e KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 -e KSHITIJ_SERVICE_NAME=kshitij-chat -e KSHITIJ_TUTOR_ENABLED=true -e KSHITIJ_TUTOR_DAILY_MESSAGES=3 kshitij-api
++ docker build --memory 1500m --quiet --tag kshitij-web:b41 web
++ bash evidence/B41/stack.sh web kshitij_default
++ curl --fail --silent --retry 20 --retry-all-errors --retry-delay 1 http://localhost:3000/api/health
++ echo
++ docker exec b41-web wget -qO- http://b41-api:8080/readyz
++ echo
++ docker exec b41-web wget -qO- http://b41-chat:8080/readyz
++ echo
++ bash evidence/B41/stack.sh playwright
++ bash evidence/B41/stack.sh demo1
++ mkdir -p evidence/B41/screens
++ cp web/test-results/screens/13-studio-queue.png web/test-results/screens/14-studio-refused.png web/test-results/screens/15-studio-edited.png web/test-results/screens/16-studio-bulk.png web/test-results/screens/17-studio-stats.png evidence/B41/screens/
++ echo 'after Demo 1 (Asha has practised more; faculty decided four drafts):'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT s.auth_uid, (SELECT count(*) FROM student_answers a WHERE a.student_id = s.student_id), (SELECT round((posterior_alpha / (posterior_alpha + posterior_beta))::numeric, 3) || '\'' confirmed '\'' || confirmed_gap FROM student_gap_profiles g WHERE g.student_id = s.student_id) FROM students s WHERE s.demo ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''review items'\'', state, count(*) FROM review_items WHERE kind = '\''demo_review'\'' GROUP BY 2 ORDER BY 2; SELECT '\''review actions'\'', action, reason_code, count(*) FROM review_actions GROUP BY 2, 3 ORDER BY 2;'
++ job env KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 python -m kshitij.demo.seed reset
++ docker run --rm --network kshitij_default -e DATABASE_URL=postgresql://kshitij:local-dev-only@db:5432/kshitij -e DEPLOY_ENVIRONMENT=dev kshitij-api env KSHITIJ_CONTENT_VERSION=fixture-functions-domain-v2 python -m kshitij.demo.seed reset
++ python3 -c 'import json,sys; d=json.load(sys.stdin); print('\''reset removed:'\'', d['\''removed'\''], '\''review items staged again:'\'', d['\''review_items_staged'\''])'
++ echo 'after reset (back to the seeded start; decisions kept in the audit trail):'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT s.auth_uid, (SELECT count(*) FROM student_answers a WHERE a.student_id = s.student_id), (SELECT round((posterior_alpha / (posterior_alpha + posterior_beta))::numeric, 3) || '\'' confirmed '\'' || confirmed_gap FROM student_gap_profiles g WHERE g.student_id = s.student_id) FROM students s WHERE s.demo ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT '\''review items'\'', state, count(*) FROM review_items WHERE kind = '\''demo_review'\'' GROUP BY 2 ORDER BY 2; SELECT '\''review actions'\'', action, reason_code, count(*) FROM review_actions GROUP BY 2, 3 ORDER BY 2;'
++ find web/test-results -name video.webm -path '*Demo-1*' -exec cp '{}' evidence/B41/demo1-local.webm ';'
++ ls -la evidence/B41/demo1-local.webm
++ ls evidence/B41/screens
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc '
+  SELECT '\''answers'\'', count(*), count(*) FILTER (WHERE NOT is_correct), count(*) FILTER (WHERE chapter_test_id IS NOT NULL) FROM student_answers;
+  SELECT '\''probe answers'\'', count(*) FROM probe_answers;
+  SELECT '\''gap rows'\'', concept_id, round((posterior_alpha / (posterior_alpha + posterior_beta))::numeric, 3), confirmed_gap FROM student_gap_profiles;
+  SELECT '\''chapter tests finished'\'', count(*) FROM chapter_tests WHERE finished_at IS NOT NULL;
+  SELECT '\''tutor replies'\'', outcome, count(*) FROM tutor_messages WHERE role = '\''tutor'\'' GROUP BY 2 ORDER BY 2;
+  SELECT '\''tutor tool steps'\'', tool, count(*) FROM tutor_steps GROUP BY 2;'
++ rm -rf web/test-results
++ docker rm -f b41-api b41-chat b41-web
++ docker-compose down --volumes
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed 
++ docker rm -f b41-api b41-chat b41-web
+[demo: exit 0]
