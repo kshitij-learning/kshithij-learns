@@ -244,6 +244,13 @@ def build_cards(spec: FixtureSpec, probe_ids: dict[str, int]) -> list[BuiltCard]
     return built
 
 
+def spread(kind: str, keys: list[str]) -> None:
+    """Answer keys must not all be one letter, or "always pick A" scores full marks (v1 did:
+    every multiple-choice key was A and every probe key B; fixed in v2, 2 Dec 2026)."""
+    if len(keys) > 1 and len(set(keys)) == 1:
+        raise ValueError(f"every {kind} answer key is {keys[0]}: spread the keys across A-D")
+
+
 def check(spec: FixtureSpec) -> list[BuiltCard]:
     """Validate the whole fixture without a database; raises on the first problem."""
     for q in spec.questions:
@@ -256,6 +263,8 @@ def check(spec: FixtureSpec) -> list[BuiltCard]:
                 raise ValueError(f"{q.question_id}: every wrong option needs a diagnosis")
         elif q.options:
             raise ValueError(f"{q.question_id}: a numeric question has no options")
+    spread("question", [q.correct_answer for q in spec.questions if q.type == "MCQ"])
+    spread("probe", [p.correct_label for p in spec.probes])
     cards = build_cards(spec, {p.key: n for n, p in enumerate(spec.probes, start=1)})
     wrong = sum(len(q.options) - 1 if q.options else 1 for q in spec.questions)
     if len(cards) != wrong:

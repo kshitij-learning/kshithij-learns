@@ -5,12 +5,12 @@
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "concept_name": "Domain of a function",
       "provenance": {
-        "content_version": "fixture-functions-domain-v1",
+        "content_version": "fixture-functions-domain-v2",
         "fixture": true,
         "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
         "distractor_template_id": null,
         "approved_by": "fixture, checked by the project owner",
-        "approved_at": "2026-11-30"
+        "approved_at": "2026-12-02"
       },
       "card_type": "misconception",
       "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
@@ -36,30 +36,30 @@
           },
           {
             "label": "B",
-            "text": "$0 < t \\le 1$"
+            "text": "$t \\le 0$"
           },
           {
             "label": "C",
-            "text": "$t \\le 0$"
+            "text": "$0 < t \\le 1$"
           },
           {
             "label": "D",
             "text": "$t > 0.5$"
           }
         ],
-        "correct_label": "B"
+        "correct_label": "C"
       }
     },
     "execution_slip": {
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "concept_name": "Domain of a function",
       "provenance": {
-        "content_version": "fixture-functions-domain-v1",
+        "content_version": "fixture-functions-domain-v2",
         "fixture": true,
         "misconception_id": null,
         "distractor_template_id": null,
         "approved_by": "fixture, checked by the project owner",
-        "approved_at": "2026-11-30"
+        "approved_at": "2026-12-02"
       },
       "card_type": "execution_slip",
       "slip_pattern": {
@@ -73,12 +73,12 @@
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "concept_name": "Domain of a function",
       "provenance": {
-        "content_version": "fixture-functions-domain-v1",
+        "content_version": "fixture-functions-domain-v2",
         "fixture": true,
         "misconception_id": null,
         "distractor_template_id": null,
         "approved_by": "fixture, checked by the project owner",
-        "approved_at": "2026-11-30"
+        "approved_at": "2026-12-02"
       },
       "card_type": "concept_fallback",
       "reason": "unmapped_option",
@@ -111,11 +111,11 @@
         "options": [
           {
             "label": "A",
-            "text": "$x \\ge 0$"
+            "text": "$x > 0$"
           },
           {
             "label": "B",
-            "text": "$x > 0$"
+            "text": "$x \\ge 0$"
           },
           {
             "label": "C",
@@ -126,19 +126,19 @@
             "text": "All real $x$"
           }
         ],
-        "correct_label": "B"
+        "correct_label": "A"
       }
     },
     "concept_fallback/numeric": {
       "concept_id": "FIX.MAT.FUNC.DOMAIN",
       "concept_name": "Domain of a function",
       "provenance": {
-        "content_version": "fixture-functions-domain-v1",
+        "content_version": "fixture-functions-domain-v2",
         "fixture": true,
         "misconception_id": null,
         "distractor_template_id": null,
         "approved_by": "fixture, checked by the project owner",
-        "approved_at": "2026-11-30"
+        "approved_at": "2026-12-02"
       },
       "card_type": "concept_fallback",
       "reason": "numeric",
@@ -180,18 +180,18 @@
           },
           {
             "label": "B",
-            "text": "$0 < t \\le 1$"
+            "text": "$t \\le 0$"
           },
           {
             "label": "C",
-            "text": "$t \\le 0$"
+            "text": "$0 < t \\le 1$"
           },
           {
             "label": "D",
             "text": "$t > 0.5$"
           }
         ],
-        "correct_label": "B"
+        "correct_label": "C"
       }
     }
   }

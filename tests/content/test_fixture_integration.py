@@ -14,7 +14,7 @@ from kshitij.db import migrate
 from kshitij.main import create_app
 from tests.kernel.conftest import make_settings
 
-VERSION = "fixture-functions-domain-v1"
+VERSION = "fixture-functions-domain-v2"
 
 
 @pytest.fixture
@@ -60,10 +60,10 @@ def test_the_fixture_loads_once_into_the_shared_tables(db: str) -> None:
         db,
         "SELECT c.card, o.option_label, p.correct_label FROM diagnostic_cards c "
         "JOIN question_options o USING (option_id) JOIN diagnostic_probes p USING (probe_id) "
-        "WHERE c.question_id = 'FIX_Q01' AND o.option_label = 'B'",
+        "WHERE c.question_id = 'FIX_Q01' AND c.misconception_id = 'FIX.MIS.FUNC_DOMAIN.01'",
     )[0]
-    assert card[0]["misconception_id"] == "FIX.MIS.FUNC_DOMAIN.01"
-    assert card[0]["probe"]["correct_label"] == card[2] == "B"
+    assert card[1] == "A"  # v2 moved this misconception from B to A
+    assert card[0]["probe"]["correct_label"] == card[2] == "C"
     numeric = rows(
         db, "SELECT option_id, card->>'reason' FROM diagnostic_cards WHERE question_id = 'FIX_Q09'"
     )

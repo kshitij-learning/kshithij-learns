@@ -125,7 +125,7 @@ def test_where_content_is_pinned_the_smoke_test_plays_the_practice_loop(
                 (role,),
             )
     settings = make_settings(
-        tmp_path, database_url=database_url, content_version="fixture-functions-domain-v1"
+        tmp_path, database_url=database_url, content_version="fixture-functions-domain-v2"
     )
     auth = {"Authorization": f"Bearer {dev_token.mint(tmp_path, 'smoke', 'test-project')}"}
     with TestClient(create_app(settings)) as client:

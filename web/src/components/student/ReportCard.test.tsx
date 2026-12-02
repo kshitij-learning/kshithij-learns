@@ -17,7 +17,7 @@ function answer(card: Card | null, overrides: Partial<Answer> = {}): Answer {
     is_correct: card === null,
     correct_answer: "A",
     card,
-    content_version: "fixture-functions-domain-v1",
+    content_version: "fixture-functions-domain-v2",
     answered_at: "2026-12-01T10:00:00Z",
     ...overrides,
   };
@@ -34,7 +34,7 @@ describe("ReportCard", () => {
     expect(container.querySelector("[data-card-type=misconception] .katex")).not.toBeNull();
     expect(screen.getByText("Why am I seeing this?")).toBeInTheDocument();
     expect(screen.getByText(/practice fixture/)).toBeInTheDocument();
-    expect(screen.getByText(/fixture, checked by the project owner, 2026-11-30/)).toBeInTheDocument();
+    expect(screen.getByText(/fixture, checked by the project owner, 2026-12-02/)).toBeInTheDocument();
     expect(screen.getByText("FIX.MIS.FUNC_DOMAIN.01")).toBeInTheDocument();
   });
 

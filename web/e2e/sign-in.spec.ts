@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { expect, type Page, test } from "@playwright/test";
 
 // B40 and B42 exits against dev: sign in with the test number, then play the student loop
@@ -8,8 +11,33 @@ const phone = process.env.KSHITIJ_TEST_PHONE ?? "";
 const code = process.env.KSHITIJ_TEST_CODE ?? "";
 // Dev scales to zero, so the first request after sign-in may wait for an API cold start.
 const SETTLE = 20_000;
-// Fixture options (B29): A is always right; B shows a misconception except on these.
-const NO_MISCONCEPTION_B = new Set(["FIX_Q05"]);
+// The fixture itself says which option is right and which shows a misconception, so the
+// test never assumes a letter (fixture v2 spreads the keys across A-D).
+type Spec = {
+  questions: {
+    question_id: string;
+    type: string;
+    correct_answer: string;
+    options?: { label: string; diagnosis?: { type: string } }[];
+  }[];
+};
+const spec = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../src/kshitij/content/fixtures/functions_domain.json", import.meta.url)), "utf8"),
+) as Spec;
+const RIGHT = new Map(spec.questions.map((q) => [q.question_id, q.correct_answer]));
+const MISCONCEPTION = new Map(
+  spec.questions.flatMap((q) => {
+    const label = (q.options ?? []).find((o) => o.diagnosis?.type === "misconception")?.label;
+    return label ? [[q.question_id, label] as const] : [];
+  }),
+);
+const WRONG = new Map(
+  spec.questions.flatMap((q) => {
+    const label = (q.options ?? []).find((o) => o.diagnosis)?.label;
+    return label ? [[q.question_id, label] as const] : [];
+  }),
+);
+const pick = (page: Page, label: string) => page.getByRole("radio", { name: new RegExp(`^${label}\\.`) }).check();
 
 test.skip(!phone || !code, "KSHITIJ_TEST_PHONE and KSHITIJ_TEST_CODE are not set");
 test.describe.configure({ mode: "serial" });
@@ -61,15 +89,15 @@ test("the student loop on fixture content", async ({ page }) => {
 
   // A wrong answer with a misconception card, its provenance, and its probe moving the gap.
   let q = await served(page);
-  for (let i = 0; q.numeric || NO_MISCONCEPTION_B.has(q.id); i += 1) {
+  for (let i = 0; !MISCONCEPTION.has(q.id); i += 1) {
     expect(i).toBeLessThan(10);
-    if (q.numeric) await page.getByLabel("Your answer (a number)").fill("5");
-    else await page.getByRole("radio", { name: /^A\./ }).check();
+    if (q.numeric) await page.getByLabel("Your answer (a number)").fill(RIGHT.get(q.id) ?? "0");
+    else await pick(page, RIGHT.get(q.id) ?? "A");
     await page.getByRole("button", { name: "Submit" }).click();
     await next(page);
     q = await served(page);
   }
-  await page.getByRole("radio", { name: /^B\./ }).check();
+  await pick(page, MISCONCEPTION.get(q.id) ?? "A");
   await page.getByRole("button", { name: "Submit" }).click();
   const card = page.getByRole("region", { name: "Report card" });
   await expect(card).toHaveAttribute("data-card-type", "misconception");
@@ -101,14 +129,14 @@ test("the student loop on fixture content", async ({ page }) => {
       await snap(page, "numeric");
       numeric = true;
     } else if (!q.numeric && !right) {
-      await page.getByRole("radio", { name: /^A\./ }).check();
+      await pick(page, RIGHT.get(q.id) ?? "A");
       await page.getByRole("button", { name: "Submit" }).click();
       await expect(page.getByText(/^Correct/)).toBeVisible();
       await snap(page, "right-answer");
       right = true;
     } else {
-      if (q.numeric) await page.getByLabel("Your answer (a number)").fill("5");
-      else await page.getByRole("radio", { name: /^A\./ }).check();
+      if (q.numeric) await page.getByLabel("Your answer (a number)").fill(RIGHT.get(q.id) ?? "0");
+      else await pick(page, RIGHT.get(q.id) ?? "A");
       await page.getByRole("button", { name: "Submit" }).click();
     }
   }
@@ -125,8 +153,8 @@ test("the student loop on fixture content", async ({ page }) => {
   await expect(page).toHaveURL(/\/app\/test\//, { timeout: SETTLE });
   for (let i = 0; i < 5; i += 1) {
     q = await served(page);
-    if (q.numeric) await page.getByLabel("Your answer (a number)").fill("5");
-    else await page.getByRole("radio", { name: i % 2 ? /^B\./ : /^A\./ }).check();
+    if (q.numeric) await page.getByLabel("Your answer (a number)").fill(RIGHT.get(q.id) ?? "0");
+    else await pick(page, (i % 2 ? WRONG.get(q.id) : RIGHT.get(q.id)) ?? "A");
     await page.getByRole("button", { name: "Submit" }).click();
     await expect(page.locator(`[data-question-id="${q.id}"]`)).toHaveCount(0);
   }

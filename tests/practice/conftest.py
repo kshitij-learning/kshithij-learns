@@ -16,7 +16,7 @@ from kshitij.main import create_app
 from tests.kernel.conftest import make_settings
 from tools import dev_token
 
-VERSION = "fixture-functions-domain-v1"
+VERSION = "fixture-functions-domain-v2"
 CHAPTER = "FIX.MAT.FUNC"
 
 
@@ -87,3 +87,35 @@ def option_for(
         args = (card_type,)
     rows = world.rows(sql + " ORDER BY 1, 2", *args)
     return next(r for r in rows if question_id in (None, r[0]))
+
+
+# Option letters come from the fixture itself, so no test assumes where a key sits (fixture
+# v2 spreads the keys across A-D).
+SPEC = fixture.read_spec()
+
+
+def right(question_id: str) -> str:
+    """The right option's letter (or the numeric value)."""
+    return next(q.correct_answer for q in SPEC.questions if q.question_id == question_id)
+
+
+def option(question_id: str, kind: str, misconception: str | None = None) -> str:
+    """The letter of a wrong option whose diagnosis is `kind` (and names `misconception`)."""
+    q = next(q for q in SPEC.questions if q.question_id == question_id)
+    return next(
+        o.label
+        for o in q.options
+        if o.diagnosis is not None
+        and o.diagnosis.type == kind
+        and misconception in (None, getattr(o.diagnosis, "misconception_id", None))
+    )
+
+
+def probe_key(answer: dict[str, Any]) -> str:
+    return str(answer["card"]["probe"]["correct_label"])
+
+
+def probe_miss(answer: dict[str, Any]) -> str:
+    """A wrong letter for the probe on this answer's card."""
+    probe = answer["card"]["probe"]
+    return str(next(o["label"] for o in probe["options"] if o["label"] != probe["correct_label"]))

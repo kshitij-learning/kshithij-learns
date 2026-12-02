@@ -1,0 +1,25 @@
+Lines added since origin/main
+     1  infra/dev/variables.tf
+     9  src/kshitij/content/fixture.py
+    56  src/kshitij/content/fixtures/functions_domain.json
+    18  tests/content/test_cards.py
+     4  tests/content/test_fixture_integration.py
+     1  tests/ops/test_smoke.py
+    33  tests/practice/conftest.py
+    26  tests/practice/test_gaps_integration.py
+    39  web/e2e/sign-in.spec.ts
+     2  web/src/components/FixtureBanner.test.tsx
+     2  web/src/components/student/ReportCard.test.tsx
+     1  web/src/components/student/StudentShell.test.tsx
+    17  web/src/test/fixture-cards.json
+   209  total
+
+Not counted (generated or copied unchanged):
+     3  docs/ARCHITECTURE_BASELINE.md
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

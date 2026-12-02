@@ -185,6 +185,24 @@ def test_a_wrong_option_without_a_diagnosis_is_refused() -> None:
         fixture.check(spec)
 
 
+def test_the_fixture_spreads_its_answer_keys() -> None:
+    spec = fixture.read_spec()
+    keys = [q.correct_answer for q in spec.questions if q.type == "MCQ"]
+
+    assert sorted(keys) == ["A", "A", "B", "B", "C", "C", "D", "D"]
+    assert sorted(p.correct_label for p in spec.probes) == ["A", "B", "C", "D"]
+    assert spec.version.version_id == "fixture-functions-domain-v2"
+
+
+def test_keys_all_on_one_letter_are_refused() -> None:
+    with pytest.raises(ValueError, match="every question answer key is A"):
+        fixture.spread("question", ["A"] * 8)
+    with pytest.raises(ValueError, match="every probe answer key is B"):
+        fixture.spread("probe", ["B"] * 4)
+    fixture.spread("question", ["A"])  # a single question has nothing to spread
+    fixture.spread("probe", ["A", "B"])
+
+
 def test_the_review_sheet_lists_every_question_and_card() -> None:
     text = "\n".join(fixture.sheet(fixture.read_spec()))
 
