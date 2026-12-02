@@ -40,6 +40,8 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/review/items/{item_id}/edit",
         "/v1/review/items/{item_id}/reject",
         "/v1/review/items/bulk",
+        "/v1/build/contracts",
+        "/v1/build/{contract}/run",
         "/v1/review/stats",
         "/v1/practice/next",
         "/v1/answers",

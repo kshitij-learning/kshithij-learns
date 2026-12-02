@@ -88,6 +88,19 @@ class ReviewQueue:
         assert row is not None  # noqa: S101 - INSERT ... RETURNING
         return UUID(str(row[0]))
 
+    async def pending(self, kind: str, entity_type: str, entity_id: str) -> bool:
+        """Whether this entity already waits for review under this kind (B18: a re-run of the
+        build loop then does nothing)."""
+        async with self.pool.connection() as conn:
+            row = await (
+                await conn.execute(
+                    "SELECT 1 FROM review_items WHERE kind = %s AND entity_type = %s "
+                    "AND entity_id = %s AND state = 'pending'",
+                    (kind, entity_type, entity_id),
+                )
+            ).fetchone()
+        return row is not None
+
     async def act(
         self,
         item_id: UUID,

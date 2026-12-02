@@ -182,6 +182,7 @@ class Gateway:
                 raise
             outcome = await self._attempts(call, route, text, base, self.fallback)
         if outcome.error is not None:
+            outcome.error.call_id = outcome.call_id
             raise outcome.error
         await self.ledger.store_result(key, outcome.call_id, outcome.response.text, outcome.data)
         return Result(

@@ -1,0 +1,213 @@
+$ bash -x evidence/B18/demo.sh
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.12kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [build 1/7] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#6 resolve docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df done
+#6 DONE 0.0s
+
+#7 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#7 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 9.22kB done
+#8 DONE 0.0s
+
+#9 [build 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#9 CACHED
+
+#10 [build 4/7] COPY pyproject.toml uv.lock ./
+#10 CACHED
+
+#11 [build 6/7] COPY src ./src
+#11 CACHED
+
+#12 [build 3/7] WORKDIR /app
+#12 CACHED
+
+#13 [build 7/7] RUN uv sync --frozen --no-dev --no-editable
+#13 CACHED
+
+#14 [stage-2 2/3] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+#14 CACHED
+
+#15 [build 2/7] COPY --from=uv /uv /bin/uv
+#15 CACHED
+
+#16 [stage-2 3/3] COPY --from=build /app/.venv /app/.venv
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:febd341362a84c08a8d715e59119aa0ea284594347cc27df95d2f1191ce8afed done
+#17 exporting config sha256:bb9c0fbae428a0dacaf465c48eeb2580ef6ed8d8f21ed6647d516299234461b0 done
+#17 exporting attestation manifest sha256:eb3843422b552bbeb76a683f59e2ace73bb2c7cb9d702006f7bfe4fe08a8418f done
+#17 exporting manifest list sha256:6d8ca32ac53c1d274bdf9672097c54c23faecd02149d5ae4f100e7331be6ba7d done
+#17 naming to docker.io/library/kshitij-api:latest done
+#17 unpacking to docker.io/library/kshitij-api:latest done
+#17 DONE 0.0s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+{"status":"ok"}
+{"status":"ready","schema_version":"0017","content_version":null}
+{"contracts":[{"name":"dummy_card","description":"B18's dummy: one forced repair and one escalation on the fake model","task":"build_dummy","version":"v1","tier":"fill","escalate_to":"author","entity_type":"dummy","review_kind":"build_dummy","rules":["title_present","summary_sentence"]}]}
+staged item 28b6cfa8-988a-42fd-a765-0e96f22edb59 cost 0.0007309
+  1 generate fill ['title_present', 'summary_sentence']
+  2 repair fill ['summary_sentence']
+  3 escalate author passed
+skipped item None cost 0
+human item 9cc50eae-fbe4-4a59-bce1-9a5bf3726f22 cost 0.0004724
+  1 generate fill ['title_present', 'summary_sentence']
+  2 repair fill ['title_present', 'summary_sentence']
+  3 escalate author ['title_present', 'summary_sentence']
+{"type":"about:blank","title":"Forbidden","status":403,"code":"forbidden","detail":"Requires one of: admin, ops.","trace_id":"4eb65558268e4949685c6b83ca0c4f35"}
+human queue: pending {'title': '', 'summary': 'no'} ['title: must not be empty (title_present)', 'summary: must be one sentence of 20 or more characters (summary_sentence)']
+{"type":"about:blank","title":"Unprocessable Entity","status":422,"code":"invalid_review","detail":"title: must not be empty (title_present); summary: must be one sentence of 20 or more characters (summary_sentence)","trace_id":"d329c346bf8bd8957fb7c73d562a1230"}
+edited: edited {'title': 'Domain of a function', 'summary': 'Faculty wrote this summary by hand.'}
+item-1|build_dummy|gemini-3.5-flash-lite|ok|0.000040
+item-1|build_repair|gemini-3.5-flash-lite|ok|0.000083
+item-1|build_dummy|gemini-4-argon|ok|0.000608
+stubborn-1|build_dummy|gemini-3.5-flash-lite|ok|0.000035
+stubborn-1|build_repair|gemini-3.5-flash-lite|ok|0.000066
+stubborn-1|build_dummy|gemini-4-argon|ok|0.000372
+item-1|validator_reject|title_present|1|generate|
+item-1|validator_reject|summary_sentence|1|generate|
+item-1|validator_reject|summary_sentence|2|repair|
+item-1|model_route||3||author
+stubborn-1|validator_reject|title_present|1|generate|
+stubborn-1|validator_reject|summary_sentence|1|generate|
+stubborn-1|validator_reject|title_present|2|repair|
+stubborn-1|validator_reject|summary_sentence|2|repair|
+stubborn-1|model_route||3||author
+stubborn-1|validator_reject|title_present|3|escalate|
+stubborn-1|validator_reject|summary_sentence|3|escalate|
+stubborn-1|review||||
+item-1|build_dummy|pending|0
+stubborn-1|build_dummy|edited|2
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55442
++ DB_PORT=55442
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ JSON='Content-Type: application/json'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed 
++ docker-compose up --build --detach --wait --quiet-pull
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-eacfa12e05ed Creating 
+ Container kshitij-api-run-eacfa12e05ed Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\''), ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\'')'
++ mint demo-faculty
++ mint demo-ops
++ curl -s -H @.dev-auth/demo-ops.header http://localhost:8180/v1/build/contracts
++ echo
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"entity_id": "item-1", "subject": "Mathematics"}' http://localhost:8180/v1/build/dummy_card/run
++ trace
++ python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+if "attempts" not in d: print(d); raise SystemExit
+print(d["status"], "item", d["item_id"], "cost", d["cost_usd"])
+for a in d["attempts"]:
+    print(" ", a["number"], a["step"], a["tier"], "passed" if not a["violations"] else [v["rule"] for v in a["violations"]])'
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"entity_id": "item-1", "subject": "Mathematics"}' http://localhost:8180/v1/build/dummy_card/run
++ trace
++ python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+if "attempts" not in d: print(d); raise SystemExit
+print(d["status"], "item", d["item_id"], "cost", d["cost_usd"])
+for a in d["attempts"]:
+    print(" ", a["number"], a["step"], a["tier"], "passed" if not a["violations"] else [v["rule"] for v in a["violations"]])'
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/json' -d '{"entity_id": "stubborn-1", "subject": "Mathematics"}' http://localhost:8180/v1/build/dummy_card/run
++ trace
++ python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+if "attempts" not in d: print(d); raise SystemExit
+print(d["status"], "item", d["item_id"], "cost", d["cost_usd"])
+for a in d["attempts"]:
+    print(" ", a["number"], a["step"], a["tier"], "passed" if not a["violations"] else [v["rule"] for v in a["violations"]])'
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -d '{"entity_id": "item-2", "subject": "Mathematics"}' http://localhost:8180/v1/build/dummy_card/run
++ echo
+++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT item_id FROM review_items WHERE entity_id = '\''stubborn-1'\'''
++ STUBBORN=9cc50eae-fbe4-4a59-bce1-9a5bf3726f22
++ curl -s -H @.dev-auth/demo-faculty.header http://localhost:8180/v1/review/items/9cc50eae-fbe4-4a59-bce1-9a5bf3726f22
++ python3 -c 'import json,sys; d=json.load(sys.stdin); print("human queue:", d["state"], d["draft"], [f["message"] for f in d["flags"]])'
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -d '{"version": 1}' http://localhost:8180/v1/review/items/9cc50eae-fbe4-4a59-bce1-9a5bf3726f22/approve
++ echo
++ curl -s -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/json' -d '{"version": 1, "payload": {"title": "Domain of a function", "summary": "Faculty wrote this summary by hand."}}' http://localhost:8180/v1/review/items/9cc50eae-fbe4-4a59-bce1-9a5bf3726f22/edit
++ python3 -c 'import json,sys; d=json.load(sys.stdin); print("edited:", d["state"], d["final"])'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT entity_id, task, model, status, round(cost_usd, 6) FROM llm_calls WHERE entity_type = '\''dummy'\'' ORDER BY created_at'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT entity_id, kind, alternatives->>'\''rule'\'', alternatives->>'\''attempt'\'', alternatives->>'\''step'\'', alternatives->>'\''to'\'' FROM decision_log WHERE entity_type = '\''dummy'\'' ORDER BY created_at, kind DESC'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT entity_id, kind, state, jsonb_array_length(flags) FROM review_items ORDER BY entity_id'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

@@ -1,0 +1,407 @@
+--- origin/main:openapi.json
++++ current
+@@ -300,6 +300,66 @@
+         "title": "ApproveIn",
+         "type": "object"
+       },
++      "AttemptOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cached": {
++            "title": "Cached",
++            "type": "boolean"
++          },
++          "call_id": {
++            "anyOf": [
++              {
++                "format": "uuid",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Call Id"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "number": {
++            "title": "Number",
++            "type": "integer"
++          },
++          "step": {
++            "enum": [
++              "generate",
++              "repair",
++              "escalate"
++            ],
++            "title": "Step",
++            "type": "string"
++          },
++          "tier": {
++            "title": "Tier",
++            "type": "string"
++          },
++          "violations": {
++            "items": {
++              "$ref": "#/components/schemas/ViolationOut"
++            },
++            "title": "Violations",
++            "type": "array"
++          }
++        },
++        "required": [
++          "number",
++          "step",
++          "tier",
++          "call_id",
++          "cost_usd",
++          "cached",
++          "violations"
++        ],
++        "title": "AttemptOut",
++        "type": "object"
++      },
+       "BackfillIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -660,6 +720,110 @@
+         "title": "BatchResponse",
+         "type": "object"
+       },
++      "BuildRunIn": {
++        "additionalProperties": false,
++        "properties": {
++          "concept_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Concept Id"
++          },
++          "entity_id": {
++            "maxLength": 200,
++            "minLength": 1,
++            "title": "Entity Id",
++            "type": "string"
++          },
++          "run_cap_usd": {
++            "anyOf": [
++              {
++                "exclusiveMinimum": 0.0,
++                "type": "number"
++              },
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Run Cap Usd"
++          },
++          "subject": {
++            "maxLength": 100,
++            "minLength": 1,
++            "title": "Subject",
++            "type": "string"
++          }
++        },
++        "required": [
++          "entity_id",
++          "subject"
++        ],
++        "title": "BuildRunIn",
++        "type": "object"
++      },
++      "BuildRunOut": {
++        "additionalProperties": false,
++        "properties": {
++          "attempts": {
++            "items": {
++              "$ref": "#/components/schemas/AttemptOut"
++            },
++            "title": "Attempts",
++            "type": "array"
++          },
++          "contract": {
++            "title": "Contract",
++            "type": "string"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "entity_id": {
++            "title": "Entity Id",
++            "type": "string"
++          },
++          "item_id": {
++            "anyOf": [
++              {
++                "format": "uuid",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Item Id"
++          },
++          "status": {
++            "enum": [
++              "staged",
++              "human",
++              "skipped"
++            ],
++            "title": "Status",
++            "type": "string"
++          }
++        },
++        "required": [
++          "contract",
++          "entity_id",
++          "status",
++          "item_id",
++          "cost_usd",
++          "attempts"
++        ],
++        "title": "BuildRunOut",
++        "type": "object"
++      },
+       "BulkIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -1217,6 +1381,87 @@
+           "results"
+         ],
+         "title": "ConceptSearchOut",
++        "type": "object"
++      },
++      "ContractOut": {
++        "additionalProperties": false,
++        "properties": {
++          "description": {
++            "title": "Description",
++            "type": "string"
++          },
++          "entity_type": {
++            "title": "Entity Type",
++            "type": "string"
++          },
++          "escalate_to": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Escalate To"
++          },
++          "name": {
++            "title": "Name",
++            "type": "string"
++          },
++          "review_kind": {
++            "title": "Review Kind",
++            "type": "string"
++          },
++          "rules": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Rules",
++            "type": "array"
++          },
++          "task": {
++            "title": "Task",
++            "type": "string"
++          },
++          "tier": {
++            "title": "Tier",
++            "type": "string"
++          },
++          "version": {
++            "title": "Version",
++            "type": "string"
++          }
++        },
++        "required": [
++          "name",
++          "description",
++          "task",
++          "version",
++          "tier",
++          "escalate_to",
++          "entity_type",
++          "review_kind",
++          "rules"
++        ],
++        "title": "ContractOut",
++        "type": "object"
++      },
++      "ContractsOut": {
++        "additionalProperties": false,
++        "properties": {
++          "contracts": {
++            "items": {
++              "$ref": "#/components/schemas/ContractOut"
++            },
++            "title": "Contracts",
++            "type": "array"
++          }
++        },
++        "required": [
++          "contracts"
++        ],
++        "title": "ContractsOut",
+         "type": "object"
+       },
+       "ConversationOut": {
+@@ -4090,6 +4335,30 @@
+         "title": "ValidationError",
+         "type": "object"
+       },
++      "ViolationOut": {
++        "additionalProperties": false,
++        "properties": {
++          "field": {
++            "title": "Field",
++            "type": "string"
++          },
++          "message": {
++            "title": "Message",
++            "type": "string"
++          },
++          "rule": {
++            "title": "Rule",
++            "type": "string"
++          }
++        },
++        "required": [
++          "rule",
++          "field",
++          "message"
++        ],
++        "title": "ViolationOut",
++        "type": "object"
++      },
+       "kshitij__explain__api__GroupOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -4350,6 +4619,107 @@
+         ]
+       }
+     },
++    "/v1/build/contracts": {
++      "get": {
++        "operationId": "contracts_v1_build_contracts_get",
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ContractsOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Contracts",
++        "tags": [
++          "build"
++        ]
++      }
++    },
++    "/v1/build/{contract}/run": {
++      "post": {
++        "description": "Run one entity through the loop now: generate, check, repair once, escalate once,\nthen stage it for review or put it in the human queue. An entity already waiting for\nreview is skipped.",
++        "operationId": "run_v1_build__contract__run_post",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "contract",
++            "required": true,
++            "schema": {
++              "title": "Contract",
++              "type": "string"
++            }
++          },
++          {
++            "in": "header",
++            "name": "idempotency-key",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "maxLength": 200,
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Idempotency-Key"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/BuildRunIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/BuildRunOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Run",
++        "tags": [
++          "build"
++        ]
++      }
++    },
+     "/v1/chapter-tests": {
+       "post": {
+         "description": "Start a chapter test. Only covered questions are drawn, so every wrong answer has a\ncard; a chapter with fewer covered questions than `size` gives a shorter test.",

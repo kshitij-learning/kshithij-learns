@@ -6,6 +6,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from opentelemetry.sdk.trace import TracerProvider
 
+from kshitij.build import api as build_api
+from kshitij.build.contract import Contract
+from kshitij.build.loop import BuildLoop
 from kshitij.db.migrate import schema_head
 from kshitij.explain import api as explain_api
 from kshitij.kernel import auth, errors, health, telemetry
@@ -85,11 +88,17 @@ def create_app(
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
     kinds = dict(DUMMY_KINDS)
-    if settings.environment in ("dev", "staging"):  # B41: the Studio's demo drafts, never prod
+    contracts: dict[str, Contract] = {}  # real contracts register here from B10 on
+    if settings.environment in ("dev", "staging"):  # B41/B18: demo drafts and dummy, never prod
+        from kshitij.build.dummy import DUMMY_CONTRACTS
         from kshitij.demo.review import DEMO_KINDS
 
         kinds.update(DEMO_KINDS)
+        contracts.update(DUMMY_CONTRACTS)
+    kinds.update({c.review_kind: c.kind() for c in contracts.values()})
     app.state.review = ReviewQueue(pool, kinds)
+    app.state.contracts = contracts
+    app.state.build = BuildLoop(app.state.gateway, app.state.gateway.ledger, app.state.review)
     app.state.content = ContentCache()
 
     errors.install(app)
@@ -101,6 +110,7 @@ def create_app(
     app.include_router(explain_api.router)
     app.include_router(orchestrator_api.router)
     app.include_router(review_api.router)
+    app.include_router(build_api.router)
     app.include_router(practice_api.router)
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)
