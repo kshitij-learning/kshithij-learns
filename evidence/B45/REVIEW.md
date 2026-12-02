@@ -82,6 +82,19 @@ None.
 3. **Recording:** I record **Demo 1 against dev with the live tutor** (`demo1.spec.ts`, about $0.01 of model time) and add the video and its log to this evidence in a follow-up commit. That recording is the Milestone 3 exit.
 4. **Reset again:** so dev is at the start state for you.
 
+## Demo 1, live in dev (after merge, 2 Dec 2026)
+
+**Result: exit met.** Demo 1 played end to end against dev with the live tutor and was recorded.
+
+1. **Deploy:** the main run for `90bff54` passed every job, including the deploy (migration 0017) and the live `e2e` job.
+2. **Reset:** `demo-reset` seeded Asha (13 answers, 2 probe answers, 1 chapter test), the fresh student and the demo admin.
+3. **Recording:** `demo1.spec.ts` passed in 50 seconds against `https://kshitij-web-548372255010.asia-south1.run.app`.
+   - Video: `demo1-dev.webm`. Log: `demo1-dev.txt`. Final screen: `screens/demo1-dev-final.png`.
+   - **The live tutor** (`gemini-3.5-flash-lite`, global) answered Asha's question about her answer, then declined to solve a new problem, as the script expects.
+4. **Reset again:** removed what the demo added (6 answers, 1 probe answer, 1 chapter test, the tutor conversation and its checkpoints). Asha is back to her 13 seeded answers; dev is at the start state.
+
+**Found on the way:** the first attempt used the service's other URL (`kshitij-web-lxahuy7l3q-el.a.run.app`). The sign-in key accepts only the canonical URL, so Identity Platform refused the request ("requests from referer … are blocked"). That is the key restriction working; use the canonical URL, as `docs/DEMO1.md` and CI do.
+
 ## Open questions
 
 None.
