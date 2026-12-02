@@ -38,6 +38,9 @@ describe("guard", () => {
     expect(guard("/ops", as("faculty"))).toEqual({ kind: "redirect", to: "/studio" });
     expect(guard("/ops", as("admin"))).toEqual({ kind: "allow" });
     expect(guard("/studio", as("admin"))).toEqual({ kind: "allow" });
+    // B41 decision 4: ops may read the Studio, though they start in the Ops Console.
+    expect(guard("/studio/items/x", as("ops"))).toEqual({ kind: "allow" });
+    expect(guard("/", as("ops"))).toEqual({ kind: "redirect", to: "/ops" });
     expect(guard("/application", as("faculty"))).toEqual({ kind: "allow" }); // not under /app
   });
 

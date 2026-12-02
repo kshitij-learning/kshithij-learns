@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/cn";
 
-export function Shell({ title, children }: { title: string; children: ReactNode }) {
+/** `wide` for work screens such as the Studio, where the source sits beside the draft. */
+export function Shell({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
   const { user, signOut } = useAuth();
   return (
     <div className="min-h-screen bg-bg text-fg">
@@ -18,7 +20,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
           </Button>
         </span>
       </header>
-      <main className="mx-auto max-w-3xl p-4">{children}</main>
+      <main className={cn("mx-auto p-4", wide ? "max-w-6xl" : "max-w-3xl")}>{children}</main>
     </div>
   );
 }

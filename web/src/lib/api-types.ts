@@ -256,7 +256,8 @@ export interface paths {
         /**
          * Demo Reset
          * @description Back to the start state: the demo students' answers, probes, tests, gaps and tutor
-         *     conversations are removed, then seeded again. No other student's rows can be touched.
+         *     conversations are removed, then seeded again, and every decided Studio draft is staged
+         *     again (decisions stay in the audit trail). No other student's rows can be touched.
          */
         post: operations["demo_reset_v1_demo_reset_post"];
         delete?: never;
@@ -276,8 +277,8 @@ export interface paths {
         put?: never;
         /**
          * Demo Seed
-         * @description Create whatever is missing of the demo accounts and Asha's history. Running it again
-         *     changes nothing.
+         * @description Create whatever is missing of the demo accounts, Asha's history and the Studio's staged
+         *     items. Running it again changes nothing.
          */
         post: operations["demo_seed_v1_demo_seed_post"];
         delete?: never;
@@ -390,7 +391,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Manifest */
+        /**
+         * Get Manifest
+         * @description The node list, a page at a time. `layers=true` adds each node's layer states, for the
+         *     Studio's manifest board.
+         */
         get: operations["get_manifest_v1_manifest_get"];
         put?: never;
         post?: never;
@@ -556,6 +561,29 @@ export interface paths {
         get: operations["list_items_v1_review_items_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/review/items/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk
+         * @description Approve or reject up to 50 items (B41 decision 1). Each item is its own action, with its
+         *     own version check, audit row and decision, so one refusal leaves the rest standing; the
+         *     results say which. A repeated request finds the items decided and reports a conflict for
+         *     each, so nothing is decided twice. There is no bulk edit.
+         */
+        post: operations["bulk_v1_review_items_bulk_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1058,6 +1086,54 @@ export interface components {
             task: string;
             /** Tier */
             tier: string;
+        };
+        /** BulkIn */
+        BulkIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "approve" | "reject";
+            /** Items */
+            items: components["schemas"]["BulkTarget"][];
+            /** Reason */
+            reason?: string | null;
+            /** Reason Code */
+            reason_code?: ("factually_wrong" | "off_syllabus" | "wrong_concept" | "source_mismatch" | "duplicate" | "unclear_wording" | "incomplete" | "other") | null;
+        };
+        /** BulkOut */
+        BulkOut: {
+            /** Done */
+            done: number;
+            /** Refused */
+            refused: number;
+            /** Results */
+            results: components["schemas"]["BulkResult"][];
+        };
+        /** BulkResult */
+        BulkResult: {
+            /** Code */
+            code: string | null;
+            /** Detail */
+            detail: string | null;
+            item: components["schemas"]["ItemOut"] | null;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** BulkTarget */
+        BulkTarget: {
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Version */
+            version: number;
         };
         /** CallOut */
         CallOut: {
@@ -1667,6 +1743,23 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** ManifestNodeOut */
+        ManifestNodeOut: {
+            /** Chapter */
+            chapter: string;
+            /** Concept Id */
+            concept_id: string;
+            /** Layers */
+            layers?: {
+                [key: string]: string;
+            } | null;
+            /** Position */
+            position: number;
+            /** Subject */
+            subject: string;
+            /** Topic Group */
+            topic_group: string;
+        };
         /** ManifestOut */
         ManifestOut: {
             /** Locks */
@@ -1676,7 +1769,7 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
             /** Nodes */
-            nodes: components["schemas"]["NodeOut"][];
+            nodes: components["schemas"]["ManifestNodeOut"][];
         };
         /** Me */
         Me: {
@@ -1931,6 +2024,8 @@ export interface components {
             removed: {
                 [key: string]: number;
             };
+            /** Review Items Staged */
+            review_items_staged: number;
         };
         /** ResultOut */
         ResultOut: {
@@ -2018,6 +2113,8 @@ export interface components {
             accounts: components["schemas"]["AccountOut"][];
             /** Content Version */
             content_version: string;
+            /** Review Items Staged */
+            review_items_staged: number;
         };
         /** SlipPattern */
         SlipPattern: {
@@ -2780,6 +2877,7 @@ export interface operations {
                 chapter?: string | null;
                 limit?: number;
                 cursor?: string | null;
+                layers?: boolean;
             };
             header?: never;
             path?: never;
@@ -3047,6 +3145,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_v1_review_items_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkOut"];
                 };
             };
             /** @description Validation Error */

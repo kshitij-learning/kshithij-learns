@@ -84,7 +84,12 @@ def create_app(
     if isinstance(queue, LocalQueue):
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
-    app.state.review = ReviewQueue(pool, dict(DUMMY_KINDS))
+    kinds = dict(DUMMY_KINDS)
+    if settings.environment in ("dev", "staging"):  # B41: the Studio's demo drafts, never prod
+        from kshitij.demo.review import DEMO_KINDS
+
+        kinds.update(DEMO_KINDS)
+    app.state.review = ReviewQueue(pool, kinds)
     app.state.content = ContentCache()
 
     errors.install(app)

@@ -250,10 +250,17 @@ async def _run(command: str, url: str, version: str) -> dict[str, Any]:  # pragm
     pool: Pool = AsyncConnectionPool(url, open=False)
     await pool.open()
     try:
+        from kshitij.demo.review import DEMO_KINDS, stage
+        from kshitij.review.queue import ReviewQueue
+
         cache = ContentCache()
-        if command == "reset":
-            return await reset(pool, cache, version)
-        return {"accounts": await seed(pool, cache, version)}
+        out: dict[str, Any] = (
+            await reset(pool, cache, version)
+            if command == "reset"
+            else {"accounts": await seed(pool, cache, version)}
+        )
+        out["review_items_staged"] = await stage(ReviewQueue(pool, dict(DEMO_KINDS)))
+        return out
     finally:
         await pool.close()
 

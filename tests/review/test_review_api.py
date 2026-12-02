@@ -225,3 +225,89 @@ def test_versions_idempotency_and_errors(api: tuple[TestClient, list[str]]) -> N
     assert summary(missing) == summary(missing_get) == (404, "not_found")
     assert bad_state.status_code == 422
     assert summary(bad_cursor) == summary(bad_window) == (422, "invalid_query")
+
+
+def test_bulk_approve_decides_each_item_on_its_own(
+    api: tuple[TestClient, list[str]], database_url: str
+) -> None:
+    """B41 decision 1: one refusal (a stale version) leaves the others decided, and a replay
+    decides nothing twice."""
+    client, (k1, k2, k3) = api
+    body = {
+        "action": "approve",
+        "items": [
+            {"item_id": k1, "version": 1},
+            {"item_id": k2, "version": 7},
+            {"item_id": k3, "version": 1},
+        ],
+    }
+    with client:
+        faculty = as_user(client, "faculty-1")
+        first = client.post("/v1/review/items/bulk", json=body, headers=faculty)
+        replay = client.post("/v1/review/items/bulk", json=body, headers=faculty).json()
+
+    assert first.status_code == 200, first.text
+    out = first.json()
+    assert (out["done"], out["refused"]) == (2, 1)
+    assert [(r["ok"], r["code"]) for r in out["results"]] == [
+        (True, None), (False, "review_conflict"), (True, None),
+    ]  # fmt: skip
+    assert out["results"][0]["item"]["state"] == "approved"
+    assert "version 1, not 7" in out["results"][1]["detail"]
+    assert (replay["done"], replay["refused"]) == (0, 3)
+    with psycopg.connect(database_url) as conn:
+        actions = conn.execute("SELECT count(*) FROM review_actions").fetchone()
+        decisions = conn.execute(
+            "SELECT count(*) FROM decision_log WHERE kind = 'review'"
+        ).fetchone()
+    assert (actions, decisions) == ((2,), (2,))  # one audit row and decision per item
+
+
+def test_bulk_reject_carries_the_code_and_reason_to_every_item(
+    api: tuple[TestClient, list[str]],
+) -> None:
+    client, (k1, k2, _) = api
+    with client:
+        faculty = as_user(client, "faculty-1")
+        out = client.post(
+            "/v1/review/items/bulk",
+            json={
+                "action": "reject",
+                "items": [{"item_id": k1, "version": 1}, {"item_id": k2, "version": 1}],
+                "reason": "both duplicate K3",
+                "reason_code": "duplicate",
+            },
+            headers=faculty,
+        ).json()
+        detail = client.get(f"/v1/review/items/{k2}", headers=faculty).json()
+
+    assert out["done"] == 2
+    assert [(a["action"], a["reason_code"], a["reason"]) for a in detail["actions"]] == [
+        ("reject", "duplicate", "both duplicate K3")
+    ]
+
+
+def test_bulk_refusals(api: tuple[TestClient, list[str]]) -> None:
+    client, (k1, _, _) = api
+    unknown = "00000000-0000-0000-0000-000000000001"
+    one = [{"item_id": k1, "version": 1}]
+    with client:
+        faculty = as_user(client, "faculty-1")
+
+        def bulk(body: dict[str, Any], headers: dict[str, str] = faculty) -> Any:
+            return client.post("/v1/review/items/bulk", json=body, headers=headers)
+
+        no_reason = bulk({"action": "reject", "items": one})
+        twice = bulk({"action": "approve", "items": one + one})
+        too_many = bulk({"action": "approve", "items": [{"item_id": unknown, "version": 1}] * 51})
+        empty = bulk({"action": "approve", "items": []})
+        edit = bulk({"action": "edit", "items": one})
+        missing = bulk({"action": "approve", "items": [{"item_id": unknown, "version": 1}]})
+        ops = bulk({"action": "approve", "items": one}, as_user(client, "ops-1"))
+        admin = bulk({"action": "approve", "items": one}, as_user(client, "admin-1"))
+
+    assert (no_reason.status_code, no_reason.json()["code"]) == (422, "invalid_review")
+    assert (twice.status_code, twice.json()["code"]) == (422, "invalid_review")
+    assert {too_many.status_code, empty.status_code, edit.status_code} == {422}
+    assert [(r["ok"], r["code"]) for r in missing.json()["results"]] == [(False, "not_found")]
+    assert (ops.status_code, admin.status_code) == (403, 403)

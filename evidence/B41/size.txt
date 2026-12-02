@@ -1,0 +1,51 @@
+Lines added since origin/main
+    14  src/kshitij/demo/api.py
+   111  src/kshitij/demo/review.py
+    10  src/kshitij/demo/seed.py
+     6  src/kshitij/main.py
+    15  src/kshitij/orchestrator/api.py
+    15  src/kshitij/orchestrator/manifest.py
+    73  src/kshitij/review/api.py
+    79  tests/demo/test_demo_integration.py
+     1  tests/kernel/test_main.py
+    19  tests/orchestrator/test_orchestrator_api.py
+    86  tests/review/test_review_api.py
+    62  web/e2e/demo1.spec.ts
+    10  web/src/app/studio/items/[id]/page.tsx
+     7  web/src/app/studio/layout.tsx
+     5  web/src/app/studio/manifest/page.tsx
+     9  web/src/app/studio/page.tsx
+     5  web/src/app/studio/stats/page.tsx
+     4  web/src/components/Shell.tsx
+   112  web/src/components/studio/EditForm.tsx
+   100  web/src/components/studio/ManifestBoard.tsx
+   183  web/src/components/studio/QueueView.test.tsx
+   245  web/src/components/studio/QueueView.tsx
+   186  web/src/components/studio/RecordView.test.tsx
+   186  web/src/components/studio/RecordView.tsx
+    63  web/src/components/studio/RejectFields.tsx
+    35  web/src/components/studio/SourcePanel.test.tsx
+    53  web/src/components/studio/SourcePanel.tsx
+   124  web/src/components/studio/StatsView.tsx
+   102  web/src/components/studio/StudioShell.tsx
+   150  web/src/components/studio/boards.test.tsx
+   150  web/src/components/studio/hooks.ts
+    52  web/src/components/studio/testkit.tsx
+   136  web/src/lib/api-types.ts
+     3  web/src/lib/guard.test.ts
+    11  web/src/lib/guard.ts
+   128  web/src/lib/studio.test.ts
+   196  web/src/lib/studio.ts
+  2746  total
+
+Not counted (generated or copied unchanged):
+     6  docs/ARCHITECTURE_BASELINE.md
+     9  docs/DEMO1.md
+   285  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

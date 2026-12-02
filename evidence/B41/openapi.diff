@@ -1,0 +1,370 @@
+--- origin/main:openapi.json
++++ current
+@@ -658,6 +658,171 @@
+           "items"
+         ],
+         "title": "BatchResponse",
++        "type": "object"
++      },
++      "BulkIn": {
++        "additionalProperties": false,
++        "properties": {
++          "action": {
++            "enum": [
++              "approve",
++              "reject"
++            ],
++            "title": "Action",
++            "type": "string"
++          },
++          "items": {
++            "items": {
++              "$ref": "#/components/schemas/BulkTarget"
++            },
++            "maxItems": 50,
++            "minItems": 1,
++            "title": "Items",
++            "type": "array"
++          },
++          "reason": {
++            "anyOf": [
++              {
++                "maxLength": 2000,
++                "minLength": 1,
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Reason"
++          },
++          "reason_code": {
++            "anyOf": [
++              {
++                "enum": [
++                  "factually_wrong",
++                  "off_syllabus",
++                  "wrong_concept",
++                  "source_mismatch",
++                  "duplicate",
++                  "unclear_wording",
++                  "incomplete",
++                  "other"
++                ],
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Reason Code"
++          }
++        },
++        "required": [
++          "action",
++          "items"
++        ],
++        "title": "BulkIn",
++        "type": "object"
++      },
++      "BulkOut": {
++        "additionalProperties": false,
++        "properties": {
++          "done": {
++            "title": "Done",
++            "type": "integer"
++          },
++          "refused": {
++            "title": "Refused",
++            "type": "integer"
++          },
++          "results": {
++            "items": {
++              "$ref": "#/components/schemas/BulkResult"
++            },
++            "title": "Results",
++            "type": "array"
++          }
++        },
++        "required": [
++          "results",
++          "done",
++          "refused"
++        ],
++        "title": "BulkOut",
++        "type": "object"
++      },
++      "BulkResult": {
++        "additionalProperties": false,
++        "properties": {
++          "code": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Code"
++          },
++          "detail": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Detail"
++          },
++          "item": {
++            "anyOf": [
++              {
++                "$ref": "#/components/schemas/ItemOut"
++              },
++              {
++                "type": "null"
++              }
++            ]
++          },
++          "item_id": {
++            "format": "uuid",
++            "title": "Item Id",
++            "type": "string"
++          },
++          "ok": {
++            "title": "Ok",
++            "type": "boolean"
++          }
++        },
++        "required": [
++          "item_id",
++          "ok",
++          "item",
++          "code",
++          "detail"
++        ],
++        "title": "BulkResult",
++        "type": "object"
++      },
++      "BulkTarget": {
++        "additionalProperties": false,
++        "properties": {
++          "item_id": {
++            "format": "uuid",
++            "title": "Item Id",
++            "type": "string"
++          },
++          "version": {
++            "minimum": 1.0,
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "item_id",
++          "version"
++        ],
++        "title": "BulkTarget",
+         "type": "object"
+       },
+       "CallOut": {
+@@ -2419,6 +2584,54 @@
+         "title": "LockOut",
+         "type": "object"
+       },
++      "ManifestNodeOut": {
++        "additionalProperties": false,
++        "properties": {
++          "chapter": {
++            "title": "Chapter",
++            "type": "string"
++          },
++          "concept_id": {
++            "title": "Concept Id",
++            "type": "string"
++          },
++          "layers": {
++            "anyOf": [
++              {
++                "additionalProperties": {
++                  "type": "string"
++                },
++                "type": "object"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Layers"
++          },
++          "position": {
++            "title": "Position",
++            "type": "integer"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          },
++          "topic_group": {
++            "title": "Topic Group",
++            "type": "string"
++          }
++        },
++        "required": [
++          "concept_id",
++          "subject",
++          "chapter",
++          "topic_group",
++          "position"
++        ],
++        "title": "ManifestNodeOut",
++        "type": "object"
++      },
+       "ManifestOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -2449,7 +2662,7 @@
+           },
+           "nodes": {
+             "items": {
+-              "$ref": "#/components/schemas/NodeOut"
++              "$ref": "#/components/schemas/ManifestNodeOut"
+             },
+             "title": "Nodes",
+             "type": "array"
+@@ -3220,11 +3433,16 @@
+             },
+             "title": "Removed",
+             "type": "object"
++          },
++          "review_items_staged": {
++            "title": "Review Items Staged",
++            "type": "integer"
+           }
+         },
+         "required": [
+           "content_version",
+           "accounts",
++          "review_items_staged",
+           "removed"
+         ],
+         "title": "ResetOut",
+@@ -3477,11 +3695,16 @@
+           "content_version": {
+             "title": "Content Version",
+             "type": "string"
++          },
++          "review_items_staged": {
++            "title": "Review Items Staged",
++            "type": "integer"
+           }
+         },
+         "required": [
+           "content_version",
+-          "accounts"
++          "accounts",
++          "review_items_staged"
+         ],
+         "title": "SeedOut",
+         "type": "object"
+@@ -4835,7 +5058,7 @@
+     },
+     "/v1/demo/reset": {
+       "post": {
+-        "description": "Back to the start state: the demo students' answers, probes, tests, gaps and tutor\nconversations are removed, then seeded again. No other student's rows can be touched.",
++        "description": "Back to the start state: the demo students' answers, probes, tests, gaps and tutor\nconversations are removed, then seeded again, and every decided Studio draft is staged\nagain (decisions stay in the audit trail). No other student's rows can be touched.",
+         "operationId": "demo_reset_v1_demo_reset_post",
+         "responses": {
+           "200": {
+@@ -4862,7 +5085,7 @@
+     },
+     "/v1/demo/seed": {
+       "post": {
+-        "description": "Create whatever is missing of the demo accounts and Asha's history. Running it again\nchanges nothing.",
++        "description": "Create whatever is missing of the demo accounts, Asha's history and the Studio's staged\nitems. Running it again changes nothing.",
+         "operationId": "demo_seed_v1_demo_seed_post",
+         "responses": {
+           "200": {
+@@ -5125,6 +5348,7 @@
+     },
+     "/v1/manifest": {
+       "get": {
++        "description": "The node list, a page at a time. `layers=true` adds each node's layer states, for the\nStudio's manifest board.",
+         "operationId": "get_manifest_v1_manifest_get",
+         "parameters": [
+           {
+@@ -5185,6 +5409,16 @@
+                 }
+               ],
+               "title": "Cursor"
++            }
++          },
++          {
++            "in": "query",
++            "name": "layers",
++            "required": false,
++            "schema": {
++              "default": false,
++              "title": "Layers",
++              "type": "boolean"
+             }
+           }
+         ],
+@@ -5723,6 +5957,53 @@
+         ]
+       }
+     },
++    "/v1/review/items/bulk": {
++      "post": {
++        "description": "Approve or reject up to 50 items (B41 decision 1). Each item is its own action, with its\nown version check, audit row and decision, so one refusal leaves the rest standing; the\nresults say which. A repeated request finds the items decided and reports a conflict for\neach, so nothing is decided twice. There is no bulk edit.",
++        "operationId": "bulk_v1_review_items_bulk_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/BulkIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/BulkOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Bulk",
++        "tags": [
++          "review"
++        ]
++      }
++    },
+     "/v1/review/items/{item_id}": {
+       "get": {
+         "operationId": "get_item_v1_review_items__item_id__get",

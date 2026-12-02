@@ -232,8 +232,12 @@ class LockOut(StrictModel):
     nodes: int
 
 
+class ManifestNodeOut(NodeOut):
+    layers: dict[str, str] | None = None  # layer -> state, with ?layers=true (B41)
+
+
 class ManifestOut(StrictModel):
-    nodes: list[NodeOut]
+    nodes: list[ManifestNodeOut]
     locks: dict[str, LockOut | None]
     next_cursor: str | None
 
@@ -246,15 +250,21 @@ async def get_manifest(
     chapter: str | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
     cursor: str | None = None,
+    layers: bool = False,
 ) -> ManifestOut:
+    """The node list, a page at a time. `layers=true` adds each node's layer states, for the
+    Studio's manifest board."""
+    manifest = Manifest(request.app.state.pool)
     try:
-        nodes, locks, next_cursor = await Manifest(request.app.state.pool).nodes(
-            subject, chapter, limit, cursor
-        )
+        nodes, locks, next_cursor = await manifest.nodes(subject, chapter, limit, cursor)
     except BadQuery as exc:
         raise _error(exc) from exc
+    states = await manifest.layer_states([n.concept_id for n in nodes]) if layers else {}
     return ManifestOut(
-        nodes=[NodeOut(**n.__dict__) for n in nodes],
+        nodes=[
+            ManifestNodeOut(**n.__dict__, layers=states.get(n.concept_id) if layers else None)
+            for n in nodes
+        ],
         locks={s: LockOut(**lock.__dict__) if lock else None for s, lock in locks.items()},
         next_cursor=next_cursor,
     )
