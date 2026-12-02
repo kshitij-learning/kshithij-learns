@@ -115,7 +115,7 @@ Their own dependencies arrive with them (`langchain-core` among them). No LangCh
 
 `kshitij-chat` and the smoke job's `CHAT_URL` were created **before** merge, on your OK (2 Dec 2026). The merge's deploy needs the service to exist.
 
-- **Startup image:** the current main image refused to start, because the app rejects settings it does not know (the tutor ones). So the service started from this branch's image, built here as `api:b32-pre-75c2b96`.
+- **Startup image:** the current main image refused to start, because the app rejects settings it does not know (the tutor ones). So the service started from this branch's image, built here and tagged `b32-pre-75c2b96` in the `api` image repository.
 - **Readiness until merge:** `/readyz` reports "schema is at 0015; this build needs 0016" until the merge's migration runs.
 
 On merge, the CI deploy:

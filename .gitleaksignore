@@ -1,0 +1,3 @@
+# False positive (2 Dec 2026): an image tag in prose ("api:b32-pre-75c2b96") read as a generic
+# API key. The line has since been reworded; this keeps the old commit from failing the scan.
+a01381b3c15d73caed35aa9fcc85cb58d3b93591:evidence/B32/REVIEW.md:generic-api-key:118
