@@ -100,6 +100,10 @@ def create_app(
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)
     app.include_router(topics.router)
+    if settings.environment in ("dev", "staging"):  # B45: never mounted in prod
+        from kshitij.demo import api as demo_api
+
+        app.include_router(demo_api.router)
     if settings.tutor_enabled:  # the chat bulkhead only (B32 decision 3); also the kill switch
         from kshitij.tutor import wiring
 

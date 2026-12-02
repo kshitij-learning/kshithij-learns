@@ -1,0 +1,190 @@
+"""Demo seed and reset (B45): idempotent seeding, reset back to the start state, only demo
+students' rows touched, admin only, never in prod."""
+
+from typing import Any
+
+import psycopg
+import pytest
+
+from kshitij.demo import accounts, seed
+from kshitij.kernel.config import Settings
+from kshitij.main import create_app
+from tests.practice.conftest import World, option
+
+ASHA = "demo-student-asha"
+
+
+def admin(world: World) -> dict[str, str]:
+    with psycopg.connect(world.url, autocommit=True) as conn:
+        conn.execute(
+            "INSERT INTO user_roles (auth_uid, role, granted_by) SELECT 'admin-1', 'admin', 't' "
+            "WHERE NOT EXISTS (SELECT 1 FROM user_roles WHERE auth_uid = 'admin-1')"
+        )
+    return world.auth("admin-1")
+
+
+def state(world: World) -> dict[str, Any]:
+    """What the demo students hold: counts and Asha's gap."""
+    rows = world.rows(
+        "SELECT s.auth_uid, "
+        "(SELECT count(*) FROM student_answers a WHERE a.student_id = s.student_id), "
+        "(SELECT count(*) FROM probe_answers p WHERE p.student_id = s.student_id), "
+        "(SELECT count(*) FROM chapter_tests t WHERE t.student_id = s.student_id "
+        " AND t.finished_at IS NOT NULL), "
+        "(SELECT count(*) FROM tutor_conversations c WHERE c.student_id = s.student_id), "
+        "(SELECT round((posterior_alpha / (posterior_alpha + posterior_beta))::numeric, 4) "
+        " || ' ' || confirmed_gap FROM student_gap_profiles g WHERE g.student_id = s.student_id) "
+        "FROM students s WHERE s.demo ORDER BY 1"
+    )
+    roles = world.rows(
+        "SELECT auth_uid, string_agg(role, ',' ORDER BY role) FROM user_roles "
+        "WHERE auth_uid LIKE 'demo-%%' AND revoked_at IS NULL GROUP BY 1 ORDER BY 1"
+    )
+    return {"students": rows, "roles": roles}
+
+
+def test_seeding_creates_the_accounts_and_ashas_history_once(world: World) -> None:
+    auth = admin(world)
+    first = world.client.post("/v1/demo/seed", headers=auth)
+    assert first.status_code == 200, first.text
+    after = state(world)
+    second = world.client.post("/v1/demo/seed", headers=auth).json()
+
+    assert [a["auth_uid"] for a in first.json()["accounts"]] == [
+        "demo-student-asha", "demo-student-fresh", "demo-admin",
+    ]  # fmt: skip
+    assert first.json()["accounts"][0]["seeded"] == {
+        "answers": 13, "probe_answers": 2, "chapter_tests": 1,
+    }  # fmt: skip
+    assert after["students"] == [
+        (ASHA, 13, 2, 1, 0, "0.5333 true"),  # a confirmed gap in Domain of a function
+        ("demo-student-fresh", 0, 0, 0, 0, None),
+    ]
+    assert after["roles"] == [
+        ("demo-admin", "admin,faculty,ops"),
+        (ASHA, "student"),
+        ("demo-student-fresh", "student"),
+    ]
+    assert all(a["seeded"] == {} for a in second["accounts"])  # idempotent
+    assert state(world) == after
+
+
+def test_reset_restores_the_start_state_and_touches_no_one_else(world: World, answer: Any) -> None:
+    auth = admin(world)
+    world.client.post("/v1/demo/seed", headers=auth)
+    start = state(world)
+    asha = world.rows("SELECT student_id FROM students WHERE auth_uid = %s", ASHA)[0][0]
+    # The demo is used: a tutor conversation with a checkpoint, and an extra answer.
+    with psycopg.connect(world.url, autocommit=True) as conn:
+        conv = conn.execute(
+            "INSERT INTO tutor_conversations (student_id) VALUES (%s) RETURNING conversation_id",
+            (asha,),
+        ).fetchone()
+        assert conv is not None
+        conn.execute(
+            "INSERT INTO checkpoints (thread_id, checkpoint_id, checkpoint) VALUES (%s, 'x', '{}')",
+            (str(conv[0]),),
+        )
+    # And a real student practises at the same time.
+    mine = answer(question_id="FIX_Q01", option_label=option("FIX_Q01", "misconception"))
+    assert mine.status_code == 201
+
+    reply = world.client.post("/v1/demo/reset", headers=auth)
+
+    assert reply.status_code == 200, reply.text
+    removed = reply.json()["removed"]
+    assert removed["tutor_conversations"] == 1
+    assert removed["checkpoints"] == 1
+    assert removed["student_answers"] == 13
+    assert state(world) == start  # back to the seeded start
+    assert world.rows(
+        "SELECT count(*) FROM student_answers a JOIN students s USING (student_id) "
+        "WHERE s.auth_uid = 'student-a'"
+    ) == [(1,)]
+
+
+def test_the_service_can_delete_only_demo_students_rows(world: World, answer: Any) -> None:
+    answer(question_id="FIX_Q01", option_label=option("FIX_Q01", "misconception"))
+    with psycopg.connect(world.url) as conn:
+        conn.execute("SET LOCAL ROLE studio_api_role")
+        conn.execute(
+            "SELECT set_config('app.current_student_id', "
+            "'00000000-0000-0000-0000-000000000000', true)"
+        )
+        gone = conn.execute("DELETE FROM student_answers RETURNING 1").fetchall()
+        seen = conn.execute("SELECT count(*) FROM gap_evidence").fetchone()
+    assert gone == []
+    assert seen == (0,)
+
+
+def test_only_an_admin_may_seed_or_reset(world: World) -> None:
+    for path in ("/v1/demo/seed", "/v1/demo/reset"):
+        assert world.client.post(path, headers=world.auth("student-a")).status_code == 403
+        assert world.client.post(path).status_code == 401
+
+
+def test_the_demo_routes_do_not_exist_in_prod() -> None:
+    # Built without validation: prod's other rules (Cloud Tasks, Google sign-in) are not
+    # what this test is about, only whether the routes exist.
+    prod = Settings.model_construct(
+        gcp_project="p", database_url="postgresql://x@localhost/none", environment="prod"
+    )
+    paths = set(create_app(prod).openapi()["paths"])
+    assert "/v1/practice/next" in paths
+    assert not any(p.startswith("/v1/demo") for p in paths)
+    staging = Settings.model_construct(
+        gcp_project="p", database_url="postgresql://x@localhost/none", environment="staging"
+    )
+    assert "/v1/demo/reset" in create_app(staging).openapi()["paths"]
+
+
+def test_the_accounts_command_creates_only_what_is_missing() -> None:
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    def post(url: str, body: dict[str, Any]) -> dict[str, Any]:
+        calls.append((url, body))
+        if url.endswith(":lookup"):
+            return {"users": [{}]} if body["localId"] == ["demo-admin"] else {}
+        return {}
+
+    lines = accounts.ensure(
+        post, "proj", {"demo-student-asha": "+16505550102", "demo-admin": "+16505550104"}
+    )
+
+    assert lines == [
+        "demo-student-asha: created",
+        "demo-student-fresh: no test number in the secret, skipped",
+        "demo-admin: already present",
+    ]
+    created = [b for u, b in calls if u.endswith("/accounts")]
+    assert created == [
+        {
+            "localId": "demo-student-asha",
+            "phoneNumber": "+16505550102",
+            "displayName": "Asha (demo)",
+        }
+    ]
+    assert all(
+        u.startswith("https://identitytoolkit.googleapis.com/v1/projects/proj/") for u, _ in calls
+    )
+
+
+def test_a_scripted_pick_that_does_not_exist_is_refused(world: World) -> None:
+    import asyncio
+
+    from kshitij.practice.content import ContentCache
+
+    async def check() -> None:
+        async with await psycopg.AsyncConnection.connect(world.url) as conn:
+            q, _ = await ContentCache().question(conn, seed_version(world), "FIX_Q05")
+            assert q is not None
+            with pytest.raises(ValueError, match="no option"):
+                seed.choice(q, "misconception:FIX.MIS.NONE")
+            assert seed.choice(q, "right") == (q.key, None)
+            assert seed.choice(q, "unmapped")[0] is not None
+
+    asyncio.run(check())
+
+
+def seed_version(world: World) -> str:
+    return str(world.rows("SELECT version_id FROM content_versions WHERE fixture")[0][0])

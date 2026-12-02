@@ -9,6 +9,12 @@ locals {
   web_image = var.web_image
   # A fictional number (the 555-01xx range); its code is random and lives in Secret Manager.
   test_phone = "+16505550101"
+  # B45: the Demo 1 accounts, each on its own test number (account id => number).
+  demo_phones = {
+    "demo-student-asha"  = "+16505550102"
+    "demo-student-fresh" = "+16505550103"
+    "demo-admin"         = "+16505550104"
+  }
 }
 
 resource "google_project_service" "identity" {
@@ -22,6 +28,14 @@ resource "random_password" "test_phone_code" {
   lower   = false
   upper   = false
   special = false
+}
+
+resource "random_password" "demo_code" {
+  for_each = local.demo_phones
+  length   = 6
+  lower    = false
+  upper    = false
+  special  = false
 }
 
 resource "google_identity_platform_config" "default" {
@@ -44,8 +58,11 @@ resource "google_identity_platform_config" "default" {
       password_required = false
     }
     phone_number {
-      enabled            = true
-      test_phone_numbers = { (local.test_phone) = random_password.test_phone_code.result }
+      enabled = true
+      test_phone_numbers = merge(
+        { (local.test_phone) = random_password.test_phone_code.result },
+        { for uid, phone in local.demo_phones : phone => random_password.demo_code[uid].result },
+      )
     }
   }
   depends_on = [google_project_service.identity]
@@ -66,6 +83,32 @@ resource "google_secret_manager_secret_version" "test_phone" {
     phone = local.test_phone
     code  = random_password.test_phone_code.result
   })
+}
+
+# The demo accounts' numbers and codes (B45): read by the owner's account command and by the
+# Demo 1 recording, never written to git.
+resource "google_secret_manager_secret" "demo_accounts" {
+  secret_id = "kshitij-dev-demo-accounts"
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_secret_manager_secret_version" "demo_accounts" {
+  secret = google_secret_manager_secret.demo_accounts.id
+  secret_data = jsonencode({
+    for uid, phone in local.demo_phones : uid => {
+      phone = phone
+      code  = random_password.demo_code[uid].result
+    }
+  })
+}
+
+resource "google_secret_manager_secret_iam_member" "deployer_demo_accounts" {
+  secret_id = google_secret_manager_secret.demo_accounts.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.deployer.email}"
 }
 
 # The browser key the Firebase SDK sends. It is visible to anyone who loads the page and
