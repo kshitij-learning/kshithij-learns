@@ -1,0 +1,197 @@
+$ bash -x evidence/B10/demo.sh
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.43kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#6 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d done
+#6 DONE 0.0s
+
+#7 [build 1/7] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#7 resolve docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 11.75kB done
+#8 DONE 0.0s
+
+#9 [build 7/7] RUN uv sync --frozen --no-dev --no-editable
+#9 CACHED
+
+#10 [build 6/7] COPY src ./src
+#10 CACHED
+
+#11 [stage-2 3/4] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+#11 CACHED
+
+#12 [build 3/7] WORKDIR /app
+#12 CACHED
+
+#13 [build 2/7] COPY --from=uv /uv /bin/uv
+#13 CACHED
+
+#14 [build 4/7] COPY pyproject.toml uv.lock ./
+#14 CACHED
+
+#15 [build 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#15 CACHED
+
+#16 [stage-2 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends poppler-utils     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [stage-2 4/4] COPY --from=build /app/.venv /app/.venv
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:01ed3c10c3b9e3a22ddd0c192405ddf5a24f5a2b5b0fc84adb7ea5b033ebabad done
+#18 exporting config sha256:9e10cb8e764ae1e12bac1ecb2fe1993a4ece4daee0c27bbf5f21a5c021464100 done
+#18 exporting attestation manifest sha256:86d01076ad2ad1a9ec2e9cb351d6867951168cca6845cd3823e245eb5d93aae8 done
+#18 exporting manifest list sha256:03c592f45f0f07dfcf539b4ee82c6e2390605053bfb031198bf12a70b206dd18 done
+#18 naming to docker.io/library/kshitij-api:latest done
+#18 unpacking to docker.io/library/kshitij-api:latest done
+#18 DONE 0.0s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+{"status":"ok"}
+{"status":"ready","schema_version":"0019","content_version":null}
+Mathematics report: locked=False chapters={'not_built/edges not_built': 27} concepts=0 approved=0 edges=0 missing_phrasing=0 cbse_only=0 stale=0 sources_match_cut=True cost=$0
+  uncovered JEE units: ['UNIT 1 SETS, RELATIONS AND FUNCTIONS', 'UNIT 2 COMPLEX NUMBERS AND QUADRATIC ', 'UNIT 3 MATRICES AND DETERMINANTS', 'UNIT 4 PERMUTATIONS AND COMBINATIONS', 'UNIT 5 BINOMIAL THEOREM AND ITS SIMPL', 'UNIT 6 SEQUENCE AND SERIES', 'UNIT 7 LIMIT, CONTINUITY AND DIFFEREN', 'UNIT 8 INTEGRAL CALCULAS', 'UNIT 9 DIFFRENTIAL EQUATIONS', 'UNIT 10 CO-ORDINATE GEOMETRY', 'UNIT 11 THREE DIMENSIONAL GEOMETRY', 'UNIT 12 VECTOR ALGEBRA', 'UNIT 13 STATISTICS AND PROBABILITY', 'UNIT 14 TRIGONOMETRY']
+Mathematics Pass 1: HTTP 200, {'staged': 27}; flags {'no_jee': 1, 'cbse_only': 3, 'near_duplicate': 1}; cost $0.06095175
+Mathematics Pass 1 again: HTTP 200, {'skipped (pending)': 27}; flags {}; cost $0
+Pass 3 before review: HTTP 409 hierarchy_not_approved: every chapter must be approved, or rejected as off_syllabus, before edges are built: MAT.SETS; MAT.REL_FUNC; MAT.TRIG; MAT.COMPLEX; MAT.LIN_INEQ; MAT.PERM_COMB; MAT.BINOMIAL; MAT.SEQ_SERIES; MAT.LINES; MAT.CONICS; MAT.INTRO_3D; MAT.LIMITS; MAT.STATS; MAT.PROB_XI; MAT.REL_FUNC_XII; MAT.INV_TRIG; MAT.
+faculty run Pass 1: HTTP 403 forbidden: Requires one of: admin, ops.
+MAT.TRIG item: flags [] source: Trigonometric Functions: CBSE lines
+  L3 MAT.TRIG.CORE  Trigonometric Functions  ['CBSE.57']
+  L4 MAT.TRIG.CORE.MAIN  Trigonometric Functions: essentials  ['CBSE.57']
+  L5 MAT.TRIG.CORE.MAIN.C1  Trigonometric Functions (1)  ['CBSE.57', 'JEE.28']
+  L5 MAT.TRIG.CORE.MAIN.C2  Positive and negative angles Measuring a  ['CBSE.58', 'JEE.28']
+  L5 MAT.TRIG.CORE.MAIN.C3  from one measure to another Definition (  ['CBSE.59', 'JEE.28']
+faculty approve 27 graph_chapter items: HTTP 200, 27 ok
+Mathematics Pass 2: HTTP 200, {'written': 27}; flags {}; cost $0.0121922
+Mathematics Pass 3: HTTP 200, {'staged': 27}; flags {}; cost $0.05076075
+lock before edges are approved: HTTP 409 gate_not_met: Mathematics cannot be locked yet: edges not approved: MAT.SETS, MAT.REL_FUNC, MAT.TRIG, MAT.COMPLEX, MAT.LIN_INEQ, MAT.PERM_COMB, MAT.BINOMIAL, MAT.SEQ_SERIES, MAT.LINES, MAT.CONICS, MAT.INTRO_3D, MAT.LIMITS, MAT.STATS, MAT.PROB_XI, MAT.REL_FUNC_XII, MAT.INV_TRIG, MAT.MATRICES, MAT.DETERMINANTS, MAT
+ops lock: HTTP 403 forbidden: Requires one of: admin.
+faculty approve 27 graph_edges items: HTTP 200, 27 ok
+lock: HTTP 200, locked=True
+Pass 1 on a locked subject: HTTP 409 locked: the manifest for Mathematics is locked
+Mathematics report: locked=True chapters={'approved/edges approved': 27} concepts=80 approved=80 edges=53 missing_phrasing=0 cbse_only=3 stale=0 sources_match_cut=True cost=$0.1239047
+  uncovered JEE units: ['UNIT 11 THREE DIMENSIONAL GEOMETRY', 'UNIT 14 TRIGONOMETRY']
+Physics Pass 1: HTTP 200, {'staged': 29}; flags {}; cost $0.1046175
+PHY.EXPERIMENTAL (JEE only): [('PHY.EXPERIMENTAL.CORE', ['JEE.148']), ('PHY.EXPERIMENTAL.CORE.MAIN', ['JEE.148']), ('PHY.EXPERIMENTAL.CORE.MAIN.C1', ['JEE.148'])]
+Physics report: locked=False chapters={'pending/edges not_built': 29} concepts=85 approved=0 edges=0 missing_phrasing=0 cbse_only=0 stale=0 sources_match_cut=True cost=$0.1046175
+  uncovered JEE units: ['UNIT 5 Rotational Motion', 'UNIT 9 Kinetic Theory of Gases', 'UNIT 12 Current Electricity', 'UNIT 15 Electromagnetic Waves']
+Mathematics|1|approved|1
+Mathematics|2|approved|27
+Mathematics|3|approved|27
+Mathematics|4|approved|27
+Mathematics|5|approved|80
+Physics|1|draft|1
+Physics|2|draft|29
+Physics|3|draft|29
+Physics|4|draft|29
+Physics|5|draft|85
+MAT.TRIG.CORE|CBSE|57|3.     Trigonometric Functions
+MAT.TRIG.CORE.MAIN|CBSE|57|3.     Trigonometric Functions
+MAT.TRIG.CORE.MAIN.C1|CBSE|57|3.     Trigonometric Functions
+MAT.TRIG.CORE.MAIN.C1|JEE|28|Real–valued functions, algebra of functions; polynomial, rat
+MAT.TRIG.CORE.MAIN.C2|CBSE|58|Positive and negative angles. Measuring angles in radians an
+MAT.TRIG.CORE.MAIN.C2|JEE|28|Real–valued functions, algebra of functions; polynomial, rat
+MAT.APP_DERIV.CORE.MAIN.C1|MAT.APP_DERIV.CORE.MAIN.C2|sometimes|demo-faculty
+MAT.APP_DERIV.CORE.MAIN.C2|MAT.APP_DERIV.CORE.MAIN.C3|sometimes|demo-faculty
+MAT.APP_INTEGRALS.CORE.MAIN.C1|MAT.APP_INTEGRALS.CORE.MAIN.C2|sometimes|demo-faculty
+Mathematics|demo-admin|80
+Mathematics|CBSE|c037374cda19|394
+Mathematics|JEE|2f2bb9efcfa3|79
+Physics|CBSE|f09f48bc92c2|592
+Physics|JEE|f762b19b3153|178
+embed|245|0.00089520
+graph_edges|27|0.05076075
+graph_hierarchy|56|0.16556925
+graph_properties|27|0.01219220
+review|approved|54
+0
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55452
++ DB_PORT=55452
++ export BASE=http://localhost:8180
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-85d53596a293 Creating 
+ Container kshitij-api-run-85d53596a293 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\''), ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\''),
+        ('\''demo-admin'\'', '\''admin'\'', '\''demo-seed'\'')'
++ mint demo-faculty
++ mint demo-ops
++ mint demo-admin
++ python3 evidence/B10/drive.py
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT subject, level, status, count(*) FROM concept_nodes GROUP BY 1, 2, 3 ORDER BY 1, 2, 3'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT concept_id, source, line, left(text, 60) FROM concept_sources WHERE concept_id LIKE '\''MAT.TRIG.%'\'' ORDER BY 1, 2, 3 LIMIT 6'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT from_concept_id, to_concept_id, prior_tier, approved_by FROM concept_edges ORDER BY 1 LIMIT 3'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT subject, locked_by, (SELECT count(*) FROM node_manifest m WHERE m.subject = l.subject) FROM manifest_locks l'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT subject, source, left(sha256, 12), lines FROM graph_sources ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT task, count(*), sum(cost_usd) FROM llm_calls GROUP BY 1 ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT kind, outcome, count(*) FROM decision_log GROUP BY 1, 2 ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) AS concepts_a_student_sees FROM concept_nodes'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

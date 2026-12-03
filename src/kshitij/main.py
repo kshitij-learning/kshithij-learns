@@ -13,6 +13,8 @@ from kshitij.build.contract import Contract
 from kshitij.build.loop import BuildLoop
 from kshitij.db.migrate import schema_head
 from kshitij.explain import api as explain_api
+from kshitij.graph import api as graph_api
+from kshitij.graph.builder import GRAPH_KINDS, GraphBuilder
 from kshitij.kernel import auth, errors, health, telemetry
 from kshitij.kernel.config import Settings
 from kshitij.kernel.db import create_pool
@@ -92,7 +94,7 @@ def create_app(
     if isinstance(queue, LocalQueue):
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
-    kinds = dict(DUMMY_KINDS)
+    kinds = dict(DUMMY_KINDS) | GRAPH_KINDS
     contracts: dict[str, Contract] = {}  # real contracts register here from B10 on
     if settings.environment in ("dev", "staging"):  # B41/B18: demo drafts and dummy, never prod
         from kshitij.build.dummy import DUMMY_CONTRACTS
@@ -104,6 +106,7 @@ def create_app(
     app.state.review = ReviewQueue(pool, kinds)
     app.state.contracts = contracts
     app.state.build = BuildLoop(app.state.gateway, app.state.gateway.ledger, app.state.review)
+    app.state.graph = GraphBuilder(pool, app.state.gateway, app.state.review, app.state.vectors)
     app.state.content = ContentCache()
     app.state.intake = Intake(pool, _paper_store(settings))
 
@@ -118,6 +121,7 @@ def create_app(
     app.include_router(review_api.router)
     app.include_router(build_api.router)
     app.include_router(papers_api.router)
+    app.include_router(graph_api.router)
     app.include_router(practice_api.router)
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)

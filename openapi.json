@@ -2310,6 +2310,339 @@
         "title": "GenerateResponse",
         "type": "object"
       },
+      "GraphChapterOut": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "concepts": {
+            "title": "Concepts",
+            "type": "integer"
+          },
+          "edges": {
+            "title": "Edges",
+            "type": "string"
+          },
+          "edges_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edges Item Id"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "subtopics": {
+            "title": "Subtopics",
+            "type": "integer"
+          },
+          "topic_groups": {
+            "title": "Topic Groups",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "name",
+          "grade",
+          "number",
+          "order",
+          "state",
+          "item_id",
+          "reason_code",
+          "edges",
+          "edges_item_id",
+          "topic_groups",
+          "subtopics",
+          "concepts"
+        ],
+        "title": "GraphChapterOut",
+        "type": "object"
+      },
+      "GraphFlagOut": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "field",
+          "message"
+        ],
+        "title": "GraphFlagOut",
+        "type": "object"
+      },
+      "GraphReportOut": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_concepts": {
+            "title": "Approved Concepts",
+            "type": "integer"
+          },
+          "cbse_only": {
+            "title": "Cbse Only",
+            "type": "integer"
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/GraphChapterOut"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "concepts": {
+            "title": "Concepts",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "edges": {
+            "title": "Edges",
+            "type": "integer"
+          },
+          "ext_nodes": {
+            "title": "Ext Nodes",
+            "type": "integer"
+          },
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "missing_phrasing": {
+            "title": "Missing Phrasing",
+            "type": "integer"
+          },
+          "sources": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "object"
+          },
+          "sources_match_cut": {
+            "title": "Sources Match Cut",
+            "type": "boolean"
+          },
+          "stale_citations": {
+            "title": "Stale Citations",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "uncovered_units": {
+            "items": {
+              "$ref": "#/components/schemas/UncoveredUnitOut"
+            },
+            "title": "Uncovered Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "subject",
+          "locked",
+          "chapters",
+          "uncovered_units",
+          "concepts",
+          "approved_concepts",
+          "ext_nodes",
+          "edges",
+          "missing_phrasing",
+          "cbse_only",
+          "stale_citations",
+          "sources",
+          "sources_match_cut",
+          "cost_usd"
+        ],
+        "title": "GraphReportOut",
+        "type": "object"
+      },
+      "GraphRunIn": {
+        "additionalProperties": false,
+        "properties": {
+          "chapters": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 40,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapters"
+          },
+          "run_cap_usd": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Cap Usd"
+          }
+        },
+        "title": "GraphRunIn",
+        "type": "object"
+      },
+      "GraphRunOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/GraphStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "steps",
+          "cost_usd"
+        ],
+        "title": "GraphRunOut",
+        "type": "object"
+      },
+      "GraphStepOut": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/GraphFlagOut"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "staged",
+              "human",
+              "written",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "status",
+          "reason",
+          "item_id",
+          "attempts",
+          "cost_usd",
+          "flags"
+        ],
+        "title": "GraphStepOut",
+        "type": "object"
+      },
       "GroupsOut": {
         "additionalProperties": false,
         "properties": {
@@ -3646,6 +3979,28 @@
         "title": "ProbeOption",
         "type": "object"
       },
+      "PropertiesRunIn": {
+        "additionalProperties": false,
+        "properties": {
+          "run_cap_usd": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Cap Usd"
+          }
+        },
+        "title": "PropertiesRunIn",
+        "type": "object"
+      },
       "Provenance": {
         "additionalProperties": false,
         "description": "Why this card (\u00a79.3): option -> misconception -> template -> content_version, and who\napproved it. Fixture cards say so, and name who checked them.",
@@ -4579,6 +4934,30 @@
           "saved_usd"
         ],
         "title": "TotalsOut",
+        "type": "object"
+      },
+      "UncoveredUnitOut": {
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "title": "Lines",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit",
+          "title",
+          "lines"
+        ],
+        "title": "UncoveredUnitOut",
         "type": "object"
       },
       "ValidationError": {
@@ -5857,6 +6236,322 @@
         "summary": "Backfill",
         "tags": [
           "embeddings"
+        ]
+      }
+    },
+    "/v1/graph/{subject}": {
+      "get": {
+        "description": "Each chapter's state, the counts, the JEE units no node cites yet, citations to an\nolder source text, and what the graph has cost so far.",
+        "operationId": "report_v1_graph__subject__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "enum": [
+                "Mathematics",
+                "Physics",
+                "Chemistry"
+              ],
+              "title": "Subject",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/v1/graph/{subject}/edges": {
+      "post": {
+        "description": "Pass 3: prerequisite edges into each approved chapter, staged per chapter. Needs every\nchapter approved or rejected as off-syllabus (409 `hierarchy_not_approved`).",
+        "operationId": "edges_v1_graph__subject__edges_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "enum": [
+                "Mathematics",
+                "Physics",
+                "Chemistry"
+              ],
+              "title": "Subject",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/GraphRunIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edges",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/v1/graph/{subject}/hierarchy": {
+      "post": {
+        "description": "Pass 1: build each chapter's topic groups, subtopics and concepts (all chapters, or\nthose listed), each node citing its source lines, and stage each for faculty review.",
+        "operationId": "hierarchy_v1_graph__subject__hierarchy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "enum": [
+                "Mathematics",
+                "Physics",
+                "Chemistry"
+              ],
+              "title": "Subject",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/GraphRunIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hierarchy",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/v1/graph/{subject}/lock": {
+      "post": {
+        "description": "The P1 gate, then the manifest lock. Refused with every unmet condition named (409\n`gate_not_met`).",
+        "operationId": "lock_v1_graph__subject__lock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "enum": [
+                "Mathematics",
+                "Physics",
+                "Chemistry"
+              ],
+              "title": "Subject",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lock",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/v1/graph/{subject}/properties": {
+      "post": {
+        "description": "Pass 2: typical question phrasings for approved concepts that have none.",
+        "operationId": "properties_v1_graph__subject__properties_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "enum": [
+                "Mathematics",
+                "Physics",
+                "Chemistry"
+              ],
+              "title": "Subject",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PropertiesRunIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Properties",
+        "tags": [
+          "graph"
         ]
       }
     },

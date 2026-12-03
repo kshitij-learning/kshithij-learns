@@ -1,0 +1,20 @@
+{
+  "Chemistry": {
+    "CBSE": "b82f3bac91f539ee049c30001091cb8cb036e21209515ebf3545fff8ad34413c",
+    "CBSE_file": "cbse_chemistry_syllabus.pdf",
+    "JEE": "85859b43782457de8304ae1a8f09e2a0b1532b37d3222fe576eeae238834bf49",
+    "JEE_file": "jee-main-2026-syllabus.pdf"
+  },
+  "Mathematics": {
+    "CBSE": "c037374cda1946ac3440eec1158205dd785b179bf91a8d39466157269f0f21ce",
+    "CBSE_file": "Maths_SrSec_2025-26.pdf",
+    "JEE": "2f2bb9efcfa3366ab513c8bea5f226d4711ba7a5e58fdc54b6e28e01a2d34ff3",
+    "JEE_file": "jee-main-2026-syllabus.pdf"
+  },
+  "Physics": {
+    "CBSE": "f09f48bc92c21cf9190999a944267cafb2324aece62abfdc392800f0ba12459b",
+    "CBSE_file": "Physics_SrSec_2025-26.pdf",
+    "JEE": "f762b19b315310f242272508e369cf495d1786800d867bec7d50f77f667e59b0",
+    "JEE_file": "jee-main-2026-syllabus.pdf"
+  }
+}

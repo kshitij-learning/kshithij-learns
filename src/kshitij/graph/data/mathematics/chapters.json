@@ -1,0 +1,299 @@
+[
+ {
+  "chapter_id": "MAT.SETS",
+  "name": "Sets",
+  "grade": 11,
+  "number": 1,
+  "cbse": [
+   44,
+   48
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.REL_FUNC",
+  "name": "Relations and Functions",
+  "grade": 11,
+  "number": 2,
+  "cbse": [
+   49,
+   56
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.TRIG",
+  "name": "Trigonometric Functions",
+  "grade": 11,
+  "number": 3,
+  "cbse": [
+   57,
+   72
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.COMPLEX",
+  "name": "Complex Numbers and Quadratic Equations",
+  "grade": 11,
+  "number": 4,
+  "cbse": [
+   74,
+   76
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.LIN_INEQ",
+  "name": "Linear Inequalities",
+  "grade": 11,
+  "number": 5,
+  "cbse": [
+   77,
+   79
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.PERM_COMB",
+  "name": "Permutations and Combinations",
+  "grade": 11,
+  "number": 6,
+  "cbse": [
+   80,
+   82
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.BINOMIAL",
+  "name": "Binomial Theorem",
+  "grade": 11,
+  "number": 7,
+  "cbse": [
+   83,
+   85
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.SEQ_SERIES",
+  "name": "Sequence and Series",
+  "grade": 11,
+  "number": 8,
+  "cbse": [
+   86,
+   89
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.LINES",
+  "name": "Straight Lines",
+  "grade": 11,
+  "number": 9,
+  "cbse": [
+   91,
+   94
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.CONICS",
+  "name": "Conic Sections",
+  "grade": 11,
+  "number": 10,
+  "cbse": [
+   95,
+   98
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.INTRO_3D",
+  "name": "Introduction to Three-dimensional Geometry",
+  "grade": 11,
+  "number": 11,
+  "cbse": [
+   99,
+   101
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.LIMITS",
+  "name": "Limits and Derivatives",
+  "grade": 11,
+  "number": 12,
+  "cbse": [
+   103,
+   108
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.STATS",
+  "name": "Statistics",
+  "grade": 11,
+  "number": 13,
+  "cbse": [
+   110,
+   112
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.PROB_XI",
+  "name": "Probability",
+  "grade": 11,
+  "number": 14,
+  "cbse": [
+   113,
+   116
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.REL_FUNC_XII",
+  "name": "Relations and Functions",
+  "grade": 12,
+  "number": 1,
+  "cbse": [
+   220,
+   222
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.INV_TRIG",
+  "name": "Inverse Trigonometric Functions",
+  "grade": 12,
+  "number": 2,
+  "cbse": [
+   223,
+   224
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.MATRICES",
+  "name": "Matrices",
+  "grade": 12,
+  "number": 3,
+  "cbse": [
+   226,
+   233
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.DETERMINANTS",
+  "name": "Determinants",
+  "grade": 12,
+  "number": 4,
+  "cbse": [
+   234,
+   239
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.CONT_DIFF",
+  "name": "Continuity and Differentiability",
+  "grade": 12,
+  "number": 5,
+  "cbse": [
+   241,
+   246
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.APP_DERIV",
+  "name": "Applications of Derivatives",
+  "grade": 12,
+  "number": 6,
+  "cbse": [
+   247,
+   251
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.INTEGRALS",
+  "name": "Integrals",
+  "grade": 12,
+  "number": 7,
+  "cbse": [
+   252,
+   267
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.APP_INTEGRALS",
+  "name": "Application of the Integrals",
+  "grade": 12,
+  "number": 8,
+  "cbse": [
+   268,
+   270
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.DIFF_EQ",
+  "name": "Differential Equations",
+  "grade": 12,
+  "number": 9,
+  "cbse": [
+   271,
+   281
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.VECTORS",
+  "name": "Vectors",
+  "grade": 12,
+  "number": 10,
+  "cbse": [
+   283,
+   289
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.GEOM_3D",
+  "name": "Three-dimensional Geometry",
+  "grade": 12,
+  "number": 11,
+  "cbse": [
+   290,
+   292
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.LP",
+  "name": "Linear Programming",
+  "grade": 12,
+  "number": 12,
+  "cbse": [
+   294,
+   298
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "MAT.PROB_XII",
+  "name": "Probability",
+  "grade": 12,
+  "number": 13,
+  "cbse": [
+   300,
+   302
+  ],
+  "jee_units": []
+ }
+]

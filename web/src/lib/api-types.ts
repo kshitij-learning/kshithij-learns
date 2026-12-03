@@ -366,6 +366,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/graph/{subject}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Report
+         * @description Each chapter's state, the counts, the JEE units no node cites yet, citations to an
+         *     older source text, and what the graph has cost so far.
+         */
+        get: operations["report_v1_graph__subject__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/graph/{subject}/edges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Edges
+         * @description Pass 3: prerequisite edges into each approved chapter, staged per chapter. Needs every
+         *     chapter approved or rejected as off-syllabus (409 `hierarchy_not_approved`).
+         */
+        post: operations["edges_v1_graph__subject__edges_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/graph/{subject}/hierarchy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hierarchy
+         * @description Pass 1: build each chapter's topic groups, subtopics and concepts (all chapters, or
+         *     those listed), each node citing its source lines, and stage each for faculty review.
+         */
+        post: operations["hierarchy_v1_graph__subject__hierarchy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/graph/{subject}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock
+         * @description The P1 gate, then the manifest lock. Refused with every unmet condition named (409
+         *     `gate_not_met`).
+         */
+        post: operations["lock_v1_graph__subject__lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/graph/{subject}/properties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Properties
+         * @description Pass 2: typical question phrasings for approved concepts that have none.
+         */
+        post: operations["properties_v1_graph__subject__properties_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/llm/batches": {
         parameters: {
             query?: never;
@@ -1761,6 +1865,113 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** GraphChapterOut */
+        GraphChapterOut: {
+            /** Chapter Id */
+            chapter_id: string;
+            /** Concepts */
+            concepts: number;
+            /** Edges */
+            edges: string;
+            /** Edges Item Id */
+            edges_item_id: string | null;
+            /** Grade */
+            grade: number;
+            /** Item Id */
+            item_id: string | null;
+            /** Name */
+            name: string;
+            /** Number */
+            number: number;
+            /** Order */
+            order: number;
+            /** Reason Code */
+            reason_code: string | null;
+            /** State */
+            state: string;
+            /** Subtopics */
+            subtopics: number;
+            /** Topic Groups */
+            topic_groups: number;
+        };
+        /** GraphFlagOut */
+        GraphFlagOut: {
+            /** Code */
+            code: string;
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
+        };
+        /** GraphReportOut */
+        GraphReportOut: {
+            /** Approved Concepts */
+            approved_concepts: number;
+            /** Cbse Only */
+            cbse_only: number;
+            /** Chapters */
+            chapters: components["schemas"]["GraphChapterOut"][];
+            /** Concepts */
+            concepts: number;
+            /** Cost Usd */
+            cost_usd: string;
+            /** Edges */
+            edges: number;
+            /** Ext Nodes */
+            ext_nodes: number;
+            /** Locked */
+            locked: boolean;
+            /** Missing Phrasing */
+            missing_phrasing: number;
+            /** Sources */
+            sources: {
+                [key: string]: string;
+            };
+            /** Sources Match Cut */
+            sources_match_cut: boolean;
+            /** Stale Citations */
+            stale_citations: number;
+            /** Subject */
+            subject: string;
+            /** Uncovered Units */
+            uncovered_units: components["schemas"]["UncoveredUnitOut"][];
+        };
+        /** GraphRunIn */
+        GraphRunIn: {
+            /** Chapters */
+            chapters?: string[] | null;
+            /** Run Cap Usd */
+            run_cap_usd?: number | string | null;
+        };
+        /** GraphRunOut */
+        GraphRunOut: {
+            /** Cost Usd */
+            cost_usd: string;
+            /** Steps */
+            steps: components["schemas"]["GraphStepOut"][];
+            /** Subject */
+            subject: string;
+        };
+        /** GraphStepOut */
+        GraphStepOut: {
+            /** Attempts */
+            attempts: number;
+            /** Cost Usd */
+            cost_usd: string;
+            /** Entity Id */
+            entity_id: string;
+            /** Flags */
+            flags: components["schemas"]["GraphFlagOut"][];
+            /** Item Id */
+            item_id: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "staged" | "human" | "written" | "skipped";
+        };
         /** GroupsOut */
         GroupsOut: {
             /** Dimension */
@@ -2206,6 +2417,11 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** PropertiesRunIn */
+        PropertiesRunIn: {
+            /** Run Cap Usd */
+            run_cap_usd?: number | string | null;
+        };
         /**
          * Provenance
          * @description Why this card (§9.3): option -> misconception -> template -> content_version, and who
@@ -2532,6 +2748,15 @@ export interface components {
             thinking_tokens: number;
             /** Thinking Usd */
             thinking_usd: string;
+        };
+        /** UncoveredUnitOut */
+        UncoveredUnitOut: {
+            /** Lines */
+            lines: string;
+            /** Title */
+            title: string;
+            /** Unit */
+            unit: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -3118,6 +3343,173 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BackfillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_v1_graph__subject__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: "Mathematics" | "Physics" | "Chemistry";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edges_v1_graph__subject__edges_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: "Mathematics" | "Physics" | "Chemistry";
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GraphRunIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hierarchy_v1_graph__subject__hierarchy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: "Mathematics" | "Physics" | "Chemistry";
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GraphRunIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_v1_graph__subject__lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: "Mathematics" | "Physics" | "Chemistry";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    properties_v1_graph__subject__properties_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: "Mathematics" | "Physics" | "Chemistry";
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PropertiesRunIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphRunOut"];
                 };
             };
             /** @description Validation Error */

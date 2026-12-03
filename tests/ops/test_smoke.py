@@ -2,6 +2,7 @@
 its local queue, a migrated database seeded by `demo_seed`, and a dev-signed token."""
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from kshitij.db import demo_seed, migrate
 from kshitij.main import create_app
-from kshitij.ops.smoke import Reply, SmokeFailed, demo, demo_reset, smoke, tutor
+from kshitij.ops.smoke import Reply, SmokeFailed, demo, demo_reset, graph, smoke, tutor
 from tests.kernel.conftest import make_settings
 from tools import dev_token
 
@@ -274,3 +275,33 @@ def test_the_demo_reset_checks_the_start_state() -> None:
         demo_reset(lambda *_: Reply(200, empty, {}), {})
     with pytest.raises(SmokeFailed):
         demo_reset(lambda *_: Reply(403, good, {}), {})
+
+
+def test_the_graph_command_runs_a_pass_four_chapters_at_a_time(
+    app: tuple[TestClient, dict[str, str], str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    client, auth, _ = app
+    sent: list[dict[str, Any] | None] = []
+
+    with client:
+        real: Callable[..., Reply] = adapter(client)
+
+        def call(
+            method: str, path: str, body: dict[str, Any] | None, headers: dict[str, str]
+        ) -> Reply:
+            if method == "POST":
+                sent.append(body)
+            return real(method, path, body, headers)
+
+        report = graph(call, auth, "Chemistry", "hierarchy", "0.5")
+        with pytest.raises(SmokeFailed, match="the pass is one of"):
+            graph(call, auth, "Chemistry", "everything")
+        with pytest.raises(SmokeFailed, match="graph edges: 409"):
+            graph(call, auth, "Chemistry", "edges")
+
+    assert [len(b["chapters"]) for b in sent[:6] if b] == [4, 4, 4, 4, 4, 1]
+    assert {b["run_cap_usd"] for b in sent if b} == {"0.5", "1"}
+    assert {c["state"] for c in report["chapters"]} == {"pending"}
+    out = capsys.readouterr().out
+    assert '"entity": "CHE.S_P_BLOCK"' in out
+    assert '"status": "staged"' in out
