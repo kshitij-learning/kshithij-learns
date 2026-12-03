@@ -204,6 +204,7 @@ def test_readiness_refuses_unservable_content(
             queue_provider="cloud_tasks",
             worker_url="https://w.example",
             tasks_service_account="t@p.iam.gserviceaccount.com",
+            papers_bucket="kshitij-test-papers",
         )
     app = create_app(
         make_settings(tmp_path, **overrides),

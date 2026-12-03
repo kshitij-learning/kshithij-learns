@@ -1,0 +1,1660 @@
+                                        National Testing Agency
+
+Question Paper Name :                                             B Tech 6th Apr 2026 Shift 2
+Subject Name :                                                    B. Tech
+Creation Date :                                                   2026-04-07 12:53:50
+Duration :                                                        180
+Total Marks :                                                     300
+Display Marks:                                                    Yes
+
+
+
+                                                       B. Tech
+Group Number :                                                    1
+Group Id :                                                        69112117
+Group Maximum Duration :                                          0
+Group Minimum Duration :                                          180
+Show Attended Group? :                                            No
+Edit Attended Group? :                                            No
+Break time :                                                      0
+Group Marks :                                                     300
+
+
+
+                                           Mathematics Section A
+Section Id :                                                      69112197
+Section Number :                                                  1
+Section type :                                                    Online
+Mandatory or Optional :                                           Mandatory
+Number of Questions :                                             20
+Number of Questions to be attempted :                             20
+Section Marks :                                                   80
+Maximum Instruction Time :                                        0
+Sub-Section Number :                                              1
+Sub-Section Id :                                                  69112197
+Question Shuffling Allowed :                                      Yes
+Is Section Default? :                                             No
+
+Question Number : 1 Question Id : 6911211201 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214081.
+
+
+6911214082.
+
+
+6911214083.
+
+
+6911214084.
+
+
+
+Question Number : 2 Question Id : 6911211202 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+
+
+6911214085.
+
+
+
+
+6911214086.
+
+
+
+
+6911214087.
+
+
+
+
+6911214088.
+
+
+
+Question Number : 3 Question Id : 6911211203 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214089.
+
+
+6911214090.
+
+
+6911214091.
+
+
+6911214092.
+
+
+
+Question Number : 4 Question Id : 6911211204 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214093.
+
+
+6911214094.
+6911214095.
+
+
+6911214096.
+
+
+
+Question Number : 5 Question Id : 6911211205 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214097.
+
+
+6911214098.
+
+
+6911214099.
+
+
+6911214100.
+
+
+
+Question Number : 6 Question Id : 6911211206 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214101.
+
+
+6911214102.
+
+
+
+
+6911214103.
+
+
+
+
+6911214104.
+
+
+
+Question Number : 7 Question Id : 6911211207 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214105.
+6911214106.
+
+
+6911214107.
+
+
+6911214108.
+
+
+
+Question Number : 8 Question Id : 6911211208 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214109.
+
+
+6911214110.
+
+
+6911214111.
+
+
+6911214112.
+
+
+
+Question Number : 9 Question Id : 6911211209 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes Is
+Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+6911214113.
+
+
+
+
+6911214114.
+
+
+
+
+6911214115.
+
+
+
+
+6911214116.
+
+
+
+Question Number : 10 Question Id : 6911211210 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6911214117.
+
+
+6911214118.
+
+
+
+6911214119.
+
+
+
+6911214120.
+
+
+
+Question Number : 11 Question Id : 6911211211 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+
+6911214121.
+
+
+
+
+6911214122.
+
+
+
+
+6911214123.
+
+
+
+
+6911214124.
+
+
+
+Question Number : 12 Question Id : 6911211212 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6911214125.
+
+
+
+6911214126.
+6911214127.
+
+
+
+6911214128.
+
+
+
+Question Number : 13 Question Id : 6911211213 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+Options :
+
+
+
+6911214129.
+
+
+
+
+6911214130.
+
+
+
+
+6911214131.
+
+
+
+
+6911214132.
+
+
+
+Question Number : 14 Question Id : 6911211214 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+6911214133.
+
+
+
+6911214134.
+
+
+
+6911214135.
+
+
+
+6911214136.
+
+
+
+Question Number : 15 Question Id : 6911211215 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6911214137.
+
+
+6911214138.
+
+
+6911214139.
+
+
+6911214140.
+
+
+
+Question Number : 16 Question Id : 6911211216 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214141.
+
+
+6911214142.
+
+
+6911214143.
+
+
+6911214144.
+
+
+
+Question Number : 17 Question Id : 6911211217 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214145.
+
+
+6911214146.
+
+
+6911214147.
+
+
+6911214148.
+
+
+
+Question Number : 18 Question Id : 6911211218 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+
+
+6911214149.
+
+
+
+
+6911214150.
+
+
+
+
+6911214151.
+
+
+
+
+6911214152.
+
+
+
+Question Number : 19 Question Id : 6911211219 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+Options :
+
+
+
+6911214153.
+
+
+
+
+6911214154.
+
+
+
+
+6911214155.
+
+
+
+
+6911214156.
+
+
+
+Question Number : 20 Question Id : 6911211220 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6911214157.
+6911214158.
+
+
+
+6911214159.
+
+
+
+6911214160.
+
+
+
+
+                                           Mathematics Section B
+Section Id :                                                      69112198
+Section Number :                                                  2
+Section type :                                                    Online
+Mandatory or Optional :                                           Mandatory
+Number of Questions :                                             5
+Number of Questions to be attempted :                             5
+Section Marks :                                                   20
+Maximum Instruction Time :                                        0
+Sub-Section Number :                                              1
+Sub-Section Id :                                                  69112198
+Question Shuffling Allowed :                                      Yes
+Is Section Default? :                                             No
+
+Question Number : 21 Question Id : 6911211221 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 22 Question Id : 6911211222 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 23 Question Id : 6911211223 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 24 Question Id : 6911211224 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 25 Question Id : 6911211225 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+
+
+                                               Physics Section A
+Section Id :                                                      69112199
+Section Number :                                                  3
+Section type :                                                    Online
+Mandatory or Optional :                                           Mandatory
+Number of Questions :                                             20
+Number of Questions to be attempted :                             20
+Section Marks :                                                   80
+Maximum Instruction Time :                                        0
+Sub-Section Number :                                              1
+Sub-Section Id :                                                  69112199
+Question Shuffling Allowed :                                      Yes
+Is Section Default? :                                             No
+
+Question Number : 26 Question Id : 6911211226 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+6911214166.
+
+
+6911214167.
+
+
+6911214168.
+
+
+6911214169.
+
+
+
+Question Number : 27 Question Id : 6911211227 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214170.
+
+
+6911214171.
+
+
+6911214172.
+
+
+6911214173.
+
+
+
+Question Number : 28 Question Id : 6911211228 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214174.
+
+
+6911214175.
+
+
+6911214176.
+6911214177.
+
+
+
+Question Number : 29 Question Id : 6911211229 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214178.
+
+
+6911214179.
+
+
+6911214180.
+
+
+6911214181.
+
+
+
+Question Number : 30 Question Id : 6911211230 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214182.
+
+
+6911214183.
+
+
+6911214184.
+
+
+6911214185.
+
+
+
+Question Number : 31 Question Id : 6911211231 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+
+6911214186.
+6911214187.
+
+
+
+6911214188.
+
+
+
+6911214189.
+
+
+
+Question Number : 32 Question Id : 6911211232 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214190.
+
+
+
+6911214191.
+
+
+
+6911214192.
+
+
+
+6911214193.
+
+
+
+Question Number : 33 Question Id : 6911211233 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214194.
+6911214195.
+
+
+6911214196.
+
+
+6911214197.
+
+
+
+Question Number : 34 Question Id : 6911211234 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6911214198.
+
+
+
+6911214199.
+
+
+
+6911214200.
+
+
+
+6911214201.
+
+
+
+Question Number : 35 Question Id : 6911211235 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+6911214202.
+
+
+
+
+6911214203.
+
+
+
+
+6911214204.
+
+
+
+
+6911214205.
+
+
+
+Question Number : 36 Question Id : 6911211236 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+
+
+6911214206.
+
+
+
+
+6911214207.
+
+
+
+6911214208.
+
+
+
+
+6911214209.
+
+
+
+Question Number : 37 Question Id : 6911211237 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+6911214210.
+
+
+
+
+6911214211.
+
+
+
+
+6911214212.
+
+
+
+
+6911214213.
+
+
+
+Question Number : 38 Question Id : 6911211238 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214214.
+6911214215.
+
+
+6911214216.
+
+
+6911214217.
+
+
+
+Question Number : 39 Question Id : 6911211239 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214218.
+
+
+6911214219.
+
+
+6911214220.
+
+
+6911214221.
+
+
+
+Question Number : 40 Question Id : 6911211240 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214222.
+
+
+
+
+6911214223.
+
+
+
+
+6911214224.
+
+
+
+
+6911214225.
+
+
+
+Question Number : 41 Question Id : 6911211241 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+6911214226.
+
+
+6911214227.
+
+
+6911214228.
+
+
+6911214229.
+
+
+
+Question Number : 42 Question Id : 6911211242 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214230.
+
+
+
+6911214231.
+
+
+
+6911214232.
+
+
+6911214233.
+
+
+
+Question Number : 43 Question Id : 6911211243 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6911214234.
+
+
+
+6911214235.
+6911214236.
+
+
+
+6911214237.
+
+
+
+Question Number : 44 Question Id : 6911211244 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214238.
+
+
+6911214239.
+
+
+6911214240.
+
+
+6911214241.
+
+
+
+Question Number : 45 Question Id : 6911211245 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+6911214242.
+
+
+6911214243.
+
+
+6911214244.
+
+
+6911214245.
+
+
+
+
+                                               Physics Section B
+Section Id :                                                      691121100
+Section Number :                                                  4
+Section type :                                                    Online
+Mandatory or Optional :                                           Mandatory
+Number of Questions :                                             5
+Number of Questions to be attempted :                             5
+Section Marks :                                                   20
+Maximum Instruction Time :                                        0
+Sub-Section Number :                                              1
+Sub-Section Id :                                                  691121100
+Question Shuffling Allowed :                                      Yes
+Is Section Default? :                                             No
+
+Question Number : 46 Question Id : 6911211246 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 47 Question Id : 6911211247 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 48 Question Id : 6911211248 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 49 Question Id : 6911211249 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 50 Question Id : 6911211250 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+
+
+                                             Chemistry Section A
+Section Id :                                                      691121101
+Section Number :                                                  5
+Section type :                                                    Online
+Mandatory or Optional :                                           Mandatory
+Number of Questions :                                             20
+Number of Questions to be attempted :                             20
+Section Marks :                                                   80
+Maximum Instruction Time :                                        0
+Sub-Section Number :                                              1
+Sub-Section Id :                                                  691121101
+Question Shuffling Allowed :                                      Yes
+Is Section Default? :                                             No
+
+Question Number : 51 Question Id : 6911211251 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6911214251.
+
+
+
+6911214252.
+
+
+
+6911214253.
+
+
+
+6911214254.
+
+
+
+Question Number : 52 Question Id : 6911211252 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214255.
+
+
+6911214256.
+6911214257.
+
+
+6911214258.
+
+
+
+Question Number : 53 Question Id : 6911211253 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214259.
+
+
+6911214260.
+
+
+6911214261.
+
+
+6911214262.
+
+
+
+Question Number : 54 Question Id : 6911211254 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214263.
+
+
+6911214264.
+
+
+6911214265.
+6911214266.
+
+
+
+Question Number : 55 Question Id : 6911211255 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214267.
+
+
+6911214268.
+
+
+6911214269.
+
+
+6911214270.
+
+
+
+Question Number : 56 Question Id : 6911211256 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+6911214271.
+
+
+
+
+6911214272.
+
+
+
+
+6911214273.
+6911214274.
+
+
+
+Question Number : 57 Question Id : 6911211257 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+6911214275.
+
+6911214276.
+
+
+
+
+6911214277.
+
+6911214278.
+
+
+
+
+Question Number : 58 Question Id : 6911211258 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214279.
+
+
+
+6911214280.
+6911214281.
+
+
+
+6911214282.
+
+
+
+Question Number : 59 Question Id : 6911211259 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214283.
+
+
+6911214284.
+
+
+6911214285.
+
+
+6911214286.
+
+
+
+Question Number : 60 Question Id : 6911211260 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6911214287.
+
+
+
+6911214288.
+
+
+
+6911214289.
+
+
+
+6911214290.
+
+
+
+Question Number : 61 Question Id : 6911211261 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+6911214291.
+
+
+
+6911214292.
+
+
+
+6911214293.
+
+
+
+6911214294.
+
+
+
+Question Number : 62 Question Id : 6911211262 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214295.
+
+
+6911214296.
+
+
+6911214297.
+
+
+6911214298.
+
+
+
+Question Number : 63 Question Id : 6911211263 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6911214299.
+
+
+
+6911214300.
+
+
+
+6911214301.
+
+
+
+6911214302.
+
+
+
+Question Number : 64 Question Id : 6911211264 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6911214303.
+
+
+
+6911214304.
+
+
+
+6911214305.
+
+
+
+6911214306.
+
+
+
+Question Number : 65 Question Id : 6911211265 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214307.
+
+
+6911214308.
+
+
+6911214309.
+
+
+6911214310.
+
+
+
+Question Number : 66 Question Id : 6911211266 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+6911214311.
+
+
+6911214312.
+
+
+6911214313.
+
+
+6911214314.
+
+
+
+Question Number : 67 Question Id : 6911211267 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214315.
+
+
+6911214316.
+
+
+
+6911214317.
+
+
+6911214318.
+
+
+
+Question Number : 68 Question Id : 6911211268 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+6911214319.
+
+
+6911214320.
+
+
+6911214321.
+
+
+6911214322.
+
+
+
+Question Number : 69 Question Id : 6911211269 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6911214323.
+
+
+6911214324.
+
+
+6911214325.
+
+
+6911214326.
+
+
+
+Question Number : 70 Question Id : 6911211270 Question Type : MCQ Option Shuffling : Yes Display Question Number : Yes
+Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6911214327.
+
+
+
+6911214328.
+
+
+
+6911214329.
+
+
+
+6911214330.
+
+
+
+
+                                             Chemistry Section B
+Section Id :                                                      691121102
+Section Number :                                                  6
+Section type :                                                    Online
+Mandatory or Optional :                                           Mandatory
+Number of Questions :                                             5
+Number of Questions to be attempted :                             5
+Section Marks :                                                   20
+Maximum Instruction Time :                                        0
+Sub-Section Number :                                              1
+Sub-Section Id :                                                  691121102
+Question Shuffling Allowed :                                      Yes
+Is Section Default? :                                             No
+
+Question Number : 71 Question Id : 6911211271 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 72 Question Id : 6911211272 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+Question Number : 73 Question Id : 6911211273 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 74 Question Id : 6911211274 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 75 Question Id : 6911211275 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+

@@ -64,6 +64,10 @@ class Settings(BaseSettings):
     model_armor_template: str | None = Field(
         default=None, pattern=r"^projects/[^/]+/locations/[a-z0-9-]+/templates/[A-Za-z0-9_-]+$"
     )
+    # B11: where uploaded papers are kept. A private Cloud Storage bucket in shared
+    # environments; locally a folder (default: a `kshitij-papers` folder in the temp dir).
+    papers_bucket: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9._-]{1,220}$")
+    papers_dir: Path | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     trace_exporter: Literal["none", "console", "cloud_trace"] = "none"
 
@@ -101,6 +105,8 @@ class Settings(BaseSettings):
             raise ValueError(f"{self.environment} must call the real model provider")
         if self.queue_provider != "cloud_tasks":
             raise ValueError(f"{self.environment} must queue steps on Cloud Tasks")
+        if self.papers_bucket is None:
+            raise ValueError(f"{self.environment} must keep papers in KSHITIJ_PAPERS_BUCKET")
         return self
 
     @model_validator(mode="after")

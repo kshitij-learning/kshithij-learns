@@ -1,7 +1,9 @@
 """The Kshitij API application factory. Run with `uvicorn --factory kshitij.main:create_app`."""
 
+import tempfile
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from opentelemetry.sdk.trace import TracerProvider
@@ -32,6 +34,9 @@ from kshitij.orchestrator.engine import Engine
 from kshitij.orchestrator.idempotency_store import PostgresIdempotencyStore
 from kshitij.orchestrator.queues import CloudTasksQueue, LocalQueue, Queue
 from kshitij.orchestrator.steps import DUMMY_HANDLERS
+from kshitij.papers import api as papers_api
+from kshitij.papers.intake import Intake
+from kshitij.papers.store import GcsStore, LocalStore, PaperStore
 from kshitij.practice import api as practice_api
 from kshitij.practice import chapter_tests, gap_api, topics
 from kshitij.practice.content import ContentCache
@@ -100,6 +105,7 @@ def create_app(
     app.state.contracts = contracts
     app.state.build = BuildLoop(app.state.gateway, app.state.gateway.ledger, app.state.review)
     app.state.content = ContentCache()
+    app.state.intake = Intake(pool, _paper_store(settings))
 
     errors.install(app)
     telemetry.instrument(app, provider)
@@ -111,6 +117,7 @@ def create_app(
     app.include_router(orchestrator_api.router)
     app.include_router(review_api.router)
     app.include_router(build_api.router)
+    app.include_router(papers_api.router)
     app.include_router(practice_api.router)
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)
@@ -133,6 +140,12 @@ def _provider(settings: Settings) -> Provider:
     from kshitij.llm.vertex import VertexProvider  # the SDK loads only when it is used
 
     return VertexProvider(settings.gcp_project, settings.llm_batch_bucket)
+
+
+def _paper_store(settings: Settings) -> PaperStore:
+    if settings.papers_bucket:
+        return GcsStore(settings.gcp_project, settings.papers_bucket)
+    return LocalStore(settings.papers_dir or Path(tempfile.gettempdir()) / "kshitij-papers")
 
 
 def _queue(settings: Settings) -> Queue:

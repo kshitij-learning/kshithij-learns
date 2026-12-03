@@ -38,6 +38,7 @@ def test_settings_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setenv("KSHITIJ_QUEUE_PROVIDER", "cloud_tasks")
     monkeypatch.setenv("KSHITIJ_WORKER_URL", "https://worker.example")
     monkeypatch.setenv("KSHITIJ_TASKS_SERVICE_ACCOUNT", "tasks@p.iam.gserviceaccount.com")
+    monkeypatch.setenv("KSHITIJ_PAPERS_BUCKET", "kshitij-prod-papers")
 
     settings = Settings()  # type: ignore[call-arg]
 
@@ -215,6 +216,21 @@ def test_shared_environments_queue_on_cloud_tasks_with_a_worker() -> None:
         Settings(environment="staging", **base)  # type: ignore[arg-type]
     with pytest.raises(ValidationError, match="KSHITIJ_WORKER_URL"):
         Settings(queue_provider="cloud_tasks", **base)  # type: ignore[arg-type]
+
+
+def test_shared_environments_keep_papers_in_a_bucket() -> None:
+    base = {
+        "gcp_project": "p",
+        "database_url": "postgresql://u@h/d",
+        "llm_provider": "vertex",
+        "queue_provider": "cloud_tasks",
+        "worker_url": "https://w.example",
+        "tasks_service_account": "t@p.iam.gserviceaccount.com",
+    }
+    with pytest.raises(ValidationError, match="KSHITIJ_PAPERS_BUCKET"):
+        Settings(environment="staging", **base)  # type: ignore[arg-type]
+    staging = Settings(environment="staging", papers_bucket="kshitij-staging-papers", **base)  # type: ignore[arg-type]
+    assert staging.papers_bucket == "kshitij-staging-papers"
 
 
 def test_cloud_trace_exports_to_the_settings_project(

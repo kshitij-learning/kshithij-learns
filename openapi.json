@@ -2785,6 +2785,76 @@
         "title": "LayerOut",
         "type": "object"
       },
+      "LayoutQuestionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "option_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Option Ids",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "question_type": {
+            "enum": [
+              "MCQ",
+              "SA"
+            ],
+            "title": "Question Type",
+            "type": "string"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "source_question_id": {
+            "title": "Source Question Id",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          }
+        },
+        "required": [
+          "position",
+          "number",
+          "source_question_id",
+          "question_type",
+          "subject",
+          "section",
+          "page",
+          "option_ids"
+        ],
+        "title": "LayoutQuestionOut",
+        "type": "object"
+      },
       "LockIn": {
         "additionalProperties": false,
         "properties": {
@@ -3209,6 +3279,198 @@
           "text"
         ],
         "title": "OptionOut",
+        "type": "object"
+      },
+      "PaperIssueOut": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PaperIssueOut",
+        "type": "object"
+      },
+      "PaperLayoutOut": {
+        "additionalProperties": false,
+        "properties": {
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutQuestionOut"
+            },
+            "title": "Layout",
+            "type": "array"
+          },
+          "paper": {
+            "$ref": "#/components/schemas/PaperOut"
+          }
+        },
+        "required": [
+          "paper",
+          "layout"
+        ],
+        "title": "PaperLayoutOut",
+        "type": "object"
+      },
+      "PaperOut": {
+        "additionalProperties": false,
+        "properties": {
+          "by_subject": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectCountOut"
+            },
+            "title": "By Subject",
+            "type": "array"
+          },
+          "exam_type": {
+            "title": "Exam Type",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "ingested_at": {
+            "format": "date-time",
+            "title": "Ingested At",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/PaperIssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "parsed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parsed At"
+          },
+          "question_paper_name": {
+            "title": "Question Paper Name",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "session": {
+            "title": "Session",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "uploaded",
+              "parsed",
+              "valid",
+              "invalid"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "uploaded_by": {
+            "title": "Uploaded By",
+            "type": "string"
+          },
+          "validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validated At"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paper_id",
+          "exam_type",
+          "year",
+          "session",
+          "question_paper_name",
+          "filename",
+          "size_bytes",
+          "sha256",
+          "pages",
+          "state",
+          "issues",
+          "questions",
+          "by_subject",
+          "uploaded_by",
+          "ingested_at",
+          "parsed_at",
+          "validated_at"
+        ],
+        "title": "PaperOut",
+        "type": "object"
+      },
+      "PapersOut": {
+        "additionalProperties": false,
+        "properties": {
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "papers": {
+            "items": {
+              "$ref": "#/components/schemas/PaperOut"
+            },
+            "title": "Papers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "papers",
+          "next_cursor"
+        ],
+        "title": "PapersOut",
         "type": "object"
       },
       "PrereqHint": {
@@ -4057,6 +4319,30 @@
           "last_error"
         ],
         "title": "StepNote",
+        "type": "object"
+      },
+      "SubjectCountOut": {
+        "additionalProperties": false,
+        "properties": {
+          "mcq": {
+            "title": "Mcq",
+            "type": "integer"
+          },
+          "numeric": {
+            "title": "Numeric",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "mcq",
+          "numeric"
+        ],
+        "title": "SubjectCountOut",
         "type": "object"
       },
       "SummaryOut": {
@@ -6016,6 +6302,293 @@
         "summary": "My Gaps",
         "tags": [
           "gaps"
+        ]
+      }
+    },
+    "/v1/papers": {
+      "get": {
+        "operationId": "papers_v1_papers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PapersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Papers",
+        "tags": [
+          "papers"
+        ]
+      },
+      "post": {
+        "description": "Upload an NTA question paper. Refuses a file already uploaded (409 `duplicate_file`),\na shift already uploaded as another file (409 `duplicate_session`), and a PDF whose page 1\ndoes not name a JEE Main paper 1 date and shift (422 `unsupported_layout`).",
+        "operationId": "upload_v1_papers_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[^/\\\\]+$",
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
+    "/v1/papers/{paper_id}": {
+      "get": {
+        "description": "The paper and its layout: every question's number, NTA ids, type, subject and page.",
+        "operationId": "paper_v1_papers__paper_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paper_id",
+            "required": true,
+            "schema": {
+              "title": "Paper Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperLayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Paper",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
+    "/v1/papers/{paper_id}/parse": {
+      "post": {
+        "description": "Read the stored PDF's text layer and replace the paper's layout. No model is called.",
+        "operationId": "parse_v1_papers__paper_id__parse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paper_id",
+            "required": true,
+            "schema": {
+              "title": "Paper Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperLayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Parse",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
+    "/v1/papers/{paper_id}/validate": {
+      "post": {
+        "description": "Check the layout: 75 questions, 20 MCQ + 5 numeric per subject, four option ids per\nMCQ, numbers 1 to 75 in order, no repeated id. Marks the paper `valid` or `invalid`.",
+        "operationId": "validate_v1_papers__paper_id__validate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paper_id",
+            "required": true,
+            "schema": {
+              "title": "Paper Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperLayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Validate",
+        "tags": [
+          "papers"
         ]
       }
     },

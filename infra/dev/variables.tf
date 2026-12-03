@@ -42,6 +42,12 @@ variable "llm_batch_bucket" {
   default     = "kshitij-dev-llm-batch"
 }
 
+variable "papers_bucket" {
+  description = "Uploaded NTA papers (B11); created by this configuration."
+  type        = string
+  default     = "kshitij-dev-papers"
+}
+
 variable "content_version" {
   description = <<-EOT
     The published content version the API serves (KSHITIJ_CONTENT_VERSION; B29, B30). Empty

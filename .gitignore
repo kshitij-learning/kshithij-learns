@@ -19,3 +19,6 @@ web/next-env.d.ts
 web/*.tsbuildinfo
 .pnpm-store/
 web/.pnpm-store/
+
+# B11 decision 2: source documents (NTA PDFs, syllabi) stay local; never committed.
+sources/
