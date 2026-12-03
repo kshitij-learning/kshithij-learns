@@ -1,0 +1,1467 @@
+                                    National Testing Agency
+
+Question Paper Name :                                           B Tech 4th Apr 2026 Shift 2
+Subject Name :                                                 B. Tech
+Creation Date :                                                2026-04-04 19:40:25
+Duration :                                                     180
+Total Marks :                                                  300
+Display Marks:                                                 Yes
+
+
+
+                                                    B. Tech
+Group Number :                                                 1
+Group Id :                                                     6952786
+Group Maximum Duration :                                       0
+Group Minimum Duration :                                       180
+Show Attended Group? :                                         No
+Edit Attended Group? :                                         No
+Break time :                                                   0
+Group Marks :                                                  300
+
+
+
+                                         Mathematics Section A
+Section Id :                                                   69527831
+Section Number :                                               1
+Section type :                                                 Online
+Mandatory or Optional :                                        Mandatory
+Number of Questions :                                          20
+Number of Questions to be attempted :                          20
+Section Marks :                                                80
+Maximum Instruction Time :                                     0
+Sub-Section Number :                                           1
+Sub-Section Id :                                               69527831
+Question Shuffling Allowed :                                   Yes
+Is Section Default? :                                          No
+
+Question Number : 1 Question Id : 695278376 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781276.
+
+
+6952781277.
+
+
+6952781278.
+
+
+6952781279.
+Question Number : 2 Question Id : 695278377 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+Options :
+6952781280.
+
+6952781281.
+
+6952781282.
+
+6952781283.
+
+
+
+Question Number : 3 Question Id : 695278378 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781284.
+
+6952781285.
+
+6952781286.
+
+6952781287.
+
+
+
+Question Number : 4 Question Id : 695278379 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781288.
+
+6952781289.
+
+6952781290.
+
+6952781291.
+
+
+
+Question Number : 5 Question Id : 695278380 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+6952781292.
+
+6952781293.
+
+6952781294.
+
+6952781295.
+
+
+
+Question Number : 6 Question Id : 695278381 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781296.
+
+
+6952781297.
+
+
+6952781298.
+
+
+6952781299.
+
+
+
+Question Number : 7 Question Id : 695278382 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781300.
+
+6952781301.
+
+6952781302.
+
+6952781303.
+
+
+
+Question Number : 8 Question Id : 695278383 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781304.
+6952781305.
+
+
+6952781306.
+
+6952781307.
+
+
+
+Question Number : 9 Question Id : 695278384 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781308.
+
+6952781309.
+
+6952781310.
+
+6952781311.
+
+
+
+Question Number : 10 Question Id : 695278385 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781312.
+
+6952781313.
+
+6952781314.
+
+6952781315.
+
+
+
+Question Number : 11 Question Id : 695278386 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781316.
+6952781317.
+
+6952781318.
+
+6952781319.
+
+
+
+Question Number : 12 Question Id : 695278387 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+Options :
+
+
+6952781320.
+
+
+6952781321.
+
+
+6952781322.
+
+
+6952781323.
+
+
+
+Question Number : 13 Question Id : 695278388 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781324.
+
+6952781325.
+
+
+6952781326.
+
+
+6952781327.
+
+
+
+Question Number : 14 Question Id : 695278389 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781328.
+
+
+6952781329.
+6952781330.
+
+
+
+6952781331.
+
+
+
+Question Number : 15 Question Id : 695278390 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6952781332.
+
+
+
+6952781333.
+
+
+
+6952781334.
+
+
+
+6952781335.
+
+
+
+Question Number : 16 Question Id : 695278391 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781336.
+
+6952781337.
+
+6952781338.
+
+6952781339.
+
+
+
+Question Number : 17 Question Id : 695278392 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781340.
+6952781341.
+
+6952781342.
+
+6952781343.
+
+
+
+Question Number : 18 Question Id : 695278393 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+Options :
+
+
+6952781344.
+
+
+
+6952781345.
+
+
+
+6952781346.
+
+
+
+6952781347.
+
+
+
+Question Number : 19 Question Id : 695278394 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6952781348.
+
+
+
+6952781349.
+
+
+
+6952781350.
+
+
+
+6952781351.
+
+
+
+Question Number : 20 Question Id : 695278395 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+
+6952781352.
+
+
+
+6952781353.
+
+
+
+6952781354.
+
+
+
+6952781355.
+
+
+
+
+                                         Mathematics Section B
+Section Id :                                                   69527832
+Section Number :                                               2
+Section type :                                                 Online
+Mandatory or Optional :                                        Mandatory
+Number of Questions :                                          5
+Number of Questions to be attempted :                          5
+Section Marks :                                                20
+Maximum Instruction Time :                                     0
+Sub-Section Number :                                           1
+Sub-Section Id :                                               69527832
+Question Shuffling Allowed :                                   Yes
+Is Section Default? :                                          No
+
+Question Number : 21 Question Id : 695278396 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 22 Question Id : 695278397 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 23 Question Id : 695278398 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 24 Question Id : 695278399 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 25 Question Id : 695278400 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+
+
+                                            Physics Section A
+Section Id :                                                   69527833
+Section Number :                                               3
+Section type :                                                 Online
+Mandatory or Optional :                                        Mandatory
+Number of Questions :                                          20
+Number of Questions to be attempted :                          20
+Section Marks :                                                80
+Maximum Instruction Time :                                     0
+Sub-Section Number :                                           1
+Sub-Section Id :                                               69527833
+Question Shuffling Allowed :                                   Yes
+Is Section Default? :                                          No
+
+Question Number : 26 Question Id : 695278401 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781361.
+
+
+6952781362.
+
+
+6952781363.
+
+
+6952781364.
+
+
+
+Question Number : 27 Question Id : 695278402 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781365.
+
+6952781366.
+
+6952781367.
+
+6952781368.
+
+
+
+Question Number : 28 Question Id : 695278403 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781369.
+
+6952781370.
+
+6952781371.
+
+6952781372.
+
+
+
+Question Number : 29 Question Id : 695278404 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781373.
+
+6952781374.
+
+6952781375.
+
+6952781376.
+
+
+
+Question Number : 30 Question Id : 695278405 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781377.
+
+
+6952781378.
+
+6952781379.
+
+
+
+6952781380.
+
+
+
+Question Number : 31 Question Id : 695278406 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781381.
+
+6952781382.
+6952781383.
+
+6952781384.
+
+
+
+Question Number : 32 Question Id : 695278407 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781385.
+
+6952781386.
+
+6952781387.
+
+
+6952781388.
+
+
+
+Question Number : 33 Question Id : 695278408 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781389.
+
+
+6952781390.
+
+6952781391.
+
+6952781392.
+
+
+
+Question Number : 34 Question Id : 695278409 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781393.
+6952781394.
+
+
+6952781395.
+
+
+6952781396.
+
+
+
+Question Number : 35 Question Id : 695278410 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+6952781397.
+
+
+
+
+6952781398.
+
+
+
+
+6952781399.
+
+
+
+
+6952781400.
+
+
+
+Question Number : 36 Question Id : 695278411 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781401.
+
+6952781402.
+
+6952781403.
+6952781404.
+
+
+
+Question Number : 37 Question Id : 695278412 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781405.
+
+6952781406.
+
+6952781407.
+
+6952781408.
+
+
+
+Question Number : 38 Question Id : 695278413 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781409.
+
+
+6952781410.
+
+6952781411.
+
+6952781412.
+
+
+
+Question Number : 39 Question Id : 695278414 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781413.
+
+
+
+
+6952781414.
+
+
+
+6952781415.
+
+
+
+6952781416.
+
+
+
+Question Number : 40 Question Id : 695278415 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+6952781417.
+
+
+
+
+6952781418.
+
+
+
+
+6952781419.
+
+
+
+6952781420.
+
+
+
+Question Number : 41 Question Id : 695278416 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781421.
+
+6952781422.
+
+6952781423.
+
+6952781424.
+
+
+
+Question Number : 42 Question Id : 695278417 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+6952781425.
+
+6952781426.
+
+6952781427.
+
+6952781428.
+
+
+
+Question Number : 43 Question Id : 695278418 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781429.
+
+
+6952781430.
+
+
+6952781431.
+
+
+6952781432.
+
+
+
+Question Number : 44 Question Id : 695278419 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+
+6952781433.
+6952781434.
+
+
+
+
+6952781435.
+
+
+
+
+6952781436.
+
+
+
+Question Number : 45 Question Id : 695278420 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781437.
+
+
+6952781438.
+
+6952781439.
+
+6952781440.
+
+
+
+
+                                             Physics Section B
+Section Id :                                                   69527834
+Section Number :                                               4
+Section type :                                                 Online
+Mandatory or Optional :                                        Mandatory
+Number of Questions :                                          5
+Number of Questions to be attempted :                          5
+Section Marks :                                                20
+Maximum Instruction Time :                                     0
+Sub-Section Number :                                           1
+Sub-Section Id :                                               69527834
+Question Shuffling Allowed :                                   Yes
+Is Section Default? :                                          No
+
+Question Number : 46 Question Id : 695278421 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 47 Question Id : 695278422 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 48 Question Id : 695278423 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 49 Question Id : 695278424 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 50 Question Id : 695278425 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+
+
+                                          Chemistry Section A
+Section Id :                                                   69527835
+Section Number :                                               5
+Section type :                                                 Online
+Mandatory or Optional :                                        Mandatory
+Number of Questions :                                          20
+Number of Questions to be attempted :                          20
+Section Marks :                                                80
+Maximum Instruction Time :                                     0
+Sub-Section Number :                                           1
+Sub-Section Id :                                               69527835
+Question Shuffling Allowed :                                   Yes
+Is Section Default? :                                          No
+
+Question Number : 51 Question Id : 695278426 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781446.
+
+6952781447.
+
+6952781448.
+
+6952781449.
+Question Number : 52 Question Id : 695278427 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781450.
+
+
+6952781451.
+
+
+6952781452.
+
+
+6952781453.
+
+
+
+Question Number : 53 Question Id : 695278428 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+
+
+
+6952781454.
+
+
+
+
+6952781455.
+
+
+
+
+6952781456.
+
+
+
+6952781457.
+
+
+
+Question Number : 54 Question Id : 695278429 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+6952781458.
+
+
+6952781459.
+
+
+6952781460.
+
+
+
+6952781461.
+
+
+
+Question Number : 55 Question Id : 695278430 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781462.
+
+6952781463.
+
+6952781464.
+
+6952781465.
+
+
+
+Question Number : 56 Question Id : 695278431 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781466.
+
+
+6952781467.
+
+
+6952781468.
+
+
+6952781469.
+
+
+
+Question Number : 57 Question Id : 695278432 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+Options :
+6952781470.
+
+6952781471.
+
+6952781472.
+
+6952781473.
+
+
+
+Question Number : 58 Question Id : 695278433 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781474.
+
+
+6952781475.
+
+
+6952781476.
+
+
+6952781477.
+
+
+
+Question Number : 59 Question Id : 695278434 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+
+6952781478.
+
+
+6952781479.
+
+
+6952781480.
+
+
+6952781481.
+
+
+
+Question Number : 60 Question Id : 695278435 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781482.
+
+
+6952781483.
+
+
+6952781484.
+
+
+6952781485.
+
+
+
+Question Number : 61 Question Id : 695278436 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781486.
+6952781487.
+
+
+6952781488.
+
+
+6952781489.
+
+
+
+Question Number : 62 Question Id : 695278437 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+
+6952781490.
+
+
+6952781491.
+
+
+6952781492.
+
+
+6952781493.
+
+
+
+Question Number : 63 Question Id : 695278438 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781494.
+
+
+
+6952781495.
+6952781496.
+
+
+6952781497.
+
+
+
+Question Number : 64 Question Id : 695278439 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781498.
+
+6952781499.
+
+6952781500.
+
+6952781501.
+
+
+
+Question Number : 65 Question Id : 695278440 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781502.
+
+6952781503.
+
+6952781504.
+
+
+6952781505.
+
+
+
+Question Number : 66 Question Id : 695278441 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+Options :
+6952781506.
+
+6952781507.
+
+6952781508.
+
+6952781509.
+
+
+
+Question Number : 67 Question Id : 695278442 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+Options :
+
+
+
+
+6952781510.
+6952781511.
+
+
+
+
+6952781512.
+
+
+
+
+6952781513.
+
+
+
+Question Number : 68 Question Id : 695278443 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+Options :
+
+
+
+
+6952781514.
+
+
+
+
+6952781515.
+
+
+
+
+6952781516.
+6952781517.
+
+
+
+Question Number : 69 Question Id : 695278444 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781518.
+
+6952781519.
+
+6952781520.
+
+6952781521.
+
+
+
+Question Number : 70 Question Id : 695278445 Question Type : MCQ Option Shuffling : Yes Display Question Number :
+Yes Is Question Mandatory : No Single Line Question Option : No Option Orientation : Vertical
+
+
+
+
+Options :
+6952781522.
+
+
+6952781523.
+6952781524.
+
+
+6952781525.
+
+
+
+
+                                          Chemistry Section B
+Section Id :                                                   69527836
+Section Number :                                               6
+Section type :                                                 Online
+Mandatory or Optional :                                        Mandatory
+Number of Questions :                                          5
+Number of Questions to be attempted :                          5
+Section Marks :                                                20
+Maximum Instruction Time :                                     0
+Sub-Section Number :                                           1
+Sub-Section Id :                                               69527836
+Question Shuffling Allowed :                                   Yes
+Is Section Default? :                                          No
+
+Question Number : 71 Question Id : 695278446 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 72 Question Id : 695278447 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 73 Question Id : 695278448 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 74 Question Id : 695278449 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+
+Question Number : 75 Question Id : 695278450 Question Type : SA Display Question Number : Yes Keyboard Layout :
+Inscript
+
+
+
+
+Response Type : Numeric
+Evaluation Required For SA : Yes
+Show Word Count : Yes
+Answers Type : Equal
+Text Areas : PlainText
+Possible Answers :
+1
+

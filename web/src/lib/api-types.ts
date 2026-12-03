@@ -522,6 +522,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Papers */
+        get: operations["papers_v1_papers_get"];
+        put?: never;
+        /**
+         * Upload
+         * @description Upload an NTA question paper. Refuses a file already uploaded (409 `duplicate_file`),
+         *     a shift already uploaded as another file (409 `duplicate_session`), and a PDF whose page 1
+         *     does not name a JEE Main paper 1 date and shift (422 `unsupported_layout`).
+         */
+        post: operations["upload_v1_papers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/papers/{paper_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Paper
+         * @description The paper and its layout: every question's number, NTA ids, type, subject and page.
+         */
+        get: operations["paper_v1_papers__paper_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/papers/{paper_id}/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Parse
+         * @description Read the stored PDF's text layer and replace the paper's layout. No model is called.
+         */
+        post: operations["parse_v1_papers__paper_id__parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/papers/{paper_id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate
+         * @description Check the layout: 75 questions, 20 MCQ + 5 numeric per subject, four option ids per
+         *     MCQ, numbers 1 to 75 in order, no repeated id. Marks the paper `valid` or `invalid`.
+         */
+        post: operations["validate_v1_papers__paper_id__validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/practice/next": {
         parameters: {
             query?: never;
@@ -1838,6 +1922,28 @@ export interface components {
             /** Updated By */
             updated_by: string;
         };
+        /** LayoutQuestionOut */
+        LayoutQuestionOut: {
+            /** Number */
+            number: number;
+            /** Option Ids */
+            option_ids: string[];
+            /** Page */
+            page: number;
+            /** Position */
+            position: number;
+            /**
+             * Question Type
+             * @enum {string}
+             */
+            question_type: "MCQ" | "SA";
+            /** Section */
+            section: string | null;
+            /** Source Question Id */
+            source_question_id: string;
+            /** Subject */
+            subject: string | null;
+        };
         /** LockIn */
         LockIn: {
             /** Subject */
@@ -1975,6 +2081,69 @@ export interface components {
             label: string;
             /** Text */
             text: string;
+        };
+        /** PaperIssueOut */
+        PaperIssueOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
+        /** PaperLayoutOut */
+        PaperLayoutOut: {
+            /** Layout */
+            layout: components["schemas"]["LayoutQuestionOut"][];
+            paper: components["schemas"]["PaperOut"];
+        };
+        /** PaperOut */
+        PaperOut: {
+            /** By Subject */
+            by_subject: components["schemas"]["SubjectCountOut"][];
+            /** Exam Type */
+            exam_type: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Ingested At
+             * Format: date-time
+             */
+            ingested_at: string;
+            /** Issues */
+            issues: components["schemas"]["PaperIssueOut"][];
+            /** Pages */
+            pages: number;
+            /** Paper Id */
+            paper_id: string;
+            /** Parsed At */
+            parsed_at: string | null;
+            /** Question Paper Name */
+            question_paper_name: string;
+            /** Questions */
+            questions: number;
+            /** Session */
+            session: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "uploaded" | "parsed" | "valid" | "invalid";
+            /** Uploaded By */
+            uploaded_by: string;
+            /** Validated At */
+            validated_at: string | null;
+            /** Year */
+            year: number;
+        };
+        /** PapersOut */
+        PapersOut: {
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Papers */
+            papers: components["schemas"]["PaperOut"][];
         };
         /** PrereqHint */
         PrereqHint: {
@@ -2271,6 +2440,15 @@ export interface components {
              * Format: uuid
              */
             step_id: string;
+        };
+        /** SubjectCountOut */
+        SubjectCountOut: {
+            /** Mcq */
+            mcq: number;
+            /** Numeric */
+            numeric: number;
+            /** Subject */
+            subject: string;
         };
         /** SummaryOut */
         SummaryOut: {
@@ -3189,6 +3367,168 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GapsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    papers_v1_papers_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PapersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_v1_papers_post: {
+        parameters: {
+            query: {
+                filename: string;
+            };
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/pdf": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    paper_v1_papers__paper_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperLayoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_v1_papers__paper_id__parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperLayoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_v1_papers__paper_id__validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperLayoutOut"];
                 };
             };
             /** @description Validation Error */

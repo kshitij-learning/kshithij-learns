@@ -1,0 +1,14 @@
+-- Reverses 0018.
+DROP TABLE paper_question_options;
+DROP TABLE paper_questions;
+ALTER TABLE papers
+  DROP COLUMN question_paper_name,
+  DROP COLUMN filename,
+  DROP COLUMN size_bytes,
+  DROP COLUMN pages,
+  DROP COLUMN storage_uri,
+  DROP COLUMN uploaded_by,
+  DROP COLUMN state,
+  DROP COLUMN issues,
+  DROP COLUMN parsed_at,
+  DROP COLUMN validated_at;

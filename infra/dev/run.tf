@@ -6,6 +6,7 @@ locals {
     KSHITIJ_GCP_PROJECT           = var.project
     KSHITIJ_LLM_PROVIDER          = "vertex"
     KSHITIJ_LLM_BATCH_BUCKET      = var.llm_batch_bucket
+    KSHITIJ_PAPERS_BUCKET         = google_storage_bucket.papers.name
     KSHITIJ_QUEUE_PROVIDER        = "cloud_tasks"
     KSHITIJ_TASKS_LOCATION        = var.region
     KSHITIJ_WORKER_URL            = local.worker_url

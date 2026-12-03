@@ -1,0 +1,266 @@
+$ bash -x evidence/B11/demo.sh
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.43kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#6 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d done
+#6 DONE 0.0s
+
+#7 [build 1/7] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#7 resolve docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 9.65kB done
+#8 DONE 0.0s
+
+#9 [build 6/7] COPY src ./src
+#9 CACHED
+
+#10 [stage-2 3/4] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+#10 CACHED
+
+#11 [build 7/7] RUN uv sync --frozen --no-dev --no-editable
+#11 CACHED
+
+#12 [build 3/7] WORKDIR /app
+#12 CACHED
+
+#13 [build 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#13 CACHED
+
+#14 [build 4/7] COPY pyproject.toml uv.lock ./
+#14 CACHED
+
+#15 [stage-2 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends poppler-utils     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [build 2/7] COPY --from=uv /uv /bin/uv
+#16 CACHED
+
+#17 [stage-2 4/4] COPY --from=build /app/.venv /app/.venv
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:32e1edba4c6bbf0acd97e04dda570ead72c79e95c53d70b7ee8d7f7221174210 done
+#18 exporting config sha256:fe3b61d7c7955828e65e25efe78625457fb39087f34dd6731b8f49d505cca863 done
+#18 exporting attestation manifest sha256:0df223e7c27e05aba44b4ccc4ff262f66d6583340c079ff60ce0beb46ad21848 done
+#18 exporting manifest list sha256:bd71325369bcd57de67ee62586fd6e498abbfddc83bbb5a4f4486aa1aee322d3 done
+#18 naming to docker.io/library/kshitij-api:latest done
+#18 unpacking to docker.io/library/kshitij-api:latest done
+#18 DONE 0.0s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+{"status":"ok"}
+{"status":"ready","schema_version":"0018","content_version":null}
+pdftotext version 22.12.0
+JEE_APR26_4S2 uploaded pages=30 questions=0 - no issues
+JEE_APR26_4S2 parsed pages=30 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_4S2 valid pages=30 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_5S1 uploaded pages=30 questions=0 - no issues
+JEE_APR26_5S1 parsed pages=30 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_5S1 valid pages=30 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_5S2 uploaded pages=30 questions=0 - no issues
+JEE_APR26_5S2 parsed pages=30 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_5S2 valid pages=30 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_6S1 uploaded pages=28 questions=0 - no issues
+JEE_APR26_6S1 parsed pages=28 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_6S1 valid pages=28 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_6S2 uploaded pages=31 questions=0 - no issues
+JEE_APR26_6S2 parsed pages=31 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_6S2 valid pages=31 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+{"type":"about:blank","title":"Conflict","status":409,"code":"duplicate_file","detail":"this file was already uploaded as JEE_APR26_5S1","trace_id":"eb9295dd95ee097b9ea5b9f12ba4e2c1"}
+{"type":"about:blank","title":"Conflict","status":409,"code":"duplicate_session","detail":"2026-04-05 Shift 1 was already uploaded, as JEE_APR26_5S1, from a different file","trace_id":"2f2f6d99342034c41bad409402abe968"}
+{"type":"about:blank","title":"Unprocessable Entity","status":422,"code":"unsupported_layout","detail":"page 1 names the paper '141', with no date and shift. Only the single-language layout of the 2026 papers is read; older layouts are a decision for B16.","trace_id":"6a008902a15924bbcd20ada793cde15e"}
+{"type":"about:blank","title":"Unsupported Media Type","status":415,"code":"not_pdf","detail":"the file is not a PDF","trace_id":"e5b6eb4bb85f99c1474f4a2c1d5d0e08"}
+faculty upload: 403
+JEE_APR26_4S2 2026-04-04 Shift 2 valid 75 2146491216c3
+JEE_APR26_5S1 2026-04-05 Shift 1 valid 75 20a14808d521
+JEE_APR26_5S2 2026-04-05 Shift 2 valid 75 876efb4250b5
+JEE_APR26_6S1 2026-04-06 Shift 1 valid 75 a95fbbd91673
+JEE_APR26_6S2 2026-04-06 Shift 2 valid 75 2983baca258a
+{'position': 1, 'number': 1, 'source_question_id': '695278376', 'question_type': 'MCQ', 'subject': 'Mathematics', 'section': 'Section A', 'page': 1, 'option_ids': ['6952781276', '6952781277', '6952781278', '6952781279']}
+{'position': 20, 'number': 20, 'source_question_id': '695278395', 'question_type': 'MCQ', 'subject': 'Mathematics', 'section': 'Section A', 'page': 7, 'option_ids': ['6952781352', '6952781353', '6952781354', '6952781355']}
+{'position': 21, 'number': 21, 'source_question_id': '695278396', 'question_type': 'SA', 'subject': 'Mathematics', 'section': 'Section B', 'page': 8, 'option_ids': []}
+{'position': 75, 'number': 75, 'source_question_id': '695278450', 'question_type': 'SA', 'subject': 'Chemistry', 'section': 'Section B', 'page': 30, 'option_ids': []}
+JEE_APR26_4S2 parsed pages=30 questions=75 Mathematics 20+5, Physics 20+5, Chemistry 20+5 no issues
+JEE_APR26_4S2|2026-04-04 Shift 2|nta_text|parsed|30|2264985|file:///tmp/kshitij-papers/pap
+JEE_APR26_5S1|2026-04-05 Shift 1|nta_text|valid|30|2273572|file:///tmp/kshitij-papers/pap
+JEE_APR26_5S2|2026-04-05 Shift 2|nta_text|valid|30|2644036|file:///tmp/kshitij-papers/pap
+JEE_APR26_6S1|2026-04-06 Shift 1|nta_text|valid|28|2202415|file:///tmp/kshitij-papers/pap
+JEE_APR26_6S2|2026-04-06 Shift 2|nta_text|valid|31|2597034|file:///tmp/kshitij-papers/pap
+JEE_APR26_4S2|Chemistry|MCQ|20
+JEE_APR26_4S2|Chemistry|SA|5
+JEE_APR26_4S2|Mathematics|MCQ|20
+JEE_APR26_4S2|Mathematics|SA|5
+JEE_APR26_4S2|Physics|MCQ|20
+JEE_APR26_4S2|Physics|SA|5
+375|375
+1200|1200
+0
+5
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55442
++ DB_PORT=55442
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ PDF='Content-Type: application/pdf'
++ SRC=sources/nta
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-dfdb63e0c5d9 Creating 
+ Container kshitij-api-run-dfdb63e0c5d9 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T api pdftotext -v
++ head -1
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\''), ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\'')'
++ mint demo-faculty
++ mint demo-ops
++ OPS=.dev-auth/demo-ops.header
++ for f in 4th_april26_shift2 5th_april26_shift1 5th_april26_shift2 6th_april26_shift1 6th_april26_shift2
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @sources/nta/jeemains-4th_april26_shift2.pdf 'http://localhost:8180/v1/papers?filename=jeemains-4th_april26_shift2.pdf'
++ paper
++ python3 evidence/B11/show.py
+++ python3 -c 'import json,sys; print(json.load(sys.stdin)["paper_id"])'
++ ID=JEE_APR26_4S2
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_4S2/parse
++ paper
++ python3 evidence/B11/show.py
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_4S2/validate
++ paper
++ python3 evidence/B11/show.py
++ for f in 4th_april26_shift2 5th_april26_shift1 5th_april26_shift2 6th_april26_shift1 6th_april26_shift2
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @sources/nta/jeemains-5th_april26_shift1.pdf 'http://localhost:8180/v1/papers?filename=jeemains-5th_april26_shift1.pdf'
++ paper
++ python3 evidence/B11/show.py
+++ python3 -c 'import json,sys; print(json.load(sys.stdin)["paper_id"])'
++ ID=JEE_APR26_5S1
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_5S1/parse
++ paper
++ python3 evidence/B11/show.py
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_5S1/validate
++ paper
++ python3 evidence/B11/show.py
++ for f in 4th_april26_shift2 5th_april26_shift1 5th_april26_shift2 6th_april26_shift1 6th_april26_shift2
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @sources/nta/jeemains-5th_april26_shift2.pdf 'http://localhost:8180/v1/papers?filename=jeemains-5th_april26_shift2.pdf'
++ paper
++ python3 evidence/B11/show.py
+++ python3 -c 'import json,sys; print(json.load(sys.stdin)["paper_id"])'
++ ID=JEE_APR26_5S2
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_5S2/parse
++ paper
++ python3 evidence/B11/show.py
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_5S2/validate
++ paper
++ python3 evidence/B11/show.py
++ for f in 4th_april26_shift2 5th_april26_shift1 5th_april26_shift2 6th_april26_shift1 6th_april26_shift2
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @sources/nta/jeemains-6th_april26_shift1.pdf 'http://localhost:8180/v1/papers?filename=jeemains-6th_april26_shift1.pdf'
++ paper
++ python3 evidence/B11/show.py
+++ python3 -c 'import json,sys; print(json.load(sys.stdin)["paper_id"])'
++ ID=JEE_APR26_6S1
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_6S1/parse
++ paper
++ python3 evidence/B11/show.py
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_6S1/validate
++ paper
++ python3 evidence/B11/show.py
++ for f in 4th_april26_shift2 5th_april26_shift1 5th_april26_shift2 6th_april26_shift1 6th_april26_shift2
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @sources/nta/jeemains-6th_april26_shift2.pdf 'http://localhost:8180/v1/papers?filename=jeemains-6th_april26_shift2.pdf'
++ paper
++ python3 evidence/B11/show.py
+++ python3 -c 'import json,sys; print(json.load(sys.stdin)["paper_id"])'
++ ID=JEE_APR26_6S2
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_6S2/parse
++ paper
++ python3 evidence/B11/show.py
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_6S2/validate
++ paper
++ python3 evidence/B11/show.py
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @sources/nta/jeemains-5th_april26_shift1.pdf 'http://localhost:8180/v1/papers?filename=renamed.pdf'
++ echo
++ cat sources/nta/jeemains-5th_april26_shift1.pdf
++ printf '\n%% re-saved\n'
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @/tmp/kshitij-b11-resaved.pdf 'http://localhost:8180/v1/papers?filename=resaved.pdf'
++ echo
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @sources/nta/jeemains-paper1-2023.pdf 'http://localhost:8180/v1/papers?filename=jeemains-paper1-2023.pdf'
++ echo
++ printf 'PK\003\004 not a pdf'
++ curl -s -H @.dev-auth/demo-ops.header -H 'Content-Type: application/pdf' --data-binary @- 'http://localhost:8180/v1/papers?filename=x.pdf'
++ echo
++ curl -s -o /dev/null -w 'faculty upload: %{http_code}\n' -H @.dev-auth/demo-faculty.header -H 'Content-Type: application/pdf' --data-binary @sources/nta/jeemains-paper2-2023.pdf 'http://localhost:8180/v1/papers?filename=y.pdf'
++ curl -s -H @.dev-auth/demo-faculty.header http://localhost:8180/v1/papers
++ python3 -c 'import json,sys; [print(p["paper_id"], p["session"], p["state"], p["questions"], p["sha256"][:12]) for p in json.load(sys.stdin)["papers"]]'
++ curl -s -H @.dev-auth/demo-faculty.header http://localhost:8180/v1/papers/JEE_APR26_4S2
++ python3 -c 'import json,sys; d=json.load(sys.stdin)["layout"]; [print(q) for q in (d[0], d[19], d[20], d[74])]'
++ curl -s -X POST -H @.dev-auth/demo-ops.header http://localhost:8180/v1/papers/JEE_APR26_4S2/parse
++ paper
++ python3 evidence/B11/show.py
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT paper_id, session, source_format, state, pages, size_bytes, left(storage_uri, 30) FROM papers ORDER BY paper_id'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT paper_id, subject, question_type, count(*) FROM paper_questions GROUP BY 1, 2, 3 ORDER BY 1, 2, 3'
++ head -6
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT count(*) AS questions, count(DISTINCT source_question_id) AS ids FROM paper_questions'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT count(*) AS options, count(DISTINCT source_option_id) AS ids FROM paper_question_options'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT count(*) FROM llm_calls'
++ docker-compose exec -T api sh -c 'ls /tmp/kshitij-papers/papers | wc -l'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]
