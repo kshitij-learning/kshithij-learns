@@ -528,10 +528,32 @@ class Gateway:
         return await retry(lambda: bulkhead.call(guarded), self.retry_policy, retryable)
 
 
+# Keywords Vertex's response schema rejects with a bare 400 INVALID_ARGUMENT (seen live on
+# the B10 graph schemas, 4 Dec 2026). They are dropped from what the model is sent only: the
+# reply is still validated against the full Pydantic model, so the bound still holds.
+UNSUPPORTED_SCHEMA_KEYWORDS = frozenset({"maxItems"})
+
+
 def json_schema(schema: type[BaseModel] | dict[str, Any] | None) -> dict[str, Any] | None:
-    if schema is None or isinstance(schema, dict):
-        return schema
-    return schema.model_json_schema()
+    if schema is None:
+        return None
+    raw = schema if isinstance(schema, dict) else schema.model_json_schema()
+    sent: dict[str, Any] = _for_provider(raw)
+    return sent
+
+
+def _for_provider(node: Any, names: bool = False) -> Any:
+    """Drop the unsupported keywords at every level; under `properties` and `$defs` the keys
+    are field and model names, so they are kept whatever they are called."""
+    if isinstance(node, dict):
+        return {
+            k: _for_provider(v, names=k in ("properties", "$defs") and not names)
+            for k, v in node.items()
+            if names or k not in UNSUPPORTED_SCHEMA_KEYWORDS
+        }
+    if isinstance(node, list):
+        return [_for_provider(v) for v in node]
+    return node
 
 
 def cache_key(
