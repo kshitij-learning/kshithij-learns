@@ -355,3 +355,30 @@ async def test_a_changed_prompt_under_an_old_version_is_refused(
     with pytest.raises(PromptError, match="changed after registration"):
         await gateway.generate(smoke())
     assert provider.requests == []
+
+
+def test_the_model_is_not_sent_keywords_vertex_rejects() -> None:
+    """Vertex answers a response schema holding maxItems with a bare 400 (B10, live); the
+    keyword is dropped from what is sent, but field names that happen to match are kept."""
+    import json
+
+    from pydantic import Field
+
+    from kshitij.llm.gateway import json_schema
+
+    class Item(BaseModel):
+        maxItems: int  # a field called like the keyword
+
+    class Many(BaseModel):
+        items: list[Item] = Field(min_length=1, max_length=3)
+
+    sent = json_schema(Many)
+    assert sent is not None
+    assert "maxItems" not in json.dumps(sent["properties"])
+    assert sent["properties"]["items"]["minItems"] == 1
+    assert sent["$defs"]["Item"]["properties"]["maxItems"] == {
+        "title": "Maxitems",
+        "type": "integer",
+    }
+    assert json_schema({"type": "array", "maxItems": 2}) == {"type": "array"}
+    assert json_schema(None) is None
