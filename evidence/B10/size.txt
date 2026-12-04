@@ -1,0 +1,50 @@
+Lines added since origin/main
+    14  src/kshitij/db/migrations/versions/v0019.py
+    23  src/kshitij/db/sql/0019_down.sql
+    63  src/kshitij/db/sql/0019_graph.sql
+     0  src/kshitij/graph/__init__.py
+   232  src/kshitij/graph/api.py
+   644  src/kshitij/graph/builder.py
+   562  src/kshitij/graph/data/chemistry/cbse.txt
+   234  src/kshitij/graph/data/chemistry/chapters.json
+   171  src/kshitij/graph/data/chemistry/jee.txt
+   394  src/kshitij/graph/data/mathematics/cbse.txt
+   299  src/kshitij/graph/data/mathematics/chapters.json
+    79  src/kshitij/graph/data/mathematics/jee.txt
+   592  src/kshitij/graph/data/physics/cbse.txt
+   320  src/kshitij/graph/data/physics/chapters.json
+   178  src/kshitij/graph/data/physics/jee.txt
+    20  src/kshitij/graph/data/sources.json
+   391  src/kshitij/graph/rules.py
+   222  src/kshitij/graph/sources.py
+   349  src/kshitij/graph/store.py
+    92  src/kshitij/llm/fake.py
+    27  src/kshitij/llm/prompts/graph_edges/v1.md
+    22  src/kshitij/llm/prompts/graph_hierarchy/v1.md
+     6  src/kshitij/llm/prompts/graph_properties/v1.md
+     5  src/kshitij/main.py
+    53  src/kshitij/ops/smoke.py
+     4  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     0  tests/graph/__init__.py
+   372  tests/graph/test_graph_api.py
+   168  tests/graph/test_rules.py
+   100  tests/graph/test_sources.py
+     3  tests/kernel/test_kernel_integration.py
+     6  tests/kernel/test_main.py
+    32  tests/ops/test_smoke.py
+     3  tests/practice/test_chapter_tests_integration.py
+     6  tests/practice/test_practice_integration.py
+   392  web/src/lib/api-types.ts
+  6080  total
+
+Not counted (generated or copied unchanged):
+     5  docs/ARCHITECTURE_BASELINE.md
+   696  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

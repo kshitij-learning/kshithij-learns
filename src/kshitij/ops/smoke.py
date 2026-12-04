@@ -10,6 +10,11 @@ organization's domain policy forbids that; baseline v0.14).
                                         Cloud Tasks, and wait until it succeeds
     python -m kshitij.ops.smoke demo-reset  put the Demo 1 accounts back to their start state
                                         (B45; dev and staging), and check Asha's story
+    python -m kshitij.ops.smoke graph SUBJECT PASS [CAP]
+                                        run one concept-graph pass (hierarchy, properties or
+                                        edges) for a subject, four chapters per request, each
+                                        request capped at CAP dollars (default 1); then print
+                                        the subject's report (B10)
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
 question (B32); SMOKE_CONCEPT the topic the practice check uses (default the
@@ -162,13 +167,53 @@ def demo_reset(call: Call, auth: dict[str, str]) -> dict[str, Any]:
     return dict(out)
 
 
-def http(base: str) -> Call:  # pragma: no cover - exercised live by the job
+GRAPH_PASSES = ("hierarchy", "properties", "edges")
+GRAPH_GROUP = 4  # chapters per request: well inside Cloud Run's 600 s request timeout
+
+
+def graph(call: Call, auth: dict[str, str], subject: str, step: str, cap: str = "1") -> Any:
+    """B10: one pass of the concept graph for one subject, in requests of four chapters, so
+    no request runs long; a budget stop or outage ends the run (it is safe to run again:
+    approved and pending chapters are skipped). Returns the subject's report."""
+    if step not in GRAPH_PASSES:
+        raise SmokeFailed(f"graph: the pass is one of {', '.join(GRAPH_PASSES)}, not {step!r}")
+    path = f"/v1/graph/{subject}"
+    report = expect(call("GET", path, None, auth), 200, "graph report")
+    chapters = [c["chapter_id"] for c in report["chapters"]]
+    groups = (
+        [None]
+        if step == "properties"
+        else [chapters[i : i + GRAPH_GROUP] for i in range(0, len(chapters), GRAPH_GROUP)]
+    )
+    for group in groups:
+        body: dict[str, Any] = {"run_cap_usd": cap}
+        if group is not None:
+            body["chapters"] = group
+        reply = call("POST", f"{path}/{step}", body, auth)
+        if reply.status != 200:
+            say(f"graph {step}", status=reply.status, body=reply.body)
+            raise SmokeFailed(f"graph {step}: {reply.status} {reply.body}")
+        for s in reply.body["steps"]:
+            say(
+                f"graph {step}",
+                entity=s["entity_id"],
+                status=s["status"],
+                reason=s["reason"],
+                attempts=s["attempts"],
+                cost_usd=s["cost_usd"],
+                flags=sorted({f["code"] for f in s["flags"]}),
+            )
+    report = expect(call("GET", path, None, auth), 200, "graph report")
+    return report
+
+
+def http(base: str, timeout: float = 30) -> Call:  # pragma: no cover - exercised live by the job
     import requests
 
     session = requests.Session()
 
     def call(method: str, path: str, body: dict[str, Any] | None, headers: dict[str, str]) -> Reply:
-        response = session.request(method, base + path, json=body, headers=headers, timeout=30)
+        response = session.request(method, base + path, json=body, headers=headers, timeout=timeout)
         try:
             payload: Any = response.json()
         except ValueError:
@@ -190,7 +235,8 @@ def id_token(audience: str) -> str:  # pragma: no cover - needs the metadata ser
 
 def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's entry point
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["smoke", "demo", "demo-reset"])
+    parser.add_argument("command", choices=["smoke", "demo", "demo-reset", "graph"])
+    parser.add_argument("graph", nargs="*", help="graph: SUBJECT PASS [CAP]")
     args = parser.parse_args(argv)
     base = os.environ["API_URL"].rstrip("/")
     auth = {"Authorization": f"Bearer {id_token(base)}"}
@@ -201,6 +247,10 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
                 tutor(http(chat), {"Authorization": f"Bearer {id_token(chat)}"})
         elif args.command == "demo-reset":
             demo_reset(http(base), auth)
+        elif args.command == "graph":
+            if len(args.graph) not in (2, 3):
+                raise SmokeFailed("graph needs SUBJECT PASS [CAP]")
+            graph(http(base, timeout=590), auth, *args.graph)
         else:
             demo(http(base), auth)
     except SmokeFailed as exc:

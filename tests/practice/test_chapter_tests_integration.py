@@ -132,8 +132,9 @@ def test_starting_a_test_is_idempotent_and_needs_covered_questions(world: World)
         "/v1/chapter-tests", json={"chapter_id": CHAPTER, "size": 3}, headers=keyed
     )
     world.rows(
-        "INSERT INTO concept_nodes (concept_id, subject, level, name) "
-        "VALUES ('MAT.EMPTY', 'Mathematics', 2, 'Empty') RETURNING concept_id"
+        "INSERT INTO concept_nodes (concept_id, subject, level, name, status) "  # B10: served
+        "VALUES ('MAT.EMPTY', 'Mathematics', 2, 'Empty', 'published'), "
+        "('MAT.DRAFT', 'Mathematics', 2, 'Draft', 'draft') RETURNING concept_id"
     )
     auth = world.auth("student-a")
     empty = world.client.post("/v1/chapter-tests", json={"chapter_id": "MAT.EMPTY"}, headers=auth)

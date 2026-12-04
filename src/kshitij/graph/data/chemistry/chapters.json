@@ -1,0 +1,234 @@
+[
+ {
+  "chapter_id": "CHE.BASIC_CONCEPTS",
+  "name": "Some Basic Concepts of Chemistry",
+  "grade": 11,
+  "number": 1,
+  "cbse": [
+   58,
+   63
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.ATOM",
+  "name": "Structure of Atom",
+  "grade": 11,
+  "number": 2,
+  "cbse": [
+   64,
+   71
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.PERIODICITY",
+  "name": "Classification of Elements and Periodicity in Properties",
+  "grade": 11,
+  "number": 3,
+  "cbse": [
+   72,
+   78
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.BONDING",
+  "name": "Chemical Bonding and Molecular Structure",
+  "grade": 11,
+  "number": 4,
+  "cbse": [
+   79,
+   84
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.THERMODYNAMICS",
+  "name": "Chemical Thermodynamics",
+  "grade": 11,
+  "number": 5,
+  "cbse": [
+   85,
+   94
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.EQUILIBRIUM",
+  "name": "Equilibrium",
+  "grade": 11,
+  "number": 6,
+  "cbse": [
+   95,
+   101
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.REDOX",
+  "name": "Redox Reactions",
+  "grade": 11,
+  "number": 7,
+  "cbse": [
+   102,
+   105
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.S_P_BLOCK",
+  "name": "s & p Block Elements",
+  "grade": 11,
+  "number": 0,
+  "cbse": [
+   135,
+   139
+  ],
+  "jee_units": [
+   "UNIT 10"
+  ]
+ },
+ {
+  "chapter_id": "CHE.ORGANIC_BASICS",
+  "name": "Organic Chemistry – Some Basic Principles and Techniques",
+  "grade": 11,
+  "number": 8,
+  "cbse": [
+   106,
+   112
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.HYDROCARBONS",
+  "name": "Hydrocarbons",
+  "grade": 11,
+  "number": 9,
+  "cbse": [
+   113,
+   129
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.SOLUTIONS",
+  "name": "Solutions",
+  "grade": 12,
+  "number": 1,
+  "cbse": [
+   286,
+   291
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.ELECTROCHEMISTRY",
+  "name": "Electrochemistry",
+  "grade": 12,
+  "number": 2,
+  "cbse": [
+   292,
+   298
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.KINETICS",
+  "name": "Chemical Kinetics",
+  "grade": 12,
+  "number": 3,
+  "cbse": [
+   299,
+   305
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.D_F_BLOCK",
+  "name": "d and f Block Elements",
+  "grade": 12,
+  "number": 4,
+  "cbse": [
+   306,
+   314
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.COORDINATION",
+  "name": "Coordination Compounds",
+  "grade": 12,
+  "number": 5,
+  "cbse": [
+   315,
+   320
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.HALOALKANES",
+  "name": "Haloalkanes and Haloarenes",
+  "grade": 12,
+  "number": 6,
+  "cbse": [
+   321,
+   327
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.ALCOHOLS",
+  "name": "Alcohols, Phenols and Ethers",
+  "grade": 12,
+  "number": 7,
+  "cbse": [
+   328,
+   334
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.CARBONYLS",
+  "name": "Aldehydes, Ketones and Carboxylic Acids",
+  "grade": 12,
+  "number": 8,
+  "cbse": [
+   335,
+   341
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.AMINES",
+  "name": "Amines",
+  "grade": 12,
+  "number": 9,
+  "cbse": [
+   342,
+   346
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.BIOMOLECULES",
+  "name": "Biomolecules",
+  "grade": 12,
+  "number": 10,
+  "cbse": [
+   347,
+   356
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "CHE.PRACTICAL",
+  "name": "Principles Related to Practical Chemistry",
+  "grade": 12,
+  "number": 0,
+  "cbse": null,
+  "jee_units": [
+   "UNIT 20"
+  ]
+ }
+]

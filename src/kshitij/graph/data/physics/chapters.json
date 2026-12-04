@@ -1,0 +1,320 @@
+[
+ {
+  "chapter_id": "PHY.UNITS",
+  "name": "Units and Measurements",
+  "grade": 11,
+  "number": 1,
+  "cbse": [
+   62,
+   65
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.LINE_MOTION",
+  "name": "Motion in a Straight Line",
+  "grade": 11,
+  "number": 2,
+  "cbse": [
+   67,
+   72
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.PLANE_MOTION",
+  "name": "Motion in a Plane",
+  "grade": 11,
+  "number": 3,
+  "cbse": [
+   73,
+   79
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.LAWS_MOTION",
+  "name": "Laws of Motion",
+  "grade": 11,
+  "number": 4,
+  "cbse": [
+   81,
+   88
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.WORK_ENERGY",
+  "name": "Work, Energy and Power",
+  "grade": 11,
+  "number": 5,
+  "cbse": [
+   90,
+   94
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.ROTATION",
+  "name": "System of Particles and Rotational Motion",
+  "grade": 11,
+  "number": 6,
+  "cbse": [
+   96,
+   103
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.GRAVITATION",
+  "name": "Gravitation",
+  "grade": 11,
+  "number": 7,
+  "cbse": [
+   105,
+   109
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.SOLIDS",
+  "name": "Mechanical Properties of Solids",
+  "grade": 11,
+  "number": 8,
+  "cbse": [
+   111,
+   114
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.FLUIDS",
+  "name": "Mechanical Properties of Fluids",
+  "grade": 11,
+  "number": 9,
+  "cbse": [
+   115,
+   121
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.THERMAL_PROPS",
+  "name": "Thermal Properties of Matter",
+  "grade": 11,
+  "number": 10,
+  "cbse": [
+   122,
+   127
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.THERMODYNAMICS",
+  "name": "Thermodynamics",
+  "grade": 11,
+  "number": 11,
+  "cbse": [
+   129,
+   133
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.KINETIC_THEORY",
+  "name": "Kinetic Theory",
+  "grade": 11,
+  "number": 12,
+  "cbse": [
+   135,
+   140
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.OSCILLATIONS",
+  "name": "Oscillations",
+  "grade": 11,
+  "number": 13,
+  "cbse": [
+   142,
+   147
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.WAVES",
+  "name": "Waves",
+  "grade": 11,
+  "number": 14,
+  "cbse": [
+   148,
+   151
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.CHARGES_FIELDS",
+  "name": "Electric Charges and Fields",
+  "grade": 12,
+  "number": 1,
+  "cbse": [
+   304,
+   311
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.POTENTIAL_CAPACITANCE",
+  "name": "Electrostatic Potential and Capacitance",
+  "grade": 12,
+  "number": 2,
+  "cbse": [
+   312,
+   319
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.CURRENT",
+  "name": "Current Electricity",
+  "grade": 12,
+  "number": 3,
+  "cbse": [
+   321,
+   326
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.MOVING_CHARGES",
+  "name": "Moving Charges and Magnetism",
+  "grade": 12,
+  "number": 4,
+  "cbse": [
+   328,
+   336
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.MAGNETISM",
+  "name": "Magnetism and Matter",
+  "grade": 12,
+  "number": 5,
+  "cbse": [
+   337,
+   343
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.EM_INDUCTION",
+  "name": "Electromagnetic Induction",
+  "grade": 12,
+  "number": 6,
+  "cbse": [
+   345,
+   347
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.AC",
+  "name": "Alternating Current",
+  "grade": 12,
+  "number": 7,
+  "cbse": [
+   348,
+   351
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.EM_WAVES",
+  "name": "Electromagnetic Waves",
+  "grade": 12,
+  "number": 8,
+  "cbse": [
+   353,
+   357
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.RAY_OPTICS",
+  "name": "Ray Optics and Optical Instruments",
+  "grade": 12,
+  "number": 9,
+  "cbse": [
+   359,
+   365
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.WAVE_OPTICS",
+  "name": "Wave Optics",
+  "grade": 12,
+  "number": 10,
+  "cbse": [
+   366,
+   371
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.DUAL_NATURE",
+  "name": "Dual Nature of Radiation and Matter",
+  "grade": 12,
+  "number": 11,
+  "cbse": [
+   373,
+   377
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.ATOMS",
+  "name": "Atoms",
+  "grade": 12,
+  "number": 12,
+  "cbse": [
+   379,
+   382
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.NUCLEI",
+  "name": "Nuclei",
+  "grade": 12,
+  "number": 13,
+  "cbse": [
+   383,
+   386
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.SEMICONDUCTORS",
+  "name": "Semiconductor Electronics: Materials, Devices and Simple Circuits",
+  "grade": 12,
+  "number": 14,
+  "cbse": [
+   388,
+   392
+  ],
+  "jee_units": []
+ },
+ {
+  "chapter_id": "PHY.EXPERIMENTAL",
+  "name": "Experimental Skills",
+  "grade": 12,
+  "number": 0,
+  "cbse": null,
+  "jee_units": [
+   "UNIT 20"
+  ]
+ }
+]

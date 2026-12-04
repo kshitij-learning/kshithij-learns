@@ -171,16 +171,20 @@ def test_who_may_practise(world: World) -> None:
 
 def test_topics_without_questions(world: World) -> None:
     world.rows(
-        "INSERT INTO concept_nodes (concept_id, subject, level, name) "
-        "VALUES ('MAT.EMPTY', 'Mathematics', 2, 'Empty') RETURNING concept_id"
+        "INSERT INTO concept_nodes (concept_id, subject, level, name, status) "  # B10: served
+        "VALUES ('MAT.EMPTY', 'Mathematics', 2, 'Empty', 'published'), "
+        "('MAT.DRAFT', 'Mathematics', 2, 'Draft', 'draft') RETURNING concept_id"
     )
     auth = world.auth("student-a")
 
     unknown = world.client.get("/v1/practice/next", params={"concept_id": "MAT.NONE"}, headers=auth)
     empty = world.client.get("/v1/practice/next", params={"concept_id": "MAT.EMPTY"}, headers=auth)
+    draft = world.client.get("/v1/practice/next", params={"concept_id": "MAT.DRAFT"}, headers=auth)
 
     assert (unknown.status_code, unknown.json()["code"]) == (404, "not_found")
     assert (empty.status_code, empty.json()["code"]) == (404, "no_questions")
+    # A graph node faculty have not published is invisible to students (B10, row security).
+    assert (draft.status_code, draft.json()["code"]) == (404, "not_found")
 
 
 def test_nothing_is_served_without_a_pinned_version(world: World) -> None:

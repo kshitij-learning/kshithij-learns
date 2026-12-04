@@ -8,8 +8,10 @@ billed as if the cached tokens were part of its input, as Vertex reports them.
 
 import datetime
 import hashlib
+import itertools
 import json
 import random
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
@@ -64,10 +66,100 @@ def build_dummy(request: ProviderRequest) -> str:
     return json.dumps({"title": "", "summary": "Too short"})
 
 
+def _section(prompt: str, start: str, end: str) -> list[str]:
+    body = prompt.split(start, 1)[1] if start in prompt else ""
+    return (body.split(end, 1)[0] if end in body else body).splitlines()
+
+
+def graph(request: ProviderRequest) -> str:
+    """B10's passes, played from the prompt so the graph builds locally: one topic group
+    and subtopic per chapter, a concept per CBSE line (up to three), each citing that line
+    and the first JEE line that names the chapter; phrasings from the concept's name; and
+    each chapter's concepts chained in order."""
+    prompt = request.prompt
+    if "[[graph_hierarchy]]" in prompt:
+        chapter = re.search(r"2 Chapter \(given: ([A-Z0-9_.]+), \"([^\"]*)\"", prompt)
+        assert chapter is not None  # noqa: S101 - the prompt always names it
+        cid, name = chapter.group(1), chapter.group(2)
+        lines = re.findall(r"^\[((?:CBSE|JEE)\.\d+)\] (.*)$", prompt, re.MULTILINE)
+        focus = re.search(r"(JEE\.\d+)-JEE\.\d+", prompt)
+        word = next((w for w in re.findall(r"[A-Za-z]{4,}", name)), name).lower()
+        jee = next((c for c, t in lines if c.startswith("JEE.") and word in t.lower()), None)
+        own = [(c, t) for c, t in lines if c.startswith("CBSE.")][:3]
+        if not own and focus:
+            own = [(c, t) for c, t in lines if c == focus.group(1)]
+            jee = focus.group(1)
+        topic, sub = f"{cid}.CORE", f"{cid}.CORE.MAIN"
+        nodes = [
+            {
+                "concept_id": topic,
+                "level": 3,
+                "parent_id": cid,
+                "name": name,
+                "sources": [own[0][0]] if own else [jee],
+            },
+            {
+                "concept_id": sub,
+                "level": 4,
+                "parent_id": topic,
+                "name": f"{name}: essentials",
+                "sources": [own[0][0]] if own else [jee],
+            },
+        ]
+        for k, (cite, text) in enumerate(own, 1):
+            label = " ".join(re.findall(r"[A-Za-z][A-Za-z'-]*", text)[:6]) or f"Idea {k}"
+            nodes.append(
+                {
+                    "concept_id": f"{sub}.C{k}",
+                    "level": 5,
+                    "parent_id": sub,
+                    "name": f"{label} ({k})",
+                    "sources": [cite] + ([jee] if jee and jee != cite else []),
+                }
+            )
+        return json.dumps({"chapter_id": cid, "nodes": nodes})
+    if "[[graph_properties]]" in prompt:
+        found = re.findall(r"^- ([A-Z0-9_.]+) \| (.*?) \|", prompt, re.MULTILINE)
+        return json.dumps(
+            {
+                "nodes": [
+                    {
+                        "concept_id": c,
+                        "typical_phrasing": [
+                            f"Which statement about {n} is correct?",
+                            f"Solve a short problem on {n}.",
+                        ],
+                    }
+                    for c, n in found
+                ]
+            }
+        )
+    chapter = re.search(r"concepts of the chapter ([A-Z0-9_.]+) ", prompt)
+    cid = chapter.group(1) if chapter else ""
+    targets = [
+        m.group(1)
+        for line in _section(prompt, "Target concepts", "All concepts")
+        if (m := re.match(r"^- ([A-Z0-9_.]+) \|", line))
+    ]
+    edges = [
+        {
+            "from_concept_id": a,
+            "to_concept_id": b,
+            "prior_tier": "sometimes",
+            "category": "topical",
+            "reason": "It builds directly on the previous concept.",
+        }
+        for a, b in itertools.pairwise(targets)
+    ]
+    return json.dumps({"chapter_id": cid, "edges": edges, "new_nodes": []})
+
+
 def canned(request: ProviderRequest) -> ProviderResponse:
     """Valid-looking output of a plausible size: '{}' for schema calls, a sentence otherwise."""
     if "[[build_dummy]]" in request.prompt:
         text = build_dummy(request)
+    elif "[[graph_" in request.prompt and "[[build_repair]]" not in request.prompt:
+        text = graph(request)
     else:
         text = "{}" if request.response_schema else "This is a fake model response."
     return ProviderResponse(text, "STOP", len(request.prompt) // 4, 0, len(text) // 4, 0)
