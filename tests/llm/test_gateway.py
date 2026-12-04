@@ -382,3 +382,47 @@ def test_the_model_is_not_sent_keywords_vertex_rejects() -> None:
     }
     assert json_schema({"type": "array", "maxItems": 2}) == {"type": "array"}
     assert json_schema(None) is None
+
+
+# --- B12: documents and a per-call thinking level ---------------------------------------------
+
+
+async def test_documents_go_to_the_provider_and_into_the_cache_key(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    from kshitij.llm.types import Document
+
+    reply = json_response({"answer": 5})
+    gateway, provider = make_gateway(reply, reply, reply)
+    page_a = Document("application/pdf", b"%PDF page a")
+    page_b = Document("application/pdf", b"%PDF page b")
+
+    await gateway.generate(smoke(documents=(page_a,), thinking_level="low"))
+    again = await gateway.generate(smoke(documents=(page_a,), thinking_level="low"))
+    other = await gateway.generate(smoke(documents=(page_b,), thinking_level="low"))
+    plain = await gateway.generate(smoke())
+
+    assert again.cached  # the same document and settings: the stored result
+    assert not other.cached
+    assert not plain.cached
+    sent = provider.requests
+    assert [r.documents for r in sent] == [(page_a,), (page_b,), ()]
+    assert [r.thinking_level for r in sent] == ["low", "low", None]  # reason's default is None
+
+
+def test_a_batch_line_refuses_documents() -> None:
+    from kshitij.llm.types import Document, ProviderRequest
+    from kshitij.llm.vertex import batch_line, generate_contents
+
+    request = ProviderRequest("m", "global", "read it", None, None, 10)
+    assert generate_contents(request) == "read it"
+    with_pdf = ProviderRequest(
+        "m", "global", "read it", None, None, 10, documents=(Document("application/pdf", b"x"),)
+    )
+    (content,) = generate_contents(with_pdf)
+    assert [p.inline_data.mime_type if p.inline_data else p.text for p in content.parts] == [
+        "application/pdf",
+        "read it",
+    ]
+    with pytest.raises(ValueError, match="text only"):
+        batch_line("label", with_pdf)

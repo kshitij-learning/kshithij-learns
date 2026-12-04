@@ -13,7 +13,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from kshitij.llm.routing import Tier
+from kshitij.llm.routing import ThinkingLevel, Tier
+from kshitij.llm.types import Document
 from kshitij.review.model import ReviewKind
 
 
@@ -52,6 +53,7 @@ class Context:
     variables: dict[str, str]
     source_ref: dict[str, Any] | None = None
     inputs_ref: tuple[str, ...] = ()
+    documents: tuple[Document, ...] = ()  # sent with every attempt, the repair included
 
 
 ContextReader = Callable[[Target], Awaitable[Context]]
@@ -72,6 +74,7 @@ class Contract:
     repair_task: str = "build_repair"
     repair_version: str = "v1"
     description: str = ""
+    thinking_level: ThinkingLevel | None = None  # the tier's unless set (B12: low)
     extra: dict[str, Any] = field(default_factory=dict)
 
     def check(self, payload: dict[str, Any]) -> list[Violation]:

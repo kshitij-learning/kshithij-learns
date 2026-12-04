@@ -1200,6 +1200,53 @@
         "title": "ChapterTestOut",
         "type": "object"
       },
+      "ChunkOut": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "first_page": {
+            "title": "First Page",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_page": {
+            "title": "Last Page",
+            "type": "integer"
+          },
+          "numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label",
+          "numbers",
+          "first_page",
+          "last_page",
+          "passed",
+          "attempts",
+          "cost_usd"
+        ],
+        "title": "ChunkOut",
+        "type": "object"
+      },
       "ConceptFallbackCard": {
         "additionalProperties": false,
         "properties": {
@@ -2715,6 +2762,23 @@
           "status"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "ImportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "uri": {
+            "maxLength": 1024,
+            "minLength": 6,
+            "pattern": "^(gs|file)://",
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri"
+        ],
+        "title": "ImportIn",
         "type": "object"
       },
       "ItemDetailOut": {
@@ -4700,6 +4764,117 @@
         "title": "SubjectCountOut",
         "type": "object"
       },
+      "SubjectRunOut": {
+        "additionalProperties": false,
+        "properties": {
+          "chunks": {
+            "items": {
+              "$ref": "#/components/schemas/ChunkOut"
+            },
+            "title": "Chunks",
+            "type": "array"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "integer"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "staged",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "status",
+          "reason",
+          "item_id",
+          "questions",
+          "flagged",
+          "failed",
+          "chunks",
+          "cost_usd"
+        ],
+        "title": "SubjectRunOut",
+        "type": "object"
+      },
+      "SubjectStateOut": {
+        "additionalProperties": false,
+        "properties": {
+          "flags": {
+            "title": "Flags",
+            "type": "integer"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "state": {
+            "enum": [
+              "not_started",
+              "pending",
+              "approved",
+              "edited",
+              "rejected"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "state",
+          "item_id",
+          "flags"
+        ],
+        "title": "SubjectStateOut",
+        "type": "object"
+      },
       "SummaryOut": {
         "additionalProperties": false,
         "properties": {
@@ -4934,6 +5109,98 @@
           "saved_usd"
         ],
         "title": "TotalsOut",
+        "type": "object"
+      },
+      "TranscribeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "run_cap_usd": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Cap Usd"
+          },
+          "subjects": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "Mathematics",
+                    "Physics",
+                    "Chemistry"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subjects"
+          }
+        },
+        "title": "TranscribeIn",
+        "type": "object"
+      },
+      "TranscribeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectRunOut"
+            },
+            "title": "Subjects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "paper_id",
+          "subjects",
+          "cost_usd"
+        ],
+        "title": "TranscribeOut",
+        "type": "object"
+      },
+      "TranscriptionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectStateOut"
+            },
+            "title": "Subjects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "paper_id",
+          "subjects"
+        ],
+        "title": "TranscriptionOut",
         "type": "object"
       },
       "UncoveredUnitOut": {
@@ -7143,6 +7410,56 @@
         ]
       }
     },
+    "/v1/papers/import": {
+      "post": {
+        "description": "Upload a paper already copied into the papers bucket (B12): 201 with the new paper, or\n200 with the paper the same file already became. Objects outside the bucket are refused\n(422 `not_in_store`), and so is anything an upload would refuse.",
+        "operationId": "import_paper_v1_papers_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "201": {
+            "description": "Created"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Paper",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
     "/v1/papers/{paper_id}": {
       "get": {
         "description": "The paper and its layout: every question's number, NTA ids, type, subject and page.",
@@ -7191,6 +7508,66 @@
         ]
       }
     },
+    "/v1/papers/{paper_id}/pages/{page}": {
+      "get": {
+        "description": "One page of the paper as a PNG, for the Studio's page-beside-transcription view.",
+        "operationId": "page_v1_papers__paper_id__pages__page__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paper_id",
+            "required": true,
+            "schema": {
+              "title": "Paper Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Page",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
     "/v1/papers/{paper_id}/parse": {
       "post": {
         "description": "Read the stored PDF's text layer and replace the paper's layout. No model is called.",
@@ -7234,6 +7611,119 @@
           }
         ],
         "summary": "Parse",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
+    "/v1/papers/{paper_id}/transcribe": {
+      "post": {
+        "description": "Read each subject's questions from its pages with the model (all subjects, or those\nlisted), check them against the layout, and stage each subject for faculty review. A\nsubject already pending or approved is skipped without a call. Only a `valid` paper is\nread (409 `not_valid`).",
+        "operationId": "transcribe_v1_papers__paper_id__transcribe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paper_id",
+            "required": true,
+            "schema": {
+              "title": "Paper Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TranscribeIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscribeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transcribe",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
+    "/v1/papers/{paper_id}/transcription": {
+      "get": {
+        "description": "Each subject's transcription state: not started, or its latest review item's state.",
+        "operationId": "transcription_v1_papers__paper_id__transcription_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paper_id",
+            "required": true,
+            "schema": {
+              "title": "Paper Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transcription",
         "tags": [
           "papers"
         ]

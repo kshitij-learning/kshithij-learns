@@ -84,6 +84,22 @@ describe("sourceOf", () => {
     ).toEqual({ kind: "options", stem: "Q", options: [{ label: "A", text: "1" }], highlight: "A" });
   });
 
+  it("reads a paper's pages, refusing an odd paper id or page list", () => {
+    expect(sourceOf({ kind: "pages", title: "Physics", paper_id: "JEE_APR26_4S2", pages: [10, 11, "x", 0] })).toEqual({
+      kind: "pages",
+      title: "Physics",
+      paperId: "JEE_APR26_4S2",
+      pages: [10, 11],
+    });
+    for (const ref of [
+      { kind: "pages", paper_id: "../x", pages: [1] },
+      { kind: "pages", paper_id: "P", pages: [] },
+      { kind: "pages", paper_id: "P", pages: "1" },
+    ]) {
+      expect(sourceOf(ref).kind).toBe("other");
+    }
+  });
+
   it("shows anything else as data, including an image that is not https", () => {
     const ref = { kind: "image", url: "javascript:alert(1)" };
     expect(sourceOf(ref)).toEqual({ kind: "other", value: ref });

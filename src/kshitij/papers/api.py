@@ -8,16 +8,21 @@ validate are idempotent by nature, since each replaces what the previous run wro
 
 import hashlib
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi import APIRouter, Depends, Header, Path, Query, Request, Response
+from pydantic import Field
 
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
-from kshitij.kernel.models import StrictModel
+from kshitij.kernel.models import StrictModel, Usd
+from kshitij.llm.api import to_api_error
+from kshitij.llm.types import LlmError
 from kshitij.papers.intake import Duplicate, Intake, NotParsed, Paper, PaperLayout, PaperNotFound
 from kshitij.papers.layout import SUBJECTS, LayoutError
-from kshitij.resilience import IdempotencyConflict
+from kshitij.papers.transcriber import SubjectRun, TranscribeError, Transcriber
+from kshitij.resilience import BulkheadFull, CircuitOpen, IdempotencyConflict, TimedOut
 from kshitij.resilience.idempotency import Idempotency, fingerprint
 
 router = APIRouter(prefix="/v1/papers", tags=["papers"])
@@ -189,6 +194,31 @@ async def upload(
         raise ApiError(415 if exc.code == "not_pdf" else 422, exc.code, exc.message) from exc
 
 
+class ImportIn(StrictModel):
+    uri: str = Field(min_length=6, max_length=1024, pattern=r"^(gs|file)://")
+
+
+@router.post("/import", response_model=PaperOut, responses={200: {}, 201: {}})
+async def import_paper(
+    body: ImportIn, request: Request, response: Response, principal: Ops
+) -> PaperOut:
+    """Upload a paper already copied into the papers bucket (B12): 201 with the new paper, or
+    200 with the paper the same file already became. Objects outside the bucket are refused
+    (422 `not_in_store`), and so is anything an upload would refuse."""
+    try:
+        paper, new = await _intake(request).import_from(body.uri, principal.user_id)
+    except PaperNotFound as exc:
+        raise ApiError(404, "not_found", f"no object {body.uri!r} in the papers bucket") from exc
+    except Duplicate as exc:
+        raise ApiError(409, exc.code, exc.message) from exc
+    except LayoutError as exc:
+        status = 413 if exc.code == "too_large" else 415 if exc.code == "not_pdf" else 422
+        raise ApiError(status, exc.code, exc.message) from exc
+    response.status_code = 201 if new else 200
+    counts = await _intake(request).counts([paper.paper_id])
+    return _paper(paper, counts.get(paper.paper_id, {}))
+
+
 @router.get("", response_model=PapersOut)
 async def papers(
     request: Request,
@@ -232,3 +262,139 @@ async def validate(paper_id: str, request: Request, _: Ops) -> PaperLayoutOut:
         raise _not_found(paper_id) from exc
     except NotParsed as exc:
         raise ApiError(409, "not_parsed", str(exc)) from exc
+
+
+# --- B12: transcription ------------------------------------------------------------------------
+
+Subject = Literal["Mathematics", "Physics", "Chemistry"]
+FAILURES = (TranscribeError, PaperNotFound, LlmError, CircuitOpen, BulkheadFull, TimedOut)
+
+
+class TranscribeIn(StrictModel):
+    subjects: list[Subject] | None = Field(default=None, min_length=1, max_length=3)
+    run_cap_usd: Decimal | None = Field(default=None, gt=0)
+
+
+class ChunkOut(StrictModel):
+    label: str
+    numbers: list[int]
+    first_page: int
+    last_page: int
+    passed: bool
+    attempts: int
+    cost_usd: Usd
+
+
+class SubjectRunOut(StrictModel):
+    subject: str
+    status: Literal["staged", "skipped"]
+    reason: str
+    item_id: str | None
+    questions: int
+    flagged: int
+    failed: int
+    chunks: list[ChunkOut]
+    cost_usd: Usd
+
+
+class TranscribeOut(StrictModel):
+    paper_id: str
+    subjects: list[SubjectRunOut]
+    cost_usd: Usd
+
+
+class SubjectStateOut(StrictModel):
+    subject: str
+    state: Literal["not_started", "pending", "approved", "edited", "rejected"]
+    item_id: str | None
+    flags: int
+
+
+class TranscriptionOut(StrictModel):
+    paper_id: str
+    subjects: list[SubjectStateOut]
+
+
+def _transcriber(request: Request) -> Transcriber:
+    return request.app.state.transcriber  # type: ignore[no-any-return]
+
+
+def _failure(paper_id: str, exc: Exception) -> ApiError:
+    if isinstance(exc, PaperNotFound):
+        return _not_found(paper_id)
+    if isinstance(exc, TranscribeError):
+        return ApiError(exc.status, exc.code, str(exc))
+    return to_api_error(exc)
+
+
+def _subject_run(run: SubjectRun) -> SubjectRunOut:
+    return SubjectRunOut(
+        subject=run.subject,
+        status=run.status,  # type: ignore[arg-type]  # staged | skipped
+        reason=run.reason,
+        item_id=run.item_id,
+        questions=run.questions,
+        flagged=run.flagged,
+        failed=run.failed,
+        chunks=[ChunkOut(**c.__dict__) for c in run.chunks],
+        cost_usd=run.cost_usd,
+    )
+
+
+@router.post("/{paper_id}/transcribe", response_model=TranscribeOut)
+async def transcribe(
+    paper_id: str, request: Request, _: Ops, body: TranscribeIn | None = None
+) -> TranscribeOut:
+    """Read each subject's questions from its pages with the model (all subjects, or those
+    listed), check them against the layout, and stage each subject for faculty review. A
+    subject already pending or approved is skipped without a call. Only a `valid` paper is
+    read (409 `not_valid`)."""
+    body = body or TranscribeIn()
+    try:
+        runs = await _transcriber(request).transcribe(
+            paper_id, list(body.subjects) if body.subjects else None, body.run_cap_usd
+        )
+    except FAILURES as exc:
+        raise _failure(paper_id, exc) from exc
+    out = [_subject_run(r) for r in runs]
+    return TranscribeOut(
+        paper_id=paper_id, subjects=out, cost_usd=sum((r.cost_usd for r in runs), Decimal(0))
+    )
+
+
+@router.get("/{paper_id}/transcription", response_model=TranscriptionOut)
+async def transcription(paper_id: str, request: Request, _: Reader) -> TranscriptionOut:
+    """Each subject's transcription state: not started, or its latest review item's state."""
+    try:
+        await _intake(request).get(paper_id)
+    except PaperNotFound as exc:
+        raise _not_found(paper_id) from exc
+    states = await _transcriber(request).states(paper_id)
+    return TranscriptionOut(
+        paper_id=paper_id,
+        subjects=[
+            SubjectStateOut(
+                subject=s,
+                state=states.get(s, {}).get("state", "not_started"),
+                item_id=states.get(s, {}).get("item_id"),
+                flags=states.get(s, {}).get("flags", 0),
+            )
+            for s in SUBJECTS
+        ],
+    )
+
+
+@router.get(
+    "/{paper_id}/pages/{page}",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {"schema": {"type": "string", "format": "binary"}}}}},
+)
+async def page(
+    paper_id: str, request: Request, _: Reader, page: Annotated[int, Path(ge=1, le=200)]
+) -> Response:
+    """One page of the paper as a PNG, for the Studio's page-beside-transcription view."""
+    try:
+        png = await _transcriber(request).page(paper_id, page)
+    except FAILURES as exc:
+        raise _failure(paper_id, exc) from exc
+    return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})

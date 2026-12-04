@@ -11,7 +11,7 @@ from typing import Any, Protocol
 
 
 class PaperStore(Protocol):
-    async def put(self, key: str, data: bytes) -> str:
+    async def put(self, key: str, data: bytes, content_type: str = "application/pdf") -> str:
         """Stores the bytes under `key` and returns the object's URI."""
         ...
 
@@ -22,7 +22,7 @@ class LocalStore:
     def __init__(self, root: Path) -> None:
         self.root = root
 
-    async def put(self, key: str, data: bytes) -> str:
+    async def put(self, key: str, data: bytes, content_type: str = "application/pdf") -> str:
         path = self.root / key
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists():
@@ -54,14 +54,14 @@ class GcsStore:
             self._client = storage.Client(project=self.project)
         return self._client.bucket(self.bucket)
 
-    async def put(self, key: str, data: bytes) -> str:
+    async def put(self, key: str, data: bytes, content_type: str = "application/pdf") -> str:
         def upload() -> None:
             from google.api_core.exceptions import PreconditionFailed
 
             blob = self._bucket().blob(key)
             # The name is the content's hash, so an existing object is this file.
             with contextlib.suppress(PreconditionFailed):
-                blob.upload_from_string(data, content_type="application/pdf", if_generation_match=0)
+                blob.upload_from_string(data, content_type=content_type, if_generation_match=0)
 
         await asyncio.to_thread(upload)
         return f"gs://{self.bucket}/{key}"
@@ -71,5 +71,14 @@ class GcsStore:
         if not uri.startswith(prefix):
             raise ValueError(f"not in the paper bucket: {uri}")
         key = uri.removeprefix(prefix)
-        data: bytes = await asyncio.to_thread(lambda: self._bucket().blob(key).download_as_bytes())
-        return data
+
+        def download() -> bytes:
+            from google.api_core.exceptions import NotFound
+
+            try:
+                data: bytes = self._bucket().blob(key).download_as_bytes()
+            except NotFound as exc:
+                raise FileNotFoundError(uri) from exc
+            return data
+
+        return await asyncio.to_thread(download)

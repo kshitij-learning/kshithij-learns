@@ -18,7 +18,7 @@ from pydantic import BaseModel, ValidationError
 
 from kshitij.llm.ledger import CallRecord, ContextCache, Decision, LedgerStore
 from kshitij.llm.prompts import Prompt, load_prompt
-from kshitij.llm.routing import Route, Tier
+from kshitij.llm.routing import Route, ThinkingLevel, Tier
 from kshitij.llm.types import (
     BLOCKED_REASONS,
     BudgetExceeded,
@@ -27,6 +27,7 @@ from kshitij.llm.types import (
     CachingUnsupported,
     ConverseRequest,
     ConverseResponse,
+    Document,
     LlmError,
     ModelBlocked,
     OutputTruncated,
@@ -75,6 +76,8 @@ class Call:
     entity_id: str | None = None
     student_ref: str | None = None
     cache: ContextCache | None = None  # an explicit context cache the prompt continues
+    documents: tuple[Document, ...] = ()  # files the model reads before the prompt (B12)
+    thinking_level: ThinkingLevel | None = None  # overrides the tier's for this call (B12)
 
 
 @dataclass(frozen=True)
@@ -163,7 +166,8 @@ class Gateway:
         text = prompt.render(call.variables)
         if call.cache is not None:
             self._check_cache(call.cache, route)
-        key = cache_key(route, prompt, text, json_schema(call.schema), call.cache)
+        route = effective(route, call)
+        key = cache_key(route, prompt, text, json_schema(call.schema), call.cache, call.documents)
         base = self._record(call, route, prompt, key)
 
         hit = await self.ledger.cached(key)
@@ -477,6 +481,7 @@ class Gateway:
             route.thinking_level,
             route.max_output_tokens,
             call.cache.provider_name if call.cache else None,
+            call.documents,
         )
         return await self._loop(
             call.tier,
@@ -556,16 +561,24 @@ def _for_provider(node: Any, names: bool = False) -> Any:
     return node
 
 
+def effective(route: Route, call: Call) -> Route:
+    """The tier's route with this call's thinking level, if it sets one."""
+    if call.thinking_level is None or call.thinking_level == route.thinking_level:
+        return route
+    return route.model_copy(update={"thinking_level": call.thinking_level})
+
+
 def cache_key(
     route: Route,
     prompt: Prompt,
     text: str,
     schema: dict[str, Any] | None,
     context: ContextCache | None = None,
+    documents: tuple[Document, ...] = (),
 ) -> str:
     """hash(model, prompt version, inputs) per §6.2; settings that change output are inputs,
-    and so is the content of an explicit cache the prompt continues."""
-    material = {
+    and so is the content of an explicit cache the prompt continues, and of every document."""
+    material: dict[str, Any] = {
         "model": route.model,
         "prompt": [prompt.task, prompt.version, prompt.sha256],
         "text": text,
@@ -574,6 +587,8 @@ def cache_key(
         "max_output_tokens": route.max_output_tokens,
         "context": context.content_sha256 if context else None,
     }
+    if documents:  # keys of calls without documents are unchanged
+        material["documents"] = [[d.mime_type, d.sha256] for d in documents]
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
 
 

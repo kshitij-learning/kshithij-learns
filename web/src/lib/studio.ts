@@ -121,6 +121,7 @@ export function same(a: unknown, b: unknown): boolean {
 export type Source =
   | { kind: "text"; title?: string; text: string }
   | { kind: "image"; title?: string; url: string; alt: string }
+  | { kind: "pages"; title?: string; paperId: string; pages: number[] }
   | { kind: "options"; title?: string; stem: string; options: { label: string; text: string }[]; highlight?: string }
   | { kind: "none" }
   | { kind: "other"; value: Record<string, unknown> };
@@ -136,6 +137,10 @@ export function sourceOf(ref: Record<string, unknown> | null | undefined): Sourc
   if (ref.kind === "text" && str(ref.text) !== undefined) return { kind: "text", ...extra, text: ref.text as string };
   if (ref.kind === "image" && str(ref.url)?.startsWith("https://")) {
     return { kind: "image", ...extra, url: ref.url as string, alt: str(ref.alt) ?? title ?? "Source page" };
+  }
+  if (ref.kind === "pages" && /^[A-Za-z0-9_]{1,40}$/.test(str(ref.paper_id) ?? "") && Array.isArray(ref.pages)) {
+    const pages = (ref.pages as unknown[]).filter((p): p is number => Number.isInteger(p) && (p as number) > 0);
+    if (pages.length > 0 && pages.length <= 40) return { kind: "pages", ...extra, paperId: ref.paper_id as string, pages };
   }
   if (ref.kind === "options" && str(ref.stem) !== undefined && Array.isArray(ref.options)) {
     const options = (ref.options as unknown[]).flatMap((o) => {

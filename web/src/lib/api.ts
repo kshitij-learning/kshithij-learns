@@ -42,3 +42,22 @@ export function useMe() {
     },
   });
 }
+
+/** One page of a paper as an object URL (B12): the image needs the bearer token, so it is
+ * fetched like any API call rather than named in an <img src>. */
+export function usePageImage(paperId: string, page: number) {
+  const { status, token } = useAuth();
+  return useQuery({
+    queryKey: ["paper-page", paperId, page],
+    enabled: status === "signed-in",
+    staleTime: Infinity,
+    queryFn: async () => {
+      const value = await token();
+      const response = await fetch(`/api/v1/papers/${encodeURIComponent(paperId)}/pages/${page}`, {
+        headers: value ? { Authorization: `Bearer ${value}` } : {},
+      });
+      if (!response.ok) throw new Error(`page ${page}: ${response.status}`);
+      return URL.createObjectURL(await response.blob());
+    },
+  });
+}

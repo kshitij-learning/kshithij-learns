@@ -35,6 +35,9 @@ PAPER_COLUMNS = (
 )
 
 
+IMPORT_MAX_BYTES = 25 * 1024 * 1024
+
+
 class PaperNotFound(Exception):
     pass
 
@@ -137,6 +140,27 @@ class Intake:
                 raise
             assert row is not None  # noqa: S101  # RETURNING always yields the row
             return Paper.of(row)
+
+    async def import_from(self, uri: str, uploaded_by: str) -> tuple[Paper, bool]:
+        """A paper already in the store (B12: copied there with `gcloud storage cp`, since
+        Cloud Run takes no uploads from the CLI); the same file imported again returns the
+        paper it became. (the paper, whether it is new)"""
+        if not uri.lower().endswith(".pdf"):
+            raise LayoutError("not_pdf", "only a .pdf object is imported")
+        try:
+            data = await self.store.get(uri)
+        except ValueError as exc:
+            raise LayoutError("not_in_store", str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise PaperNotFound(uri) from exc
+        if len(data) > IMPORT_MAX_BYTES:
+            raise LayoutError("too_large", f"a paper may be at most {IMPORT_MAX_BYTES // 2**20} MB")
+        try:
+            return await self.upload(data, uri.rsplit("/", 1)[-1], uploaded_by), True
+        except Duplicate as exc:
+            if exc.code != "duplicate_file":
+                raise
+            return await self.get(exc.paper_id), False
 
     async def _refuse_same_file(self, sha: str) -> None:
         async with self.pool.connection() as conn:

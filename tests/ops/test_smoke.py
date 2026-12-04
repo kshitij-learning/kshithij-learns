@@ -12,7 +12,17 @@ from fastapi.testclient import TestClient
 
 from kshitij.db import demo_seed, migrate
 from kshitij.main import create_app
-from kshitij.ops.smoke import Reply, SmokeFailed, demo, demo_reset, graph, smoke, tutor
+from kshitij.ops.smoke import (
+    Reply,
+    SmokeFailed,
+    demo,
+    demo_reset,
+    graph,
+    paper,
+    smoke,
+    transcribe,
+    tutor,
+)
 from tests.kernel.conftest import make_settings
 from tools import dev_token
 
@@ -358,3 +368,35 @@ def test_clear_keeps_a_lock_over_real_nodes(database_url: str) -> None:
         counts = demo_seed.clear(conn, apply=True)
         assert counts["the Mathematics lock"] == 0
         assert conn.execute("SELECT count(*) FROM manifest_locks").fetchone() == (1,)
+
+
+def test_the_paper_and_transcribe_commands(
+    app: tuple[TestClient, dict[str, str], str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    from tests.papers.test_papers_api import extract_fixture, fake_pdf
+    from tests.papers.test_transcription_api import Tools
+
+    client, auth, _ = app
+    client.app.state.intake.extract = extract_fixture  # type: ignore[attr-defined]
+    client.app.state.transcriber.tools = Tools()  # type: ignore[attr-defined]
+    root = client.app.state.intake.store.root  # type: ignore[attr-defined]
+    (root / "incoming").mkdir(parents=True, exist_ok=True)
+    (root / "incoming" / "4s2.pdf").write_bytes(fake_pdf("JEE_APR26_4S2"))
+    uri = (root / "incoming" / "4s2.pdf").resolve().as_uri()
+
+    with client:
+        call = adapter(client)
+        assert paper(call, auth, uri) == "JEE_APR26_4S2"
+        assert paper(call, auth, uri) == "JEE_APR26_4S2"  # the same file again
+        state = transcribe(call, auth, "JEE_APR26_4S2", "0.5")
+        again = transcribe(call, auth, "JEE_APR26_4S2")
+        with pytest.raises(SmokeFailed, match="transcribe Mathematics: 404"):
+            transcribe(call, auth, "NOPE")
+        with pytest.raises(SmokeFailed, match="paper import"):
+            paper(call, auth, uri.replace("4s2", "missing"))
+
+    assert [s["state"] for s in state["subjects"]] == ["pending"] * 3
+    assert again == state
+    out = capsys.readouterr().out
+    assert '"subject": "Physics", "status": "staged"' in out
+    assert '"reason": "pending"' in out
