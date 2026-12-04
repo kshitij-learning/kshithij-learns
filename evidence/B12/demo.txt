@@ -1,0 +1,219 @@
+$ bash -x evidence/B12/demo.sh
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.43kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [build 1/7] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#6 resolve docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df done
+#6 DONE 0.0s
+
+#7 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#7 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 45.12kB done
+#8 DONE 0.0s
+
+#9 [build 2/7] COPY --from=uv /uv /bin/uv
+#9 CACHED
+
+#10 [build 3/7] WORKDIR /app
+#10 CACHED
+
+#11 [build 4/7] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [build 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#12 CACHED
+
+#13 [build 6/7] COPY src ./src
+#13 DONE 0.1s
+
+#14 [build 7/7] RUN uv sync --frozen --no-dev --no-editable
+#14 0.253    Building kshitij @ file:///app
+#14 0.998       Built kshitij @ file:///app
+#14 1.029 Prepared 1 package in 777ms
+#14 1.036 Installed 1 package in 6ms
+#14 1.317 Bytecode compiled 3973 files in 281ms
+#14 1.317  + kshitij==0.0.0 (from file:///app)
+#14 DONE 1.3s
+
+#15 [stage-2 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends poppler-utils     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [stage-2 3/4] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+#16 CACHED
+
+#17 [stage-2 4/4] COPY --from=build /app/.venv /app/.venv
+#17 DONE 0.4s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 3.2s done
+#18 exporting manifest sha256:828c3df6fbace5f14bc385a958bde35be65f4a10c36d0164e92bc9862fd32c89 done
+#18 exporting config sha256:10881ba1416553e889655314b170cfa2b04a3facd8cf930ad9e7d61b4b707b39 done
+#18 exporting attestation manifest sha256:a0d2c47b15ed2c48a0c58eb30ec9f183953bc5a3a9e5b5d04726e943da3cbe8d done
+#18 exporting manifest list sha256:a2b09f66fd115c4668792dffb60e824ab9d6c1fb327b8c7e9de52237c1f84aa8 done
+#18 naming to docker.io/library/kshitij-api:latest done
+#18 unpacking to docker.io/library/kshitij-api:latest
+#18 unpacking to docker.io/library/kshitij-api:latest 0.8s done
+#18 DONE 4.1s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+{"status":"ok"}
+{"status":"ready","schema_version":"0020","content_version":null}
+import 4s2.pdf: HTTP 201, JEE_APR26_4S2, 30 pages
+import the same file again: HTTP 200, JEE_APR26_4S2
+transcribe before validation: HTTP 409 not_valid: paper JEE_APR26_4S2 is uploaded; only a valid paper is read
+validate: HTTP 200, valid, by subject [{'subject': 'Mathematics', 'mcq': 20, 'numeric': 5}, {'subject': 'Physics', 'mcq': 20, 'numeric': 5}, {'subject': 'Chemistry', 'mcq': 20, 'numeric': 5}]
+faculty transcribe: HTTP 403 forbidden: Requires one of: admin, ops.
+transcribe: HTTP 200, cost $0.0233445
+  Mathematics: staged  questions=25 flagged=3 failed=0 chunks=[('all', 1, 10, True, 1)]
+  Physics: staged  questions=25 flagged=3 failed=0 chunks=[('all', 10, 19, True, 1)]
+  Chemistry: staged  questions=25 flagged=2 failed=0 chunks=[('all', 19, 30, True, 1)]
+transcribe again: HTTP 200, cost $0
+  Mathematics: skipped pending questions=0 flagged=0 failed=0 chunks=[]
+  Physics: skipped pending questions=0 flagged=0 failed=0 chunks=[]
+  Chemistry: skipped pending questions=0 flagged=0 failed=0 chunks=[]
+page 17 for the Studio: HTTP 200, 230963 bytes, PNG 827x1170
+Mathematics item: B Tech 4th Apr 2026 Shift 2: Mathematics, pages 1-10 pages [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  flags: [('questions[7]', 'uncertain'), ('questions[10]', 'diagram'), ('questions[20]', 'diagram')]
+  Q1 MCQ id 695278376 page 1: 'Fake transcription of question 1: if $x^2 = 1$, find $x$.' options [('A', '6952781276'), ('B', '6952781277'), ('C', '6952781278'), ('D', '6952781279')] diagrams []
+  Q10 MCQ id 695278385 page 4: 'Fake transcription of question 10: if $x^2 = 10$, find $x$.' options [('A', '6952781312'), ('B', '6952781313'), ('C', '6952781314'), ('D', '6952781315')] diagrams [(1, [100, 100, 400, 600])]
+  Q21 SA id 695278396 page 8: 'Fake transcription of question 21: if $x^2 = 21$, find $x$.' options [] diagrams []
+ops approves: HTTP 403 forbidden: Requires one of: faculty.
+faculty approve Physics: HTTP 200, approved
+faculty edit with broken LaTeX: HTTP 422 invalid_review: questions[1].question_text: the LaTeX has an odd number of $ delimiters (latex)
+faculty edit Mathematics Q1: HTTP 200, edited
+faculty reject Chemistry: HTTP 200, rejected
+transcribe Chemistry again: HTTP 200, cost $0.007776
+  Chemistry: staged  questions=25 flagged=2 failed=0 chunks=[('all', 19, 30, True, 1)]
+transcription states: [('Mathematics', 'edited', 3), ('Physics', 'approved', 3), ('Chemistry', 'pending', 2)]
+Mathematics|approved|f|22
+Mathematics|approved|t|3
+Physics|approved|f|22
+Physics|approved|t|3
+Mathematics|80
+Physics|80
+diagram|5
+page_image|50
+JEE_APR26_4S2_Q010|diagram|1|[100, 100, 400, 600]
+JEE_APR26_4S2_Q020|diagram|1|[100, 100, 400, 600]
+JEE_APR26_4S2_Q030|diagram|10|[100, 100, 400, 600]
+JEE_APR26_4S2_Q040|diagram|10|[100, 100, 400, 600]
+JEE_APR26_4S2_Q050|diagram|10|[100, 100, 400, 600]
+Physics|all|10|19|t|1
+Mathematics|all|1|10|t|1
+Chemistry|all|19|30|t|1
+Chemistry|all|19|30|t|1
+30|1|30
+50
+paper_transcribe|4|0.03112050
+review|approved|1
+review|edited|1
+review|rejected|1
+      7 diagrams
+     30 pages
+0
+(refused, as it should be)
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55452
++ DB_PORT=55452
++ export BASE=http://localhost:8180
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ PAPER_FILE=sources/nta/jeemains-4th_april26_shift2.pdf
++ test -f sources/nta/jeemains-4th_april26_shift2.pdf
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-fa4c38811080 Creating 
+ Container kshitij-api-run-fa4c38811080 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\''), ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\'')'
++ mint demo-faculty
++ mint demo-ops
+++ docker-compose exec -T api python -c 'import tempfile; print(tempfile.gettempdir())'
++ STORE=/tmp/kshitij-papers
++ docker-compose exec -T --user 0 api sh -c 'mkdir -p /tmp/kshitij-papers/incoming && chmod -R a+rwX /tmp/kshitij-papers'
++ docker-compose cp sources/nta/jeemains-4th_april26_shift2.pdf api:/tmp/kshitij-papers/incoming/4s2.pdf
+ kshitij-api-1 Copying sources/nta/jeemains-4th_april26_shift2.pdf to kshitij-api-1:/tmp/kshitij-papers/incoming/4s2.pdf
+ kshitij-api-1 Copied sources/nta/jeemains-4th_april26_shift2.pdf to kshitij-api-1:/tmp/kshitij-papers/incoming/4s2.pdf
++ export PAPER_URI=file:///tmp/kshitij-papers/incoming/4s2.pdf
++ PAPER_URI=file:///tmp/kshitij-papers/incoming/4s2.pdf
++ python3 evidence/B12/drive.py
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT subject, status, needs_review, count(*) FROM questions GROUP BY 1, 2, 3 ORDER BY 1, 2, 3'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT q.subject, count(o.*) FROM questions q JOIN question_options o USING (question_id) GROUP BY 1 ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT kind, count(*) FROM question_assets GROUP BY 1 ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT question_id, kind, page, box FROM question_assets WHERE kind = '\''diagram'\'' ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT subject, chunk, first_page, last_page, passed, attempts FROM source.transcriptions ORDER BY transcription_id'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT count(*), min(page), max(page) FROM paper_pages'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT count(*) AS raw_questions FROM source.question_text_raw'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT task, count(*), sum(cost_usd) FROM llm_calls GROUP BY 1 ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT kind, outcome, count(*) FROM decision_log GROUP BY 1, 2 ORDER BY 1, 2'
++ docker-compose exec -T api sh -c 'find /tmp/kshitij-papers -name '\''*.png'\'' | sed '\''s|.*/kshitij-papers/||'\'' | cut -d/ -f1 | sort | uniq -c'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) AS questions_a_student_sees FROM questions'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) FROM source.transcriptions'
+ERROR:  permission denied for schema source
+LINE 1: SET ROLE student_api_role; SELECT count(*) FROM source.trans...
+                                                        ^
++ echo '(refused, as it should be)'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

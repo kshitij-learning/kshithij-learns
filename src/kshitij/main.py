@@ -37,8 +37,10 @@ from kshitij.orchestrator.idempotency_store import PostgresIdempotencyStore
 from kshitij.orchestrator.queues import CloudTasksQueue, LocalQueue, Queue
 from kshitij.orchestrator.steps import DUMMY_HANDLERS
 from kshitij.papers import api as papers_api
+from kshitij.papers.approval import PAPER_KINDS
 from kshitij.papers.intake import Intake
 from kshitij.papers.store import GcsStore, LocalStore, PaperStore
+from kshitij.papers.transcriber import Transcriber
 from kshitij.practice import api as practice_api
 from kshitij.practice import chapter_tests, gap_api, topics
 from kshitij.practice.content import ContentCache
@@ -94,7 +96,7 @@ def create_app(
     if isinstance(queue, LocalQueue):
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
-    kinds = dict(DUMMY_KINDS) | GRAPH_KINDS
+    kinds = dict(DUMMY_KINDS) | GRAPH_KINDS | PAPER_KINDS
     contracts: dict[str, Contract] = {}  # real contracts register here from B10 on
     if settings.environment in ("dev", "staging"):  # B41/B18: demo drafts and dummy, never prod
         from kshitij.build.dummy import DUMMY_CONTRACTS
@@ -109,6 +111,9 @@ def create_app(
     app.state.graph = GraphBuilder(pool, app.state.gateway, app.state.review, app.state.vectors)
     app.state.content = ContentCache()
     app.state.intake = Intake(pool, _paper_store(settings))
+    app.state.transcriber = Transcriber(
+        pool, app.state.gateway, app.state.review, app.state.intake.store, app.state.intake
+    )
 
     errors.install(app)
     telemetry.instrument(app, provider)

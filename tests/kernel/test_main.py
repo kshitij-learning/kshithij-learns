@@ -43,8 +43,12 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/build/contracts",
         "/v1/build/{contract}/run",
         "/v1/papers",
+        "/v1/papers/import",
         "/v1/papers/{paper_id}",
+        "/v1/papers/{paper_id}/pages/{page}",
         "/v1/papers/{paper_id}/parse",
+        "/v1/papers/{paper_id}/transcribe",
+        "/v1/papers/{paper_id}/transcription",
         "/v1/papers/{paper_id}/validate",
         "/v1/graph/{subject}",
         "/v1/graph/{subject}/hierarchy",
@@ -64,4 +68,4 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/demo/seed",
         "/v1/demo/reset",
     }
-    assert app.state.schema_head == schema_head() == "0019"
+    assert app.state.schema_head == schema_head() == "0020"

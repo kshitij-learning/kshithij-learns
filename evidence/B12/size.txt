@@ -1,0 +1,48 @@
+Lines added since origin/main
+     4  src/kshitij/build/contract.py
+     2  src/kshitij/build/loop.py
+    14  src/kshitij/db/migrations/versions/v0020.py
+    12  src/kshitij/db/sql/0020_down.sql
+    81  src/kshitij/db/sql/0020_transcription.sql
+    31  src/kshitij/llm/fake.py
+    19  src/kshitij/llm/gateway.py
+    20  src/kshitij/llm/prompts/paper_transcribe/v1.md
+     2  src/kshitij/llm/routing.py
+    15  src/kshitij/llm/types.py
+    11  src/kshitij/llm/vertex.py
+     6  src/kshitij/main.py
+    62  src/kshitij/ops/smoke.py
+   169  src/kshitij/papers/api.py
+   124  src/kshitij/papers/approval.py
+    24  src/kshitij/papers/intake.py
+   100  src/kshitij/papers/pdf.py
+    15  src/kshitij/papers/store.py
+   515  src/kshitij/papers/transcriber.py
+   263  src/kshitij/papers/transcript.py
+     7  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     5  tests/kernel/test_main.py
+    44  tests/llm/test_gateway.py
+    43  tests/ops/test_smoke.py
+    58  tests/papers/test_pdf.py
+   181  tests/papers/test_transcript.py
+   424  tests/papers/test_transcription_api.py
+    17  web/src/components/studio/SourcePanel.test.tsx
+    23  web/src/components/studio/SourcePanel.tsx
+   239  web/src/lib/api-types.ts
+    19  web/src/lib/api.ts
+    16  web/src/lib/studio.test.ts
+     5  web/src/lib/studio.ts
+  2575  total
+
+Not counted (generated or copied unchanged):
+     6  docs/ARCHITECTURE_BASELINE.md
+   490  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

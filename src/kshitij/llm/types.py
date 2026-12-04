@@ -7,6 +7,20 @@ from typing import Any, Literal, Protocol
 
 
 @dataclass(frozen=True)
+class Document:
+    """A file sent with the prompt, ahead of it (B12: a paper's pages as a PDF)."""
+
+    mime_type: str
+    data: bytes
+
+    @property
+    def sha256(self) -> str:
+        import hashlib
+
+        return hashlib.sha256(self.data).hexdigest()
+
+
+@dataclass(frozen=True)
 class ProviderRequest:
     model: str
     location: str
@@ -15,6 +29,7 @@ class ProviderRequest:
     thinking_level: str | None
     max_output_tokens: int
     cached_content: str | None = None  # the provider's name for an explicit context cache
+    documents: tuple[Document, ...] = ()
 
 
 @dataclass(frozen=True)

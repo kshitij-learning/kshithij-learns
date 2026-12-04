@@ -92,7 +92,7 @@ class VertexProvider:
         )
         response = await _vertex(
             lambda: self._client(request.location).aio.models.generate_content(
-                model=request.model, contents=request.prompt, config=config
+                model=request.model, contents=generate_contents(request), config=config
             )
         )
         return to_response(response)
@@ -267,8 +267,18 @@ class VertexProvider:
         return [blob.download_as_text() for blob in blobs if blob.name.endswith(".jsonl")]
 
 
+def generate_contents(request: ProviderRequest) -> Any:
+    """The prompt alone, or the documents (B12) followed by the prompt, as one user turn."""
+    if not request.documents:
+        return request.prompt
+    parts = [types.Part.from_bytes(data=d.data, mime_type=d.mime_type) for d in request.documents]
+    return [types.Content(role="user", parts=[*parts, types.Part.from_text(text=request.prompt)])]
+
+
 def batch_line(label: str, request: ProviderRequest) -> dict[str, Any]:
     """One input line in the Vertex batch format (REST field names)."""
+    if request.documents:
+        raise ValueError("batch requests carry text only; documents go live (B12)")
     config: dict[str, Any] = {"maxOutputTokens": request.max_output_tokens}
     if request.thinking_level:
         config["thinkingConfig"] = {"thinkingLevel": request.thinking_level.upper()}

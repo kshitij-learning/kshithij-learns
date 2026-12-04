@@ -161,6 +161,8 @@ class BuildLoop:
             run_cap_usd=run.run_cap_usd,
             entity_type=contract.entity_type,
             entity_id=run.target.entity_id,
+            documents=run.context.documents,
+            thinking_level=contract.thinking_level,
         )
         call_id: UUID | None
         cost, cached = Decimal(0), False

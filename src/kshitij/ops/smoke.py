@@ -15,6 +15,13 @@ organization's domain policy forbids that; baseline v0.14).
                                         edges) for a subject, four chapters per request, each
                                         request capped at CAP dollars (default 1); then print
                                         the subject's report (B10)
+    python -m kshitij.ops.smoke paper URI
+                                        import a paper already copied into the papers bucket
+                                        (gs://...), then parse and validate it (B12)
+    python -m kshitij.ops.smoke transcribe PAPER_ID [CAP]
+                                        transcribe a valid paper's subjects, one request per
+                                        subject, each capped at CAP dollars (default 1), and
+                                        print each subject's state (B12)
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
 question (B32); SMOKE_CONCEPT the topic the practice check uses (default the
@@ -207,6 +214,47 @@ def graph(call: Call, auth: dict[str, str], subject: str, step: str, cap: str = 
     return report
 
 
+def paper(call: Call, auth: dict[str, str], uri: str) -> str:
+    """B12: import a paper from the bucket (the same file again is not an error), then parse
+    and validate it; returns its id."""
+    reply = call("POST", "/v1/papers/import", {"uri": uri}, auth)
+    if reply.status not in (200, 201):
+        expect(reply, 201, "paper import")
+    found = expect(reply, reply.status, "paper import")
+    paper_id = str(found["paper_id"])
+    expect(call("POST", f"/v1/papers/{paper_id}/parse", None, auth), 200, "paper parse")
+    checked = expect(call("POST", f"/v1/papers/{paper_id}/validate", None, auth), 200, "validate")
+    if checked["paper"]["state"] != "valid":
+        raise SmokeFailed(
+            f"{paper_id} is {checked['paper']['state']}: {checked['paper']['issues']}"
+        )
+    return paper_id
+
+
+def transcribe(call: Call, auth: dict[str, str], paper_id: str, cap: str = "1") -> Any:
+    """B12: one subject per request, so no request runs long; a subject already pending or
+    approved is skipped. Prints each chunk, then the subjects' states."""
+    path = f"/v1/papers/{paper_id}"
+    for subject in ("Mathematics", "Physics", "Chemistry"):
+        body = {"subjects": [subject], "run_cap_usd": cap}
+        reply = call("POST", f"{path}/transcribe", body, auth)
+        if reply.status != 200:
+            say("transcribe", status=reply.status, body=reply.body)
+            raise SmokeFailed(f"transcribe {subject}: {reply.status} {reply.body}")
+        for s in reply.body["subjects"]:
+            say(
+                "transcribe",
+                subject=s["subject"],
+                status=s["status"],
+                reason=s["reason"],
+                flagged=s["flagged"],
+                failed=s["failed"],
+                cost_usd=s["cost_usd"],
+                chunks=[(c["label"], c["passed"], c["attempts"]) for c in s["chunks"]],
+            )
+    return expect(call("GET", f"{path}/transcription", None, auth), 200, "transcription")
+
+
 def http(base: str, timeout: float = 30) -> Call:  # pragma: no cover - exercised live by the job
     import requests
 
@@ -235,8 +283,12 @@ def id_token(audience: str) -> str:  # pragma: no cover - needs the metadata ser
 
 def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's entry point
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["smoke", "demo", "demo-reset", "graph"])
-    parser.add_argument("graph", nargs="*", help="graph: SUBJECT PASS [CAP]")
+    parser.add_argument(
+        "command", choices=["smoke", "demo", "demo-reset", "graph", "paper", "transcribe"]
+    )
+    parser.add_argument(
+        "graph", nargs="*", help="graph: SUBJECT PASS [CAP]; paper: URI; transcribe: ID [CAP]"
+    )
     args = parser.parse_args(argv)
     base = os.environ["API_URL"].rstrip("/")
     auth = {"Authorization": f"Bearer {id_token(base)}"}
@@ -251,6 +303,14 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) not in (2, 3):
                 raise SmokeFailed("graph needs SUBJECT PASS [CAP]")
             graph(http(base, timeout=590), auth, *args.graph)
+        elif args.command == "paper":
+            if len(args.graph) != 1:
+                raise SmokeFailed("paper needs URI")
+            paper(http(base, timeout=120), auth, args.graph[0])
+        elif args.command == "transcribe":
+            if len(args.graph) not in (1, 2):
+                raise SmokeFailed("transcribe needs PAPER_ID [CAP]")
+            transcribe(http(base, timeout=590), auth, *args.graph)
         else:
             demo(http(base), auth)
     except SmokeFailed as exc:

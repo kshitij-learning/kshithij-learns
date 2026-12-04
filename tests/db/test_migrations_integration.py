@@ -86,6 +86,8 @@ def test_head_adds_identity_tables_and_student_row_security(database_url: str) -
         ("concept_nodes",),  # 0019: students see fixture and published concepts only
         ("gap_evidence",),
         ("probe_answers",),
+        ("question_options",),  # 0020: students see fixture and published questions only
+        ("questions",),
         ("student_answers",),
         ("student_gap_profiles",),
         ("tutor_conversations",),
@@ -93,8 +95,9 @@ def test_head_adds_identity_tables_and_student_row_security(database_url: str) -
         ("tutor_steps",),
     ]
     # 4 from 0005, 5 for chapter tests (0014), 5 for gaps, probes and evidence (0015),
-    # 7 for tutor conversations, messages and steps (0016), 12 for demo resets (0017)
-    assert len(state["policies"]) == 35
+    # 7 for tutor conversations, messages and steps (0016), 12 for demo resets (0017),
+    # 2 for concept nodes (0019), 4 for questions and their options (0020)
+    assert len(state["policies"]) == 39
 
 
 def test_upgrading_again_changes_nothing(database_url: str) -> None:
@@ -128,11 +131,13 @@ def test_each_downgrade_restores_the_previous_schema_exactly(database_url: str) 
         "0017",
         "0018",
         "0019",
+        "0020",
     ):
         migrate.main(["upgrade", revision])
         states[revision] = snapshot(database_url)
 
     pairs = (
+        ("0020", "0019"),
         ("0019", "0018"),
         ("0018", "0017"),
         ("0017", "0016"),

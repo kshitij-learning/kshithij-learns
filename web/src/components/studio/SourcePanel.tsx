@@ -1,6 +1,7 @@
 "use client";
 
 import { MathText } from "@/components/Math";
+import { usePageImage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { sourceOf } from "@/lib/studio";
 
@@ -22,6 +23,13 @@ export function SourcePanel({ sourceRef }: { sourceRef: Record<string, unknown> 
         // A page image from storage (B11/B12); its size is unknown, so next/image is not used.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={source.url} alt={source.alt} className="max-w-full rounded border border-border" />
+      )}
+      {source.kind === "pages" && (
+        <div className="space-y-3">
+          {source.pages.map((p) => (
+            <PageImage key={p} paperId={source.paperId} page={p} />
+          ))}
+        </div>
       )}
       {source.kind === "options" && (
         <div className="space-y-2 text-sm">
@@ -49,5 +57,20 @@ export function SourcePanel({ sourceRef }: { sourceRef: Record<string, unknown> 
         <pre className="overflow-x-auto whitespace-pre-wrap text-xs">{JSON.stringify(source.value, null, 2)}</pre>
       )}
     </section>
+  );
+}
+
+/** One page of the paper the draft was read from (B12), fetched with the signed-in token. */
+function PageImage({ paperId, page }: { paperId: string; page: number }) {
+  const image = usePageImage(paperId, page);
+  const alt = `${paperId}, page ${page}`;
+  if (image.isError) return <p className="text-sm text-danger">Page {page} could not be loaded.</p>;
+  if (!image.data) return <p className="text-sm text-muted-fg">Loading page {page}…</p>;
+  return (
+    <figure className="space-y-1">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image.data} alt={alt} className="max-w-full rounded border border-border" />
+      <figcaption className="text-xs text-muted-fg">Page {page}</figcaption>
+    </figure>
   );
 }

@@ -154,12 +154,43 @@ def graph(request: ProviderRequest) -> str:
     return json.dumps({"chapter_id": cid, "edges": edges, "new_nodes": []})
 
 
+EXPECTED = re.compile(r"(\d+) (MCQ (\d+) options|numeric)")
+
+
+def transcribe(request: ProviderRequest) -> str:
+    """B12's transcription, played from the prompt so a paper transcribes locally: every
+    expected question, as fake text with balanced LaTeX; question 7 is marked uncertain and
+    every tenth has a diagram boxed on the chunk's first page."""
+    expected = _section(request.prompt, "in this order:\n", "\n\n")
+    first = re.search(r"pages (\d+) to", request.prompt)
+    page = int(first.group(1)) if first else 1
+    out = []
+    for number, _, count in EXPECTED.findall(expected[0] if expected else ""):
+        n = int(number)
+        options = [f"Option {i} of question {n}: $x = {i}$" for i in range(1, int(count or 0) + 1)]
+        out.append(
+            {
+                "question_number": n,
+                "question_text": f"Fake transcription of question {n}: if $x^2 = {n}$, find $x$."
+                + (" The last word is [illegible]." if n == 7 else ""),
+                "options": options,
+                "has_diagram": n % 10 == 0,
+                "diagram_note": "A labelled figure." if n % 10 == 0 else "",
+                "diagrams": [{"page": page, "box": [100, 100, 400, 600]}] if n % 10 == 0 else [],
+                "uncertain": n == 7,
+            }
+        )
+    return json.dumps({"questions": out})
+
+
 def canned(request: ProviderRequest) -> ProviderResponse:
     """Valid-looking output of a plausible size: '{}' for schema calls, a sentence otherwise."""
     if "[[build_dummy]]" in request.prompt:
         text = build_dummy(request)
     elif "[[graph_" in request.prompt and "[[build_repair]]" not in request.prompt:
         text = graph(request)
+    elif "[[paper_transcribe]]" in request.prompt:
+        text = transcribe(request)
     else:
         text = "{}" if request.response_schema else "This is a fake model response."
     return ProviderResponse(text, "STOP", len(request.prompt) // 4, 0, len(text) // 4, 0)

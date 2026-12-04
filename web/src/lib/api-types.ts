@@ -669,6 +669,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/papers/{paper_id}/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Page
+         * @description One page of the paper as a PNG, for the Studio's page-beside-transcription view.
+         */
+        get: operations["page_v1_papers__paper_id__pages__page__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/papers/{paper_id}/parse": {
         parameters: {
             query?: never;
@@ -683,6 +703,49 @@ export interface paths {
          * @description Read the stored PDF's text layer and replace the paper's layout. No model is called.
          */
         post: operations["parse_v1_papers__paper_id__parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/papers/{paper_id}/transcribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transcribe
+         * @description Read each subject's questions from its pages with the model (all subjects, or those
+         *     listed), check them against the layout, and stage each subject for faculty review. A
+         *     subject already pending or approved is skipped without a call. Only a `valid` paper is
+         *     read (409 `not_valid`).
+         */
+        post: operations["transcribe_v1_papers__paper_id__transcribe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/papers/{paper_id}/transcription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Transcription
+         * @description Each subject's transcription state: not started, or its latest review item's state.
+         */
+        get: operations["transcription_v1_papers__paper_id__transcription_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1494,6 +1557,23 @@ export interface components {
              * Format: uuid
              */
             test_id: string;
+        };
+        /** ChunkOut */
+        ChunkOut: {
+            /** Attempts */
+            attempts: number;
+            /** Cost Usd */
+            cost_usd: string;
+            /** First Page */
+            first_page: number;
+            /** Label */
+            label: string;
+            /** Last Page */
+            last_page: number;
+            /** Numbers */
+            numbers: number[];
+            /** Passed */
+            passed: boolean;
         };
         /** ConceptFallbackCard */
         ConceptFallbackCard: {
@@ -2666,6 +2746,44 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** SubjectRunOut */
+        SubjectRunOut: {
+            /** Chunks */
+            chunks: components["schemas"]["ChunkOut"][];
+            /** Cost Usd */
+            cost_usd: string;
+            /** Failed */
+            failed: number;
+            /** Flagged */
+            flagged: number;
+            /** Item Id */
+            item_id: string | null;
+            /** Questions */
+            questions: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "staged" | "skipped";
+            /** Subject */
+            subject: string;
+        };
+        /** SubjectStateOut */
+        SubjectStateOut: {
+            /** Flags */
+            flags: number;
+            /** Item Id */
+            item_id: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "not_started" | "pending" | "approved" | "edited" | "rejected";
+            /** Subject */
+            subject: string;
+        };
         /** SummaryOut */
         SummaryOut: {
             /**
@@ -2748,6 +2866,29 @@ export interface components {
             thinking_tokens: number;
             /** Thinking Usd */
             thinking_usd: string;
+        };
+        /** TranscribeIn */
+        TranscribeIn: {
+            /** Run Cap Usd */
+            run_cap_usd?: number | string | null;
+            /** Subjects */
+            subjects?: ("Mathematics" | "Physics" | "Chemistry")[] | null;
+        };
+        /** TranscribeOut */
+        TranscribeOut: {
+            /** Cost Usd */
+            cost_usd: string;
+            /** Paper Id */
+            paper_id: string;
+            /** Subjects */
+            subjects: components["schemas"]["SubjectRunOut"][];
+        };
+        /** TranscriptionOut */
+        TranscriptionOut: {
+            /** Paper Id */
+            paper_id: string;
+            /** Subjects */
+            subjects: components["schemas"]["SubjectStateOut"][];
         };
         /** UncoveredUnitOut */
         UncoveredUnitOut: {
@@ -3872,6 +4013,38 @@ export interface operations {
             };
         };
     };
+    page_v1_papers__paper_id__pages__page__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     parse_v1_papers__paper_id__parse_post: {
         parameters: {
             query?: never;
@@ -3890,6 +4063,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaperLayoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transcribe_v1_papers__paper_id__transcribe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TranscribeIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscribeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transcription_v1_papers__paper_id__transcription_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptionOut"];
                 };
             };
             /** @description Validation Error */

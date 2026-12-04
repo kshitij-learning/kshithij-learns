@@ -9,12 +9,13 @@ from pydantic import Field
 from kshitij.kernel.models import StrictModel
 
 Tier = Literal["reason", "fill", "author", "chat"]
+ThinkingLevel = Literal["minimal", "low", "medium", "high"]
 ROUTING_FILE = Path(__file__).with_name("routing.toml")
 
 
 class Route(StrictModel):
     model: str
-    thinking_level: Literal["minimal", "low", "medium", "high"] | None = None
+    thinking_level: ThinkingLevel | None = None
     max_concurrent: int = Field(ge=1)
     max_output_tokens: int = Field(ge=1)
 
