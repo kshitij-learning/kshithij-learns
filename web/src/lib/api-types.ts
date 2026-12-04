@@ -649,6 +649,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/papers/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Paper
+         * @description Upload a paper already copied into the papers bucket (B12): 201 with the new paper, or
+         *     200 with the paper the same file already became. Objects outside the bucket are refused
+         *     (422 `not_in_store`), and so is anything an upload would refuse.
+         */
+        post: operations["import_paper_v1_papers_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/papers/{paper_id}": {
         parameters: {
             query?: never;
@@ -2083,6 +2105,11 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** ImportIn */
+        ImportIn: {
+            /** Uri */
+            uri: string;
         };
         /** ItemDetailOut */
         ItemDetailOut: {
@@ -3970,6 +3997,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaperOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_paper_v1_papers_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperOut"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
