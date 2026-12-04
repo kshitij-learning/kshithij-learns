@@ -305,3 +305,56 @@ def test_the_graph_command_runs_a_pass_four_chapters_at_a_time(
     out = capsys.readouterr().out
     assert '"entity": "CHE.S_P_BLOCK"' in out
     assert '"status": "staged"' in out
+
+
+def test_clear_removes_the_dummy_manifest_and_its_lock(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], database_url: str
+) -> None:
+    migrate.main(["upgrade", "head"])
+    monkeypatch.setenv("DEPLOY_ENVIRONMENT", "prod")
+    assert demo_seed.main(["clear", "--apply"]) == 2
+    assert capsys.readouterr().out.startswith("refused:")
+    monkeypatch.setenv("DEPLOY_ENVIRONMENT", "dev")
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        demo_seed.seed(conn)
+        conn.execute("INSERT INTO manifest_locks (subject, locked_by) VALUES ('Mathematics', 't')")
+        conn.execute(
+            "INSERT INTO layer_status (scope_type, scope_id, layer, state, updated_by) "
+            "VALUES ('node', 'K1', 'dummy_a', 'approved', 't')"
+        )
+    assert demo_seed.main(["clear"]) == 0  # dry run
+    assert capsys.readouterr().out.strip() == (
+        "demo manifest clear (dry run, rolled back): "
+        "the Mathematics lock 1, layer rows 1, manifest rows 3, nodes 3"
+    )
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        assert conn.execute("SELECT count(*) FROM node_manifest").fetchone() == (3,)
+    assert demo_seed.main(["clear", "--apply"]) == 0
+    assert (
+        capsys.readouterr().out.strip().endswith("lock 1, layer rows 1, manifest rows 3, nodes 3")
+    )
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        for table in ("manifest_locks", "layer_status", "node_manifest"):
+            assert conn.execute(f"SELECT count(*) FROM {table}").fetchone() == (0,), table  # noqa: S608
+        assert conn.execute(
+            "SELECT count(*) FROM concept_nodes WHERE concept_id IN ('K1', 'K2', 'K3')"
+        ).fetchone() == (0,)
+    assert demo_seed.main(["clear", "--apply"]) == 0  # nothing left: a no-op
+
+
+def test_clear_keeps_a_lock_over_real_nodes(database_url: str) -> None:
+    migrate.main(["upgrade", "head"])
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        demo_seed.seed(conn)
+        conn.execute(
+            "INSERT INTO concept_nodes (concept_id, subject, level, name) "
+            "VALUES ('MAT.SETS', 'Mathematics', 2, 'Sets')"
+        )
+        conn.execute(
+            "INSERT INTO node_manifest (concept_id, subject, chapter, topic_group) "
+            "VALUES ('MAT.SETS', 'Mathematics', 'Sets', 'MAT.SETS')"
+        )
+        conn.execute("INSERT INTO manifest_locks (subject, locked_by) VALUES ('Mathematics', 't')")
+        counts = demo_seed.clear(conn, apply=True)
+        assert counts["the Mathematics lock"] == 0
+        assert conn.execute("SELECT count(*) FROM manifest_locks").fetchone() == (1,)
