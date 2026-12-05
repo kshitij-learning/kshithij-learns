@@ -7,6 +7,7 @@ students cannot see; edits are checked; roles and states are enforced."""
 import json
 import re
 import struct
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -236,15 +237,29 @@ def test_approval_writes_approved_questions_that_students_cannot_see(
             conn.execute("SELECT count(*) FROM source.transcriptions")
 
 
-def test_a_failing_subject_shrinks_to_its_sections(api: TestClient, database_url: str) -> None:
-    def whole_physics_fails(request: ProviderRequest) -> ProviderResponse:
-        reply = json.loads(transcribe(request))
-        if "(Physics, Section A and Section B)" in request.prompt:
-            reply["questions"] = reply["questions"][:-1]  # drops Q50 every time
-        return json_response(reply)
+def whole_physics_fails(request: ProviderRequest) -> ProviderResponse:
+    reply = json.loads(transcribe(request))
+    if "(Physics, Section A and Section B)" in request.prompt:
+        reply["questions"] = reply["questions"][:-1]  # drops Q50 every time
+    return json_response(reply)
 
+
+class Together(Tools):
+    """Cuts for Physics' two sections wait for each other: they only pass if read at once."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.both = threading.Barrier(2, timeout=10)
+
+    def cut(self, data: bytes, first: int, last: int) -> bytes:
+        if (first, last) in ((10, 17), (17, 19)):
+            self.both.wait()  # raises BrokenBarrierError if the sections ran one after another
+        return super().cut(data, first, last)
+
+
+def test_a_failing_subject_shrinks_to_its_sections(api: TestClient, database_url: str) -> None:
     with api:
-        ready(api)
+        ready(api, Together())
         requests = script(api, whole_physics_fails)
         out = run(api, subjects=["Physics"]).json()
         physics = item(api, out["subjects"][0]["item_id"])
@@ -256,20 +271,60 @@ def test_a_failing_subject_shrinks_to_its_sections(api: TestClient, database_url
         ("Section B", True, 1),
     ]
     assert out["subjects"][0]["failed"] == 0
-    assert [section(r.prompt) for r in requests] == [
-        "Physics: Section A and Section B",
-        "Physics: Section A and Section B",
+    assert [section(r.prompt) for r in requests[:2]] == ["Physics: Section A and Section B"] * 2
+    # the sections are read in parallel (Together), so either may reach the model first
+    assert sorted(section(r.prompt) for r in requests[2:]) == [
         "Physics: Section A",
         "Physics: Section B",
     ]
     assert "[[build_repair]]" in requests[1].prompt
     assert requests[1].documents
     assert sum(f["code"] == "retried" for f in physics["flags"]) == 25
-    assert rows(
-        database_url,
-        "SELECT chunk, passed, jsonb_array_length(violations) FROM source.transcriptions "
-        "ORDER BY transcription_id",
-    ) == [("all", False, 1), ("Section A", True, 0), ("Section B", True, 0)]
+    assert sorted(
+        rows(
+            database_url,
+            "SELECT chunk, passed, jsonb_array_length(violations) FROM source.transcriptions",
+        )
+    ) == [("Section A", True, 0), ("Section B", True, 0), ("all", False, 1)]
+
+
+def test_a_request_that_runs_out_of_time_comes_back_partial_and_the_next_carries_on(
+    api: TestClient, database_url: str
+) -> None:
+    with api:
+        ready(api)
+        requests = script(api, whole_physics_fails)
+        api.app.state.transcriber.budget_s = 0  # type: ignore[attr-defined]
+        first = run(api, subjects=["Physics"]).json()["subjects"][0]
+        calls_first = len(requests)
+        second = run(api, subjects=["Physics"]).json()["subjects"][0]
+        states = api.get(f"/v1/papers/{PAPER}/transcription", headers=as_user(api, "ops-1")).json()
+
+    # 1st request: the whole subject and its repair, then out of time; nothing staged
+    assert (first["status"], first["item_id"], first["reason"]) == (
+        "partial",
+        None,
+        "time budget reached; run again to continue (finished calls replay from the cache)",
+    )
+    assert [(c["label"], c["passed"], c["attempts"]) for c in first["chunks"]] == [
+        ("all", False, 2)
+    ]
+    assert calls_first == 2
+    # 2nd request: the whole subject replays free from the cache, then both sections are read
+    assert second["status"] == "staged"
+    assert second["item_id"]
+    assert [(c["label"], c["passed"]) for c in second["chunks"]] == [
+        ("all", False),
+        ("Section A", True),
+        ("Section B", True),
+    ]
+    assert second["chunks"][0]["cost_usd"] == "0"
+    assert len(requests) == 4  # only the two sections reached the model
+    physics = next(s for s in states["subjects"] if s["subject"] == "Physics")
+    assert physics["state"] == "pending"
+    assert rows(database_url, "SELECT count(*) FROM review_items WHERE kind = 'paper_subject'") == [
+        (1,)
+    ]
 
 
 def test_what_cannot_be_read_goes_to_faculty_flagged_and_must_be_fixed(

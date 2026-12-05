@@ -13,11 +13,20 @@ Every chunk's final output is kept in `source.transcriptions` (S6). Approval wri
 `approved`: students see none of it until a content release publishes it (B25).
 
 A run is re-runnable: a subject with a pending or approved item is skipped without a call.
+
+A request has a time budget, so it ends well inside Cloud Run's 300 s request limit (seen live
+on 4 Dec: a Chemistry subject that shrank to ~30 calls ran past it). The parts of a failed
+chunk are read in parallel, a few at a time; once the budget is spent no new chunk starts, the
+calls in flight finish, and the subject comes back `partial` with nothing staged. The next
+request reads it again from the top: every call that already finished replays free and fast
+from the gateway's result cache (`llm_results`), so it carries on where the last one stopped.
 """
 
 import asyncio
 import datetime
 import json
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Protocol
@@ -51,6 +60,10 @@ from kshitij.review.queue import ReviewQueue
 
 KIND = "paper_subject"
 BY = "build-loop"
+BUDGET_S = 150.0  # per request: in-flight calls (up to ~2 min with a repair) end inside 300 s
+PARALLEL = 4  # parts of a failed chunk read at once, per subject
+Reads = dict[int, tuple[dict[str, Any], list[dict[str, Any]]]]  # number -> (entry, flags)
+PARTIAL = "time budget reached; run again to continue (finished calls replay from the cache)"
 
 
 class PdfTools(Protocol):
@@ -89,7 +102,7 @@ class ChunkRun:
 @dataclass
 class SubjectRun:
     subject: str
-    status: str  # staged | skipped
+    status: str  # staged | skipped | partial
     reason: str = ""
     item_id: str | None = None
     questions: int = 0
@@ -173,8 +186,12 @@ class Transcriber:
         intake: Intake,
         tools: PdfTools = pdf,
         tracer: trace.Tracer | None = None,
+        budget_s: float | None = BUDGET_S,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.tools = tools
+        self.budget_s = budget_s
+        self.clock = clock
         self.pool = pool
         self.gateway = gateway
         self.queue = queue
@@ -200,13 +217,16 @@ class Transcriber:
         source = await self.store.get(paper.storage_uri)
         pages = await self.pages(paper, source)
         run_id = f"transcribe:{paper_id}:{datetime.datetime.now(datetime.UTC):%Y%m%dT%H%M%S}"
+        deadline = None if self.budget_s is None else self.clock() + self.budget_s
 
         async def one(subject: str) -> SubjectRun:
             state = states.get(subject, {}).get("state")
             if state in ("pending", "approved", "edited"):
                 return SubjectRun(subject, "skipped", "approved" if state == "edited" else state)
             qs = [q for q in layout.questions if q.subject == subject]
-            return await self._subject(paper, layout.questions, qs, source, pages, run_id, cap)
+            return await self._subject(
+                paper, layout.questions, qs, source, pages, run_id, cap, deadline
+            )
 
         with self.tracer.start_as_current_span("papers.transcribe") as span:
             span.set_attribute("kshitij.papers.paper_id", paper_id)
@@ -222,9 +242,15 @@ class Transcriber:
         pages: dict[int, PageImage],
         run_id: str,
         cap: Decimal | None,
+        deadline: float | None,
     ) -> SubjectRun:
         run = SubjectRun(str(questions[0].subject), "staged", questions=len(questions))
-        read = await self._read(paper, everything, questions, source, run, run_id, cap)
+        read, late = await self._read(
+            paper, everything, questions, source, run, run_id, cap, deadline
+        )
+        if late:
+            run.status, run.reason, run.failed = "partial", PARTIAL, 0
+            return run
         out, flags = [], []
         for q in questions:
             got, extra = read.get(q.number, ({}, []))
@@ -244,47 +270,68 @@ class Transcriber:
         run: SubjectRun,
         run_id: str,
         cap: Decimal | None,
-    ) -> dict[int, tuple[dict[str, Any], list[dict[str, Any]]]]:
-        """Each question's entry and flags: the whole subject first; a failing chunk shrinks
-        and its parts are read in its place; one that cannot shrink is kept with its failures."""
-        todo = [chunk("all", questions, everything, paper.pages)]
-        read: dict[int, tuple[dict[str, Any], list[dict[str, Any]]]] = {}
-        while todo:
-            c = todo.pop(0)
-            document = await asyncio.to_thread(self.tools.cut, source, c.first_page, c.last_page)
-            outcome, draft = await self._loop(paper, run.subject, c, document, run_id, cap)
+        deadline: float | None,
+    ) -> tuple[Reads, bool]:
+        """Each question's entry and flags, and whether the time budget ran out first: the
+        whole subject is read first; a failing chunk shrinks and its parts are read in its
+        place, in parallel; one that cannot shrink is kept with its failures."""
+        gate = asyncio.Semaphore(PARALLEL)
+        fresh = [False]  # has this request made a call the cache did not answer?
+
+        def late() -> bool:
+            """Out of time, once this request has moved past what earlier ones read (so every
+            request makes progress, even when replaying takes most of the budget)."""
+            return fresh[0] and deadline is not None and self.clock() >= deadline
+
+        async def one(c: Chunk) -> tuple[list[ChunkRun], Reads, bool]:
+            async with gate:
+                if late():
+                    return [], {}, True  # no new call; the next request picks it up
+                document = await asyncio.to_thread(
+                    self.tools.cut, source, c.first_page, c.last_page
+                )
+                outcome, draft = await self._loop(paper, run.subject, c, document, run_id, cap)
+                fresh[0] = fresh[0] or any(not a.cached for a in outcome.attempts)
             payload = draft.payload if draft else {}
             passed = outcome.status == "staged"
             attempts = len(outcome.attempts)
-            run.chunks.append(
-                ChunkRun(
-                    c.label,
-                    c.numbers,
-                    c.first_page,
-                    c.last_page,
-                    passed,
-                    attempts,
-                    outcome.cost_usd,
-                )
+            mine = ChunkRun(
+                c.label, c.numbers, c.first_page, c.last_page, passed, attempts, outcome.cost_usd
             )
             await self._record(paper.paper_id, run.subject, c, run_id, outcome, payload)
             if passed:
                 retried = c.label != "all" or attempts > 1
                 note = f"read in chunk '{c.label}' after a failed attempt"
-                for q in payload["questions"]:
-                    n = q["question_number"]
-                    read[n] = (q, [_flag("retried", n, note)] if retried else [])
-                continue
+                return (
+                    [mine],
+                    {
+                        q["question_number"]: (q, [_flag("retried", q["question_number"], note)])
+                        if retried
+                        else (q, [])
+                        for q in payload["questions"]
+                    },
+                    False,
+                )
             parts = smaller(c, everything, paper.pages)
             if parts:
-                todo[0:0] = parts
-                continue
+                done = await asyncio.gather(*(one(p) for p in parts))
+                chunks: list[ChunkRun] = [mine]
+                read: Reads = {}
+                for part_chunks, part_read, _ in done:  # in question order, whatever finished first
+                    chunks += part_chunks
+                    read |= part_read
+                return chunks, read, any(stopped for *_, stopped in done)
             run.failed += len(c.questions)
             violations = list(outcome.attempts[-1].violations) if outcome.attempts else []
+            failed: Reads = {}
             for n in c.numbers:
                 found = next((q for q in _entries(payload) if q.get("question_number") == n), None)
-                read[n] = (found or {}, _failure_flags(n, violations))
-        return read
+                failed[n] = (found or {}, _failure_flags(n, violations))
+            return [mine], failed, False
+
+        chunks, read, stopped = await one(chunk("all", questions, everything, paper.pages))
+        run.chunks.extend(chunks)
+        return read, stopped
 
     async def _stage(
         self, paper: Paper, run: SubjectRun, out: list[QuestionOut], flags: list[dict[str, Any]]

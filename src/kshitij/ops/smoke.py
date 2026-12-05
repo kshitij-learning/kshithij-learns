@@ -231,28 +231,43 @@ def paper(call: Call, auth: dict[str, str], uri: str) -> str:
     return paper_id
 
 
+ROUNDS = 8  # requests per subject while it comes back `partial` (each within the API's budget)
+
+
 def transcribe(call: Call, auth: dict[str, str], paper_id: str, cap: str = "1") -> Any:
     """B12: one subject per request, so no request runs long; a subject already pending or
-    approved is skipped. Prints each chunk, then the subjects' states."""
+    approved is skipped, and one that comes back `partial` (the API's time budget ran out) is
+    asked again: finished calls replay from the cache, so each request carries on. Prints each
+    request's chunks, then the subjects' states. The cap applies to each request."""
     path = f"/v1/papers/{paper_id}"
     for subject in ("Mathematics", "Physics", "Chemistry"):
-        body = {"subjects": [subject], "run_cap_usd": cap}
-        reply = call("POST", f"{path}/transcribe", body, auth)
-        if reply.status != 200:
-            say("transcribe", status=reply.status, body=reply.body)
-            raise SmokeFailed(f"transcribe {subject}: {reply.status} {reply.body}")
-        for s in reply.body["subjects"]:
-            say(
-                "transcribe",
-                subject=s["subject"],
-                status=s["status"],
-                reason=s["reason"],
-                flagged=s["flagged"],
-                failed=s["failed"],
-                cost_usd=s["cost_usd"],
-                chunks=[(c["label"], c["passed"], c["attempts"]) for c in s["chunks"]],
-            )
+        for _ in range(ROUNDS):
+            if not _transcribe_once(call, auth, path, subject, cap):
+                break
+        else:
+            raise SmokeFailed(f"transcribe {subject}: still partial after {ROUNDS} requests")
     return expect(call("GET", f"{path}/transcription", None, auth), 200, "transcription")
+
+
+def _transcribe_once(call: Call, auth: dict[str, str], path: str, subject: str, cap: str) -> bool:
+    """One request for one subject; True if it came back partial."""
+    body = {"subjects": [subject], "run_cap_usd": cap}
+    reply = call("POST", f"{path}/transcribe", body, auth)
+    if reply.status != 200:
+        say("transcribe", status=reply.status, body=reply.body)
+        raise SmokeFailed(f"transcribe {subject}: {reply.status} {reply.body}")
+    for s in reply.body["subjects"]:
+        say(
+            "transcribe",
+            subject=s["subject"],
+            status=s["status"],
+            reason=s["reason"],
+            flagged=s["flagged"],
+            failed=s["failed"],
+            cost_usd=s["cost_usd"],
+            chunks=[(c["label"], c["passed"], c["attempts"]) for c in s["chunks"]],
+        )
+    return any(s["status"] == "partial" for s in reply.body["subjects"])
 
 
 def http(base: str, timeout: float = 30) -> Call:  # pragma: no cover - exercised live by the job

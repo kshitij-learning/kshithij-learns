@@ -400,3 +400,45 @@ def test_the_paper_and_transcribe_commands(
     out = capsys.readouterr().out
     assert '"subject": "Physics", "status": "staged"' in out
     assert '"reason": "pending"' in out
+
+
+def test_transcribe_asks_again_while_a_subject_comes_back_partial(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The API's time budget can end a request with a subject `partial`; the runner asks
+    again (finished calls replay from the cache) and gives up after ROUNDS requests."""
+
+    def subject_run(name: str, status: str) -> dict[str, Any]:
+        return {
+            "subject": name,
+            "status": status,
+            "reason": "",
+            "flagged": 0,
+            "failed": 0,
+            "cost_usd": "0",
+            "chunks": [],
+        }
+
+    def calls(partials: int) -> tuple[Callable[..., Reply], list[str]]:
+        asked: list[str] = []
+
+        def call(method: str, path: str, body: Any, auth: dict[str, str]) -> Reply:
+            if method == "GET":
+                return Reply(200, {"subjects": []}, {})
+            name = body["subjects"][0]
+            asked.append(name)
+            status = (
+                "partial" if name == "Chemistry" and asked.count(name) <= partials else "staged"
+            )
+            return Reply(200, {"subjects": [subject_run(name, status)]}, {})
+
+        return call, asked
+
+    call, asked = calls(partials=2)
+    assert transcribe(call, {}, "P") == {"subjects": []}
+    assert asked == ["Mathematics", "Physics", "Chemistry", "Chemistry", "Chemistry"]
+    assert capsys.readouterr().out.count('"status": "partial"') == 2
+
+    stuck, _ = calls(partials=99)
+    with pytest.raises(SmokeFailed, match="transcribe Chemistry: still partial after 8 requests"):
+        transcribe(stuck, {}, "P")
