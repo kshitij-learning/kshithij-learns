@@ -38,6 +38,26 @@ The fix is baseline v0.29:
 - **Resuming.** The next request starts over, but every call that already finished replays free from the gateway's result cache. A request always makes at least one new call before it can stop.
 - **The smoke runner** asks again while a subject is `partial`, up to 8 times per subject.
 
+## Re-run after deploy (5 Dec, 17:38 UTC), and two more fixes
+
+Mathematics and Physics were skipped as pending. Chemistry ran three requests, and each one stopped at its time budget and returned `partial`. There were no 504s:
+
+| Request | Chunks (label, passed, attempts) | Cost |
+|---|---|---|
+| 1 | all ✗2, Section A ✗2, A 1/2 ✓1, A 2/2 ✗2, A 2/2 1/2 ✗2, A 2/2 2/2 ✓1, Section B ✓1 | $0.0880 |
+| 2 | all ✗2, Section A ✗2, A 1/2 ✓1, A 2/2 ✗2, Section B ✓1 | $0.0722 |
+| 3 | the same as request 2 | $0.0831 |
+
+The smoke job was then stopped by its own 600 s task limit. Two causes:
+
+1. **Nothing replayed from the cache.** Poppler writes a fresh `/ID` into every PDF it cuts, so two cuts of the same pages differ byte for byte. The document's hash in the cache key changed every time, and each request paid for the same calls again. The test stand-in returned identical bytes, which hid this.
+   - **Fix:** a `Document` can carry a stable `key`, which the cache key uses in place of the bytes. The transcriber names each cut by the paper's SHA-256 and its page range.
+   - **Tests:** the stand-in now gives every cut a fresh ID, as poppler does. Under it, the old code fails the resume test the same way dev did, and the fix passes. A gateway test covers the key.
+2. **The job's own 600 s limit.** It fits only about three 160 s requests.
+   - **Fix:** the runner starts no new request after 380 s, then fails with "execute the job again to carry on". A job executed again carries on from the cache.
+
+5 April Shift 1 Chemistry has failed to transcribe four times, the first run and three re-run requests, at about $0.24 for the re-run's three requests plus an unmeasured amount on 4 Dec. One question in Section A's second half fails every read.
+
 ## Tests
 
 - **Python:** 772 pass and coverage is 97.3%.

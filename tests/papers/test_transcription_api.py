@@ -38,8 +38,8 @@ class Tools:
         self.crops: list[tuple[int, list[int]]] = []
 
     def cut(self, data: bytes, first: int, last: int) -> bytes:
-        self.cuts.append((first, last))
-        return b"%PDF cut " + f"{first}-{last}".encode()
+        self.cuts.append((first, last))  # like poppler, every cut gets a fresh /ID
+        return b"%PDF cut " + f"{first}-{last} /ID {len(self.cuts)}".encode()
 
     def render(self, data: bytes, dpi: int = pdf.PAGE_DPI) -> list[pdf.Page]:
         name = data.removeprefix(MARK).split(b"\n", 1)[0].decode()

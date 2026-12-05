@@ -12,12 +12,16 @@ class Document:
 
     mime_type: str
     data: bytes
+    key: str | None = None  # a stable identity for the cache when the bytes are not stable
 
     @property
     def sha256(self) -> str:
+        """What the cache key uses: the hash of `key` if given, else of the bytes. Poppler
+        writes a fresh /ID into every cut, so the same pages cut twice differ byte for byte;
+        B12 names a cut by its paper's hash and page range instead (found live, 5 Dec 2026)."""
         import hashlib
 
-        return hashlib.sha256(self.data).hexdigest()
+        return hashlib.sha256(self.key.encode() if self.key else self.data).hexdigest()
 
 
 @dataclass(frozen=True)

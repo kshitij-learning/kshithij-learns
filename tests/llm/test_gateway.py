@@ -410,6 +410,25 @@ async def test_documents_go_to_the_provider_and_into_the_cache_key(
     assert [r.thinking_level for r in sent] == ["low", "low", None]  # reason's default is None
 
 
+async def test_a_document_key_keeps_the_cache_key_when_the_bytes_change(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    """Poppler writes a fresh /ID into every cut: the same pages, other bytes. A stable key
+    names the document for the cache instead (B12, found live)."""
+    from kshitij.llm.types import Document
+
+    reply = json_response({"answer": 5})
+    gateway, provider = make_gateway(reply, reply)
+    first = Document("application/pdf", b"%PDF pages 19-30 /ID 1", "paper-sha:19-30")
+    recut = Document("application/pdf", b"%PDF pages 19-30 /ID 2", "paper-sha:19-30")
+    other = Document("application/pdf", b"%PDF pages 19-30 /ID 3", "paper-sha:19-25")
+
+    await gateway.generate(smoke(documents=(first,)))
+    assert (await gateway.generate(smoke(documents=(recut,)))).cached
+    assert not (await gateway.generate(smoke(documents=(other,)))).cached
+    assert len(provider.requests) == 2
+
+
 def test_a_batch_line_refuses_documents() -> None:
     from kshitij.llm.types import Document, ProviderRequest
     from kshitij.llm.vertex import batch_line, generate_contents
