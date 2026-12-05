@@ -2,3 +2,6 @@
 overrides:
   # Firebase pulls in @grpc/grpc-js 1.9 (GHSA-m9gg-hp2v-232j, high); patched from 1.13.6.
   "@grpc/grpc-js": ">=1.13.6"
+  # faye-websocket (under @firebase/database) pins websocket-driver 0.8.2
+  # (GHSA-pgmr-8h6h-x8vv, GHSA-mxfr-rg9v-vp3c, both high); patched from 0.8.3.
+  "websocket-driver": ">=0.8.3"
