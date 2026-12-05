@@ -4808,7 +4808,8 @@
           "status": {
             "enum": [
               "staged",
-              "skipped"
+              "skipped",
+              "partial"
             ],
             "title": "Status",
             "type": "string"

@@ -2793,7 +2793,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "staged" | "skipped";
+            status: "staged" | "skipped" | "partial";
             /** Subject */
             subject: string;
         };

@@ -287,7 +287,7 @@ class ChunkOut(StrictModel):
 
 class SubjectRunOut(StrictModel):
     subject: str
-    status: Literal["staged", "skipped"]
+    status: Literal["staged", "skipped", "partial"]
     reason: str
     item_id: str | None
     questions: int
@@ -330,7 +330,7 @@ def _failure(paper_id: str, exc: Exception) -> ApiError:
 def _subject_run(run: SubjectRun) -> SubjectRunOut:
     return SubjectRunOut(
         subject=run.subject,
-        status=run.status,  # type: ignore[arg-type]  # staged | skipped
+        status=run.status,  # type: ignore[arg-type]  # staged | skipped | partial
         reason=run.reason,
         item_id=run.item_id,
         questions=run.questions,
