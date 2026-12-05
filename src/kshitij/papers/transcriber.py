@@ -157,7 +157,11 @@ def contract(paper: Paper, subject: str, c: Chunk, document: bytes) -> Contract:
             variables,
             source_ref,
             (f"paper:{paper.paper_id}",),
-            (Document("application/pdf", document),),
+            (
+                Document(
+                    "application/pdf", document, f"{paper.sha256}:{c.first_page}-{c.last_page}"
+                ),
+            ),
         )
 
     return Contract(

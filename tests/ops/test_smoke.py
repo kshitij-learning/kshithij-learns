@@ -442,3 +442,10 @@ def test_transcribe_asks_again_while_a_subject_comes_back_partial(
     stuck, _ = calls(partials=99)
     with pytest.raises(SmokeFailed, match="transcribe Chemistry: still partial after 8 requests"):
         transcribe(stuck, {}, "P")
+
+    # the job itself is stopped at 600 s: no new request once its budget is spent
+    ticks = iter([0.0, 0.0, 0.0, 0.0, 200.0, 400.0])
+    slow, asked_slow = calls(partials=99)
+    with pytest.raises(SmokeFailed, match="Chemistry: out of job time; execute the job again"):
+        transcribe(slow, {}, "P", clock=lambda: next(ticks))
+    assert asked_slow == ["Mathematics", "Physics", "Chemistry", "Chemistry"]

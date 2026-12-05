@@ -232,16 +232,30 @@ def paper(call: Call, auth: dict[str, str], uri: str) -> str:
 
 
 ROUNDS = 8  # requests per subject while it comes back `partial` (each within the API's budget)
+# The job is stopped at 600 s, and a request can take ~170 s: no new request after this.
+JOB_BUDGET_S = 380.0
 
 
-def transcribe(call: Call, auth: dict[str, str], paper_id: str, cap: str = "1") -> Any:
+def transcribe(
+    call: Call,
+    auth: dict[str, str],
+    paper_id: str,
+    cap: str = "1",
+    clock: Callable[[], float] = time.monotonic,
+) -> Any:
     """B12: one subject per request, so no request runs long; a subject already pending or
     approved is skipped, and one that comes back `partial` (the API's time budget ran out) is
     asked again: finished calls replay from the cache, so each request carries on. Prints each
-    request's chunks, then the subjects' states. The cap applies to each request."""
+    request's chunks, then the subjects' states. The cap applies to each request. Once the
+    job's own budget is spent it stops and says to execute the job again, which carries on."""
     path = f"/v1/papers/{paper_id}"
+    stop = clock() + JOB_BUDGET_S
     for subject in ("Mathematics", "Physics", "Chemistry"):
         for _ in range(ROUNDS):
+            if clock() >= stop:
+                raise SmokeFailed(
+                    f"transcribe {subject}: out of job time; execute the job again to carry on"
+                )
             if not _transcribe_once(call, auth, path, subject, cap):
                 break
         else:
