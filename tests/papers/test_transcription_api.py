@@ -477,3 +477,32 @@ def test_a_paper_in_the_store_is_imported_once(api: TestClient, tmp_path: Path) 
     assert outside.json()["code"] == "not_in_store"
     assert text.status_code == 415
     assert faculty.status_code == 403
+
+
+def test_a_resumed_request_reuses_recorded_failures_that_the_cache_never_held(
+    api: TestClient,
+) -> None:
+    """Live on 5 Dec: a chunk whose answer is not valid JSON is refused by the gateway and so
+    never enters the result cache; each `partial` request paid for it again. A resumed
+    request now takes every chunk this transcription already recorded, passed or failed,
+    from `source.transcriptions` at no cost."""
+
+    def whole_physics_is_garbled(request: ProviderRequest) -> ProviderResponse:
+        if "(Physics, Section A and Section B)" in request.prompt:
+            return ProviderResponse('{"questions": [ {"question_number": 26, ', "STOP", 9, 0, 9, 0)
+        return json_response(json.loads(transcribe(request)))
+
+    with api:
+        ready(api)
+        requests = script(api, whole_physics_is_garbled)
+        api.app.state.transcriber.budget_s = 0  # type: ignore[attr-defined]
+        first = run(api, subjects=["Physics"]).json()["subjects"][0]
+        calls_first = len(requests)
+        second = run(api, subjects=["Physics"]).json()["subjects"][0]
+
+    assert first["status"] == "partial"
+    assert [(c["label"], c["passed"]) for c in first["chunks"]] == [("all", False)]
+    assert second["status"] == "staged"
+    assert second["chunks"][0]["label"] == "all"
+    assert second["chunks"][0]["cost_usd"] == "0"
+    assert len(requests) - calls_first == 2  # only the two sections reached the model
