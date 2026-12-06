@@ -1889,7 +1889,7 @@
             "title": "Paper Id"
           },
           "threshold": {
-            "default": 0.95,
+            "default": 0.92,
             "maximum": 1.0,
             "minimum": 0.5,
             "title": "Threshold",
