@@ -22,6 +22,14 @@ organization's domain policy forbids that; baseline v0.14).
                                         transcribe a valid paper's subjects, one request per
                                         subject, each capped at CAP dollars (default 1), and
                                         print each subject's state (B12)
+    python -m kshitij.ops.smoke corpus URI...
+                                        load every paper through B11-B15 and report (B16)
+    python -m kshitij.ops.smoke dedupe [PAPER_ID]
+                                        hash, embed and flag duplicates (B14)
+    python -m kshitij.ops.smoke calibrate PAPER_ID...
+                                        the dedupe threshold, from transcriptions (B14)
+    python -m kshitij.ops.smoke map SUBJECT [PAPER_ID] [CAP]
+                                        map approved questions onto the locked graph (B15)
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
 question (B32); SMOKE_CONCEPT the topic the practice check uses (default the
@@ -256,15 +264,17 @@ def transcribe(
                 raise SmokeFailed(
                     f"transcribe {subject}: out of job time; execute the job again to carry on"
                 )
-            if not _transcribe_once(call, auth, path, subject, cap):
+            if not _transcribe_once(call, auth, path, subject, cap)[0]:
                 break
         else:
             raise SmokeFailed(f"transcribe {subject}: still partial after {ROUNDS} requests")
     return expect(call("GET", f"{path}/transcription", None, auth), 200, "transcription")
 
 
-def _transcribe_once(call: Call, auth: dict[str, str], path: str, subject: str, cap: str) -> bool:
-    """One request for one subject; True if it came back partial."""
+def _transcribe_once(
+    call: Call, auth: dict[str, str], path: str, subject: str, cap: str
+) -> tuple[bool, float]:
+    """One request for one subject: whether it came back partial, and what it cost."""
     body = {"subjects": [subject], "run_cap_usd": cap}
     reply = call("POST", f"{path}/transcribe", body, auth)
     if reply.status != 200:
@@ -281,7 +291,37 @@ def _transcribe_once(call: Call, auth: dict[str, str], path: str, subject: str, 
             cost_usd=s["cost_usd"],
             chunks=[(c["label"], c["passed"], c["attempts"]) for c in s["chunks"]],
         )
-    return any(s["status"] == "partial" for s in reply.body["subjects"])
+    subjects = reply.body["subjects"]
+    cost = sum(float(s["cost_usd"]) for s in subjects)
+    return any(s["status"] == "partial" for s in subjects), cost
+
+
+def intake(command: str, call: Call, auth: dict[str, str], args: list[str]) -> Any:
+    """B14-B16 from the job: each prints its result as one JSON line."""
+    from kshitij.ops.corpus import corpus
+
+    if command == "corpus":
+        if not args:
+            raise SmokeFailed("corpus needs URI...")
+        return corpus(call, auth, args)
+    if command == "dedupe":
+        scope = {"paper_id": args[0]} if args else None
+        found = expect(call("POST", "/v1/dedupe/run", scope, auth), 200, "dedupe")
+    elif command == "calibrate":
+        if not args:
+            raise SmokeFailed("calibrate needs PAPER_ID...")
+        found = expect(
+            call("POST", "/v1/dedupe/calibrate", {"paper_ids": args}, auth), 200, "calibrate"
+        )
+    else:
+        if not 1 <= len(args) <= 3:
+            raise SmokeFailed("map needs SUBJECT [PAPER_ID] [CAP]")
+        body: dict[str, Any] = {"subject": args[0], "paper_id": args[1] if len(args) > 1 else None}
+        if len(args) > 2:
+            body["run_cap_usd"] = args[2]
+        found = expect(call("POST", "/v1/mapping/run", body, auth), 200, "mapping")
+    say(command, **found)
+    return found
 
 
 def http(base: str, timeout: float = 30) -> Call:  # pragma: no cover - exercised live by the job
@@ -313,7 +353,19 @@ def id_token(audience: str) -> str:  # pragma: no cover - needs the metadata ser
 def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's entry point
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=["smoke", "demo", "demo-reset", "graph", "paper", "transcribe"]
+        "command",
+        choices=[
+            "smoke",
+            "demo",
+            "demo-reset",
+            "graph",
+            "paper",
+            "transcribe",
+            "corpus",
+            "dedupe",
+            "calibrate",
+            "map",
+        ],
     )
     parser.add_argument(
         "graph", nargs="*", help="graph: SUBJECT PASS [CAP]; paper: URI; transcribe: ID [CAP]"
@@ -336,6 +388,8 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) != 1:
                 raise SmokeFailed("paper needs URI")
             paper(http(base, timeout=120), auth, args.graph[0])
+        elif args.command in ("corpus", "dedupe", "calibrate", "map"):
+            intake(args.command, http(base, timeout=590), auth, args.graph)
         elif args.command == "transcribe":
             if len(args.graph) not in (1, 2):
                 raise SmokeFailed("transcribe needs PAPER_ID [CAP]")

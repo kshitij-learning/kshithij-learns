@@ -1,0 +1,14 @@
+# Concept Mapper Signal 1 (B15): distinctive wording that names a concept outright.
+# Each pattern names a concept id of the LOCKED graph; a mapping run refuses an id that is
+# not in the subject's locked manifest, and a regex that does not compile. Patterns are
+# matched case-insensitively against the question text, first match wins.
+#
+# Empty until the Mathematics graph is locked (B10): ids are written against real locked
+# ids, reviewed like any other content change. Example:
+#
+# [[pattern]]
+# subject = "Mathematics"
+# regex = 'scalar triple product'
+# concept_id = "MAT.VEC.STP"
+# confidence = 0.92
+pattern = []

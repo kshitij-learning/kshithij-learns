@@ -7,6 +7,7 @@ publishes it (B25). A rejection writes nothing, so the subject can be transcribe
 import json
 from typing import Any
 
+from kshitij.papers.keys import join
 from kshitij.papers.transcriber import KIND, entity, question_id
 from kshitij.papers.transcript import QuestionOut, SubjectDraft, draft_rules
 from kshitij.review.model import Conn, Item, ReviewError, ReviewKind
@@ -40,6 +41,7 @@ async def apply_subject(conn: Conn, item: Item) -> None:
     for q in draft.questions:
         needs_review = q.uncertain or q.has_diagram or f"questions[{q.number}]" in flagged
         await _write(conn, draft, q, str(paper[0]), needs_review, f"user:{item.decided_by}")
+    await join(conn, draft.paper_id, draft.subject)  # the paper's answer key, if any (B13)
 
 
 async def _check_layout(conn: Conn, draft: SubjectDraft) -> None:
