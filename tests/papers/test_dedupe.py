@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from kshitij.llm.fake import json_response, transcribe
 from kshitij.llm.types import EmbedRequest, EmbedResponse, ProviderRequest, ProviderResponse
-from kshitij.papers.dedupe import normalise, text_hash
+from kshitij.papers.dedupe import THRESHOLD, normalise, text_hash
 from tests.papers.test_papers_api import api, as_user, rows
 from tests.papers.test_transcription_api import act, ready, run, script
 
@@ -74,7 +74,7 @@ def test_exact_and_near_duplicates_are_flagged_once(api: TestClient, database_ur
 
     assert first.status_code == 200, first.text
     body = first.json()
-    assert (body["hashed"], body["embedded"], body["threshold"]) == (25, 25, 0.95)
+    assert (body["hashed"], body["embedded"], body["threshold"]) == (25, 25, THRESHOLD)
     assert [(p["question_id"], p["duplicate_of"]) for p in body["exact"]] == [
         ("JEE_APR26_4S2_Q027", "JEE_APR26_4S2_Q026")
     ]
@@ -82,7 +82,7 @@ def test_exact_and_near_duplicates_are_flagged_once(api: TestClient, database_ur
         ("JEE_APR26_4S2_Q028", "JEE_APR26_4S2_Q026"),
         ("JEE_APR26_4S2_Q028", "JEE_APR26_4S2_Q027"),
     ]
-    assert all(0.95 <= p["similarity"] < 1 for p in body["near"])
+    assert all(THRESHOLD <= p["similarity"] < 1 for p in body["near"])
     assert again.json()["exact"] == again.json()["near"] == []  # nothing twice
     assert again.json()["embedded"] == 0  # vectors are current
     assert strict.json()["near"] == []
