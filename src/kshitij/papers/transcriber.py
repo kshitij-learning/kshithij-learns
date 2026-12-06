@@ -89,6 +89,17 @@ class PageImage:
 
 
 @dataclass(frozen=True)
+class Done:
+    """A chunk's outcome, read now or recorded by an earlier request."""
+
+    passed: bool
+    attempts: int
+    cost_usd: Decimal
+    payload: dict[str, Any]
+    violations: list[Violation]
+
+
+@dataclass(frozen=True)
 class ChunkRun:
     label: str
     numbers: list[int]
@@ -281,28 +292,46 @@ class Transcriber:
         place, in parallel; one that cannot shrink is kept with its failures."""
         gate = asyncio.Semaphore(PARALLEL)
         fresh = [False]  # has this request made a call the cache did not answer?
+        recorded = await self._recorded(paper.paper_id, run.subject)
 
         def late() -> bool:
             """Out of time, once this request has moved past what earlier ones read (so every
             request makes progress, even when replaying takes most of the budget)."""
             return fresh[0] and deadline is not None and self.clock() >= deadline
 
-        async def one(c: Chunk) -> tuple[list[ChunkRun], Reads, bool]:
+        async def read_chunk(c: Chunk) -> Done | None:
+            """This chunk's outcome: as an earlier request of this transcription recorded it
+            (free; a failed call is not in the result cache), else read now; None if out of
+            time."""
+            if (done := recorded.get(tuple(c.numbers))) is not None:
+                return done
             async with gate:
                 if late():
-                    return [], {}, True  # no new call; the next request picks it up
+                    return None  # no new call; the next request picks it up
                 document = await asyncio.to_thread(
                     self.tools.cut, source, c.first_page, c.last_page
                 )
                 outcome, draft = await self._loop(paper, run.subject, c, document, run_id, cap)
                 fresh[0] = fresh[0] or any(not a.cached for a in outcome.attempts)
             payload = draft.payload if draft else {}
-            passed = outcome.status == "staged"
-            attempts = len(outcome.attempts)
-            mine = ChunkRun(
-                c.label, c.numbers, c.first_page, c.last_page, passed, attempts, outcome.cost_usd
-            )
             await self._record(paper.paper_id, run.subject, c, run_id, outcome, payload)
+            violations = list(outcome.attempts[-1].violations) if outcome.attempts else []
+            return Done(
+                outcome.status == "staged",
+                len(outcome.attempts),
+                outcome.cost_usd,
+                payload,
+                violations,
+            )
+
+        async def one(c: Chunk) -> tuple[list[ChunkRun], Reads, bool]:
+            done_here = await read_chunk(c)
+            if done_here is None:
+                return [], {}, True
+            passed, attempts, payload = done_here.passed, done_here.attempts, done_here.payload
+            mine = ChunkRun(
+                c.label, c.numbers, c.first_page, c.last_page, passed, attempts, done_here.cost_usd
+            )
             if passed:
                 retried = c.label != "all" or attempts > 1
                 note = f"read in chunk '{c.label}' after a failed attempt"
@@ -326,16 +355,41 @@ class Transcriber:
                     read |= part_read
                 return chunks, read, any(stopped for *_, stopped in done)
             run.failed += len(c.questions)
-            violations = list(outcome.attempts[-1].violations) if outcome.attempts else []
             failed: Reads = {}
             for n in c.numbers:
                 found = next((q for q in _entries(payload) if q.get("question_number") == n), None)
-                failed[n] = (found or {}, _failure_flags(n, violations))
+                failed[n] = (found or {}, _failure_flags(n, done_here.violations))
             return [mine], failed, False
 
         chunks, read, stopped = await one(chunk("all", questions, everything, paper.pages))
         run.chunks.extend(chunks)
         return read, stopped
+
+    async def _recorded(self, paper_id: str, subject: str) -> dict[tuple[int, ...], Done]:
+        """Each chunk this subject's current transcription has already read, newest record
+        per set of questions, at no cost. Records from before the subject's latest review
+        item (a rejected subject being read again) are not reused."""
+        async with self.pool.connection() as conn:
+            rows = await (
+                await conn.execute(
+                    "SELECT DISTINCT ON (numbers) numbers, passed, attempts, output, violations "
+                    "FROM source.transcriptions WHERE paper_id = %s AND subject = %s "
+                    "AND created_at > coalesce((SELECT max(created_at) FROM review_items "
+                    "WHERE kind = %s AND entity_id = %s), '-infinity') "
+                    "ORDER BY numbers, transcription_id DESC",
+                    (paper_id, subject, KIND, entity(paper_id, subject)),
+                )
+            ).fetchall()
+        return {
+            tuple(r[0]): Done(
+                bool(r[1]),
+                int(r[2]),
+                Decimal(0),
+                dict(r[3]),
+                [Violation(v["rule"], v["field"], v["message"]) for v in r[4]],
+            )
+            for r in rows
+        }
 
     async def _stage(
         self, paper: Paper, run: SubjectRun, out: list[QuestionOut], flags: list[dict[str, Any]]

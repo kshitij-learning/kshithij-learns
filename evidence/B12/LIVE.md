@@ -58,6 +58,22 @@ The smoke job was then stopped by its own 600 s task limit. Two causes:
 
 5 April Shift 1 Chemistry has failed to transcribe four times, the first run and three re-run requests, at about $0.24 for the re-run's three requests plus an unmeasured amount on 4 Dec. One question in Section A's second half fails every read.
 
+## Third re-run after PR 27 (5 Dec, 18:30 UTC), and the fix
+
+This time the smoke job stopped cleanly at its own budget ("execute the job again to carry on") rather than being killed, but Chemistry still paid again on every request:
+
+| Request | Chunks (label, passed, attempts) | Cost |
+|---|---|---|
+| 1 | all ✗2, Section A ✗2, A 1/2 ✓1, A 2/2 ✗2, A 2/2 1/2 ✗2, A 2/2 2/2 ✓1, Section B ✓1 | $0.0935 |
+| 2 | the same | $0.0700 |
+| 3 | all ✗2, Section A ✗2, A 1/2 ✓1, A 2/2 ✗2, Section B ✓1 | $0.0611 |
+
+- **Likely cause, not confirmed from dev's ledger:** the chunks that fail are failing the gateway's own JSON or schema check. A response the gateway refuses is never stored in the result cache, so a stable cache key doesn't help: the call is made again.
+- **Fix, which holds whatever the cause:** every chunk's outcome, passed or failed, is already recorded in `source.transcriptions`. A request now reuses this transcription's recorded chunks at no cost before calling the model. Records from before the subject's latest review item, such as a rejected subject being read again, are not reused.
+- **Test:** the whole-subject read returns invalid JSON. Under the old code the second request stays `partial`, as in dev. Under the fix it reuses the recorded failure, reads only the two sections and stages the subject.
+
+5 April Shift 1 Chemistry has now cost about $0.46 across the two re-runs, plus an unmeasured amount on 4 Dec.
+
 ## Tests
 
 - **Python:** 772 pass and coverage is 97.3%.
