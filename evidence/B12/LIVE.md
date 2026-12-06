@@ -74,6 +74,33 @@ This time the smoke job stopped cleanly at its own budget ("execute the job agai
 
 5 April Shift 1 Chemistry has now cost about $0.46 across the two re-runs, plus an unmeasured amount on 4 Dec.
 
+## Final run after PR 28 (6 Dec, 03:37 UTC): the exit is met
+
+Mathematics and Physics were skipped as pending. Chemistry finished in 2 seconds at $0. Every chunk was reused from `source.transcriptions`, including the smaller ones that the cut-off requests had finished in the background:
+
+- **Chunks:** all ✗2, Section A ✗2, A 1/2 ✓, A 2/2 ✗2, A 2/2 1/2 ✗2, A 2/2 1/2 1/2 ✓, A 2/2 1/2 2/2 ✗2, A 2/2 1/2 2/2 1/2 ✓, A 2/2 1/2 2/2 2/2 ✗2, A 2/2 1/2 2/2 2/2 1/2 ✗2, A 2/2 1/2 2/2 2/2 2/2 ✓, A 2/2 2/2 ✓, Section B ✓.
+- **One question** failed every read down to a single question. It is staged empty, with its failures as flags (`failed: 1`).
+- **All six subjects are now staged** for faculty review in the Studio:
+
+Flagged questions per subject:
+
+| Paper | Mathematics | Physics | Chemistry |
+|---|---|---|---|
+| 4 Apr Shift 2 | 0 | 4 | 25 (all retried) |
+| 5 Apr Shift 1 | 1 | 7 | 25, of which 1 is empty |
+
+**Measured cost per paper** (this replaces the estimate in doc 05 §5):
+
+| Paper | Cost | Calls |
+|---|---|---|
+| 4 April Shift 2 | $0.096 | 4 |
+| 5 April Shift 1, Mathematics and Physics | $0.040 | 2 |
+| 5 April Shift 1, Chemistry | $0.47 measured, plus an unmeasured amount on 4 Dec | about 30 per run |
+
+A clean paper costs about $0.06–0.10. A hard one costs several times that, until its failing question is isolated.
+
+The tokens per call are in dev's `llm_calls`. They weren't read out here, because the jobs don't print them.
+
 ## Tests
 
 - **Python:** 772 pass and coverage is 97.3%.

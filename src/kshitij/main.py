@@ -30,6 +30,9 @@ from kshitij.llm.ledger import Ledger
 from kshitij.llm.routing import load_embedding_route, load_routing
 from kshitij.llm.types import Provider
 from kshitij.llm.vectors import VectorStore
+from kshitij.mapping import api as mapping_api
+from kshitij.mapping.approval import MAPPING_KINDS
+from kshitij.mapping.mapper import Mapper
 from kshitij.orchestrator import api as orchestrator_api
 from kshitij.orchestrator.dag import load_pipelines
 from kshitij.orchestrator.engine import Engine
@@ -37,8 +40,11 @@ from kshitij.orchestrator.idempotency_store import PostgresIdempotencyStore
 from kshitij.orchestrator.queues import CloudTasksQueue, LocalQueue, Queue
 from kshitij.orchestrator.steps import DUMMY_HANDLERS
 from kshitij.papers import api as papers_api
+from kshitij.papers import dedupe_api, keys_api
 from kshitij.papers.approval import PAPER_KINDS
+from kshitij.papers.dedupe import Dedupe
 from kshitij.papers.intake import Intake
+from kshitij.papers.keys import AnswerKeys
 from kshitij.papers.store import GcsStore, LocalStore, PaperStore
 from kshitij.papers.transcriber import Transcriber
 from kshitij.practice import api as practice_api
@@ -96,7 +102,7 @@ def create_app(
     if isinstance(queue, LocalQueue):
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
-    kinds = dict(DUMMY_KINDS) | GRAPH_KINDS | PAPER_KINDS
+    kinds = dict(DUMMY_KINDS) | GRAPH_KINDS | PAPER_KINDS | MAPPING_KINDS
     contracts: dict[str, Contract] = {}  # real contracts register here from B10 on
     if settings.environment in ("dev", "staging"):  # B41/B18: demo drafts and dummy, never prod
         from kshitij.build.dummy import DUMMY_CONTRACTS
@@ -111,6 +117,9 @@ def create_app(
     app.state.graph = GraphBuilder(pool, app.state.gateway, app.state.review, app.state.vectors)
     app.state.content = ContentCache()
     app.state.intake = Intake(pool, _paper_store(settings))
+    app.state.answer_keys = AnswerKeys(pool, app.state.intake)
+    app.state.dedupe = Dedupe(pool, app.state.vectors)
+    app.state.mapper = Mapper(pool, app.state.gateway, app.state.vectors, app.state.review)
     app.state.transcriber = Transcriber(
         pool, app.state.gateway, app.state.review, app.state.intake.store, app.state.intake
     )
@@ -126,6 +135,9 @@ def create_app(
     app.include_router(review_api.router)
     app.include_router(build_api.router)
     app.include_router(papers_api.router)
+    app.include_router(keys_api.router)
+    app.include_router(dedupe_api.router)
+    app.include_router(mapping_api.router)
     app.include_router(graph_api.router)
     app.include_router(practice_api.router)
     app.include_router(chapter_tests.router)

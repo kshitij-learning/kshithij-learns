@@ -1,0 +1,1340 @@
+--- origin/main:openapi.json
++++ current
+@@ -112,6 +112,73 @@
+         "title": "ActionOut",
+         "type": "object"
+       },
++      "AgreementIn": {
++        "additionalProperties": false,
++        "properties": {
++          "tags": {
++            "items": {
++              "$ref": "#/components/schemas/TagIn"
++            },
++            "maxItems": 500,
++            "minItems": 1,
++            "title": "Tags",
++            "type": "array"
++          }
++        },
++        "required": [
++          "tags"
++        ],
++        "title": "AgreementIn",
++        "type": "object"
++      },
++      "AgreementOut": {
++        "additionalProperties": false,
++        "properties": {
++          "agreed": {
++            "title": "Agreed",
++            "type": "integer"
++          },
++          "agreement": {
++            "title": "Agreement",
++            "type": "number"
++          },
++          "by_signal": {
++            "additionalProperties": {
++              "items": {
++                "type": "integer"
++              },
++              "type": "array"
++            },
++            "title": "By Signal",
++            "type": "object"
++          },
++          "disagreements": {
++            "items": {
++              "$ref": "#/components/schemas/DisagreementOut"
++            },
++            "title": "Disagreements",
++            "type": "array"
++          },
++          "tagged": {
++            "title": "Tagged",
++            "type": "integer"
++          },
++          "unmapped": {
++            "title": "Unmapped",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "tagged",
++          "agreed",
++          "unmapped",
++          "agreement",
++          "by_signal",
++          "disagreements"
++        ],
++        "title": "AgreementOut",
++        "type": "object"
++      },
+       "AnswerIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -162,6 +229,31 @@
+           "question_id"
+         ],
+         "title": "AnswerIn",
++        "type": "object"
++      },
++      "AnswerKeyIn": {
++        "additionalProperties": false,
++        "properties": {
++          "entries": {
++            "items": {
++              "$ref": "#/components/schemas/KeyEntryIn"
++            },
++            "maxItems": 300,
++            "title": "Entries",
++            "type": "array"
++          },
++          "source": {
++            "maxLength": 500,
++            "minLength": 1,
++            "title": "Source",
++            "type": "string"
++          }
++        },
++        "required": [
++          "source",
++          "entries"
++        ],
++        "title": "AnswerKeyIn",
+         "type": "object"
+       },
+       "AnswerOut": {
+@@ -989,6 +1081,67 @@
+         "title": "BulkTarget",
+         "type": "object"
+       },
++      "CalibrateIn": {
++        "additionalProperties": false,
++        "properties": {
++          "paper_ids": {
++            "items": {
++              "type": "string"
++            },
++            "maxItems": 20,
++            "minItems": 1,
++            "title": "Paper Ids",
++            "type": "array"
++          }
++        },
++        "required": [
++          "paper_ids"
++        ],
++        "title": "CalibrateIn",
++        "type": "object"
++      },
++      "CalibrationOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "different": {
++            "items": {
++              "type": "number"
++            },
++            "title": "Different",
++            "type": "array"
++          },
++          "same": {
++            "items": {
++              "type": "number"
++            },
++            "title": "Same",
++            "type": "array"
++          },
++          "suggested": {
++            "anyOf": [
++              {
++                "type": "number"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Suggested"
++          }
++        },
++        "required": [
++          "same",
++          "different",
++          "suggested",
++          "cost_usd"
++        ],
++        "title": "CalibrationOut",
++        "type": "object"
++      },
+       "CallOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -1105,6 +1258,44 @@
+           "cost_usd"
+         ],
+         "title": "ChainEntityOut",
++        "type": "object"
++      },
++      "ChangedOut": {
++        "additionalProperties": false,
++        "properties": {
++          "after": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "After"
++          },
++          "before": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Before"
++          },
++          "number": {
++            "title": "Number",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "number",
++          "before",
++          "after"
++        ],
++        "title": "ChangedOut",
+         "type": "object"
+       },
+       "ChapterTestIn": {
+@@ -1682,6 +1873,125 @@
+         "title": "DecisionsOut",
+         "type": "object"
+       },
++      "DedupeRunIn": {
++        "additionalProperties": false,
++        "properties": {
++          "paper_id": {
++            "anyOf": [
++              {
++                "maxLength": 40,
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Paper Id"
++          },
++          "threshold": {
++            "default": 0.95,
++            "maximum": 1.0,
++            "minimum": 0.5,
++            "title": "Threshold",
++            "type": "number"
++          }
++        },
++        "title": "DedupeRunIn",
++        "type": "object"
++      },
++      "DedupeRunOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "embedded": {
++            "title": "Embedded",
++            "type": "integer"
++          },
++          "exact": {
++            "items": {
++              "$ref": "#/components/schemas/PairOut"
++            },
++            "title": "Exact",
++            "type": "array"
++          },
++          "hashed": {
++            "title": "Hashed",
++            "type": "integer"
++          },
++          "near": {
++            "items": {
++              "$ref": "#/components/schemas/PairOut"
++            },
++            "title": "Near",
++            "type": "array"
++          },
++          "questions": {
++            "title": "Questions",
++            "type": "integer"
++          },
++          "threshold": {
++            "title": "Threshold",
++            "type": "number"
++          }
++        },
++        "required": [
++          "questions",
++          "hashed",
++          "embedded",
++          "threshold",
++          "exact",
++          "near",
++          "cost_usd"
++        ],
++        "title": "DedupeRunOut",
++        "type": "object"
++      },
++      "DisagreementOut": {
++        "additionalProperties": false,
++        "properties": {
++          "mapped": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Mapped"
++          },
++          "question_id": {
++            "title": "Question Id",
++            "type": "string"
++          },
++          "signal": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Signal"
++          },
++          "tagged": {
++            "title": "Tagged",
++            "type": "string"
++          }
++        },
++        "required": [
++          "question_id",
++          "tagged",
++          "mapped",
++          "signal"
++        ],
++        "title": "DisagreementOut",
++        "type": "object"
++      },
+       "EditIn": {
+         "additionalProperties": false,
+         "properties": {
+@@ -2122,6 +2432,71 @@
+           "unreadable_refs"
+         ],
+         "title": "ExplanationOut",
++        "type": "object"
++      },
++      "FlaggedListOut": {
++        "additionalProperties": false,
++        "properties": {
++          "pairs": {
++            "items": {
++              "$ref": "#/components/schemas/FlaggedOut"
++            },
++            "title": "Pairs",
++            "type": "array"
++          }
++        },
++        "required": [
++          "pairs"
++        ],
++        "title": "FlaggedListOut",
++        "type": "object"
++      },
++      "FlaggedOut": {
++        "additionalProperties": false,
++        "properties": {
++          "duplicate_of": {
++            "title": "Duplicate Of",
++            "type": "string"
++          },
++          "kind": {
++            "enum": [
++              "exact",
++              "near"
++            ],
++            "title": "Kind",
++            "type": "string"
++          },
++          "question_id": {
++            "title": "Question Id",
++            "type": "string"
++          },
++          "similarity": {
++            "title": "Similarity",
++            "type": "number"
++          },
++          "status": {
++            "enum": [
++              "flagged",
++              "confirmed",
++              "dismissed"
++            ],
++            "title": "Status",
++            "type": "string"
++          },
++          "threshold": {
++            "title": "Threshold",
++            "type": "number"
++          }
++        },
++        "required": [
++          "question_id",
++          "duplicate_of",
++          "kind",
++          "similarity",
++          "threshold",
++          "status"
++        ],
++        "title": "FlaggedOut",
+         "type": "object"
+       },
+       "GapOut": {
+@@ -2779,6 +3154,30 @@
+           "uri"
+         ],
+         "title": "ImportIn",
++        "type": "object"
++      },
++      "InvalidEntryOut": {
++        "additionalProperties": false,
++        "properties": {
++          "answer": {
++            "title": "Answer",
++            "type": "string"
++          },
++          "nta_question_id": {
++            "title": "Nta Question Id",
++            "type": "string"
++          },
++          "reason": {
++            "title": "Reason",
++            "type": "string"
++          }
++        },
++        "required": [
++          "nta_question_id",
++          "answer",
++          "reason"
++        ],
++        "title": "InvalidEntryOut",
+         "type": "object"
+       },
+       "ItemDetailOut": {
+@@ -3152,6 +3551,113 @@
+         "title": "ItemsOut",
+         "type": "object"
+       },
++      "KeyEntryIn": {
++        "additionalProperties": false,
++        "properties": {
++          "answer": {
++            "maxLength": 200,
++            "title": "Answer",
++            "type": "string"
++          },
++          "nta_question_id": {
++            "maxLength": 40,
++            "minLength": 1,
++            "title": "Nta Question Id",
++            "type": "string"
++          }
++        },
++        "required": [
++          "nta_question_id",
++          "answer"
++        ],
++        "title": "KeyEntryIn",
++        "type": "object"
++      },
++      "KeyReportOut": {
++        "additionalProperties": false,
++        "properties": {
++          "awaiting": {
++            "items": {
++              "type": "integer"
++            },
++            "title": "Awaiting",
++            "type": "array"
++          },
++          "changed": {
++            "items": {
++              "$ref": "#/components/schemas/ChangedOut"
++            },
++            "title": "Changed",
++            "type": "array"
++          },
++          "dropped": {
++            "items": {
++              "type": "integer"
++            },
++            "title": "Dropped",
++            "type": "array"
++          },
++          "foreign": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Foreign",
++            "type": "array"
++          },
++          "invalid": {
++            "items": {
++              "$ref": "#/components/schemas/InvalidEntryOut"
++            },
++            "title": "Invalid",
++            "type": "array"
++          },
++          "joined": {
++            "title": "Joined",
++            "type": "integer"
++          },
++          "matched": {
++            "items": {
++              "type": "integer"
++            },
++            "title": "Matched",
++            "type": "array"
++          },
++          "missing": {
++            "items": {
++              "type": "integer"
++            },
++            "title": "Missing",
++            "type": "array"
++          },
++          "paper_id": {
++            "title": "Paper Id",
++            "type": "string"
++          },
++          "source": {
++            "title": "Source",
++            "type": "string"
++          },
++          "version": {
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "paper_id",
++          "version",
++          "source",
++          "matched",
++          "missing",
++          "foreign",
++          "invalid",
++          "dropped",
++          "changed",
++          "joined",
++          "awaiting"
++        ],
++        "title": "KeyReportOut",
++        "type": "object"
++      },
+       "LayerOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -3386,6 +3892,258 @@
+           "next_cursor"
+         ],
+         "title": "ManifestOut",
++        "type": "object"
++      },
++      "MapIn": {
++        "additionalProperties": false,
++        "properties": {
++          "paper_id": {
++            "anyOf": [
++              {
++                "maxLength": 40,
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Paper Id"
++          },
++          "remap": {
++            "default": false,
++            "title": "Remap",
++            "type": "boolean"
++          },
++          "run_cap_usd": {
++            "anyOf": [
++              {
++                "exclusiveMinimum": 0.0,
++                "maximum": 10.0,
++                "type": "number"
++              },
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Run Cap Usd"
++          },
++          "subject": {
++            "enum": [
++              "Mathematics",
++              "Physics",
++              "Chemistry"
++            ],
++            "title": "Subject",
++            "type": "string"
++          }
++        },
++        "required": [
++          "subject"
++        ],
++        "title": "MapIn",
++        "type": "object"
++      },
++      "MapRunOut": {
++        "additionalProperties": false,
++        "properties": {
++          "co_tested_edges": {
++            "title": "Co Tested Edges",
++            "type": "integer"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "frequency_rows": {
++            "title": "Frequency Rows",
++            "type": "integer"
++          },
++          "mapped": {
++            "items": {
++              "$ref": "#/components/schemas/MappedOut"
++            },
++            "title": "Mapped",
++            "type": "array"
++          },
++          "review_item_ids": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Review Item Ids",
++            "type": "array"
++          },
++          "run_id": {
++            "title": "Run Id",
++            "type": "string"
++          },
++          "skipped": {
++            "title": "Skipped",
++            "type": "integer"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          }
++        },
++        "required": [
++          "subject",
++          "run_id",
++          "mapped",
++          "skipped",
++          "review_item_ids",
++          "frequency_rows",
++          "co_tested_edges",
++          "cost_usd"
++        ],
++        "title": "MapRunOut",
++        "type": "object"
++      },
++      "MappedOut": {
++        "additionalProperties": false,
++        "properties": {
++          "candidates": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Candidates",
++            "type": "array"
++          },
++          "concept_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Concept Id"
++          },
++          "confidence": {
++            "title": "Confidence",
++            "type": "number"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "question_id": {
++            "title": "Question Id",
++            "type": "string"
++          },
++          "reason": {
++            "title": "Reason",
++            "type": "string"
++          },
++          "signal": {
++            "enum": [
++              "lexical",
++              "lexical+semantic",
++              "llm"
++            ],
++            "title": "Signal",
++            "type": "string"
++          },
++          "status": {
++            "enum": [
++              "applied",
++              "review"
++            ],
++            "title": "Status",
++            "type": "string"
++          },
++          "supporting": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Supporting",
++            "type": "array"
++          }
++        },
++        "required": [
++          "question_id",
++          "signal",
++          "concept_id",
++          "confidence",
++          "status",
++          "candidates",
++          "supporting",
++          "reason",
++          "cost_usd"
++        ],
++        "title": "MappedOut",
++        "type": "object"
++      },
++      "MappingRowOut": {
++        "additionalProperties": false,
++        "properties": {
++          "candidates": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Candidates",
++            "type": "array"
++          },
++          "concept_id": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Concept Id"
++          },
++          "confidence": {
++            "anyOf": [
++              {
++                "type": "number"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Confidence"
++          },
++          "reason": {
++            "title": "Reason",
++            "type": "string"
++          },
++          "run_id": {
++            "title": "Run Id",
++            "type": "string"
++          },
++          "signal": {
++            "title": "Signal",
++            "type": "string"
++          },
++          "status": {
++            "title": "Status",
++            "type": "string"
++          },
++          "supporting": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Supporting",
++            "type": "array"
++          }
++        },
++        "required": [
++          "run_id",
++          "signal",
++          "concept_id",
++          "confidence",
++          "status",
++          "candidates",
++          "supporting",
++          "reason"
++        ],
++        "title": "MappingRowOut",
+         "type": "object"
+       },
+       "Me": {
+@@ -3676,6 +4434,39 @@
+           "text"
+         ],
+         "title": "OptionOut",
++        "type": "object"
++      },
++      "PairOut": {
++        "additionalProperties": false,
++        "properties": {
++          "duplicate_of": {
++            "title": "Duplicate Of",
++            "type": "string"
++          },
++          "kind": {
++            "enum": [
++              "exact",
++              "near"
++            ],
++            "title": "Kind",
++            "type": "string"
++          },
++          "question_id": {
++            "title": "Question Id",
++            "type": "string"
++          },
++          "similarity": {
++            "title": "Similarity",
++            "type": "number"
++          }
++        },
++        "required": [
++          "question_id",
++          "duplicate_of",
++          "kind",
++          "similarity"
++        ],
++        "title": "PairOut",
+         "type": "object"
+       },
+       "PaperIssueOut": {
+@@ -4159,6 +4950,28 @@
+         "title": "QuestionHitOut",
+         "type": "object"
+       },
++      "QuestionMappingsOut": {
++        "additionalProperties": false,
++        "properties": {
++          "mappings": {
++            "items": {
++              "$ref": "#/components/schemas/MappingRowOut"
++            },
++            "title": "Mappings",
++            "type": "array"
++          },
++          "question_id": {
++            "title": "Question Id",
++            "type": "string"
++          }
++        },
++        "required": [
++          "question_id",
++          "mappings"
++        ],
++        "title": "QuestionMappingsOut",
++        "type": "object"
++      },
+       "QuestionOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -4911,6 +5724,27 @@
+           "totals"
+         ],
+         "title": "SummaryOut",
++        "type": "object"
++      },
++      "TagIn": {
++        "additionalProperties": false,
++        "properties": {
++          "concept_id": {
++            "maxLength": 100,
++            "title": "Concept Id",
++            "type": "string"
++          },
++          "question_id": {
++            "maxLength": 60,
++            "title": "Question Id",
++            "type": "string"
++          }
++        },
++        "required": [
++          "question_id",
++          "concept_id"
++        ],
++        "title": "TagIn",
+         "type": "object"
+       },
+       "TestQuestionOut": {
+@@ -6359,6 +7193,164 @@
+         ]
+       }
+     },
++    "/v1/dedupe/calibrate": {
++      "post": {
++        "operationId": "calibrate_v1_dedupe_calibrate_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/CalibrateIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/CalibrationOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Calibrate",
++        "tags": [
++          "papers"
++        ]
++      }
++    },
++    "/v1/dedupe/pairs": {
++      "get": {
++        "operationId": "pairs_v1_dedupe_pairs_get",
++        "parameters": [
++          {
++            "in": "query",
++            "name": "status",
++            "required": false,
++            "schema": {
++              "anyOf": [
++                {
++                  "enum": [
++                    "flagged",
++                    "confirmed",
++                    "dismissed"
++                  ],
++                  "type": "string"
++                },
++                {
++                  "type": "null"
++                }
++              ],
++              "title": "Status"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/FlaggedListOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Pairs",
++        "tags": [
++          "papers"
++        ]
++      }
++    },
++    "/v1/dedupe/run": {
++      "post": {
++        "operationId": "run_v1_dedupe_run_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "anyOf": [
++                  {
++                    "$ref": "#/components/schemas/DedupeRunIn"
++                  },
++                  {
++                    "type": "null"
++                  }
++                ],
++                "title": "Body"
++              }
++            }
++          }
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/DedupeRunOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Run",
++        "tags": [
++          "papers"
++        ]
++      }
++    },
+     "/v1/demo/reset": {
+       "post": {
+         "description": "Back to the start state: the demo students' answers, probes, tests, gaps and tutor\nconversations are removed, then seeded again, and every decided Studio draft is staged\nagain (decisions stay in the audit trail). No other student's rows can be touched.",
+@@ -7168,6 +8160,145 @@
+         ]
+       }
+     },
++    "/v1/mapping/agreement": {
++      "post": {
++        "operationId": "agreement_v1_mapping_agreement_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/AgreementIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/AgreementOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Agreement",
++        "tags": [
++          "mapping"
++        ]
++      }
++    },
++    "/v1/mapping/questions/{question_id}": {
++      "get": {
++        "operationId": "question_mappings_v1_mapping_questions__question_id__get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "question_id",
++            "required": true,
++            "schema": {
++              "title": "Question Id",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/QuestionMappingsOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Question Mappings",
++        "tags": [
++          "mapping"
++        ]
++      }
++    },
++    "/v1/mapping/run": {
++      "post": {
++        "operationId": "run_v1_mapping_run_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/MapIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/MapRunOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Run",
++        "tags": [
++          "mapping"
++        ]
++      }
++    },
+     "/v1/me": {
+       "get": {
+         "description": "Who the verified token says you are, and what you may do.",
+@@ -7509,6 +8640,108 @@
+         ]
+       }
+     },
++    "/v1/papers/{paper_id}/answer-key": {
++      "get": {
++        "operationId": "current_key_v1_papers__paper_id__answer_key_get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "paper_id",
++            "required": true,
++            "schema": {
++              "title": "Paper Id",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/KeyReportOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Current Key",
++        "tags": [
++          "papers"
++        ]
++      },
++      "post": {
++        "operationId": "upload_key_v1_papers__paper_id__answer_key_post",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "paper_id",
++            "required": true,
++            "schema": {
++              "title": "Paper Id",
++              "type": "string"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/AnswerKeyIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "201": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/KeyReportOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Upload Key",
++        "tags": [
++          "papers"
++        ]
++      }
++    },
+     "/v1/papers/{paper_id}/pages/{page}": {
+       "get": {
+         "description": "One page of the paper as a PNG, for the Studio's page-beside-transcription view.",

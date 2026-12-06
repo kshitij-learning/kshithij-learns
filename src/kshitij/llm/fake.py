@@ -183,6 +183,19 @@ def transcribe(request: ProviderRequest) -> str:
     return json.dumps({"questions": out})
 
 
+CANDIDATE = re.compile(r"^\d+\. (\S+) -- ", re.MULTILINE)
+
+
+def concept(request: ProviderRequest) -> str:
+    """B15's mapping calls, played from the prompt: the pick is the first candidate at 0.9;
+    no supporting concept."""
+    if "[[concept_support]]" in request.prompt:
+        return json.dumps({"supporting": []})
+    first = CANDIDATE.search(request.prompt)
+    concept_id = first.group(1) if first else "none"
+    return json.dumps({"concept_id": concept_id, "confidence": 0.9, "reason": "Fake pick."})
+
+
 def canned(request: ProviderRequest) -> ProviderResponse:
     """Valid-looking output of a plausible size: '{}' for schema calls, a sentence otherwise."""
     if "[[build_dummy]]" in request.prompt:
@@ -191,6 +204,8 @@ def canned(request: ProviderRequest) -> ProviderResponse:
         text = graph(request)
     elif "[[paper_transcribe]]" in request.prompt:
         text = transcribe(request)
+    elif "[[concept_pick]]" in request.prompt or "[[concept_support]]" in request.prompt:
+        text = concept(request)
     else:
         text = "{}" if request.response_schema else "This is a fake model response."
     return ProviderResponse(text, "STOP", len(request.prompt) // 4, 0, len(text) // 4, 0)

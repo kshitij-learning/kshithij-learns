@@ -5,6 +5,7 @@ import asyncio
 import math
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -220,3 +221,27 @@ async def test_one_failure_fails_the_whole_set_with_its_own_error(
 
     with pytest.raises(ProviderError, match="refused"):
         await service.embed_many(items)
+
+
+async def test_embed_many_waits_for_the_bulkhead_rather_than_overflowing_it(
+    make_gateway: GatewayFactory,
+) -> None:
+    """More texts than `max_concurrent`, all in flight together, used to fail with
+    BulkheadFull: the bulkhead has no queue (found in B14)."""
+    service, provider = embedder(make_gateway)
+    fast = provider.embed
+    in_flight, peak = 0, 0
+
+    async def slow(request: Any) -> Any:
+        nonlocal in_flight, peak
+        in_flight += 1
+        peak = max(peak, in_flight)
+        await asyncio.sleep(0.005)
+        in_flight -= 1
+        return await fast(request)
+
+    provider.embed = slow  # type: ignore[method-assign]
+    done = await service.embed_many([EmbedText(f"t {n}", "SEMANTIC_SIMILARITY") for n in range(9)])
+
+    assert len(done) == 9
+    assert peak == ROUTE.max_concurrent

@@ -1,0 +1,44 @@
+Lines added since origin/main
+    14  src/kshitij/db/migrations/versions/v0021.py
+     6  src/kshitij/db/sql/0021_down.sql
+    53  src/kshitij/db/sql/0021_intake_keys_mapping.sql
+     9  src/kshitij/llm/embeddings.py
+    15  src/kshitij/llm/fake.py
+    16  src/kshitij/llm/prompts/concept_pick/v1.md
+    15  src/kshitij/llm/prompts/concept_support/v1.md
+    13  src/kshitij/main.py
+     1  src/kshitij/mapping/__init__.py
+   212  src/kshitij/mapping/api.py
+    85  src/kshitij/mapping/approval.py
+    14  src/kshitij/mapping/data/lexical.toml
+    45  src/kshitij/mapping/lexical.py
+   487  src/kshitij/mapping/mapper.py
+   131  src/kshitij/ops/corpus.py
+    59  src/kshitij/ops/smoke.py
+     2  src/kshitij/papers/approval.py
+   185  src/kshitij/papers/dedupe.py
+   150  src/kshitij/papers/dedupe_api.py
+   286  src/kshitij/papers/keys.py
+   101  src/kshitij/papers/keys_api.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     8  tests/kernel/test_main.py
+    25  tests/llm/test_embeddings.py
+    98  tests/ops/test_smoke.py
+   187  tests/papers/test_answer_key.py
+   124  tests/papers/test_dedupe.py
+   235  tests/papers/test_mapping.py
+   649  web/src/lib/api-types.ts
+  3232  total
+
+Not counted (generated or copied unchanged):
+     9  docs/ARCHITECTURE_BASELINE.md
+  1256  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

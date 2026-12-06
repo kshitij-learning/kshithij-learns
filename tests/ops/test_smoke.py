@@ -449,3 +449,101 @@ def test_transcribe_asks_again_while_a_subject_comes_back_partial(
     with pytest.raises(SmokeFailed, match="Chemistry: out of job time; execute the job again"):
         transcribe(slow, {}, "P", clock=lambda: next(ticks))
     assert asked_slow == ["Mathematics", "Physics", "Chemistry", "Chemistry"]
+
+
+def test_the_corpus_run_loads_what_it_can_reports_the_rest_and_resumes(
+    app: tuple[TestClient, dict[str, str], str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """B16: two papers through B11-B15. A missing file fails on its own and the next paper
+    still loads; a paper without a key is `none`; Mathematics waits for the graph lock;
+    subjects wait for faculty. Approving one and running again resumes: the approved
+    questions are hashed and embedded, nothing is transcribed twice."""
+    from kshitij.ops.corpus import corpus
+    from tests.papers.test_papers_api import extract_fixture, fake_pdf
+    from tests.papers.test_transcription_api import Tools
+
+    client, auth, url = app
+    client.app.state.intake.extract = extract_fixture  # type: ignore[attr-defined]
+    client.app.state.transcriber.tools = Tools()  # type: ignore[attr-defined]
+    root = client.app.state.intake.store.root  # type: ignore[attr-defined]
+    (root / "incoming").mkdir(parents=True, exist_ok=True)
+    uris = []
+    for name in ("JEE_APR26_4S2", "JEE_APR26_5S1"):
+        (root / "incoming" / f"{name}.pdf").write_bytes(fake_pdf(name))
+        uris.append((root / "incoming" / f"{name}.pdf").resolve().as_uri())
+    missing = uris[0].replace("4S2", "6S2")
+
+    with client:
+        call = adapter(client)
+        first = corpus(call, auth, [uris[0], missing, uris[1]])
+        provider = client.app.state.gateway.provider  # type: ignore[attr-defined]
+        calls = len(provider.requests)
+        with psycopg.connect(url, autocommit=True) as conn:
+            conn.execute(
+                "INSERT INTO user_roles (auth_uid, role, granted_by) "
+                "VALUES ('smoke', 'faculty', 't')"
+            )
+        items = call("GET", "/v1/review/items?kind=paper_subject&state=pending", None, auth).body
+        physics = next(i for i in items["items"] if i["entity_id"] == "JEE_APR26_4S2:Physics")
+        approved = call(
+            "POST",
+            f"/v1/review/items/{physics['item_id']}/approve",
+            {"version": physics["version"]},
+            auth,
+        )
+        second = corpus(call, auth, uris)
+        calls_again = len(provider.requests) - calls
+
+    assert first["papers"] == 3
+    assert first["loaded"] == 2
+    assert first["failed"] == [missing]
+    assert first["keyed"] == 0
+    assert first["approved_questions"] == 0
+    assert len(first["awaiting_review"]) == 6
+    assert first["risk"] == "only 2 papers: L5 depth is at risk before B23"
+    assert approved.status == 200, approved.body
+    assert second["approved_questions"] == 25
+    assert calls_again == 0  # every subject was pending or approved: no transcription
+    out = capsys.readouterr().out
+    assert '"mapping": "waiting for the graph lock"' in out
+    assert '"key": "none"' in out
+
+
+def test_the_intake_commands_call_their_routes() -> None:
+    from kshitij.ops.smoke import intake
+
+    seen: list[tuple[str, str, Any]] = []
+
+    def call(method: str, path: str, body: Any, auth: dict[str, str]) -> Reply:
+        seen.append((method, path, body))
+        return Reply(200, {"ok": True}, {})
+
+    intake("dedupe", call, {}, [])
+    intake("dedupe", call, {}, ["P1"])
+    intake("calibrate", call, {}, ["P1", "P2"])
+    intake("map", call, {}, ["Mathematics", "P1", "0.5"])
+    assert seen == [
+        ("POST", "/v1/dedupe/run", None),
+        ("POST", "/v1/dedupe/run", {"paper_id": "P1"}),
+        ("POST", "/v1/dedupe/calibrate", {"paper_ids": ["P1", "P2"]}),
+        (
+            "POST",
+            "/v1/mapping/run",
+            {"subject": "Mathematics", "paper_id": "P1", "run_cap_usd": "0.5"},
+        ),
+    ]
+    for command in ("corpus", "calibrate", "map"):
+        with pytest.raises(SmokeFailed, match=f"{command} needs"):
+            intake(command, call, {}, [])
+
+
+def test_the_corpus_run_stops_when_the_job_is_out_of_time() -> None:
+    from kshitij.ops.corpus import OutOfTime, corpus
+
+    ticks = iter([0.0, 500.0])
+
+    def call(method: str, path: str, body: Any, auth: dict[str, str]) -> Reply:
+        raise AssertionError("no request once out of time")
+
+    with pytest.raises(OutOfTime, match="execute the job again"):
+        corpus(call, {}, ["gs://b/p.pdf"], clock=lambda: next(ticks))

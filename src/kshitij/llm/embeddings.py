@@ -159,10 +159,17 @@ class Embedder:
         self, items: list[EmbedText], run_id: str | None = None
     ) -> list[Embedding]:
         """All or nothing, in the order given: the first failure cancels the rest and is
-        raised as itself."""
+        raised as itself. At most `max_concurrent` run at once, so a long list waits its turn
+        rather than overflowing the bulkhead (found in B14: >16 texts failed with 503)."""
+        gate = asyncio.Semaphore(self.route.max_concurrent)
+
+        async def one(item: EmbedText) -> Embedding:
+            async with gate:
+                return await self.embed(item, run_id)
+
         try:
             async with asyncio.TaskGroup() as group:
-                tasks = [group.create_task(self.embed(item, run_id)) for item in items]
+                tasks = [group.create_task(one(item)) for item in items]
         except BaseExceptionGroup as failed:
             raise failed.exceptions[0] from None
         return [task.result() for task in tasks]

@@ -1,0 +1,101 @@
+"""Answer-key routes (B13): ops and admin upload a key; faculty, ops and admin read its report.
+
+`POST /v1/papers/{id}/answer-key` takes `{source, entries: [{nta_question_id, answer}]}`
+and stores it as the paper's next version (201), joins it to the approved questions and
+returns the report. The same entries again are refused (409 `same_key`). `GET` returns the
+current version's report (404 `no_key` when there is none). Reading a key from an NTA PDF
+waits for a real key (decision D7).
+"""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request
+from pydantic import Field
+
+from kshitij.kernel.auth import Principal, require_roles
+from kshitij.kernel.errors import ApiError
+from kshitij.kernel.models import StrictModel
+from kshitij.papers.intake import PaperNotFound
+from kshitij.papers.keys import AnswerKeyError, AnswerKeys, KeyReport
+
+router = APIRouter(prefix="/v1/papers", tags=["papers"])
+Ops = Annotated[Principal, Depends(require_roles("ops", "admin"))]
+Reader = Annotated[Principal, Depends(require_roles("faculty", "ops", "admin"))]
+
+
+class KeyEntryIn(StrictModel):
+    nta_question_id: str = Field(min_length=1, max_length=40)
+    answer: str = Field(max_length=200)
+
+
+class AnswerKeyIn(StrictModel):
+    source: str = Field(min_length=1, max_length=500)
+    entries: list[KeyEntryIn] = Field(max_length=300)
+
+
+class InvalidEntryOut(StrictModel):
+    nta_question_id: str
+    answer: str
+    reason: str
+
+
+class ChangedOut(StrictModel):
+    number: int
+    before: str | None
+    after: str | None
+
+
+class KeyReportOut(StrictModel):
+    paper_id: str
+    version: int
+    source: str
+    matched: list[int]
+    missing: list[int]
+    foreign: list[str]
+    invalid: list[InvalidEntryOut]
+    dropped: list[int]
+    changed: list[ChangedOut]
+    joined: int
+    awaiting: list[int]
+
+
+def _out(r: KeyReport) -> KeyReportOut:
+    return KeyReportOut.model_validate(r.__dict__)
+
+
+def _keys(request: Request) -> AnswerKeys:
+    return request.app.state.answer_keys  # type: ignore[no-any-return]
+
+
+def _error(paper_id: str, exc: Exception) -> ApiError:
+    if isinstance(exc, PaperNotFound):
+        return ApiError(404, "not_found", f"no paper {paper_id!r}")
+    assert isinstance(exc, AnswerKeyError)  # noqa: S101 - the only other caught type
+    return ApiError(exc.status, exc.code, str(exc))
+
+
+@router.post("/{paper_id}/answer-key", response_model=KeyReportOut, status_code=201)
+async def upload_key(
+    paper_id: str, body: AnswerKeyIn, request: Request, principal: Ops
+) -> KeyReportOut:
+    try:
+        found = await _keys(request).upload(
+            paper_id,
+            body.source,
+            [e.model_dump() for e in body.entries],
+            principal.user_id,
+        )
+    except (PaperNotFound, AnswerKeyError) as exc:
+        raise _error(paper_id, exc) from exc
+    return _out(found)
+
+
+@router.get("/{paper_id}/answer-key", response_model=KeyReportOut)
+async def current_key(paper_id: str, request: Request, _: Reader) -> KeyReportOut:
+    try:
+        found = await _keys(request).current(paper_id)
+    except (PaperNotFound, AnswerKeyError) as exc:
+        raise _error(paper_id, exc) from exc
+    if found is None:
+        raise ApiError(404, "no_key", f"paper {paper_id} has no answer key")
+    return _out(found)
