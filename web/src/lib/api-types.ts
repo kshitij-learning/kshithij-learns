@@ -1916,7 +1916,7 @@ export interface components {
             paper_id?: string | null;
             /**
              * Threshold
-             * @default 0.95
+             * @default 0.92
              */
             threshold: number;
         };

@@ -24,7 +24,7 @@ from kshitij.llm.ledger import Pool
 from kshitij.llm.vectors import QUESTION_TASK, VectorStore
 from kshitij.review.model import Conn
 
-THRESHOLD = 0.95  # until calibration (B14 exit) replaces it; see the baseline's v0.30 row
+THRESHOLD = 0.92  # calibrated live 6 Dec 2026 (B14 exit): evidence/M4/LIVE.md
 NEIGHBOURS = 5
 SPACING = re.compile(r"\\[,;:! ]|\\q?quad|\\(?:left|right)(?![a-zA-Z])|\$|\s+")
 
