@@ -18,6 +18,8 @@ from fastapi.testclient import TestClient
 from kshitij.llm.fake import json_response, transcribe
 from kshitij.llm.types import ProviderRequest, ProviderResponse
 from kshitij.papers import pdf
+from kshitij.resilience.errors import TimedOut
+from kshitij.resilience.retry import RetryPolicy
 from tests.papers.pdfgen import fixture_pages
 from tests.papers.test_papers_api import MARK, api, as_user, fake_pdf, rows, upload
 
@@ -506,3 +508,64 @@ def test_a_resumed_request_reuses_recorded_failures_that_the_cache_never_held(
     assert second["chunks"][0]["label"] == "all"
     assert second["chunks"][0]["cost_usd"] == "0"
     assert len(requests) - calls_first == 2  # only the two sections reached the model
+
+
+def no_waits(client: TestClient) -> None:
+    client.app.state.gateway.retry_policy = RetryPolicy(3, 0, 0)  # type: ignore[attr-defined]
+
+
+def test_a_chunk_the_model_cannot_answer_in_time_shrinks(
+    api: TestClient, database_url: str
+) -> None:
+    """Live on 7 Dec: 5 April Shift 2 Chemistry, read whole, timed out on every try and the
+    request failed with 504. A timed-out chunk now counts as failed, is recorded, and shrinks."""
+
+    def whole_physics_is_slow(request: ProviderRequest) -> ProviderResponse:
+        if "(Physics, Section A and Section B)" in request.prompt:
+            raise TimedOut("gemini-3.8-flash", 60)
+        return json_response(json.loads(transcribe(request)))
+
+    with api:
+        ready(api)
+        no_waits(api)
+        requests = script(api, whole_physics_is_slow)
+        out = run(api, subjects=["Physics"])
+
+    assert out.status_code == 200, out.text
+    physics = out.json()["subjects"][0]
+    assert physics["status"] == "staged"
+    assert [(c["label"], c["passed"], c["attempts"]) for c in physics["chunks"]] == [
+        ("all", False, 0),
+        ("Section A", True, 1),
+        ("Section B", True, 1),
+    ]
+    assert len(requests) == 3 + 2  # the gateway's three tries, then the two sections
+    assert sorted(
+        rows(
+            database_url,
+            "SELECT chunk, passed, violations->0->>'rule' FROM source.transcriptions",
+        )
+    ) == [("Section A", True, None), ("Section B", True, None), ("all", False, "timeout")]
+
+
+def test_one_question_that_times_out_is_an_outage(api: TestClient) -> None:
+    """A chunk shrinks only so far: a single question the model cannot answer in time stops
+    the request (504), rather than staging a subject of empty questions."""
+
+    def question_50_is_slow(request: ProviderRequest) -> ProviderResponse:
+        if "50 numeric" in request.prompt:
+            raise TimedOut("gemini-3.8-flash", 60)
+        return json_response(json.loads(transcribe(request)))
+
+    with api:
+        ready(api)
+        no_waits(api)
+        script(api, question_50_is_slow)
+        out = run(api, subjects=["Physics"])
+        again = run(api, subjects=["Physics"])
+
+    assert out.status_code == 504, out.text
+    assert out.json()["code"] == "model_timeout"
+    # nothing was staged; after that many timeouts the model's breaker is open, so the next
+    # request is refused at once instead of waiting on the model again
+    assert (again.status_code, again.json()["code"]) == (503, "model_unavailable")

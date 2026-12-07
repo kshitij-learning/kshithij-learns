@@ -500,7 +500,8 @@ def test_the_corpus_run_loads_what_it_can_reports_the_rest_and_resumes(
     assert first["keyed"] == 0
     assert first["approved_questions"] == 0
     assert len(first["awaiting_review"]) == 6
-    assert first["risk"] == "only 2 papers: L5 depth is at risk before B23"
+    assert first["corpus_papers"] == 2  # the missing file is not in the corpus
+    assert first["risk"] == "only 2 papers in the corpus: L5 depth is at risk before B23"
     assert approved.status == 200, approved.body
     assert second["approved_questions"] == 25
     assert calls_again == 0  # every subject was pending or approved: no transcription
