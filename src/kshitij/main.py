@@ -136,6 +136,7 @@ def create_app(
     app.include_router(build_api.router)
     app.include_router(papers_api.router)
     app.include_router(keys_api.router)
+    app.include_router(keys_api.import_router)
     app.include_router(dedupe_api.router)
     app.include_router(mapping_api.router)
     app.include_router(graph_api.router)

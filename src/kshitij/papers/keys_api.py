@@ -3,8 +3,10 @@
 `POST /v1/papers/{id}/answer-key` takes `{source, entries: [{nta_question_id, answer}]}`
 and stores it as the paper's next version (201), joins it to the approved questions and
 returns the report. The same entries again are refused (409 `same_key`). `GET` returns the
-current version's report (404 `no_key` when there is none). Reading a key from an NTA PDF
-waits for a real key (decision D7).
+current version's report (404 `no_key` when there is none).
+
+`POST /v1/answer-keys/import` reads NTA's published key PDF from the papers bucket
+(`papers/nta_key.py`) and stores each valid paper's part of it the same way.
 """
 
 from typing import Annotated
@@ -17,8 +19,10 @@ from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel
 from kshitij.papers.intake import PaperNotFound
 from kshitij.papers.keys import AnswerKeyError, AnswerKeys, KeyReport
+from kshitij.papers.nta_key import import_key
 
 router = APIRouter(prefix="/v1/papers", tags=["papers"])
+import_router = APIRouter(prefix="/v1/answer-keys", tags=["papers"])
 Ops = Annotated[Principal, Depends(require_roles("ops", "admin"))]
 Reader = Annotated[Principal, Depends(require_roles("faculty", "ops", "admin"))]
 
@@ -99,3 +103,48 @@ async def current_key(paper_id: str, request: Request, _: Reader) -> KeyReportOu
     if found is None:
         raise ApiError(404, "no_key", f"paper {paper_id} has no answer key")
     return _out(found)
+
+
+class KeyImportIn(StrictModel):
+    uri: str = Field(min_length=6, max_length=1024, pattern=r"^(gs|file)://")
+
+
+class KeyLineOut(StrictModel):
+    nta_question_id: str
+    answer: str
+    printed: str
+
+
+class PaperKeyOut(StrictModel):
+    paper_id: str
+    status: str
+    report: KeyReportOut
+
+
+class KeyImportOut(StrictModel):
+    source: str
+    lines: int
+    papers: list[PaperKeyOut]
+    unmatched: int
+    unusual: list[KeyLineOut]
+
+
+@import_router.post("/import", response_model=KeyImportOut)
+async def import_nta_key(body: KeyImportIn, request: Request, principal: Ops) -> KeyImportOut:
+    """NTA's key PDF, already copied into the papers bucket: each valid paper it covers gets
+    its part as a new key version (or `already_stored`); the rest of the key is counted as
+    `unmatched`, and answers worth a look are listed as `unusual`."""
+    try:
+        found = await import_key(_keys(request), body.uri, principal.user_id)
+    except AnswerKeyError as exc:
+        raise ApiError(exc.status, exc.code, str(exc)) from exc
+    return KeyImportOut(
+        source=found.source,
+        lines=found.lines,
+        papers=[
+            PaperKeyOut(paper_id=p.paper_id, status=p.status, report=_out(p.report))
+            for p in found.papers
+        ],
+        unmatched=found.unmatched,
+        unusual=[KeyLineOut.model_validate(x.__dict__) for x in found.unusual],
+    )
