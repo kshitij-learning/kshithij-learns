@@ -57,6 +57,7 @@ def corpus(
         say("corpus", **entry)
         papers.append(entry)
     loaded = [p for p in papers if "failed" not in p]
+    depth = _valid_papers(call, auth)
     report = {
         "papers": len(papers),
         "loaded": len(loaded),
@@ -65,14 +66,30 @@ def corpus(
         "approved_questions": sum(p["approved"] for p in loaded),
         "awaiting_review": sorted({s for p in loaded for s in p["awaiting_review"]}),
         "cost_usd": str(sum(float(p["cost_usd"]) for p in loaded)),
+        "corpus_papers": depth,
         "risk": (
-            f"only {len(loaded)} papers: L5 depth is at risk before B23"
-            if len(loaded) < L5_DEPTH
+            f"only {depth} papers in the corpus: L5 depth is at risk before B23"
+            if depth < L5_DEPTH
             else ""
         ),
     }
     say("corpus report", **report)
     return report
+
+
+def _valid_papers(call: Call, auth: dict[str, str]) -> int:
+    """Every valid paper in the corpus, not only this run's: L5 depth counts them all (seen
+    live on 7 Dec, when a run over one new paper reported "only 1 papers")."""
+    count, cursor = 0, ""
+    while True:
+        path = "/v1/papers?limit=200" + (f"&cursor={cursor}" if cursor else "")
+        reply = call("GET", path, None, auth)  # not logged: one line per paper is enough
+        if reply.status != 200:
+            raise SmokeFailed(f"papers: expected 200, got {reply.status}")
+        page = reply.body
+        count += sum(1 for p in page["papers"] if p["state"] == "valid")
+        if not (cursor := page["next_cursor"] or ""):
+            return count
 
 
 def _one(

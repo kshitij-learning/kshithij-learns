@@ -2,8 +2,10 @@
 
 For each subject of a `valid` paper: send the subject's pages as a PDF with the questions the
 layout parser expects, on the reason tier with thinking low; check the output; repair once.
-If it still fails, the chunk shrinks (subject → section → halves) and each part is tried
-again; a part that cannot shrink further goes to faculty as it is, flagged, never guessed.
+If it still fails, or the model does not answer in time (seen live on 7 Dec: a whole
+Chemistry subject timed out on every try), the chunk shrinks (subject → section → halves)
+and each part is tried again; a part that cannot shrink further goes to faculty as it is,
+flagged, never guessed. A single question that times out is an outage and stops the run.
 The subject is then staged as one `paper_subject` review item: its questions with their NTA
 ids, the pages beside them, and a flag on every question that needs a look (uncertain, has a
 diagram, was retried, or failed).
@@ -30,6 +32,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Protocol
+from uuid import UUID
 
 from opentelemetry import trace
 
@@ -55,6 +58,7 @@ from kshitij.papers.transcript import (
     smaller,
     transcript_rules,
 )
+from kshitij.resilience.errors import TimedOut
 from kshitij.review.model import Draft
 from kshitij.review.queue import ReviewQueue
 
@@ -311,18 +315,26 @@ class Transcriber:
                 document = await asyncio.to_thread(
                     self.tools.cut, source, c.first_page, c.last_page
                 )
-                outcome, draft = await self._loop(paper, run.subject, c, document, run_id, cap)
+                try:
+                    outcome, draft = await self._loop(paper, run.subject, c, document, run_id, cap)
+                except TimedOut as exc:
+                    if len(c.numbers) < 2:
+                        raise  # one question the model cannot answer in time: an outage
+                    fresh[0] = True
+                    done = Done(False, 0, Decimal(0), {}, [Violation("timeout", "$", str(exc))])
+                    await self._record(paper.paper_id, run.subject, c, run_id, done, [])
+                    return done  # shrinks like any failed chunk (seen live 7 Dec)
                 fresh[0] = fresh[0] or any(not a.cached for a in outcome.attempts)
-            payload = draft.payload if draft else {}
-            await self._record(paper.paper_id, run.subject, c, run_id, outcome, payload)
-            violations = list(outcome.attempts[-1].violations) if outcome.attempts else []
-            return Done(
+            done = Done(
                 outcome.status == "staged",
                 len(outcome.attempts),
                 outcome.cost_usd,
-                payload,
-                violations,
+                draft.payload if draft else {},
+                list(outcome.attempts[-1].violations) if outcome.attempts else [],
             )
+            calls = [a.call_id for a in outcome.attempts if a.call_id is not None]
+            await self._record(paper.paper_id, run.subject, c, run_id, done, calls)
+            return done
 
         async def one(c: Chunk) -> tuple[list[ChunkRun], Reads, bool]:
             done_here = await read_chunk(c)
@@ -513,14 +525,12 @@ class Transcriber:
         subject: str,
         c: Chunk,
         run_id: str,
-        o: Outcome,
-        payload: dict[str, Any],
+        done: Done,
+        calls: list[UUID],
     ) -> None:
         violations = [
-            {"rule": v.rule, "field": v.field, "message": v.message}
-            for v in (o.attempts[-1].violations if o.attempts else ())
+            {"rule": v.rule, "field": v.field, "message": v.message} for v in done.violations
         ]
-        calls = [a.call_id for a in o.attempts if a.call_id is not None]
         async with self.pool.connection() as conn:
             await conn.execute(
                 "INSERT INTO source.transcriptions (paper_id, subject, chunk, numbers, "
@@ -534,11 +544,11 @@ class Transcriber:
                     c.first_page,
                     c.last_page,
                     run_id,
-                    o.status == "staged",
-                    len(o.attempts),
-                    o.cost_usd,
+                    done.passed,
+                    done.attempts,
+                    done.cost_usd,
                     calls,
-                    json.dumps(payload),
+                    json.dumps(done.payload),
                     json.dumps(violations),
                 ),
             )
