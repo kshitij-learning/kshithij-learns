@@ -75,6 +75,7 @@ class Contract:
     repair_version: str = "v1"
     description: str = ""
     thinking_level: ThinkingLevel | None = None  # the tier's unless set (B12: low)
+    timeout_seconds: float | None = None  # the gateway's 60 s unless set (v0.35: edges 150 s)
     extra: dict[str, Any] = field(default_factory=dict)
 
     def check(self, payload: dict[str, Any]) -> list[Violation]:

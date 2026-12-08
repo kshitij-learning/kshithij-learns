@@ -163,6 +163,7 @@ class BuildLoop:
             entity_id=run.target.entity_id,
             documents=run.context.documents,
             thinking_level=contract.thinking_level,
+            timeout_seconds=contract.timeout_seconds,
         )
         call_id: UUID | None
         cost, cached = Decimal(0), False

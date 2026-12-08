@@ -212,6 +212,25 @@ async def test_timeouts_are_retried_then_raised(
     assert ledger.statuses() == [("timeout", "us-central1")] * 3
 
 
+async def test_a_call_may_wait_longer_than_the_default(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    """v0.35: a build step whose calls run long (graph edges) sets its own limit; every other
+    call keeps the gateway's."""
+
+    async def slow(request: ProviderRequest) -> ProviderResponse:
+        await asyncio.sleep(0.05)
+        return json_response({"answer": 5})
+
+    gateway, provider = make_gateway(timeout=0.01)
+    provider.generate = slow  # type: ignore[method-assign]
+
+    result = await gateway.generate(smoke(timeout_seconds=1.0))
+    with pytest.raises(TimedOut):
+        await gateway.generate(Call("smoke", "v1", "reason", {"a": "1", "b": "1"}, schema=Sum))
+    assert result.data == {"answer": 5}
+
+
 async def test_an_open_breaker_falls_back_to_the_global_endpoint(
     make_gateway: GatewayFactory, ledger: MemoryLedger
 ) -> None:
