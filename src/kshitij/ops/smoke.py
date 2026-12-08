@@ -15,6 +15,9 @@ organization's domain policy forbids that; baseline v0.14).
                                         edges) for a subject, four chapters per request, each
                                         request capped at CAP dollars (default 1); then print
                                         the subject's report (B10)
+    python -m kshitij.ops.smoke graph-lock SUBJECT
+                                        ask the P1 gate to lock a subject's graph (admin); a
+                                        refusal prints every unmet condition (B10)
     python -m kshitij.ops.smoke paper URI
                                         import a paper already copied into the papers bucket
                                         (gs://...), then parse and validate it (B12)
@@ -227,6 +230,25 @@ def graph(call: Call, auth: dict[str, str], subject: str, step: str, cap: str = 
     return report
 
 
+def graph_lock(call: Call, auth: dict[str, str], subject: str) -> Any:
+    """B10: the P1 gate, then the manifest lock. Locking an already locked subject is not an
+    error; a refusal (409 `gate_not_met`) prints every unmet condition and fails."""
+    reply = call("POST", f"/v1/graph/{subject}/lock", None, auth)
+    if reply.status != 200:
+        say("graph lock", status=reply.status, body=reply.body)
+        raise SmokeFailed(f"graph lock: {reply.status} {reply.body}")
+    report = reply.body
+    say(
+        "graph lock",
+        subject=subject,
+        locked=report["locked"],
+        concepts=report["concepts"],
+        edges=report["edges"],
+        ext_nodes=report["ext_nodes"],
+    )
+    return report
+
+
 def paper(call: Call, auth: dict[str, str], uri: str) -> str:
     """B12: import a paper from the bucket (the same file again is not an error), then parse
     and validate it; returns its id."""
@@ -428,6 +450,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "demo",
             "demo-reset",
             "graph",
+            "graph-lock",
             "paper",
             "transcribe",
             "corpus",
@@ -455,6 +478,10 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) not in (2, 3):
                 raise SmokeFailed("graph needs SUBJECT PASS [CAP]")
             graph(http(base, timeout=590), auth, *args.graph)
+        elif args.command == "graph-lock":
+            if len(args.graph) != 1:
+                raise SmokeFailed("graph-lock needs SUBJECT")
+            graph_lock(http(base, timeout=590), auth, args.graph[0])
         elif args.command == "paper":
             if len(args.graph) != 1:
                 raise SmokeFailed("paper needs URI")

@@ -67,8 +67,8 @@ The graph is built in passes. Faculty review each pass before the next one runs.
 | B2 | Owner's go, then dev runs it | Pass 2 (typical question phrasings). A small model cost, quoted before it runs |
 | B3 | Faculty | Review the **`graph_properties`** items |
 | B4 | Owner's go, then dev runs it | Pass 3 (prerequisite edges). A small model cost, quoted before it runs |
-| B5 | Faculty | Review the **`graph_edges`** items |
-| B6 | Owner's go | **Lock.** The system checks the P1 gate and refuses with a list of what is still open |
+| B5 | Faculty | Review the **`graph_edges`** items. Pass 3 may add `EXT.` foundational nodes; dev then re-runs Pass 2, which phrases only concepts that have none (a few cents at most) |
+| B6 | Owner's go | **Lock.** Dev runs `kshitij-smoke graph-lock Mathematics`. The system checks the P1 gate and refuses with a list of what is still open |
 
 ### B1: chapters (the most important review)
 

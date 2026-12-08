@@ -18,6 +18,7 @@ from kshitij.ops.smoke import (
     demo,
     demo_reset,
     graph,
+    graph_lock,
     paper,
     smoke,
     transcribe,
@@ -315,6 +316,26 @@ def test_the_graph_command_runs_a_pass_four_chapters_at_a_time(
     out = capsys.readouterr().out
     assert '"entity": "CHE.S_P_BLOCK"' in out
     assert '"status": "staged"' in out
+
+
+def test_the_graph_lock_command_prints_the_gate(
+    app: tuple[TestClient, dict[str, str], str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    client, auth, _ = app
+    with client, pytest.raises(SmokeFailed, match="graph lock: 409"):
+        graph_lock(adapter(client), auth, "Chemistry")
+    out = capsys.readouterr().out
+    assert "gate_not_met" in out
+    assert "chapters not approved" in out
+
+    locked = {"locked": True, "concepts": 3, "edges": 2, "ext_nodes": 1}
+
+    def ok(method: str, path: str, body: dict[str, Any] | None, headers: dict[str, str]) -> Reply:
+        assert (method, path, body) == ("POST", "/v1/graph/Mathematics/lock", None)
+        return Reply(200, locked, {})
+
+    assert graph_lock(ok, auth, "Mathematics") == locked
+    assert '"locked": true' in capsys.readouterr().out
 
 
 def test_clear_removes_the_dummy_manifest_and_its_lock(
