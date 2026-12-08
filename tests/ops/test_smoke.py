@@ -580,3 +580,27 @@ def test_the_key_command_prints_a_line_per_paper_and_fails_on_a_refusal(
     assert '"paper_id": "P"' in out
     assert '"matched": 2' in out
     assert '"awaiting_approval": 1' in out
+
+
+def test_the_layer_command_prints_a_line_per_concept_and_fails_on_a_refusal(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from kshitij.ops.smoke import layer
+
+    concept = {"concept_id": "MAT.C.T.A", "status": "staged", "reason": "", "item_id": "i",
+               "attempts": 1, "flags": [{"code": "no_evidence"}], "cost_usd": "0.01"}  # fmt: skip
+    body = {"concepts": [concept, {**concept, "status": "skipped", "flags": []}],
+            "cost_usd": "0.01"}  # fmt: skip
+    replies = iter([Reply(200, body, {}), Reply(409, {"code": "not_locked"}, {})])
+
+    def call(method: str, path: str, sent: Any, auth: dict[str, str]) -> Reply:
+        assert (method, path) == ("POST", "/v1/layers/L1/generate")
+        assert sent == {"scope_id": "MAT.C", "run_cap_usd": "1"}
+        return next(replies)
+
+    assert layer(call, {}, "L1", "MAT.C") == body
+    with pytest.raises(SmokeFailed, match="layer L1: expected 200, got 409"):
+        layer(call, {}, "L1", "MAT.C")
+    out = capsys.readouterr().out
+    assert '"flags": ["no_evidence"]' in out
+    assert '"concepts": {"staged": 1, "skipped": 1}' in out

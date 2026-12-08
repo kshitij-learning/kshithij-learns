@@ -1,0 +1,400 @@
+--- origin/main:openapi.json
++++ current
+@@ -3739,6 +3739,90 @@
+         "title": "KeyReportOut",
+         "type": "object"
+       },
++      "LayerConceptOut": {
++        "additionalProperties": false,
++        "properties": {
++          "attempts": {
++            "title": "Attempts",
++            "type": "integer"
++          },
++          "concept_id": {
++            "title": "Concept Id",
++            "type": "string"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "flags": {
++            "items": {
++              "$ref": "#/components/schemas/LayerFlagOut"
++            },
++            "title": "Flags",
++            "type": "array"
++          },
++          "item_id": {
++            "anyOf": [
++              {
++                "format": "uuid",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Item Id"
++          },
++          "reason": {
++            "title": "Reason",
++            "type": "string"
++          },
++          "status": {
++            "enum": [
++              "staged",
++              "human",
++              "skipped"
++            ],
++            "title": "Status",
++            "type": "string"
++          }
++        },
++        "required": [
++          "concept_id",
++          "status",
++          "reason",
++          "item_id",
++          "attempts",
++          "cost_usd",
++          "flags"
++        ],
++        "title": "LayerConceptOut",
++        "type": "object"
++      },
++      "LayerFlagOut": {
++        "additionalProperties": false,
++        "properties": {
++          "code": {
++            "title": "Code",
++            "type": "string"
++          },
++          "field": {
++            "title": "Field",
++            "type": "string"
++          },
++          "message": {
++            "title": "Message",
++            "type": "string"
++          }
++        },
++        "required": [
++          "code",
++          "field",
++          "message"
++        ],
++        "title": "LayerFlagOut",
++        "type": "object"
++      },
+       "LayerOut": {
+         "additionalProperties": false,
+         "properties": {
+@@ -3767,6 +3851,182 @@
+           "updated_at"
+         ],
+         "title": "LayerOut",
++        "type": "object"
++      },
++      "LayerReadOut": {
++        "additionalProperties": false,
++        "properties": {
++          "approved_at": {
++            "anyOf": [
++              {
++                "format": "date-time",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Approved At"
++          },
++          "approved_by": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Approved By"
++          },
++          "concept_id": {
++            "title": "Concept Id",
++            "type": "string"
++          },
++          "evidence": {
++            "additionalProperties": true,
++            "title": "Evidence",
++            "type": "object"
++          },
++          "evidence_at_approval": {
++            "anyOf": [
++              {
++                "additionalProperties": true,
++                "type": "object"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Evidence At Approval"
++          },
++          "factsheet": {
++            "anyOf": [
++              {
++                "additionalProperties": true,
++                "type": "object"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Factsheet"
++          },
++          "layer": {
++            "title": "Layer",
++            "type": "string"
++          },
++          "pending_item_id": {
++            "anyOf": [
++              {
++                "format": "uuid",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Pending Item Id"
++          },
++          "state": {
++            "anyOf": [
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "State"
++          }
++        },
++        "required": [
++          "concept_id",
++          "layer",
++          "state",
++          "pending_item_id",
++          "factsheet",
++          "evidence",
++          "evidence_at_approval",
++          "approved_by",
++          "approved_at"
++        ],
++        "title": "LayerReadOut",
++        "type": "object"
++      },
++      "LayerRunIn": {
++        "additionalProperties": false,
++        "properties": {
++          "regenerate": {
++            "default": false,
++            "description": "also rebuild approved concepts",
++            "title": "Regenerate",
++            "type": "boolean"
++          },
++          "run_cap_usd": {
++            "anyOf": [
++              {
++                "exclusiveMinimum": 0.0,
++                "type": "number"
++              },
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Run Cap Usd"
++          },
++          "scope_id": {
++            "description": "a concept, or any node above",
++            "maxLength": 120,
++            "minLength": 1,
++            "title": "Scope Id",
++            "type": "string"
++          }
++        },
++        "required": [
++          "scope_id"
++        ],
++        "title": "LayerRunIn",
++        "type": "object"
++      },
++      "LayerRunOut": {
++        "additionalProperties": false,
++        "properties": {
++          "concepts": {
++            "items": {
++              "$ref": "#/components/schemas/LayerConceptOut"
++            },
++            "title": "Concepts",
++            "type": "array"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "layer": {
++            "title": "Layer",
++            "type": "string"
++          },
++          "scope_id": {
++            "title": "Scope Id",
++            "type": "string"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          }
++        },
++        "required": [
++          "layer",
++          "scope_id",
++          "subject",
++          "concepts",
++          "cost_usd"
++        ],
++        "title": "LayerRunOut",
+         "type": "object"
+       },
+       "LayoutQuestionOut": {
+@@ -7966,6 +8226,123 @@
+         ]
+       }
+     },
++    "/v1/layers/{layer}/generate": {
++      "post": {
++        "description": "Build the layer for the locked concepts at or under `scope_id`, one review item per\nconcept. Needs the subject's manifest locked (409 `not_locked`). Concepts waiting for\nreview, and approved ones unless `regenerate`, are skipped without a call.",
++        "operationId": "generate_v1_layers__layer__generate_post",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "layer",
++            "required": true,
++            "schema": {
++              "const": "L1",
++              "title": "Layer",
++              "type": "string"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/LayerRunIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/LayerRunOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Generate",
++        "tags": [
++          "layers"
++        ]
++      }
++    },
++    "/v1/layers/{layer}/{concept_id}": {
++      "get": {
++        "description": "One concept's layer: its state, the pending review item, the approved factsheet, and\nits evidence counted now and at approval (SQL, S1).",
++        "operationId": "read_v1_layers__layer___concept_id__get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "layer",
++            "required": true,
++            "schema": {
++              "const": "L1",
++              "title": "Layer",
++              "type": "string"
++            }
++          },
++          {
++            "in": "path",
++            "name": "concept_id",
++            "required": true,
++            "schema": {
++              "title": "Concept Id",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/LayerReadOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Read",
++        "tags": [
++          "layers"
++        ]
++      }
++    },
+     "/v1/llm/batches": {
+       "post": {
+         "description": "Send a Batch API job (half the live price, results within about 24 h).",

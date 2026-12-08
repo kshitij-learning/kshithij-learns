@@ -30,6 +30,11 @@ organization's domain policy forbids that; baseline v0.14).
                                         the dedupe threshold, from transcriptions (B14)
     python -m kshitij.ops.smoke map SUBJECT [PAPER_ID] [CAP]
                                         map approved questions onto the locked graph (B15)
+    python -m kshitij.ops.smoke layer LAYER SCOPE_ID [CAP]
+                                        build a layer (L1 so far) for the locked concepts at
+                                        or under a node, capped at CAP dollars (default 1);
+                                        a line per concept (B20). Safe to run again: staged
+                                        and approved concepts are skipped
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
 question (B32); SMOKE_CONCEPT the topic the practice check uses (default the
@@ -361,6 +366,33 @@ def answer_key(call: Call, auth: dict[str, str], uri: str) -> Any:
     return found
 
 
+def layer(call: Call, auth: dict[str, str], name: str, scope_id: str, cap: str = "1") -> Any:
+    """B20: one layer for the locked concepts at or under a node; a line per concept, then
+    the totals."""
+    body = {"scope_id": scope_id, "run_cap_usd": cap}
+    reply = call("POST", f"/v1/layers/{name}/generate", body, auth)
+    if reply.status != 200:
+        say(f"layer {name}", status=reply.status, body=reply.body)
+        raise SmokeFailed(f"layer {name}: expected 200, got {reply.status}")
+    found = reply.body
+    for c in found["concepts"]:
+        say(
+            f"layer {name}",
+            concept_id=c["concept_id"],
+            status=c["status"],
+            reason=c["reason"],
+            item_id=c["item_id"],
+            attempts=c["attempts"],
+            flags=[f["code"] for f in c["flags"]],
+            cost_usd=c["cost_usd"],
+        )
+    counts: dict[str, int] = {}
+    for c in found["concepts"]:
+        counts[c["status"]] = counts.get(c["status"], 0) + 1
+    say(f"layer {name} run", scope_id=scope_id, concepts=counts, cost_usd=found["cost_usd"])
+    return found
+
+
 def http(base: str, timeout: float = 30) -> Call:  # pragma: no cover - exercised live by the job
     import requests
 
@@ -403,6 +435,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "dedupe",
             "calibrate",
             "map",
+            "layer",
         ],
     )
     parser.add_argument(
@@ -428,6 +461,10 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             paper(http(base, timeout=120), auth, args.graph[0])
         elif args.command in ("corpus", "key", "dedupe", "calibrate", "map"):
             intake(args.command, http(base, timeout=590), auth, args.graph)
+        elif args.command == "layer":
+            if len(args.graph) not in (2, 3):
+                raise SmokeFailed("layer needs LAYER SCOPE_ID [CAP]")
+            layer(http(base, timeout=590), auth, *args.graph)
         elif args.command == "transcribe":
             if len(args.graph) not in (1, 2):
                 raise SmokeFailed("transcribe needs PAPER_ID [CAP]")
