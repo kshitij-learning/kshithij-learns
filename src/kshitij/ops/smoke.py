@@ -34,10 +34,11 @@ organization's domain policy forbids that; baseline v0.14).
     python -m kshitij.ops.smoke map SUBJECT [PAPER_ID] [CAP]
                                         map approved questions onto the locked graph (B15)
     python -m kshitij.ops.smoke layer LAYER SCOPE_ID [CAP]
-                                        build a layer (L1 so far) for the locked concepts at
-                                        or under a node, capped at CAP dollars (default 1);
-                                        a line per concept (B20). Safe to run again: staged
-                                        and approved concepts are skipped
+                                        build a layer (L1-L4) for the locked concepts at or
+                                        under a node, capped at CAP dollars (default 1); a
+                                        line per concept (B20, B21). Safe to run again: staged
+                                        and approved concepts are skipped, and a concept whose
+                                        previous layer is not approved is blocked
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
 question (B32); SMOKE_CONCEPT the topic the practice check uses (default the
@@ -389,8 +390,8 @@ def answer_key(call: Call, auth: dict[str, str], uri: str) -> Any:
 
 
 def layer(call: Call, auth: dict[str, str], name: str, scope_id: str, cap: str = "1") -> Any:
-    """B20: one layer for the locked concepts at or under a node; a line per concept, then
-    the totals."""
+    """B20, B21: one layer for the locked concepts at or under a node; a line per concept,
+    then the totals."""
     body = {"scope_id": scope_id, "run_cap_usd": cap}
     reply = call("POST", f"/v1/layers/{name}/generate", body, auth)
     if reply.status != 200:

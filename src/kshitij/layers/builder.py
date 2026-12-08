@@ -1,45 +1,42 @@
-"""Runs L1 (B20) on the B18 loop for one concept, or every locked concept under a node.
+"""Runs one layer (B20 L1; B21 L2, L3, L4) on the B18 loop for one concept, or every locked
+concept under a node.
 
 - **Gate:** the subject's manifest must be locked (409 `not_locked`), and only concepts in
-  the locked manifest are built (doc 06's gate check, in code).
-- **One loop run per concept**, at most CONCURRENT at a time, each staged as one
-  `layer_l1` review item that decides the concept's L1 `layer_status` row.
-- **Re-runs:** a concept waiting for review is skipped by the loop; an approved factsheet is
-  skipped unless `regenerate` is set.
-- **Approval** writes `concept_factsheets` with the evidence counted from SQL at that
-  moment (S1), marks it faculty-approved, and records who approved it.
+  the locked manifest are built (doc 06's gate check, in code). A concept whose previous
+  layer (§6.1: L1 -> L2 -> L3 -> L4) is not approved is `blocked`, with no call.
+- **One loop run per concept**, at most CONCURRENT at a time, each staged as one review item
+  of the layer's kind that decides the concept's `layer_status` row. A concept the spec says
+  to stage as it is (no evidence to build from) is staged without a model call, flagged.
+- **Re-runs:** a concept waiting for review is skipped; an approved one is skipped unless
+  `regenerate` is set.
+- **Approval** is the spec's: it writes the layer's table with counts from SQL (S1) and
+  records who approved it.
 """
 
 import asyncio
 import dataclasses
 import datetime
-import json
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
 from kshitij.build.contract import Context, Contract, Target
-from kshitij.build.loop import BuildLoop, Outcome
-from kshitij.layers import l1
+from kshitij.build.loop import BY, BuildLoop, Outcome
+from kshitij.layers.specs import LAYER_KINDS, SPECS, LayerError, Prepared, Spec, evidence
 from kshitij.llm.gateway import Gateway
 from kshitij.llm.ledger import Pool
-from kshitij.review.model import Conn, Draft, Item, ReviewError, ReviewKind
+from kshitij.review.model import Draft
 from kshitij.review.queue import ReviewQueue
 
+__all__ = ["LAYER_KINDS", "SPECS", "LayerBuilder", "LayerError", "LayerRun"]
 CONCURRENT = 4
-
-
-class LayerError(Exception):
-    def __init__(self, status: int, code: str, message: str) -> None:
-        super().__init__(message)
-        self.status, self.code = status, code
 
 
 @dataclass(frozen=True)
 class ConceptRun:
     concept_id: str
-    status: str  # staged | human | skipped
+    status: str  # staged | human | skipped | blocked
     reason: str = ""
     item_id: UUID | None = None
     flags: tuple[dict[str, Any], ...] = ()
@@ -76,45 +73,15 @@ class Flagging:
         return await self.queue.submit(dataclasses.replace(draft, flags=draft.flags + self.flags))
 
 
-async def evidence(conn: Conn, concept_id: str) -> dict[str, Any]:
-    """How the mapped papers test this concept, counted in SQL (S1): questions with it as the
-    primary concept, as a supporting one only, by type and section, and sessions it
-    appeared in (the L2 rows B15 writes)."""
-    rows = await (
-        await conn.execute(
-            "SELECT q.primary_concept_id = %(c)s, q.question_type, coalesce(q.section, '') "
-            "FROM questions q WHERE NOT q.fixture AND q.status IN ('approved', 'published') "
-            "AND (q.primary_concept_id = %(c)s OR EXISTS (SELECT 1 FROM "
-            "question_supporting_concepts s WHERE s.question_id = q.question_id "
-            "AND s.concept_id = %(c)s))",
-            {"c": concept_id},
-        )
-    ).fetchall()
-    sessions = await (
-        await conn.execute(
-            "SELECT count(*) FILTER (WHERE appeared), count(*) "
-            "FROM exam_overlay_yearly_frequency WHERE concept_id = %s",
-            (concept_id,),
-        )
-    ).fetchone()
-    primary = [r for r in rows if r[0]]
-    by_section: dict[str, int] = {}
-    for r in primary:
-        by_section[r[2] or "unknown"] = by_section.get(r[2] or "unknown", 0) + 1
-    return {
-        "questions": len(primary),
-        "supporting_only": len(rows) - len(primary),
-        "mcq": sum(1 for r in primary if r[1] == "MCQ"),
-        "numeric": sum(1 for r in primary if r[1] != "MCQ"),
-        "by_section": by_section,
-        "sessions_appeared": int(sessions[0]) if sessions else 0,
-        "sessions_total": int(sessions[1]) if sessions else 0,
-    }
-
-
-class L1Builder:
+class LayerBuilder:
     def __init__(self, pool: Pool, gateway: Gateway, queue: ReviewQueue) -> None:
         self.pool, self.gateway, self.queue = pool, gateway, queue
+
+    @staticmethod
+    def spec(layer: str) -> Spec:
+        if layer not in SPECS:
+            raise LayerError(404, "not_found", f"no layer {layer!r}")
+        return SPECS[layer]
 
     async def scope(self, scope_id: str) -> tuple[str, list[str]]:
         """The scope node's subject and the locked concepts at or under it, in manifest
@@ -149,131 +116,90 @@ class L1Builder:
             raise LayerError(422, "no_concepts", f"no locked concept at or under {scope_id!r}")
         return subject, concepts
 
-    async def _approved(self, concepts: list[str]) -> set[str]:
+    async def approved(self, spec: Spec, concepts: list[str]) -> set[str]:
         async with self.pool.connection() as conn:
-            rows = await (
-                await conn.execute(
-                    "SELECT concept_id FROM concept_factsheets "
-                    "WHERE faculty_approved AND concept_id = ANY(%s)",
-                    (concepts,),
-                )
-            ).fetchall()
+            rows = await (await conn.execute(spec.approved_sql, (concepts,))).fetchall()
         return {str(r[0]) for r in rows}
 
-    async def context(self, concept_id: str) -> tuple[Context, int]:
-        """The prompt's variables for one concept, and how many past questions it has."""
-        async with self.pool.connection() as conn:
-            node = await (
-                await conn.execute(
-                    "SELECT c.name, c.subject, coalesce(c.typical_phrasing, '[]'::jsonb), "
-                    "m.chapter, m.topic_group, "
-                    "(SELECT name FROM concept_nodes WHERE concept_id = m.chapter), "
-                    "(SELECT name FROM concept_nodes WHERE concept_id = m.topic_group), "
-                    "(SELECT name FROM concept_nodes WHERE concept_id = c.parent_id) "
-                    "FROM concept_nodes c JOIN node_manifest m USING (concept_id) "
-                    "WHERE c.concept_id = %s",
-                    (concept_id,),
-                )
-            ).fetchone()
-            if node is None:
-                raise LayerError(404, "not_found", f"{concept_id!r} is not in the manifest")
-            sources = await (
-                await conn.execute(
-                    "SELECT source, line, text FROM concept_sources WHERE concept_id = %s "
-                    "ORDER BY source DESC, line",
-                    (concept_id,),
-                )
-            ).fetchall()
-            questions = await (
-                await conn.execute(
-                    "SELECT question_id, paper_id, section, question_type, question_text, "
-                    "correct_answer FROM questions WHERE primary_concept_id = %s "
-                    "AND NOT fixture AND status IN ('approved', 'published') "
-                    "ORDER BY paper_id DESC, order_in_paper LIMIT %s",
-                    (concept_id, l1.MAX_QUESTIONS),
-                )
-            ).fetchall()
-            blocks = []
-            for n, q in enumerate(questions, 1):
-                options = await (
-                    await conn.execute(
-                        "SELECT option_label, option_text, is_correct FROM question_options "
-                        "WHERE question_id = %s ORDER BY option_label",
-                        (q[0],),
-                    )
-                ).fetchall()
-                blocks.append(l1.question_block(n, q, [(str(o[0]), str(o[1]), bool(o[2]))
-                                                       for o in options]))  # fmt: skip
-        name, subject, phrasing = str(node[0]), str(node[1]), list(node[2])
-        path = " > ".join(str(p) for p in (node[5] or node[3], node[6] or node[4], node[7]) if p)
-        syllabus = "\n".join(f"[{s[0]}.{s[1]}] {s[2]}" for s in sources) or "(no cited lines)"
-        past = "\n\n".join(blocks) or "(no past-paper question is mapped to this concept yet)"
-        variables = {
-            "concept_id": concept_id,
-            "concept_name": name,
-            "subject": subject,
-            "path": path,
-            "syllabus": syllabus,
-            "phrasings": "\n".join(f"- {p}" for p in phrasing) or "(none)",
-            "questions": past,
-        }
-        shown = (
-            f"{concept_id}: {name}\n{path}\n\nSyllabus lines:\n{syllabus}\n\n"
-            f"Past-paper questions ({len(questions)}):\n\n{past}"
-        )
-        refs = (f"concept:{concept_id}", *(f"question:{q[0]}" for q in questions))
-        source = {"kind": "text", "title": f"L1 sources for {concept_id}", "text": shown}
-        return Context(variables, source, refs), len(questions)
-
-    def contract(self, concept_id: str, context: Context) -> Contract:
+    def contract(self, spec: Spec, prepared: Prepared) -> Contract:
         async def read(_: Target) -> Context:
-            return context
+            return prepared.context
 
         return Contract(
-            name="layer_l1",
-            task="layer_l1",
+            name=spec.kind,
+            task=spec.kind,
             version="v1",
-            tier="reason",  # Gemini 3.8 Flash (doc 06 §2)
-            schema=l1.Factsheet,
-            entity_type=l1.ENTITY,
-            review_kind=l1.KIND,
+            tier=spec.tier,
+            schema=spec.schema,
+            entity_type=spec.entity,
+            review_kind=spec.kind,
             context=read,
-            rules=l1.rules_for(concept_id),
-            description="B20: one concept's core factsheet",
+            rules=prepared.rules,
+            description=f"{spec.layer}: one concept's {spec.entity.replace('_', ' ')}",
         )
 
+    async def _stage(self, spec: Spec, subject: str, concept_id: str, p: Prepared) -> ConceptRun:
+        """Stage a payload as it is, with no model call (nothing to build it from)."""
+        if await self.queue.pending(spec.kind, spec.entity, concept_id):
+            return ConceptRun(concept_id, "skipped", "pending review")
+        assert p.direct is not None  # noqa: S101 - only called for a direct payload
+        item = await self.queue.submit(
+            Draft(
+                kind=spec.kind,
+                subject=subject,
+                entity_type=spec.entity,
+                entity_id=concept_id,
+                payload=p.direct,
+                submitted_by=BY,
+                layer=spec.layer,
+                scope_type="node",
+                scope_id=concept_id,
+                concept_id=concept_id,
+                source_ref=p.context.source_ref,
+                flags=p.flags,
+            )
+        )
+        return ConceptRun(concept_id, "staged", "", item, p.flags)
+
     async def generate(
-        self, scope_id: str, cap: Decimal | None = None, regenerate: bool = False
+        self, layer: str, scope_id: str, cap: Decimal | None = None, regenerate: bool = False
     ) -> LayerRun:
+        spec = self.spec(layer)
         subject, concepts = await self.scope(scope_id)
-        approved = set() if regenerate else await self._approved(concepts)
-        run_id = f"layer:L1:{scope_id}:{datetime.datetime.now(datetime.UTC):%Y%m%dT%H%M%S}"
+        done = set() if regenerate else await self.approved(spec, concepts)
+        before = SPECS[spec.after] if spec.after else None
+        ready = set(concepts) if before is None else await self.approved(before, concepts)
+        stamp = f"{datetime.datetime.now(datetime.UTC):%Y%m%dT%H%M%S}"
+        run_id = f"layer:{spec.layer}:{scope_id}:{stamp}"
         gate = asyncio.Semaphore(CONCURRENT)
 
         async def one(concept_id: str) -> ConceptRun:
-            if concept_id in approved:
+            if concept_id in done:
                 return ConceptRun(concept_id, "skipped", "approved")
+            if concept_id not in ready:
+                return ConceptRun(concept_id, "blocked", f"{spec.after} is not approved")
             async with gate:
-                context, questions = await self.context(concept_id)
-                flags: tuple[dict[str, Any], ...] = ()
-                if questions == 0:
-                    flags = ({"code": "no_evidence", "field": "$", "message":
-                              "no past-paper question is mapped to this concept; built from "
-                              "the syllabus alone"},)  # fmt: skip
-                loop = BuildLoop(self.gateway, self.gateway.ledger, Flagging(self.queue, flags))
-                target = Target(concept_id, subject, concept_id, l1.LAYER, "node", concept_id)
-                outcome = await loop.run(self.contract(concept_id, context), target, run_id, cap)
+                async with self.pool.connection() as conn:
+                    prepared = await spec.prepare(conn, concept_id)
+                if prepared.direct is not None:
+                    return await self._stage(spec, subject, concept_id, prepared)
+                flagged = Flagging(self.queue, prepared.flags)
+                loop = BuildLoop(self.gateway, self.gateway.ledger, flagged)
+                target = Target(concept_id, subject, concept_id, spec.layer, "node", concept_id)
+                outcome = await loop.run(self.contract(spec, prepared), target, run_id, cap)
             reason = "pending review" if outcome.status == "skipped" else ""
             if outcome.status == "human":
                 reason = "; ".join(v.text() for v in outcome.attempts[-1].violations)[:500]
-            shown = flags if outcome.status != "skipped" else ()
+            shown = prepared.flags if outcome.status != "skipped" else ()
             return ConceptRun(concept_id, outcome.status, reason, outcome.item_id, shown, outcome)
 
         runs = await asyncio.gather(*(one(c) for c in concepts))
-        return LayerRun(l1.LAYER, scope_id, subject, list(runs))
+        return LayerRun(spec.layer, scope_id, subject, list(runs))
 
-    async def read(self, concept_id: str) -> dict[str, Any]:
-        """The concept's L1 state, its approved factsheet if any, and its evidence now."""
+    async def read(self, layer: str, concept_id: str) -> dict[str, Any]:
+        """The concept's state in a layer, its pending item, its approved record if any, and
+        its evidence counted now."""
+        spec = self.spec(layer)
         async with self.pool.connection() as conn:
             node = await (
                 await conn.execute(
@@ -286,98 +212,27 @@ class L1Builder:
                 await conn.execute(
                     "SELECT state FROM layer_status WHERE scope_type = 'node' AND scope_id = %s "
                     "AND layer = %s",
-                    (concept_id, l1.LAYER),
+                    (concept_id, spec.layer),
                 )
             ).fetchone()
             pending = await (
                 await conn.execute(
                     "SELECT item_id FROM review_items WHERE kind = %s AND entity_id = %s "
                     "AND state = 'pending' ORDER BY created_at DESC LIMIT 1",
-                    (l1.KIND, concept_id),
+                    (spec.kind, concept_id),
                 )
             ).fetchone()
-            sheet = await (
-                await conn.execute(
-                    "SELECT definitions, formulae, no_formulae_reason, solution_path_tree, traps, "
-                    "evidence, approved_by, approved_at, item_id FROM concept_factsheets "
-                    "WHERE concept_id = %s AND faculty_approved",
-                    (concept_id,),
-                )
-            ).fetchone()
+            record = await spec.record(conn, concept_id)
             now = await evidence(conn, concept_id)
-        factsheet = None
-        if sheet is not None:
-            factsheet = {
-                "concept_id": concept_id,
-                "definitions": sheet[0],
-                "formulae": sheet[1],
-                "no_formulae_reason": sheet[2] or "",
-                "solution_path": sheet[3],
-                "traps": sheet[4],
-            }
         return {
             "concept_id": concept_id,
-            "layer": l1.LAYER,
+            "layer": spec.layer,
             "state": str(state[0]) if state else None,
             "pending_item_id": pending[0] if pending else None,
-            "factsheet": factsheet,
-            "evidence_at_approval": sheet[5] if sheet else None,
-            "approved_by": sheet[6] if sheet else None,
-            "approved_at": sheet[7] if sheet else None,
+            "record": record["content"] if record else None,
+            "factsheet": record["content"] if record and spec.layer == "L1" else None,
+            "evidence_at_approval": record["evidence"] if record else None,
+            "approved_by": record["approved_by"] if record else None,
+            "approved_at": record["approved_at"] if record else None,
             "evidence": now,
         }
-
-
-def validate(payload: dict[str, Any]) -> list[str]:
-    """A faculty edit passes the same checks as the model's output (B18)."""
-    try:
-        data = l1.Factsheet.model_validate(payload).model_dump(mode="json")
-    except ValueError as exc:
-        return [" ".join(str(exc).split())]
-    return [v.text() for rule in l1.rules_for(data["concept_id"]) for v in rule(data)]
-
-
-async def apply_factsheet(conn: Conn, item: Item) -> None:
-    if item.state == "rejected" or item.final is None:
-        return
-    sheet = l1.Factsheet.model_validate(item.final)
-    if sheet.concept_id != item.entity_id:
-        raise ReviewError(f"concept_id: must stay {item.entity_id!r}")
-    found = await (
-        await conn.execute(
-            "SELECT 1 FROM node_manifest m JOIN manifest_locks l USING (subject) "
-            "WHERE m.concept_id = %s",
-            (sheet.concept_id,),
-        )
-    ).fetchone()
-    if found is None:
-        raise ReviewError(f"{sheet.concept_id} is not in a locked manifest")
-    counted = await evidence(conn, sheet.concept_id)
-    data = sheet.model_dump(mode="json")
-    await conn.execute(
-        "INSERT INTO concept_factsheets (concept_id, definitions, formulae, no_formulae_reason, "
-        "solution_path_tree, traps, evidence, prompt_version, item_id, faculty_approved, "
-        "approved_by, approved_at, updated_at) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, true, %s, now(), now()) "
-        "ON CONFLICT (concept_id) DO UPDATE SET definitions = excluded.definitions, "
-        "formulae = excluded.formulae, no_formulae_reason = excluded.no_formulae_reason, "
-        "solution_path_tree = excluded.solution_path_tree, traps = excluded.traps, "
-        "evidence = excluded.evidence, prompt_version = excluded.prompt_version, "
-        "item_id = excluded.item_id, faculty_approved = true, "
-        "approved_by = excluded.approved_by, approved_at = now(), updated_at = now()",
-        (
-            sheet.concept_id,
-            json.dumps(data["definitions"]),
-            json.dumps(data["formulae"]),
-            sheet.no_formulae_reason or None,
-            json.dumps(data["solution_path"]),
-            json.dumps(data["traps"]),
-            json.dumps(counted),
-            "layer_l1/v1",
-            item.item_id,
-            item.decided_by,
-        ),
-    )
-
-
-LAYER_KINDS = {l1.KIND: ReviewKind(l1.KIND, validate, apply_factsheet)}

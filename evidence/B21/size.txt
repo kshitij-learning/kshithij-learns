@@ -1,0 +1,37 @@
+Lines added since origin/main
+    14  src/kshitij/db/migrations/versions/v0023.py
+    32  src/kshitij/db/sql/0023_down.sql
+    69  src/kshitij/db/sql/0023_l2_l3_l4.sql
+    17  src/kshitij/layers/api.py
+    91  src/kshitij/layers/builder.py
+   149  src/kshitij/layers/l2.py
+    96  src/kshitij/layers/l3.py
+   121  src/kshitij/layers/l4.py
+   636  src/kshitij/layers/specs.py
+    66  src/kshitij/llm/fake.py
+    23  src/kshitij/llm/prompts/layer_l2/v1.md
+    20  src/kshitij/llm/prompts/layer_l3/v1.md
+    24  src/kshitij/llm/prompts/layer_l4/v1.md
+     2  src/kshitij/main.py
+     7  src/kshitij/ops/smoke.py
+     5  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     1  tests/kernel/test_main.py
+     3  tests/layers/test_l1_rules.py
+   217  tests/layers/test_l2_l4_api.py
+   149  tests/layers/test_l2_l4_rules.py
+    18  web/src/lib/api-types.ts
+  1765  total
+
+Not counted (generated or copied unchanged):
+     2  docs/ARCHITECTURE_BASELINE.md
+    17  docs/REVIEW_RUNBOOK.md
+    31  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

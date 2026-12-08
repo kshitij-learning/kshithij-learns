@@ -4,7 +4,9 @@ import copy
 from typing import Any
 
 from kshitij.layers import l1
-from kshitij.layers.builder import validate
+from kshitij.layers.specs import SPECS
+
+validate = SPECS["L1"].validate
 
 GOOD: dict[str, Any] = {
     "concept_id": "MAT.C.T.A",

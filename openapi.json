@@ -3781,7 +3781,8 @@
             "enum": [
               "staged",
               "human",
-              "skipped"
+              "skipped",
+              "blocked"
             ],
             "title": "Status",
             "type": "string"
@@ -3910,6 +3911,7 @@
                 "type": "null"
               }
             ],
+            "description": "L1 only: the same as record",
             "title": "Factsheet"
           },
           "layer": {
@@ -3928,6 +3930,19 @@
             ],
             "title": "Pending Item Id"
           },
+          "record": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the approved content of this layer",
+            "title": "Record"
+          },
           "state": {
             "anyOf": [
               {
@@ -3945,6 +3960,7 @@
           "layer",
           "state",
           "pending_item_id",
+          "record",
           "factsheet",
           "evidence",
           "evidence_at_approval",
@@ -8228,7 +8244,7 @@
     },
     "/v1/layers/{layer}/generate": {
       "post": {
-        "description": "Build the layer for the locked concepts at or under `scope_id`, one review item per\nconcept. Needs the subject's manifest locked (409 `not_locked`). Concepts waiting for\nreview, and approved ones unless `regenerate`, are skipped without a call.",
+        "description": "Build the layer for the locked concepts at or under `scope_id`, one review item per\nconcept. Needs the subject's manifest locked (409 `not_locked`). Concepts waiting for\nreview, and approved ones unless `regenerate`, are skipped without a call; a concept\nwhose previous layer is not approved is `blocked`.",
         "operationId": "generate_v1_layers__layer__generate_post",
         "parameters": [
           {
@@ -8236,7 +8252,12 @@
             "name": "layer",
             "required": true,
             "schema": {
-              "const": "L1",
+              "enum": [
+                "L1",
+                "L2",
+                "L3",
+                "L4"
+              ],
               "title": "Layer",
               "type": "string"
             }
@@ -8287,7 +8308,7 @@
     },
     "/v1/layers/{layer}/{concept_id}": {
       "get": {
-        "description": "One concept's layer: its state, the pending review item, the approved factsheet, and\nits evidence counted now and at approval (SQL, S1).",
+        "description": "One concept's layer: its state, the pending review item, the approved record, and its\nevidence counted now and at approval (SQL, S1).",
         "operationId": "read_v1_layers__layer___concept_id__get",
         "parameters": [
           {
@@ -8295,7 +8316,12 @@
             "name": "layer",
             "required": true,
             "schema": {
-              "const": "L1",
+              "enum": [
+                "L1",
+                "L2",
+                "L3",
+                "L4"
+              ],
               "title": "Layer",
               "type": "string"
             }
