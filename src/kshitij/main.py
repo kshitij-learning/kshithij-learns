@@ -20,6 +20,8 @@ from kshitij.kernel.config import Settings
 from kshitij.kernel.db import create_pool
 from kshitij.kernel.logs import configure_logging
 from kshitij.kernel.timing import ServerTiming
+from kshitij.layers import api as layers_api
+from kshitij.layers.builder import LAYER_KINDS, L1Builder
 from kshitij.llm import api as llm_api
 from kshitij.llm import embeddings_api
 from kshitij.llm.batch import Batches
@@ -102,7 +104,7 @@ def create_app(
     if isinstance(queue, LocalQueue):
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
-    kinds = dict(DUMMY_KINDS) | GRAPH_KINDS | PAPER_KINDS | MAPPING_KINDS
+    kinds = dict(DUMMY_KINDS) | GRAPH_KINDS | PAPER_KINDS | MAPPING_KINDS | LAYER_KINDS
     contracts: dict[str, Contract] = {}  # real contracts register here from B10 on
     if settings.environment in ("dev", "staging"):  # B41/B18: demo drafts and dummy, never prod
         from kshitij.build.dummy import DUMMY_CONTRACTS
@@ -115,6 +117,7 @@ def create_app(
     app.state.contracts = contracts
     app.state.build = BuildLoop(app.state.gateway, app.state.gateway.ledger, app.state.review)
     app.state.graph = GraphBuilder(pool, app.state.gateway, app.state.review, app.state.vectors)
+    app.state.layers = L1Builder(pool, app.state.gateway, app.state.review)
     app.state.content = ContentCache()
     app.state.intake = Intake(pool, _paper_store(settings))
     app.state.answer_keys = AnswerKeys(pool, app.state.intake)
@@ -140,6 +143,7 @@ def create_app(
     app.include_router(dedupe_api.router)
     app.include_router(mapping_api.router)
     app.include_router(graph_api.router)
+    app.include_router(layers_api.router)
     app.include_router(practice_api.router)
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)

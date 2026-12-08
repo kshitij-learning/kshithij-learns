@@ -543,6 +543,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/layers/{layer}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate
+         * @description Build the layer for the locked concepts at or under `scope_id`, one review item per
+         *     concept. Needs the subject's manifest locked (409 `not_locked`). Concepts waiting for
+         *     review, and approved ones unless `regenerate`, are skipped without a call.
+         */
+        post: operations["generate_v1_layers__layer__generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/layers/{layer}/{concept_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read
+         * @description One concept's layer: its state, the pending review item, the approved factsheet, and
+         *     its evidence counted now and at approval (SQL, S1).
+         */
+        get: operations["read_v1_layers__layer___concept_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/llm/batches": {
         parameters: {
             query?: never;
@@ -2554,6 +2597,35 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** LayerConceptOut */
+        LayerConceptOut: {
+            /** Attempts */
+            attempts: number;
+            /** Concept Id */
+            concept_id: string;
+            /** Cost Usd */
+            cost_usd: string;
+            /** Flags */
+            flags: components["schemas"]["LayerFlagOut"][];
+            /** Item Id */
+            item_id: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "staged" | "human" | "skipped";
+        };
+        /** LayerFlagOut */
+        LayerFlagOut: {
+            /** Code */
+            code: string;
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
+        };
         /** LayerOut */
         LayerOut: {
             /** Layer */
@@ -2567,6 +2639,62 @@ export interface components {
             updated_at: string;
             /** Updated By */
             updated_by: string;
+        };
+        /** LayerReadOut */
+        LayerReadOut: {
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Concept Id */
+            concept_id: string;
+            /** Evidence */
+            evidence: {
+                [key: string]: unknown;
+            };
+            /** Evidence At Approval */
+            evidence_at_approval: {
+                [key: string]: unknown;
+            } | null;
+            /** Factsheet */
+            factsheet: {
+                [key: string]: unknown;
+            } | null;
+            /** Layer */
+            layer: string;
+            /** Pending Item Id */
+            pending_item_id: string | null;
+            /** State */
+            state: string | null;
+        };
+        /** LayerRunIn */
+        LayerRunIn: {
+            /**
+             * Regenerate
+             * @description also rebuild approved concepts
+             * @default false
+             */
+            regenerate: boolean;
+            /** Run Cap Usd */
+            run_cap_usd?: number | string | null;
+            /**
+             * Scope Id
+             * @description a concept, or any node above
+             */
+            scope_id: string;
+        };
+        /** LayerRunOut */
+        LayerRunOut: {
+            /** Concepts */
+            concepts: components["schemas"]["LayerConceptOut"][];
+            /** Cost Usd */
+            cost_usd: string;
+            /** Layer */
+            layer: string;
+            /** Scope Id */
+            scope_id: string;
+            /** Subject */
+            subject: string;
         };
         /** LayoutQuestionOut */
         LayoutQuestionOut: {
@@ -4254,6 +4382,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GraphRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_v1_layers__layer__generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                layer: "L1";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LayerRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayerRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_v1_layers__layer___concept_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                layer: "L1";
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayerReadOut"];
                 };
             };
             /** @description Validation Error */

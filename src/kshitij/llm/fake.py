@@ -196,6 +196,41 @@ def concept(request: ProviderRequest) -> str:
     return json.dumps({"concept_id": concept_id, "confidence": 0.9, "reason": "Fake pick."})
 
 
+LAYER_CONCEPT = re.compile(r"^Concept: (\S+)$", re.MULTILINE)
+
+
+def layer_l1(request: ProviderRequest) -> str:
+    """B20: a factsheet that passes every L1 rule, for the concept the prompt names."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    return json.dumps(
+        {
+            "concept_id": found.group(1) if found else "none",
+            "definitions": [{"term": "Fake term", "text": "A fake definition of the concept."}],
+            "formulae": [
+                {"id": "F1", "name": "Fake rule", "latex": "$a + b = c$", "conditions": ""}
+            ],
+            "no_formulae_reason": "",
+            "solution_path": [
+                {
+                    "id": "S1",
+                    "parent": "",
+                    "action": "Read what is given.",
+                    "uses": [],
+                    "wrong_branches": [],
+                },
+                {
+                    "id": "S2",
+                    "parent": "S1",
+                    "action": "Apply $a + b = c$.",
+                    "uses": ["F1"],
+                    "wrong_branches": [],
+                },
+            ],
+            "traps": ["Dropping a sign.", "Forgetting the condition."],
+        }
+    )
+
+
 def canned(request: ProviderRequest) -> ProviderResponse:
     """Valid-looking output of a plausible size: '{}' for schema calls, a sentence otherwise."""
     if "[[build_dummy]]" in request.prompt:
@@ -206,6 +241,8 @@ def canned(request: ProviderRequest) -> ProviderResponse:
         text = transcribe(request)
     elif "[[concept_pick]]" in request.prompt or "[[concept_support]]" in request.prompt:
         text = concept(request)
+    elif "[[layer_l1]]" in request.prompt and "[[build_repair]]" not in request.prompt:
+        text = layer_l1(request)
     else:
         text = "{}" if request.response_schema else "This is a fake model response."
     return ProviderResponse(text, "STOP", len(request.prompt) // 4, 0, len(text) // 4, 0)
