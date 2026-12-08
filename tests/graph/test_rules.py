@@ -166,3 +166,16 @@ def test_find_cycle() -> None:
     assert rules.find_cycle([("a", "b"), ("b", "c")]) is None
     assert rules.find_cycle([("a", "b"), ("b", "c"), ("c", "a")]) == ["a", "b", "c", "a"]
     assert rules.find_cycle([]) is None
+
+
+def test_edge_calls_get_a_longer_limit_than_the_gateway_default() -> None:
+    """v0.35: Pass 3 timed out live at 60 s on later chapters; only its calls wait longer."""
+    from kshitij.graph.builder import EDGES_TIMEOUT_SECONDS, edges_contract, properties_contract
+    from kshitij.graph.sources import load
+    from kshitij.llm.gateway import TIMEOUT_SECONDS
+
+    chapter = load("Mathematics").chapters[0]
+    edges = edges_contract("Mathematics", chapter, {}, [], {}, [], [])
+    assert edges.timeout_seconds == EDGES_TIMEOUT_SECONDS == 150.0
+    assert EDGES_TIMEOUT_SECONDS > TIMEOUT_SECONDS
+    assert properties_contract("Mathematics", "b", []).timeout_seconds is None

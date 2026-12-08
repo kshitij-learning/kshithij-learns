@@ -78,6 +78,9 @@ class Call:
     cache: ContextCache | None = None  # an explicit context cache the prompt continues
     documents: tuple[Document, ...] = ()  # files the model reads before the prompt (B12)
     thinking_level: ThinkingLevel | None = None  # overrides the tier's for this call (B12)
+    # Overrides TIMEOUT_SECONDS for this call; only build steps whose calls are known to run
+    # long set it (v0.35: graph edges, 150 s). Not a cache input: it does not change output.
+    timeout_seconds: float | None = None
 
 
 @dataclass(frozen=True)
@@ -490,6 +493,7 @@ class Gateway:
             base,
             lambda: self.provider.generate(request),
             lambda response: evaluate(response, call.schema, route),
+            call.timeout_seconds,
         )
 
     async def _loop(
@@ -500,8 +504,10 @@ class Gateway:
         base: Callable[..., CallRecord],
         send: Callable[[], Awaitable[ProviderResponse]],
         check: Callable[[ProviderResponse], tuple[str, Any, LlmError | None]],
+        timeout_seconds: float | None = None,
     ) -> _Attempt:
         """Retry (outermost) → bulkhead → breaker → timeout → provider, at one location."""
+        timeout = timeout_seconds or self.timeout_seconds
         price = await self.ledger.price(route.model, location, self.today().date())
         breaker = self.breaker(route.model, location)
         bulkhead = self.bulkheads[tier]
@@ -512,7 +518,7 @@ class Gateway:
             attempts += 1
             started = time.perf_counter()
             try:
-                response = await with_timeout(route.model, self.timeout_seconds, send)
+                response = await with_timeout(route.model, timeout, send)
             except (TimedOut, ProviderError) as exc:
                 status = "timeout" if isinstance(exc, TimedOut) else "error"
                 await self.ledger.record(base(location, attempts, status, latency_ms=_ms(started)))

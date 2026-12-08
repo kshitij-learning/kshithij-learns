@@ -39,6 +39,10 @@ from kshitij.review.queue import ReviewQueue
 BY = "build-loop"
 NEAR_DUPLICATE = 0.92
 BATCH = 20
+# Pass 3 calls carry every earlier chapter's concepts as candidates, so later chapters ran
+# past the gateway's 60 s three times in a row live (8 Dec 2026); owner chose a longer limit
+# for these calls only over lower thinking (baseline v0.35).
+EDGES_TIMEOUT_SECONDS = 150.0
 CONCURRENT = 4  # chapters in flight per run; the gateway's tier limits still apply
 
 
@@ -202,6 +206,7 @@ def edges_contract(
             chapter.chapter_id, targets, [*order, *(c for c, _ in ext)], approved
         ),
         description="B10 Pass 3: prerequisite edges into one chapter",
+        timeout_seconds=EDGES_TIMEOUT_SECONDS,
     )
 
 
