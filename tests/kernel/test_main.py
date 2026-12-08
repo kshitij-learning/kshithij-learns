@@ -51,6 +51,7 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/papers/{paper_id}/transcription",
         "/v1/papers/{paper_id}/validate",
         "/v1/papers/{paper_id}/answer-key",
+        "/v1/answer-keys/import",
         "/v1/dedupe/run",
         "/v1/dedupe/calibrate",
         "/v1/dedupe/pairs",

@@ -3573,6 +3573,87 @@
         "title": "KeyEntryIn",
         "type": "object"
       },
+      "KeyImportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "uri": {
+            "maxLength": 1024,
+            "minLength": 6,
+            "pattern": "^(gs|file)://",
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri"
+        ],
+        "title": "KeyImportIn",
+        "type": "object"
+      },
+      "KeyImportOut": {
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "papers": {
+            "items": {
+              "$ref": "#/components/schemas/PaperKeyOut"
+            },
+            "title": "Papers",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unmatched": {
+            "title": "Unmatched",
+            "type": "integer"
+          },
+          "unusual": {
+            "items": {
+              "$ref": "#/components/schemas/KeyLineOut"
+            },
+            "title": "Unusual",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "lines",
+          "papers",
+          "unmatched",
+          "unusual"
+        ],
+        "title": "KeyImportOut",
+        "type": "object"
+      },
+      "KeyLineOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "nta_question_id": {
+            "title": "Nta Question Id",
+            "type": "string"
+          },
+          "printed": {
+            "title": "Printed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nta_question_id",
+          "answer",
+          "printed"
+        ],
+        "title": "KeyLineOut",
+        "type": "object"
+      },
       "KeyReportOut": {
         "additionalProperties": false,
         "properties": {
@@ -4486,6 +4567,29 @@
           "message"
         ],
         "title": "PaperIssueOut",
+        "type": "object"
+      },
+      "PaperKeyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "report": {
+            "$ref": "#/components/schemas/KeyReportOut"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paper_id",
+          "status",
+          "report"
+        ],
+        "title": "PaperKeyOut",
         "type": "object"
       },
       "PaperLayoutOut": {
@@ -6323,6 +6427,53 @@
         "summary": "Readyz",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/answer-keys/import": {
+      "post": {
+        "description": "NTA's key PDF, already copied into the papers bucket: each valid paper it covers gets\nits part as a new key version (or `already_stored`); the rest of the key is counted as\n`unmatched`, and answers worth a look are listed as `unusual`.",
+        "operationId": "import_nta_key_v1_answer_keys_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Nta Key",
+        "tags": [
+          "papers"
         ]
       }
     },

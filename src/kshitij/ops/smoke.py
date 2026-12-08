@@ -297,13 +297,17 @@ def _transcribe_once(
 
 
 def intake(command: str, call: Call, auth: dict[str, str], args: list[str]) -> Any:
-    """B14-B16 from the job: each prints its result as one JSON line."""
+    """B13-B16 from the job: each prints its result as one JSON line."""
     from kshitij.ops.corpus import corpus
 
     if command == "corpus":
         if not args:
             raise SmokeFailed("corpus needs URI...")
         return corpus(call, auth, args)
+    if command == "key":
+        if len(args) != 1:
+            raise SmokeFailed("key needs URI")
+        return answer_key(call, auth, args[0])
     if command == "dedupe":
         scope = {"paper_id": args[0]} if args else None
         found = expect(call("POST", "/v1/dedupe/run", scope, auth), 200, "dedupe")
@@ -321,6 +325,39 @@ def intake(command: str, call: Call, auth: dict[str, str], args: list[str]) -> A
             body["run_cap_usd"] = args[2]
         found = expect(call("POST", "/v1/mapping/run", body, auth), 200, "mapping")
     say(command, **found)
+    return found
+
+
+def answer_key(call: Call, auth: dict[str, str], uri: str) -> Any:
+    """B13: NTA's key PDF in the papers bucket onto every valid paper it covers; one line per
+    paper (counts, and the question numbers worth a look), then the rest of the key."""
+    reply = call("POST", "/v1/answer-keys/import", {"uri": uri}, auth)
+    if reply.status != 200:
+        say("key", status=reply.status, body=reply.body)
+        raise SmokeFailed(f"key: expected 200, got {reply.status}")
+    found = reply.body
+    for p in found["papers"]:
+        r = p["report"]
+        say(
+            "key",
+            paper_id=p["paper_id"],
+            status=p["status"],
+            version=r["version"],
+            matched=len(r["matched"]),
+            missing=r["missing"],
+            dropped=r["dropped"],
+            invalid=r["invalid"],
+            joined=r["joined"],
+            awaiting_approval=len(r["awaiting"]),
+        )
+    say(
+        "key import",
+        source=found["source"],
+        lines=found["lines"],
+        papers=len(found["papers"]),
+        unmatched=found["unmatched"],
+        unusual=found["unusual"],
+    )
     return found
 
 
@@ -362,6 +399,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "paper",
             "transcribe",
             "corpus",
+            "key",
             "dedupe",
             "calibrate",
             "map",
@@ -388,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) != 1:
                 raise SmokeFailed("paper needs URI")
             paper(http(base, timeout=120), auth, args.graph[0])
-        elif args.command in ("corpus", "dedupe", "calibrate", "map"):
+        elif args.command in ("corpus", "key", "dedupe", "calibrate", "map"):
             intake(args.command, http(base, timeout=590), auth, args.graph)
         elif args.command == "transcribe":
             if len(args.graph) not in (1, 2):

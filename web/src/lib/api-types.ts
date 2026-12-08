@@ -38,6 +38,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/answer-keys/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Nta Key
+         * @description NTA's key PDF, already copied into the papers bucket: each valid paper it covers gets
+         *     its part as a new key version (or `already_stored`); the rest of the key is counted as
+         *     `unmatched`, and answers worth a look are listed as `unusual`.
+         */
+        post: operations["import_nta_key_v1_answer_keys_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/answers": {
         parameters: {
             query?: never;
@@ -2480,6 +2502,33 @@ export interface components {
             /** Nta Question Id */
             nta_question_id: string;
         };
+        /** KeyImportIn */
+        KeyImportIn: {
+            /** Uri */
+            uri: string;
+        };
+        /** KeyImportOut */
+        KeyImportOut: {
+            /** Lines */
+            lines: number;
+            /** Papers */
+            papers: components["schemas"]["PaperKeyOut"][];
+            /** Source */
+            source: string;
+            /** Unmatched */
+            unmatched: number;
+            /** Unusual */
+            unusual: components["schemas"]["KeyLineOut"][];
+        };
+        /** KeyLineOut */
+        KeyLineOut: {
+            /** Answer */
+            answer: string;
+            /** Nta Question Id */
+            nta_question_id: string;
+            /** Printed */
+            printed: string;
+        };
         /** KeyReportOut */
         KeyReportOut: {
             /** Awaiting */
@@ -2781,6 +2830,14 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /** PaperKeyOut */
+        PaperKeyOut: {
+            /** Paper Id */
+            paper_id: string;
+            report: components["schemas"]["KeyReportOut"];
+            /** Status */
+            status: string;
         };
         /** PaperLayoutOut */
         PaperLayoutOut: {
@@ -3419,6 +3476,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ready"];
+                };
+            };
+        };
+    };
+    import_nta_key_v1_answer_keys_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeyImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

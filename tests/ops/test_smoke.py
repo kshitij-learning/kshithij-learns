@@ -548,3 +548,35 @@ def test_the_corpus_run_stops_when_the_job_is_out_of_time() -> None:
 
     with pytest.raises(OutOfTime, match="execute the job again"):
         corpus(call, {}, ["gs://b/p.pdf"], clock=lambda: next(ticks))
+
+
+def test_the_key_command_prints_a_line_per_paper_and_fails_on_a_refusal(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from kshitij.ops.smoke import intake
+
+    report = {"version": 1, "matched": [1, 2], "missing": [3], "dropped": [], "invalid": []}
+    body = {
+        "source": "NTA key k.pdf",
+        "lines": 3,
+        "unmatched": 0,
+        "unusual": [],
+        "papers": [
+            {"paper_id": "P", "status": "stored", "report": report | {"joined": 0, "awaiting": [1]}}
+        ],
+    }
+    replies = iter([Reply(200, body, {}), Reply(404, {"code": "not_found"}, {})])
+
+    def call(method: str, path: str, sent: Any, auth: dict[str, str]) -> Reply:
+        assert (method, path, sent) == ("POST", "/v1/answer-keys/import", {"uri": "gs://b/k.pdf"})
+        return next(replies)
+
+    assert intake("key", call, {}, ["gs://b/k.pdf"]) == body
+    with pytest.raises(SmokeFailed, match="key: expected 200, got 404"):
+        intake("key", call, {}, ["gs://b/k.pdf"])
+    with pytest.raises(SmokeFailed, match="key needs URI"):
+        intake("key", call, {}, [])
+    out = capsys.readouterr().out
+    assert '"paper_id": "P"' in out
+    assert '"matched": 2' in out
+    assert '"awaiting_approval": 1' in out

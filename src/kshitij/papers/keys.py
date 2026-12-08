@@ -2,9 +2,10 @@
 
 A key is a list of `{nta_question_id, answer}`: for an MCQ the correct option's NTA id (two
 or more ids, comma separated, when NTA accepts several after challenges), for a numeric
-question the number, or `DROP` for a question NTA dropped. Every upload is kept as a new
-version; the newest is joined. The join is deterministic, on the NTA ids in the paper's
-layout (B11), never on question text or position.
+question the number (two or more, comma separated, when NTA accepted either), or `DROP`
+for a question NTA dropped. Every upload is kept as a new version; the newest is joined.
+The join is deterministic, on the NTA ids in the paper's layout (B11), never on question
+text or position.
 
 The report covers every question of the paper: matched, not in the key (reported, never
 ignored), ids the paper does not have, answers that are not one of the question's options or
@@ -113,14 +114,17 @@ def _invalid(q: LayoutQuestion, answer: str) -> str:
         picked = [a.strip() for a in answer.split(",")]
         wrong = [a for a in picked if a not in q.option_ids]
         return f"not an option id of this question: {', '.join(wrong)}" if wrong else ""
-    return "" if NUMBER.match(answer) else "a numeric question's answer must be a number"
+    values = [a.strip() for a in answer.split(",")]  # several when NTA accepted either
+    if all(NUMBER.match(v) for v in values):
+        return ""
+    return "a numeric question's answer must be a number"
 
 
 def _clean(q: LayoutQuestion, answer: str) -> str:
     if q.question_type == "MCQ":
         picked = {a.strip() for a in answer.split(",")}
         return ",".join(o for o in q.option_ids if o in picked)  # in option order
-    return answer
+    return ",".join(a.strip() for a in answer.split(","))
 
 
 def labels_of(q: LayoutQuestion, answer: str) -> str:
