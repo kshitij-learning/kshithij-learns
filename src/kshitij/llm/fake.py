@@ -241,11 +241,75 @@ def canned(request: ProviderRequest) -> ProviderResponse:
         text = transcribe(request)
     elif "[[concept_pick]]" in request.prompt or "[[concept_support]]" in request.prompt:
         text = concept(request)
-    elif "[[layer_l1]]" in request.prompt and "[[build_repair]]" not in request.prompt:
-        text = layer_l1(request)
+    elif "[[layer_l" in request.prompt and "[[build_repair]]" not in request.prompt:
+        text = {"1": layer_l1, "2": layer_l2, "3": layer_l3, "4": layer_l4}[
+            request.prompt.split("[[layer_l", 1)[1][0]
+        ](request)
     else:
         text = "{}" if request.response_schema else "This is a fake model response."
     return ProviderResponse(text, "STOP", len(request.prompt) // 4, 0, len(text) // 4, 0)
+
+
+LAYER_EDGE = re.compile(r"^EDGE: (\S+) -> ", re.MULTILINE)
+
+
+def layer_l2(request: ProviderRequest) -> str:
+    """B21: an exam overlay that passes every L2 rule, and states no count."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    return json.dumps(
+        {
+            "concept_id": found.group(1) if found else "none",
+            "templates": [
+                {
+                    "name": "Find the domain",
+                    "shape": "An expression with a restricted argument; find the set where it "
+                    "is defined.",
+                    "param_slots": ["ARGUMENT", "BASE"],
+                }
+            ],
+            "difficulty": "Easy-Medium",
+            "difficulty_reason": "One condition to apply, with a sign to track.",
+        }
+    )
+
+
+def layer_l3(request: ProviderRequest) -> str:
+    """B21: learning objectives that pass every L3 rule."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    return json.dumps(
+        {
+            "concept_id": found.group(1) if found else "none",
+            "objectives": [
+                {
+                    "technical": "Determine the domain from the argument's condition.",
+                    "student_facing": "You can tell where an expression makes sense.",
+                    "bloom": "apply",
+                    "mastery": "80% correct over the last 5 attempts",
+                    "weekly_volume": 3,
+                }
+            ],
+        }
+    )
+
+
+def layer_l4(request: ProviderRequest) -> str:
+    """B21: every locked edge the prompt lists, annotated as hard; nothing missing."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    return json.dumps(
+        {
+            "concept_id": found.group(1) if found else "none",
+            "edges": [
+                {
+                    "from_concept_id": a,
+                    "strength": "hard",
+                    "blocking_weight": 0.8,
+                    "rationale": "The concept is applied directly in every step.",
+                }
+                for a in LAYER_EDGE.findall(request.prompt)
+            ],
+            "missing": [],
+        }
+    )
 
 
 def tokens_of(text: str) -> int:

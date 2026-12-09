@@ -176,7 +176,7 @@ def test_readyz_reports_the_schema_version(database_url: str, keys: Path) -> Non
         migrate.main(["upgrade", "head"])
         assert client.get("/readyz").json() == {
             "status": "ready",
-            "schema_version": "0022",
+            "schema_version": "0023",
             "content_version": None,
         }
         migrate.main(["downgrade", "0004"])
@@ -184,7 +184,7 @@ def test_readyz_reports_the_schema_version(database_url: str, keys: Path) -> Non
 
     assert (empty.status_code, empty.json()["detail"]) == (
         503,
-        "Schema is at none; this build needs 0022.",
+        "Schema is at none; this build needs 0023.",
     )
     assert response.status_code == 503
-    assert response.json()["detail"] == "Schema is at 0004; this build needs 0022."
+    assert response.json()["detail"] == "Schema is at 0004; this build needs 0023."

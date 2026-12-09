@@ -125,6 +125,23 @@ This measures how often the automatic concept mapper (B15) agrees with faculty.
    - For each question, write the single locked concept it mainly tests. **Don't look at the mapper's answer first.**
    - Return the sheet. Dev runs the agreement check and reports the share that agrees, broken down by signal, with every disagreement listed.
 
+## D. Layers for the pilot chapter (Milestone 5)
+
+The pilot chapter is **Conic Sections**. Its concepts are built one layer at a time, in this order: L1 → L2 → L3 → L4. A layer runs only for concepts whose previous layer you have approved, and dev quotes the cost before each run.
+
+| Filter (kind) | Layer | What to check |
+|---|---|---|
+| `layer_l1` | Core factsheet | Definitions and formulae are correct, with their conditions. The solution path is a sensible decision tree. The traps are slips, not misconceptions. |
+| `layer_l2` | Exam overlay | The templates are question *shapes*, not questions, and match the past questions shown on the left. The difficulty label fits. The counts and weightage come from SQL; you can't edit them. |
+| `layer_l3` | Learning objectives | The student-facing text reads well for your students. Mastery is achievable in a week. Set the weekly volume you want. |
+| `layer_l4` | Prerequisite strength | Each locked edge is marked `hard` or `soft` correctly, with a sensible weight. Anything under `missing` is a suggestion for the next graph version, not a change. |
+
+**Flags you will see:**
+- `no_evidence`: no April question is mapped to the concept. L1 was built from the syllabus alone. L2 is counts-only (LOW) with no templates; you may add shapes.
+- `no_prerequisites`: the locked graph has no edge into the concept, so there is nothing to annotate in L4.
+
+**Messages to send dev:** "L1 reviewed", "L2 reviewed", "L3 reviewed", "L4 reviewed". Dev then quotes the next layer.
+
 ## What to tell dev when you're done
 
 Send one message per milestone reached:

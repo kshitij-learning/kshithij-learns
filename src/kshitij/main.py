@@ -21,7 +21,7 @@ from kshitij.kernel.db import create_pool
 from kshitij.kernel.logs import configure_logging
 from kshitij.kernel.timing import ServerTiming
 from kshitij.layers import api as layers_api
-from kshitij.layers.builder import LAYER_KINDS, L1Builder
+from kshitij.layers.builder import LAYER_KINDS, LayerBuilder
 from kshitij.llm import api as llm_api
 from kshitij.llm import embeddings_api
 from kshitij.llm.batch import Batches
@@ -117,7 +117,7 @@ def create_app(
     app.state.contracts = contracts
     app.state.build = BuildLoop(app.state.gateway, app.state.gateway.ledger, app.state.review)
     app.state.graph = GraphBuilder(pool, app.state.gateway, app.state.review, app.state.vectors)
-    app.state.layers = L1Builder(pool, app.state.gateway, app.state.review)
+    app.state.layers = LayerBuilder(pool, app.state.gateway, app.state.review)
     app.state.content = ContentCache()
     app.state.intake = Intake(pool, _paper_store(settings))
     app.state.answer_keys = AnswerKeys(pool, app.state.intake)

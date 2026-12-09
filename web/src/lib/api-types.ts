@@ -556,7 +556,8 @@ export interface paths {
          * Generate
          * @description Build the layer for the locked concepts at or under `scope_id`, one review item per
          *     concept. Needs the subject's manifest locked (409 `not_locked`). Concepts waiting for
-         *     review, and approved ones unless `regenerate`, are skipped without a call.
+         *     review, and approved ones unless `regenerate`, are skipped without a call; a concept
+         *     whose previous layer is not approved is `blocked`.
          */
         post: operations["generate_v1_layers__layer__generate_post"];
         delete?: never;
@@ -574,8 +575,8 @@ export interface paths {
         };
         /**
          * Read
-         * @description One concept's layer: its state, the pending review item, the approved factsheet, and
-         *     its evidence counted now and at approval (SQL, S1).
+         * @description One concept's layer: its state, the pending review item, the approved record, and its
+         *     evidence counted now and at approval (SQL, S1).
          */
         get: operations["read_v1_layers__layer___concept_id__get"];
         put?: never;
@@ -2615,7 +2616,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "staged" | "human" | "skipped";
+            status: "staged" | "human" | "skipped" | "blocked";
         };
         /** LayerFlagOut */
         LayerFlagOut: {
@@ -2656,7 +2657,10 @@ export interface components {
             evidence_at_approval: {
                 [key: string]: unknown;
             } | null;
-            /** Factsheet */
+            /**
+             * Factsheet
+             * @description L1 only: the same as record
+             */
             factsheet: {
                 [key: string]: unknown;
             } | null;
@@ -2664,6 +2668,13 @@ export interface components {
             layer: string;
             /** Pending Item Id */
             pending_item_id: string | null;
+            /**
+             * Record
+             * @description the approved content of this layer
+             */
+            record: {
+                [key: string]: unknown;
+            } | null;
             /** State */
             state: string | null;
         };
@@ -4400,7 +4411,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                layer: "L1";
+                layer: "L1" | "L2" | "L3" | "L4";
             };
             cookie?: never;
         };
@@ -4435,7 +4446,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                layer: "L1";
+                layer: "L1" | "L2" | "L3" | "L4";
                 concept_id: string;
             };
             cookie?: never;
