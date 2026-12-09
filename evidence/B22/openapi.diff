@@ -1,0 +1,357 @@
+--- origin/main:openapi.json
++++ current
+@@ -6504,6 +6504,232 @@
+           "message"
+         ],
+         "title": "ViolationOut",
++        "type": "object"
++      },
++      "VocabularyLockIn": {
++        "additionalProperties": false,
++        "properties": {
++          "run_cap_usd": {
++            "anyOf": [
++              {
++                "exclusiveMinimum": 0.0,
++                "type": "number"
++              },
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Run Cap Usd"
++          },
++          "scope_id": {
++            "description": "the chapter or node whose approved L9 templates the proposal is built from",
++            "maxLength": 120,
++            "minLength": 1,
++            "title": "Scope Id",
++            "type": "string"
++          }
++        },
++        "required": [
++          "scope_id"
++        ],
++        "title": "VocabularyLockIn",
++        "type": "object"
++      },
++      "VocabularyOut": {
++        "additionalProperties": false,
++        "properties": {
++          "pending_item_id": {
++            "anyOf": [
++              {
++                "format": "uuid",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Pending Item Id"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          },
++          "tokens": {
++            "items": {
++              "$ref": "#/components/schemas/VocabularyTokenOut"
++            },
++            "title": "Tokens",
++            "type": "array"
++          },
++          "version": {
++            "description": "the latest locked version; 0 when none is locked",
++            "title": "Version",
++            "type": "integer"
++          },
++          "versions": {
++            "items": {
++              "$ref": "#/components/schemas/VocabularyVersionOut"
++            },
++            "title": "Versions",
++            "type": "array"
++          }
++        },
++        "required": [
++          "subject",
++          "version",
++          "tokens",
++          "versions",
++          "pending_item_id"
++        ],
++        "title": "VocabularyOut",
++        "type": "object"
++      },
++      "VocabularyProposalOut": {
++        "additionalProperties": false,
++        "properties": {
++          "attempts": {
++            "title": "Attempts",
++            "type": "integer"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "item_id": {
++            "anyOf": [
++              {
++                "format": "uuid",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Item Id"
++          },
++          "new_tokens": {
++            "description": "template tokens not in the lock yet",
++            "items": {
++              "type": "string"
++            },
++            "title": "New Tokens",
++            "type": "array"
++          },
++          "reason": {
++            "title": "Reason",
++            "type": "string"
++          },
++          "scope_id": {
++            "title": "Scope Id",
++            "type": "string"
++          },
++          "status": {
++            "enum": [
++              "staged",
++              "human",
++              "skipped"
++            ],
++            "title": "Status",
++            "type": "string"
++          },
++          "subject": {
++            "title": "Subject",
++            "type": "string"
++          },
++          "version": {
++            "description": "the version approving the proposal will lock",
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "subject",
++          "scope_id",
++          "version",
++          "new_tokens",
++          "status",
++          "reason",
++          "item_id",
++          "attempts",
++          "cost_usd"
++        ],
++        "title": "VocabularyProposalOut",
++        "type": "object"
++      },
++      "VocabularyTokenOut": {
++        "additionalProperties": false,
++        "properties": {
++          "added_in": {
++            "title": "Added In",
++            "type": "integer"
++          },
++          "definition": {
++            "title": "Definition",
++            "type": "string"
++          },
++          "token": {
++            "title": "Token",
++            "type": "string"
++          }
++        },
++        "required": [
++          "token",
++          "definition",
++          "added_in"
++        ],
++        "title": "VocabularyTokenOut",
++        "type": "object"
++      },
++      "VocabularyVersionOut": {
++        "additionalProperties": false,
++        "properties": {
++          "aliases": {
++            "items": {
++              "additionalProperties": {
++                "type": "string"
++              },
++              "type": "object"
++            },
++            "title": "Aliases",
++            "type": "array"
++          },
++          "approved_at": {
++            "format": "date-time",
++            "title": "Approved At",
++            "type": "string"
++          },
++          "approved_by": {
++            "title": "Approved By",
++            "type": "string"
++          },
++          "concepts": {
++            "items": {
++              "type": "string"
++            },
++            "title": "Concepts",
++            "type": "array"
++          },
++          "scope_id": {
++            "title": "Scope Id",
++            "type": "string"
++          },
++          "version": {
++            "title": "Version",
++            "type": "integer"
++          }
++        },
++        "required": [
++          "version",
++          "scope_id",
++          "concepts",
++          "aliases",
++          "approved_by",
++          "approved_at"
++        ],
++        "title": "VocabularyVersionOut",
+         "type": "object"
+       },
+       "kshitij__explain__api__GroupOut": {
+@@ -8256,7 +8482,8 @@
+                 "L1",
+                 "L2",
+                 "L3",
+-                "L4"
++                "L4",
++                "L9"
+               ],
+               "title": "Layer",
+               "type": "string"
+@@ -8320,7 +8547,8 @@
+                 "L1",
+                 "L2",
+                 "L3",
+-                "L4"
++                "L4",
++                "L9"
+               ],
+               "title": "Layer",
+               "type": "string"
+@@ -10776,6 +11004,101 @@
+           "tutor"
+         ]
+       }
++    },
++    "/v1/vocabulary/lock": {
++      "post": {
++        "description": "Propose the subject's next vocabulary version from the approved L9 templates at or\nunder `scope_id`, staged as one `vocabulary` review item; faculty approving it locks the\nversion. 409 `l9_not_approved` while a concept in scope has no approved templates, 409\n`nothing_new` when every template token is already locked.",
++        "operationId": "propose_v1_vocabulary_lock_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/VocabularyLockIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/VocabularyProposalOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Propose",
++        "tags": [
++          "layers"
++        ]
++      }
++    },
++    "/v1/vocabulary/{subject}": {
++      "get": {
++        "description": "The subject's latest locked vocabulary, every locked version, and a proposal waiting\nfor review.",
++        "operationId": "vocabulary_v1_vocabulary__subject__get",
++        "parameters": [
++          {
++            "in": "path",
++            "name": "subject",
++            "required": true,
++            "schema": {
++              "title": "Subject",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/VocabularyOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Vocabulary",
++        "tags": [
++          "layers"
++        ]
++      }
+     }
+   }
+ }

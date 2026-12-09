@@ -390,8 +390,8 @@ def answer_key(call: Call, auth: dict[str, str], uri: str) -> Any:
 
 
 def layer(call: Call, auth: dict[str, str], name: str, scope_id: str, cap: str = "1") -> Any:
-    """B20, B21: one layer for the locked concepts at or under a node; a line per concept,
-    then the totals."""
+    """B20-B22: one layer (L1-L4, L9) for the locked concepts at or under a node; a line per
+    concept, then the totals."""
     body = {"scope_id": scope_id, "run_cap_usd": cap}
     reply = call("POST", f"/v1/layers/{name}/generate", body, auth)
     if reply.status != 200:
@@ -413,6 +413,28 @@ def layer(call: Call, auth: dict[str, str], name: str, scope_id: str, cap: str =
     for c in found["concepts"]:
         counts[c["status"]] = counts.get(c["status"], 0) + 1
     say(f"layer {name} run", scope_id=scope_id, concepts=counts, cost_usd=found["cost_usd"])
+    return found
+
+
+def vocabulary(call: Call, auth: dict[str, str], scope_id: str, cap: str = "0.1") -> Any:
+    """B22: propose the subject's next vocabulary version from the approved L9 templates at
+    or under a node, staged as one `vocabulary` item (faculty approving it is the lock)."""
+    reply = call("POST", "/v1/vocabulary/lock", {"scope_id": scope_id, "run_cap_usd": cap}, auth)
+    if reply.status != 200:
+        say("vocabulary", status=reply.status, body=reply.body)
+        raise SmokeFailed(f"vocabulary: expected 200, got {reply.status}")
+    found = reply.body
+    say(
+        "vocabulary",
+        subject=found["subject"],
+        version=found["version"],
+        new_tokens=len(found["new_tokens"]),
+        status=found["status"],
+        reason=found["reason"],
+        item_id=found["item_id"],
+        attempts=found["attempts"],
+        cost_usd=found["cost_usd"],
+    )
     return found
 
 
@@ -460,6 +482,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "calibrate",
             "map",
             "layer",
+            "vocabulary",
         ],
     )
     parser.add_argument(
@@ -493,6 +516,10 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) not in (2, 3):
                 raise SmokeFailed("layer needs LAYER SCOPE_ID [CAP]")
             layer(http(base, timeout=590), auth, *args.graph)
+        elif args.command == "vocabulary":
+            if len(args.graph) not in (1, 2):
+                raise SmokeFailed("vocabulary needs SCOPE_ID [CAP]")
+            vocabulary(http(base, timeout=590), auth, *args.graph)
         elif args.command == "transcribe":
             if len(args.graph) not in (1, 2):
                 raise SmokeFailed("transcribe needs PAPER_ID [CAP]")

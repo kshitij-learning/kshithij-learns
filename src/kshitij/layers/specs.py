@@ -1,7 +1,7 @@
-"""What each layer reads, checks and writes (B20 L1; B21 L2, L3, L4).
+"""What each layer reads, checks and writes (B20 L1; B21 L2, L3, L4; B22 L9 core).
 
 A layer's spec says which contract builds it, which layer must be approved first (§6.1's
-order L1 -> L2 -> L3 -> L4), how one concept's context is read from Postgres, and what
+order L1 -> L2 -> L3 -> L4 -> L9 core), how one concept's context is read from Postgres, and what
 faculty approval writes. Counts are always SQL's (S1). A concept whose layer would be
 invented from nothing (L2 with no mapped question, L4 with no locked prerequisite) is staged
 without a model call, flagged, so faculty still decide it.
@@ -15,7 +15,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from kshitij.build.contract import Context
-from kshitij.layers import l1, l2, l3, l4
+from kshitij.layers import l1, l2, l3, l4, l9
 from kshitij.llm.routing import Tier
 from kshitij.review.model import Conn, Item, ReviewError, ReviewKind
 
@@ -607,6 +607,145 @@ async def apply_l4(conn: Conn, item: Item) -> None:
     )
 
 
+# --- L9 core ---------------------------------------------------------------------------------
+
+
+async def vocabulary(conn: Conn, subject: str) -> tuple[int, dict[str, str]]:
+    """The subject's latest locked vocabulary: its version (0 when none) and its tokens with
+    their definitions."""
+    row = await (
+        await conn.execute(
+            "SELECT max(version) FROM vocabulary_locks WHERE subject = %s", (subject,)
+        )
+    ).fetchone()
+    version = int(row[0]) if row and row[0] is not None else 0
+    rows = await (
+        await conn.execute(
+            "SELECT token, definition FROM trigger_vocabulary WHERE subject = %s "
+            "AND version = %s ORDER BY token",
+            (subject, version),
+        )
+    ).fetchall()
+    return version, {str(r[0]): str(r[1]) for r in rows}
+
+
+async def prepare_l9(conn: Conn, concept_id: str) -> Prepared:
+    n = await node(conn, concept_id)
+    counted = await evidence(conn, concept_id)
+    blocks = await past_questions(conn, concept_id)
+    known = facts(counted)
+    sheet = await factsheet_text(conn, concept_id)
+    overlay = await overlay_text(conn, concept_id)
+    version, tokens = await vocabulary(conn, n.subject)
+    listed = (
+        f"Locked vocabulary v{version} (use these tokens; a token outside it needs a "
+        "vocabulary addition before approval):\n"
+        + "\n".join(f"- {t}: {d}" for t, d in tokens.items())
+        if version
+        else "(not locked yet: name the components in snake_case)"
+    )
+    variables = {
+        "concept_id": concept_id,
+        "concept_name": n.name,
+        "path": n.path,
+        "facts": known,
+        "factsheet": sheet,
+        "overlay": overlay,
+        "questions": "\n\n".join(blocks) or "(no past-paper question is mapped to this concept)",
+        "vocabulary": listed,
+    }
+    shown = (
+        f"{concept_id}: {n.name}\n{n.path}\n\nCounted in SQL:\n{known}\n\nExam overlay:\n"
+        f"{overlay}\n\nPast-paper questions ({len(blocks)}):\n\n"
+        + ("\n\n".join(blocks) or "(none)")
+    )
+    source = {"kind": "text", "title": f"L9 sources for {concept_id}", "text": shown}
+    context = Context(variables, source, (f"concept:{concept_id}",))
+    flags = () if blocks else (flag("no_evidence", "no past-paper question is mapped to this "
+                                    "concept; templates built from L1 and L2 alone"),)  # fmt: skip
+    return Prepared(context, l9.rules_for(concept_id, counted), flags)
+
+
+TEMPLATE_FIELDS = ("name", "question_type", "difficulty", "prompt_structure", "parameter_slots",
+                   "difficulty_calibration", "required_components", "bloom")  # fmt: skip
+
+
+async def record_l9(conn: Conn, concept_id: str) -> dict[str, Any] | None:
+    rows = await (
+        await conn.execute(
+            "SELECT template_name, question_type, difficulty_label, prompt_stub, "
+            "parameter_slots, difficulty_calibration, required_components, bloom_level, "
+            "approved_by, approved_at, template_id FROM question_type_templates "
+            "WHERE concept_id = %s AND faculty_approved ORDER BY position",
+            (concept_id,),
+        )
+    ).fetchall()
+    if not rows:
+        return None
+    templates = [
+        {"template_id": r[10], **dict(zip(TEMPLATE_FIELDS, r[:8], strict=True))} for r in rows
+    ]
+    return {
+        "content": {"concept_id": concept_id, "templates": templates},
+        "evidence": None,
+        "approved_by": rows[0][8],
+        "approved_at": rows[0][9],
+    }
+
+
+async def apply_l9(conn: Conn, item: Item) -> None:
+    if item.state == "rejected" or item.final is None:
+        return
+    data = parse(l9.Templates, item)
+    await locked(conn, item.entity_id)
+    counted = await evidence(conn, item.entity_id)
+    version, tokens = await vocabulary(conn, item.subject)
+    rules: tuple[Any, ...] = (l9.covers_types(counted),)
+    if version:
+        rules += (l9.in_vocabulary(set(tokens), version),)
+    broken = [v.text() for rule in rules for v in rule(data)]
+    if broken:
+        raise ReviewError("; ".join(broken))
+    ids = [l9.template_id(item.entity_id, i) for i in range(len(data["templates"]))]
+    await conn.execute(
+        "DELETE FROM question_type_templates WHERE concept_id = %s AND NOT (template_id = ANY(%s))",
+        (item.entity_id, ids),
+    )
+    for i, t in enumerate(data["templates"]):
+        await conn.execute(
+            "INSERT INTO question_type_templates (template_id, concept_id, template_type, "
+            "template_name, question_type, difficulty_label, prompt_stub, parameter_slots, "
+            "difficulty_calibration, required_components, bloom_level, position, "
+            "prompt_version, item_id, faculty_approved, approved_by, approved_at) "
+            "VALUES (%s, %s, 'single', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, true, %s, "
+            "now()) ON CONFLICT (template_id) DO UPDATE SET "
+            "template_name = excluded.template_name, question_type = excluded.question_type, "
+            "difficulty_label = excluded.difficulty_label, prompt_stub = excluded.prompt_stub, "
+            "parameter_slots = excluded.parameter_slots, "
+            "difficulty_calibration = excluded.difficulty_calibration, "
+            "required_components = excluded.required_components, "
+            "bloom_level = excluded.bloom_level, position = excluded.position, "
+            "prompt_version = excluded.prompt_version, item_id = excluded.item_id, "
+            "faculty_approved = true, approved_by = excluded.approved_by, approved_at = now()",
+            (
+                ids[i],
+                item.entity_id,
+                t["name"],
+                t["question_type"],
+                t["difficulty"],
+                t["prompt_structure"],
+                json.dumps(t["parameter_slots"]),
+                json.dumps(t["difficulty_calibration"]),
+                json.dumps(t["required_components"]),
+                t["bloom"],
+                i,
+                "layer_l9/v1",
+                item.item_id,
+                item.decided_by,
+            ),
+        )
+
+
 SPECS: dict[str, Spec] = {
     "L1": Spec(
         l1.LAYER, l1.KIND, l1.ENTITY, "reason", l1.Factsheet, None,  # Gemini 3.8 Flash (doc 06)
@@ -630,6 +769,12 @@ SPECS: dict[str, Spec] = {
         l4.LAYER, l4.KIND, l4.ENTITY, "reason", l4.Prerequisites, "L3",  # 3.8 Flash (doc 09)
         "SELECT concept_id FROM concept_prerequisite_reviews WHERE concept_id = ANY(%s)",
         prepare_l4, record_l4, checked(l4.Prerequisites, l4.edit_rules_for), apply_l4,
+    ),
+    "L9": Spec(
+        l9.LAYER, l9.KIND, l9.ENTITY, "reason", l9.Templates, "L4",  # 3.8 Flash (doc 13 §2)
+        "SELECT DISTINCT concept_id FROM question_type_templates WHERE faculty_approved "
+        "AND concept_id = ANY(%s)",
+        prepare_l9, record_l9, checked(l9.Templates, l9.rules_for), apply_l9,
     ),
 }  # fmt: skip
 

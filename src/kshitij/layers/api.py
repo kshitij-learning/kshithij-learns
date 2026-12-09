@@ -1,8 +1,9 @@
 """The layer routes (baseline §12 `layers`): generate a layer for one concept or every locked
 concept under a node, and read one concept's layer: L1 (B20), L2, L3 and L4 (B21).
 
-Ops and admin generate; faculty review what is staged in the Studio (one `layer_l<n>` item
-per concept); faculty, ops and admin read.
+Ops and admin generate and propose; faculty review what is staged in the Studio (one
+`layer_l<n>` item per concept, one `vocabulary` item per subject, whose approval is the lock);
+faculty, ops and admin read.
 """
 
 import datetime
@@ -17,14 +18,16 @@ from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel, Usd
 from kshitij.layers.builder import LayerBuilder, LayerError, LayerRun
+from kshitij.layers.vocabulary import VocabularyBuilder
 from kshitij.llm.api import to_api_error
 from kshitij.llm.types import LlmError
 from kshitij.resilience import BulkheadFull, CircuitOpen, TimedOut
 
 router = APIRouter(prefix="/v1/layers", tags=["layers"])
+vocabulary_router = APIRouter(prefix="/v1/vocabulary", tags=["layers"])
 Ops = Annotated[Principal, Depends(require_roles("ops", "admin"))]
 Reader = Annotated[Principal, Depends(require_roles("faculty", "ops", "admin"))]
-Layer = Literal["L1", "L2", "L3", "L4"]
+Layer = Literal["L1", "L2", "L3", "L4", "L9"]
 FAILURES = (LayerError, LlmError, CircuitOpen, BulkheadFull, TimedOut)
 
 
@@ -128,3 +131,78 @@ async def read(layer: Layer, concept_id: str, request: Request, _: Reader) -> La
         return LayerReadOut(**await _builder(request).read(layer, concept_id))
     except LayerError as exc:
         raise _error(exc) from exc
+
+
+class VocabularyLockIn(StrictModel):
+    scope_id: str = Field(min_length=1, max_length=120, description="the chapter or node whose "
+                          "approved L9 templates the proposal is built from")  # fmt: skip
+    run_cap_usd: Decimal | None = Field(default=None, gt=0)
+
+
+class VocabularyProposalOut(StrictModel):
+    subject: str
+    scope_id: str
+    version: int = Field(description="the version approving the proposal will lock")
+    new_tokens: list[str] = Field(description="template tokens not in the lock yet")
+    status: Literal["staged", "human", "skipped"]
+    reason: str
+    item_id: UUID | None
+    attempts: int
+    cost_usd: Usd
+
+
+class VocabularyTokenOut(StrictModel):
+    token: str
+    definition: str
+    added_in: int
+
+
+class VocabularyVersionOut(StrictModel):
+    version: int
+    scope_id: str
+    concepts: list[str]
+    aliases: list[dict[str, str]]
+    approved_by: str
+    approved_at: datetime.datetime
+
+
+class VocabularyOut(StrictModel):
+    subject: str
+    version: int = Field(description="the latest locked version; 0 when none is locked")
+    tokens: list[VocabularyTokenOut]
+    versions: list[VocabularyVersionOut]
+    pending_item_id: UUID | None
+
+
+def _vocabulary(request: Request) -> VocabularyBuilder:
+    return request.app.state.vocabulary  # type: ignore[no-any-return]
+
+
+@vocabulary_router.post("/lock", response_model=VocabularyProposalOut)
+async def propose(body: VocabularyLockIn, request: Request, _: Ops) -> VocabularyProposalOut:
+    """Propose the subject's next vocabulary version from the approved L9 templates at or
+    under `scope_id`, staged as one `vocabulary` review item; faculty approving it locks the
+    version. 409 `l9_not_approved` while a concept in scope has no approved templates, 409
+    `nothing_new` when every template token is already locked."""
+    try:
+        out = await _vocabulary(request).propose(body.scope_id, body.run_cap_usd)
+    except FAILURES as exc:
+        raise _error(exc) from exc
+    return VocabularyProposalOut(
+        subject=out.subject,
+        scope_id=out.scope_id,
+        version=out.version,
+        new_tokens=out.new_tokens,
+        status=out.status,  # type: ignore[arg-type]  # the loop's statuses
+        reason=out.reason,
+        item_id=out.outcome.item_id if out.outcome else None,
+        attempts=len(out.outcome.attempts) if out.outcome else 0,
+        cost_usd=out.cost_usd,
+    )
+
+
+@vocabulary_router.get("/{subject}", response_model=VocabularyOut)
+async def vocabulary(subject: str, request: Request, _: Reader) -> VocabularyOut:
+    """The subject's latest locked vocabulary, every locked version, and a proposal waiting
+    for review."""
+    return VocabularyOut(**await _vocabulary(request).read(subject))

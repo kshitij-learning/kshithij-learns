@@ -127,7 +127,7 @@ This measures how often the automatic concept mapper (B15) agrees with faculty.
 
 ## D. Layers for the pilot chapter (Milestone 5)
 
-The pilot chapter is **Conic Sections**. Its concepts are built one layer at a time, in this order: L1 → L2 → L3 → L4. A layer runs only for concepts whose previous layer you have approved, and dev quotes the cost before each run.
+The pilot chapter is **Conic Sections**. Its concepts are built one layer at a time, in this order: L1 → L2 → L3 → L4 → L9 core, then the vocabulary lock. A layer runs only for concepts whose previous layer you have approved, and dev quotes the cost before each run.
 
 | Filter (kind) | Layer | What to check |
 |---|---|---|
@@ -135,12 +135,16 @@ The pilot chapter is **Conic Sections**. Its concepts are built one layer at a t
 | `layer_l2` | Exam overlay | The templates are question *shapes*, not questions, and match the past questions shown on the left. The difficulty label fits. The counts and weightage come from SQL; you can't edit them. |
 | `layer_l3` | Learning objectives | The student-facing text reads well for your students. Mastery is achievable in a week. Set the weekly volume you want. |
 | `layer_l4` | Prerequisite strength | Each locked edge is marked `hard` or `soft` correctly, with a sensible weight. Anything under `missing` is a suggestion for the next graph version, not a change. |
+| `layer_l9` | Question templates | 3–5 templates per concept. Each `prompt_structure` reads as an instruction a generator could follow, with every changing value as `[PARAM_X]`. The difficulty calibration is right. The `required_components` name the features a question must contain. |
+| `vocabulary` | Trigger vocabulary (one item for the subject) | Each token names one feature, once, with a clear definition. Where two template tokens mean the same thing, keep one and alias the other to it (edit: remove it from `additions`, add `{"from_token", "to_token"}` to `aliases`). **Approving this item locks the version: it can never be changed.** Later tokens become a new version. |
 
 **Flags you will see:**
 - `no_evidence`: no April question is mapped to the concept. L1 was built from the syllabus alone. L2 is counts-only (LOW) with no templates; you may add shapes.
 - `no_prerequisites`: the locked graph has no edge into the concept, so there is nothing to annotate in L4.
 
-**Messages to send dev:** "L1 reviewed", "L2 reviewed", "L3 reviewed", "L4 reviewed". Dev then quotes the next layer.
+**After the lock:** an L9 template using a token outside the locked vocabulary can't be approved. Dev proposes an addition (the next version) for you to approve first.
+
+**Messages to send dev:** "L1 reviewed", "L2 reviewed", "L3 reviewed", "L4 reviewed", "L9 reviewed", "Vocabulary locked". Dev then quotes the next step.
 
 ## What to tell dev when you're done
 

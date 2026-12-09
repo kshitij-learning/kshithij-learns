@@ -1385,6 +1385,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/vocabulary/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose
+         * @description Propose the subject's next vocabulary version from the approved L9 templates at or
+         *     under `scope_id`, staged as one `vocabulary` review item; faculty approving it locks the
+         *     version. 409 `l9_not_approved` while a concept in scope has no approved templates, 409
+         *     `nothing_new` when every template token is already locked.
+         */
+        post: operations["propose_v1_vocabulary_lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vocabulary/{subject}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vocabulary
+         * @description The subject's latest locked vocabulary, every locked version, and a proposal waiting
+         *     for review.
+         */
+        get: operations["vocabulary_v1_vocabulary__subject__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3533,6 +3577,91 @@ export interface components {
             /** Rule */
             rule: string;
         };
+        /** VocabularyLockIn */
+        VocabularyLockIn: {
+            /** Run Cap Usd */
+            run_cap_usd?: number | string | null;
+            /**
+             * Scope Id
+             * @description the chapter or node whose approved L9 templates the proposal is built from
+             */
+            scope_id: string;
+        };
+        /** VocabularyOut */
+        VocabularyOut: {
+            /** Pending Item Id */
+            pending_item_id: string | null;
+            /** Subject */
+            subject: string;
+            /** Tokens */
+            tokens: components["schemas"]["VocabularyTokenOut"][];
+            /**
+             * Version
+             * @description the latest locked version; 0 when none is locked
+             */
+            version: number;
+            /** Versions */
+            versions: components["schemas"]["VocabularyVersionOut"][];
+        };
+        /** VocabularyProposalOut */
+        VocabularyProposalOut: {
+            /** Attempts */
+            attempts: number;
+            /** Cost Usd */
+            cost_usd: string;
+            /** Item Id */
+            item_id: string | null;
+            /**
+             * New Tokens
+             * @description template tokens not in the lock yet
+             */
+            new_tokens: string[];
+            /** Reason */
+            reason: string;
+            /** Scope Id */
+            scope_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "staged" | "human" | "skipped";
+            /** Subject */
+            subject: string;
+            /**
+             * Version
+             * @description the version approving the proposal will lock
+             */
+            version: number;
+        };
+        /** VocabularyTokenOut */
+        VocabularyTokenOut: {
+            /** Added In */
+            added_in: number;
+            /** Definition */
+            definition: string;
+            /** Token */
+            token: string;
+        };
+        /** VocabularyVersionOut */
+        VocabularyVersionOut: {
+            /** Aliases */
+            aliases: {
+                [key: string]: string;
+            }[];
+            /**
+             * Approved At
+             * Format: date-time
+             */
+            approved_at: string;
+            /** Approved By */
+            approved_by: string;
+            /** Concepts */
+            concepts: string[];
+            /** Scope Id */
+            scope_id: string;
+            /** Version */
+            version: number;
+        };
         /** GroupOut */
         kshitij__explain__api__GroupOut: {
             /** Key */
@@ -4411,7 +4540,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                layer: "L1" | "L2" | "L3" | "L4";
+                layer: "L1" | "L2" | "L3" | "L4" | "L9";
             };
             cookie?: never;
         };
@@ -4446,7 +4575,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                layer: "L1" | "L2" | "L3" | "L4";
+                layer: "L1" | "L2" | "L3" | "L4" | "L9";
                 concept_id: string;
             };
             cookie?: never;
@@ -5829,6 +5958,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_v1_vocabulary_lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VocabularyLockIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocabularyProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vocabulary_v1_vocabulary__subject__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocabularyOut"];
                 };
             };
             /** @description Validation Error */

@@ -242,9 +242,11 @@ def canned(request: ProviderRequest) -> ProviderResponse:
     elif "[[concept_pick]]" in request.prompt or "[[concept_support]]" in request.prompt:
         text = concept(request)
     elif "[[layer_l" in request.prompt and "[[build_repair]]" not in request.prompt:
-        text = {"1": layer_l1, "2": layer_l2, "3": layer_l3, "4": layer_l4}[
+        text = {"1": layer_l1, "2": layer_l2, "3": layer_l3, "4": layer_l4, "9": layer_l9}[
             request.prompt.split("[[layer_l", 1)[1][0]
         ](request)
+    elif "[[vocabulary]]" in request.prompt and "[[build_repair]]" not in request.prompt:
+        text = vocabulary(request)
     else:
         text = "{}" if request.response_schema else "This is a fake model response."
     return ProviderResponse(text, "STOP", len(request.prompt) // 4, 0, len(text) // 4, 0)
@@ -308,6 +310,64 @@ def layer_l4(request: ProviderRequest) -> str:
                 for a in LAYER_EDGE.findall(request.prompt)
             ],
             "missing": [],
+        }
+    )
+
+
+def layer_l9(request: ProviderRequest) -> str:
+    """B22: three templates that pass every L9 rule, one numeric, with two trigger tokens."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    calibration = {
+        "easier": "A linear argument with a positive coefficient.",
+        "harder": "A quadratic argument whose sign changes twice.",
+    }
+    shapes = (
+        ("Domain of a log", "MCQ", "Generate a JEE MCQ: find the domain of log base [PARAM_BASE] "
+         "of ([PARAM_ARGUMENT]).", ["BASE", "ARGUMENT"], ["domain_condition", "log_argument"]),
+        ("Domain of a sum", "MCQ", "Generate a JEE MCQ: find the domain of the sum of "
+         "[PARAM_FIRST] and [PARAM_SECOND].", ["FIRST", "SECOND"], ["domain_condition"]),
+        ("Count integers in the domain", "numeric", "Generate a JEE numeric question: count the "
+         "integers in the domain of [PARAM_EXPRESSION] within [PARAM_LIMIT].",
+         ["EXPRESSION", "LIMIT"], ["domain_condition", "interval_answer"]),
+    )  # fmt: skip
+    return json.dumps(
+        {
+            "concept_id": found.group(1) if found else "none",
+            "templates": [
+                {
+                    "name": name,
+                    "question_type": kind,
+                    "difficulty": "Medium",
+                    "prompt_structure": structure,
+                    "parameter_slots": slots,
+                    "difficulty_calibration": calibration,
+                    "required_components": components,
+                    "bloom": "apply",
+                }
+                for name, kind, structure, slots, components in shapes
+            ],
+        }
+    )
+
+
+VOCAB_SUBJECT = re.compile(r"^Subject: (.+)$", re.MULTILINE)
+VOCAB_SCOPE = re.compile(r"^Built from: (\S+)$", re.MULTILINE)
+VOCAB_TOKEN = re.compile(r"^TOKEN: ([a-z][a-z0-9_]+) \|", re.MULTILINE)
+
+
+def vocabulary(request: ProviderRequest) -> str:
+    """B22: every listed template token added as it is, with a definition."""
+    subject = VOCAB_SUBJECT.search(request.prompt)
+    scope = VOCAB_SCOPE.search(request.prompt)
+    return json.dumps(
+        {
+            "subject": subject.group(1) if subject else "none",
+            "scope_id": scope.group(1) if scope else "none",
+            "additions": [
+                {"token": t, "definition": f"The question contains a {t.replace('_', ' ')}."}
+                for t in VOCAB_TOKEN.findall(request.prompt)
+            ],
+            "aliases": [],
         }
     )
 
