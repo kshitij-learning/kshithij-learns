@@ -625,3 +625,26 @@ def test_the_layer_command_prints_a_line_per_concept_and_fails_on_a_refusal(
     out = capsys.readouterr().out
     assert '"flags": ["no_evidence"]' in out
     assert '"concepts": {"staged": 1, "skipped": 1}' in out
+
+
+def test_the_vocabulary_command_prints_the_proposal_and_fails_on_a_refusal(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from kshitij.ops.smoke import vocabulary
+
+    body = {"subject": "Mathematics", "version": 1, "new_tokens": ["a_b", "c_d"],
+            "status": "staged", "reason": "", "item_id": "i", "attempts": 1,
+            "cost_usd": "0.01"}  # fmt: skip
+    replies = iter([Reply(200, body, {}), Reply(409, {"code": "l9_not_approved"}, {})])
+
+    def call(method: str, path: str, sent: Any, auth: dict[str, str]) -> Reply:
+        assert (method, path) == ("POST", "/v1/vocabulary/lock")
+        assert sent == {"scope_id": "MAT.C", "run_cap_usd": "0.1"}
+        return next(replies)
+
+    assert vocabulary(call, {}, "MAT.C") == body
+    with pytest.raises(SmokeFailed, match="vocabulary: expected 200, got 409"):
+        vocabulary(call, {}, "MAT.C")
+    out = capsys.readouterr().out
+    assert '"new_tokens": 2' in out
+    assert "l9_not_approved" in out

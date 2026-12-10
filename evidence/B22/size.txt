@@ -1,0 +1,36 @@
+Lines added since origin/main
+    14  src/kshitij/db/migrations/versions/v0024.py
+    16  src/kshitij/db/sql/0024_down.sql
+    69  src/kshitij/db/sql/0024_l9_vocabulary.sql
+    81  src/kshitij/layers/api.py
+     3  src/kshitij/layers/builder.py
+   188  src/kshitij/layers/l9.py
+   148  src/kshitij/layers/specs.py
+   403  src/kshitij/layers/vocabulary.py
+    61  src/kshitij/llm/fake.py
+    34  src/kshitij/llm/prompts/layer_l9/v1.md
+    21  src/kshitij/llm/prompts/vocabulary/v1.md
+     6  src/kshitij/main.py
+    29  src/kshitij/ops/smoke.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     3  tests/kernel/test_main.py
+     1  tests/layers/test_l1_api.py
+   197  tests/layers/test_l9_vocabulary_api.py
+   146  tests/layers/test_l9_vocabulary_rules.py
+    23  tests/ops/test_smoke.py
+   195  web/src/lib/api-types.ts
+  1645  total
+
+Not counted (generated or copied unchanged):
+     2  docs/ARCHITECTURE_BASELINE.md
+     6  docs/REVIEW_RUNBOOK.md
+   325  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

@@ -1,0 +1,269 @@
+$ bash -x evidence/B22/demo.sh
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.43kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [build 1/7] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#6 resolve docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df done
+#6 DONE 0.0s
+
+#7 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#7 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 171.37kB 0.0s done
+#8 DONE 0.0s
+
+#9 [build 2/7] COPY --from=uv /uv /bin/uv
+#9 CACHED
+
+#10 [build 3/7] WORKDIR /app
+#10 CACHED
+
+#11 [build 4/7] COPY pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [build 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#12 CACHED
+
+#13 [build 6/7] COPY src ./src
+#13 DONE 0.0s
+
+#14 [build 7/7] RUN uv sync --frozen --no-dev --no-editable
+#14 0.283    Building kshitij @ file:///app
+#14 1.098       Built kshitij @ file:///app
+#14 1.134 Prepared 1 package in 853ms
+#14 1.148 Installed 1 package in 12ms
+#14 1.450 Bytecode compiled 3998 files in 302ms
+#14 1.450  + kshitij==0.0.0 (from file:///app)
+#14 DONE 1.5s
+
+#15 [stage-2 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends poppler-utils     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [stage-2 3/4] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+#16 CACHED
+
+#17 [stage-2 4/4] COPY --from=build /app/.venv /app/.venv
+#17 DONE 0.4s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 3.2s done
+#18 exporting manifest sha256:80573775e159fb0dffc518cc27bea9476f2dc50b26f34c36db887dab5b89c0de done
+#18 exporting config sha256:adc4e6296cef057895b97fe37ff9a5c70be783eb93362a291bca506d71bd85d0 done
+#18 exporting attestation manifest sha256:547ba7217186cc051eff510aba59abf7553e9e39cb18b5fb0dfcf5732e44978d done
+#18 exporting manifest list sha256:5bf7b0bf71de969380bcd3b40fddc403a4760e338c3e4571695f173c3d32da5b done
+#18 naming to docker.io/library/kshitij-api:latest done
+#18 unpacking to docker.io/library/kshitij-api:latest
+#18 unpacking to docker.io/library/kshitij-api:latest 0.8s done
+#18 DONE 4.1s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+{"status":"ok"}
+{"status":"ready","schema_version":"0024","content_version":null}
+== L1-L4 built and approved (B20, B21); L9 before L4 is approved is blocked
+generate L1: HTTP 200 {"subject": "Mathematics", "cost_usd": "0.00266025", "concepts": [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "reason": "", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "reason": "", "attempts": 1, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "reason": "", "attempts": 1, "flags": ["no_evidence"]}]}
+approve L1 MAT.DEMO.DOM.LOG: HTTP 200 approved
+approve L1 MAT.DEMO.DOM.RANGE: HTTP 200 approved
+approve L1 MAT.DEMO.DOM.ROOT: HTTP 200 approved
+generate L2: HTTP 200 {"subject": "Mathematics", "cost_usd": "0.00062475", "concepts": [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "reason": "", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "reason": "", "attempts": 0, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "reason": "", "attempts": 0, "flags": ["no_evidence"]}]}
+approve L2 MAT.DEMO.DOM.LOG: HTTP 200 approved
+approve L2 MAT.DEMO.DOM.RANGE: HTTP 200 approved
+approve L2 MAT.DEMO.DOM.ROOT: HTTP 200 approved
+generate L3: HTTP 200 {"subject": "Mathematics", "cost_usd": "0.000804", "concepts": [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "reason": "", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "reason": "", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "reason": "", "attempts": 1, "flags": []}]}
+approve L3 MAT.DEMO.DOM.LOG: HTTP 200 approved
+approve L3 MAT.DEMO.DOM.RANGE: HTTP 200 approved
+approve L3 MAT.DEMO.DOM.ROOT: HTTP 200 approved
+generate L9: HTTP 200 {"subject": "Mathematics", "cost_usd": "0", "concepts": [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "blocked", "reason": "L4 is not approved", "attempts": 0, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "blocked", "reason": "L4 is not approved", "attempts": 0, "flags": []}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "blocked", "reason": "L4 is not approved", "attempts": 0, "flags": []}]}
+generate L4: HTTP 200 {"subject": "Mathematics", "cost_usd": "0.0004875", "concepts": [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "reason": "", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "reason": "", "attempts": 0, "flags": ["no_prerequisites"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "reason": "", "attempts": 0, "flags": ["no_prerequisites"]}]}
+approve L4 MAT.DEMO.DOM.LOG: HTTP 200 approved
+approve L4 MAT.DEMO.DOM.RANGE: HTTP 200 approved
+approve L4 MAT.DEMO.DOM.ROOT: HTTP 200 approved
+== the vocabulary cannot be proposed before every concept has approved templates
+propose: HTTP 409 every concept in scope needs approved L9 templates first; not yet: MAT.DEMO.DOM.LOG, MAT.DEMO.DOM.RANGE, MAT.DEMO.DOM.ROOT
+== L9 core: 3 templates per concept, built from the approved L2 shapes
+generate L9: HTTP 200 {"subject": "Mathematics", "cost_usd": "0.00554625", "concepts": [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "reason": "", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "reason": "", "attempts": 1, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "reason": "", "attempts": 1, "flags": ["no_evidence"]}]}
+the first template: {"name": "Domain of a log", "bloom": "apply", "difficulty": "Medium", "question_type": "MCQ", "parameter_slots": ["BASE", "ARGUMENT"], "prompt_structure": "Generate a JEE MCQ: find the domain of log base [PARAM_BASE] of ([PARAM_ARGUMENT]).", "required_components": ["domain_condition", "log_argument"], "difficulty_calibration": {"easier": "A linear argument with a positive coefficient.", "harder": "A quadratic argument whose sign changes twice."}}
+an edit in prose, without [PARAM_X] slots: HTTP 422 templates[0].prompt_structure: write every changing value as a [PARAM_X] slot (param_notation); templates[0].parameter_slots: listed but not used: BASE (slots_match)
+approve L9 MAT.DEMO.DOM.LOG: HTTP 200 approved
+approve L9 MAT.DEMO.DOM.RANGE: HTTP 200 approved
+approve L9 MAT.DEMO.DOM.ROOT: HTTP 200 approved
+== the vocabulary: proposed from the templates, then locked by faculty approval
+propose: HTTP 200 {"subject": "Mathematics", "scope_id": "MAT.DEMO", "version": 1, "new_tokens": ["domain_condition", "interval_answer", "log_argument"], "status": "staged", "reason": "", "item_id": "06b0c2cc-4200-4426-8e7b-045513bb550f", "attempts": 1, "cost_usd": "0.0006525"}
+propose as faculty: HTTP 403 Requires one of: admin, ops.
+the proposal: {"aliases": [], "subject": "Mathematics", "scope_id": "MAT.DEMO", "additions": [{"token": "domain_condition", "definition": "The question contains a domain condition."}, {"token": "interval_answer", "definition": "The question contains a interval answer."}, {"token": "log_argument", "definition": "The question contains a log argument."}]}
+an edit dropping a token without an alias: HTTP 422 additions: add or alias: log_argument (covers)
+an edit merging log_argument into domain_condition (the lock): HTTP 200 edited
+read: HTTP 200 {"subject": "Mathematics", "version": 1, "tokens": [{"token": "domain_condition", "definition": "The question contains a domain condition.", "added_in": 1}, {"token": "interval_answer", "definition": "The question contains a interval answer.", "added_in": 1}], "versions": [{"version": 1, "scope_id": "MAT.DEMO", "concepts": ["MAT.DEMO.DOM.LOG", "MAT.DEMO.DOM.RANGE", "MAT.DEMO.DOM.ROOT"], "aliases": [{"to_token": "domain_condition", "from_token": "log_argument"}], "approved_by": "demo-faculty", "approved_at": "2026-12-09T16:48:28.327456Z"}], "pending_item_id": null}
+propose again: HTTP 409 every template token in MAT.DEMO is in locked Mathematics vocabulary v1
+== after the lock, a template token outside it is refused on approval
+generate L9: HTTP 200 {"subject": "Mathematics", "cost_usd": "0.0056445", "concepts": [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "reason": "", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "reason": "", "attempts": 1, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "reason": "", "attempts": 1, "flags": ["no_evidence"]}]}
+an edit with a new token: HTTP 422 templates[0].required_components: 'new_idea' is not in locked vocabulary v1; use a locked token, or propose an addition (in_vocabulary)
+read L9: HTTP 200 state=staged first={"template_id": "L9.MAT.DEMO.DOM.LOG.01", "name": "Domain of a log", "question_type": "MCQ", "difficulty": "Medium", "prompt_structure": "Generate a JEE MCQ: find the domain of log base [PARAM_BASE] of ([PARAM_ARGUMENT]).", "parameter_slots": ["BASE", "ARGUMENT"], "difficulty_calibration": {"easier": "A linear argument with a positive coefficient.", "harder": "A quadratic argument whose sign changes twice."}, "required_components": ["domain_condition"], "bloom": "apply"}
+L9.MAT.DEMO.DOM.LOG.01|MCQ|Medium|["BASE", "ARGUMENT"]|["domain_condition"]|demo-faculty
+L9.MAT.DEMO.DOM.LOG.02|MCQ|Medium|["FIRST", "SECOND"]|["domain_condition"]|demo-faculty
+L9.MAT.DEMO.DOM.LOG.03|numeric|Medium|["EXPRESSION", "LIMIT"]|["domain_condition", "interval_answer"]|demo-faculty
+L9.MAT.DEMO.DOM.RANGE.01|MCQ|Medium|["BASE", "ARGUMENT"]|["domain_condition"]|demo-faculty
+L9.MAT.DEMO.DOM.RANGE.02|MCQ|Medium|["FIRST", "SECOND"]|["domain_condition"]|demo-faculty
+L9.MAT.DEMO.DOM.RANGE.03|numeric|Medium|["EXPRESSION", "LIMIT"]|["domain_condition", "interval_answer"]|demo-faculty
+L9.MAT.DEMO.DOM.ROOT.01|MCQ|Medium|["BASE", "ARGUMENT"]|["domain_condition"]|demo-faculty
+L9.MAT.DEMO.DOM.ROOT.02|MCQ|Medium|["FIRST", "SECOND"]|["domain_condition"]|demo-faculty
+L9.MAT.DEMO.DOM.ROOT.03|numeric|Medium|["EXPRESSION", "LIMIT"]|["domain_condition", "interval_answer"]|demo-faculty
+Mathematics|1|MAT.DEMO|3|[{"to_token": "domain_condition", "from_token": "log_argument"}]|demo-faculty
+Mathematics|1|domain_condition|1
+Mathematics|1|interval_answer|1
+the locked vocabulary refused the update
+the lock refused the delete
+L1|MAT.DEMO.DOM.LOG|approved
+L1|MAT.DEMO.DOM.RANGE|approved
+L1|MAT.DEMO.DOM.ROOT|approved
+L2|MAT.DEMO.DOM.LOG|approved
+L2|MAT.DEMO.DOM.RANGE|approved
+L2|MAT.DEMO.DOM.ROOT|approved
+L3|MAT.DEMO.DOM.LOG|approved
+L3|MAT.DEMO.DOM.RANGE|approved
+L3|MAT.DEMO.DOM.ROOT|approved
+L4|MAT.DEMO.DOM.LOG|approved
+L4|MAT.DEMO.DOM.RANGE|approved
+L4|MAT.DEMO.DOM.ROOT|approved
+L9|MAT.DEMO.DOM.LOG|staged
+L9|MAT.DEMO.DOM.RANGE|staged
+L9|MAT.DEMO.DOM.ROOT|staged
+layer_l1|approved|3
+layer_l2|approved|3
+layer_l3|approved|3
+layer_l4|approved|3
+layer_l9|approved|3
+layer_l9|pending|3
+vocabulary|edited|1
+layer_l1|3|0.00266025
+layer_l2|1|0.00062475
+layer_l3|3|0.00080400
+layer_l4|1|0.00048750
+layer_l9|6|0.01119075
+vocabulary|1|0.00065250
+students cannot read question_type_templates
+students cannot read trigger_vocabulary
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55452
++ DB_PORT=55452
++ export BASE=http://localhost:8180
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-api-1 Healthy 
+ Container kshitij-db-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-000d8ae7edf8 Creating 
+ Container kshitij-api-run-000d8ae7edf8 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\''), ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\'')'
++ mint demo-faculty
++ mint demo-ops
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_nodes (concept_id, subject, level, parent_id, name, status) VALUES
+        ('\''MAT.DEMO'\'', '\''Mathematics'\'', 2, NULL, '\''Relations and functions'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM'\'', '\''Mathematics'\'', 3, '\''MAT.DEMO'\'', '\''Domain and range'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.LOG'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Domain of a logarithmic function'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.ROOT'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Domain of a square-root function'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.RANGE'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Range of a rational function'\'', '\''approved'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO node_manifest (concept_id, subject, chapter, topic_group, position)
+        SELECT concept_id, '\''Mathematics'\'', '\''MAT.DEMO'\'', '\''MAT.DEMO.DOM'\'', row_number() OVER (ORDER BY concept_id)
+        FROM concept_nodes WHERE level = 5'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_sources (concept_id, source, line, text, source_sha256) VALUES
+        ('\''MAT.DEMO.DOM.LOG'\'', '\''JEE'\'', 14, '\''Relations and functions: domain, codomain and range.'\'', '\''demo'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO questions (question_id, exam_type, subject, question_text, question_type,
+        correct_answer, order_in_paper, section, primary_concept_id, status) VALUES
+        ('\''DEMO_Q1'\'', '\''jee_mains'\'', '\''Mathematics'\'', '\''The domain of $f(x) = \log(x^2 - 5x + 6)$ is'\'',
+         '\''MCQ'\'', '\''C'\'', 1, '\''Section A'\'', '\''MAT.DEMO.DOM.LOG'\'', '\''approved'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+        ('\''DEMO_Q1'\'', '\''A'\'', '\''$(2, 3)$'\'', false), ('\''DEMO_Q1'\'', '\''B'\'', '\''$[2, 3]$'\'', false),
+        ('\''DEMO_Q1'\'', '\''C'\'', '\''$(-\infty, 2) \cup (3, \infty)$'\'', true), ('\''DEMO_Q1'\'', '\''D'\'', '\''$\mathbb{R}$'\'', false)'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_edges (from_concept_id, to_concept_id, edge_type, prior_tier, reason,
+        faculty_approved, approved_by, approved_at) VALUES ('\''MAT.DEMO.DOM.ROOT'\'', '\''MAT.DEMO.DOM.LOG'\'',
+        '\''prerequisite'\'', '\''informed_high'\'', '\''core: both read a domain off a condition'\'', true, '\''demo-seed'\'', now())'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO exam_overlay_yearly_frequency (concept_id, exam_type, year, session, appeared)
+        SELECT c.concept_id, '\''jee_mains'\'', 2026, s.session,
+               c.concept_id = '\''MAT.DEMO.DOM.LOG'\'' AND s.session <> '\''January Shift 1'\''
+        FROM concept_nodes c, (VALUES ('\''April Shift 1'\''), ('\''April Shift 2'\''), ('\''January Shift 1'\'')) s(session)
+        WHERE c.level = 5'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO manifest_locks (subject, locked_by) VALUES ('\''Mathematics'\'', '\''demo-seed'\'')'
++ uv run python evidence/B22/drive.py
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT template_id, question_type, difficulty_label, parameter_slots, required_components, approved_by FROM question_type_templates ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT subject, version, scope_id, array_length(concepts, 1), aliases, approved_by FROM vocabulary_locks ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT subject, version, token, added_in FROM trigger_vocabulary ORDER BY 1, 2, 3'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'UPDATE trigger_vocabulary SET definition = '\''changed'\'''
+ERROR:  a locked vocabulary version never changes: lock a new version instead
+CONTEXT:  PL/pgSQL function vocabulary_locked() line 3 at RAISE
++ echo 'the locked vocabulary refused the update'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'DELETE FROM vocabulary_locks'
+ERROR:  a locked vocabulary version never changes: lock a new version instead
+CONTEXT:  PL/pgSQL function vocabulary_locked() line 3 at RAISE
++ echo 'the lock refused the delete'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT layer, scope_id, state FROM layer_status ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT kind, state, count(*) FROM review_items GROUP BY 1, 2 ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT task, count(*), sum(cost_usd) FROM llm_calls GROUP BY 1 ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) FROM question_type_templates'
+ERROR:  permission denied for table question_type_templates
++ echo 'students cannot read question_type_templates'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) FROM trigger_vocabulary'
+ERROR:  permission denied for table trigger_vocabulary
++ echo 'students cannot read trigger_vocabulary'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

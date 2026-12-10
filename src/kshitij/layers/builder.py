@@ -1,9 +1,9 @@
-"""Runs one layer (B20 L1; B21 L2, L3, L4) on the B18 loop for one concept, or every locked
-concept under a node.
+"""Runs one layer (B20 L1; B21 L2, L3, L4; B22 L9 core) on the B18 loop for one concept, or
+every locked concept under a node.
 
 - **Gate:** the subject's manifest must be locked (409 `not_locked`), and only concepts in
   the locked manifest are built (doc 06's gate check, in code). A concept whose previous
-  layer (§6.1: L1 -> L2 -> L3 -> L4) is not approved is `blocked`, with no call.
+  layer (§6.1: L1 -> L2 -> L3 -> L4 -> L9 core) is not approved is `blocked`, with no call.
 - **One loop run per concept**, at most CONCURRENT at a time, each staged as one review item
   of the layer's kind that decides the concept's `layer_status` row. A concept the spec says
   to stage as it is (no evidence to build from) is staged without a model call, flagged.

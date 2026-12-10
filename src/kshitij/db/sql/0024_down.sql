@@ -1,0 +1,16 @@
+DROP TABLE trigger_vocabulary;
+DROP TABLE vocabulary_locks;
+DROP FUNCTION vocabulary_locked();
+DROP INDEX question_type_templates_concept;
+ALTER TABLE question_type_templates
+  DROP CONSTRAINT question_type_templates_approval,
+  DROP CONSTRAINT question_type_templates_components_array,
+  DROP CONSTRAINT question_type_templates_slots_array,
+  DROP COLUMN approved_at,
+  DROP COLUMN approved_by,
+  DROP COLUMN item_id,
+  DROP COLUMN prompt_version,
+  DROP COLUMN position,
+  DROP COLUMN bloom_level,
+  DROP COLUMN difficulty_label,
+  DROP COLUMN question_type;

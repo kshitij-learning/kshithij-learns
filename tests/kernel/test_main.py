@@ -54,6 +54,8 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/answer-keys/import",
         "/v1/layers/{layer}/generate",
         "/v1/layers/{layer}/{concept_id}",
+        "/v1/vocabulary/lock",
+        "/v1/vocabulary/{subject}",
         "/v1/dedupe/run",
         "/v1/dedupe/calibrate",
         "/v1/dedupe/pairs",
@@ -78,4 +80,4 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/demo/seed",
         "/v1/demo/reset",
     }
-    assert app.state.schema_head == schema_head() == "0023"
+    assert app.state.schema_head == schema_head() == "0024"
