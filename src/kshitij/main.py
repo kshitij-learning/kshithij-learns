@@ -21,6 +21,7 @@ from kshitij.kernel.db import create_pool
 from kshitij.kernel.logs import configure_logging
 from kshitij.kernel.timing import ServerTiming
 from kshitij.layers import api as layers_api
+from kshitij.layers.bakeoff import BAKEOFF_KINDS, BakeoffBuilder
 from kshitij.layers.builder import LAYER_KINDS, LayerBuilder
 from kshitij.layers.vocabulary import VOCABULARY_KINDS, VocabularyBuilder
 from kshitij.llm import api as llm_api
@@ -106,7 +107,7 @@ def create_app(
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
     kinds = dict(DUMMY_KINDS) | GRAPH_KINDS | PAPER_KINDS | MAPPING_KINDS | LAYER_KINDS
-    kinds |= VOCABULARY_KINDS
+    kinds |= VOCABULARY_KINDS | BAKEOFF_KINDS
     contracts: dict[str, Contract] = {}  # real contracts register here from B10 on
     if settings.environment in ("dev", "staging"):  # B41/B18: demo drafts and dummy, never prod
         from kshitij.build.dummy import DUMMY_CONTRACTS
@@ -122,6 +123,9 @@ def create_app(
     app.state.layers = LayerBuilder(pool, app.state.gateway, app.state.review)
     app.state.vocabulary = VocabularyBuilder(
         pool, app.state.gateway, app.state.review, app.state.layers.scope
+    )
+    app.state.bakeoff = BakeoffBuilder(
+        pool, app.state.gateway, app.state.review, app.state.embedder, app.state.layers.scope
     )
     app.state.content = ContentCache()
     app.state.intake = Intake(pool, _paper_store(settings))
@@ -150,6 +154,8 @@ def create_app(
     app.include_router(graph_api.router)
     app.include_router(layers_api.router)
     app.include_router(layers_api.vocabulary_router)
+    app.include_router(layers_api.bakeoff_router)
+    app.include_router(layers_api.legacy_router)
     app.include_router(practice_api.router)
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)

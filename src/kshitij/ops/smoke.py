@@ -438,6 +438,44 @@ def vocabulary(call: Call, auth: dict[str, str], scope_id: str, cap: str = "0.1"
     return found
 
 
+def bakeoff(call: Call, auth: dict[str, str], command: str, args: list[str]) -> Any:
+    """B23: the L5 bake-off. `bakeoff SCOPE [CAP]` runs both arms (blind: a line per label, no
+    model named); `bakeoff-score RUN`, `bakeoff-promote RUN` and `bakeoff-recall RUN` score
+    it by its rule, stage the chosen arm as layer_l5 items, and match the golden set;
+    `legacy URI SUBJECT SCOPE` loads the old bank from a CSV in the papers bucket."""
+    if command == "bakeoff":
+        if len(args) not in (1, 2):
+            raise SmokeFailed("bakeoff needs SCOPE_ID [CAP]")
+        body: dict[str, Any] = {"scope_id": args[0]}
+        if len(args) == 2:
+            body["run_cap_usd"] = args[1]
+        path = "/v1/l5/bakeoff"
+    elif command == "legacy":
+        if len(args) != 3:
+            raise SmokeFailed("legacy needs URI SUBJECT SCOPE_ID")
+        body, path = (
+            dict(zip(("uri", "subject", "scope_id"), args, strict=True)),
+            "/v1/eval/legacy-bank/import",
+        )
+    else:
+        if len(args) != 1:
+            raise SmokeFailed(f"{command} needs RUN_ID")
+        body, path = {}, f"/v1/l5/bakeoff/{args[0]}/{command.removeprefix('bakeoff-')}"
+    reply = call("POST", path, body, auth)
+    if reply.status != 200:
+        say(command, status=reply.status, body=reply.body)
+        raise SmokeFailed(f"{command}: expected 200, got {reply.status}")
+    found = reply.body
+    if command == "bakeoff":
+        for a in found["arms"]:
+            say("bakeoff", **a)
+        say("bakeoff run", run_id=found["run_id"], arms=len(found["arms"]),
+            cost_usd=found["cost_usd"])  # fmt: skip
+    else:
+        say(command, **found)
+    return found
+
+
 def http(base: str, timeout: float = 30) -> Call:  # pragma: no cover - exercised live by the job
     import requests
 
@@ -483,6 +521,11 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "map",
             "layer",
             "vocabulary",
+            "bakeoff",
+            "bakeoff-score",
+            "bakeoff-promote",
+            "bakeoff-recall",
+            "legacy",
         ],
     )
     parser.add_argument(
@@ -520,6 +563,9 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) not in (1, 2):
                 raise SmokeFailed("vocabulary needs SCOPE_ID [CAP]")
             vocabulary(http(base, timeout=590), auth, *args.graph)
+        elif args.command in ("bakeoff", "bakeoff-score", "bakeoff-promote", "bakeoff-recall",
+                              "legacy"):  # fmt: skip
+            bakeoff(http(base, timeout=590), auth, args.command, args.graph)
         elif args.command == "transcribe":
             if len(args.graph) not in (1, 2):
                 raise SmokeFailed("transcribe needs PAPER_ID [CAP]")

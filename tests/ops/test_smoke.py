@@ -648,3 +648,37 @@ def test_the_vocabulary_command_prints_the_proposal_and_fails_on_a_refusal(
     out = capsys.readouterr().out
     assert '"new_tokens": 2' in out
     assert "l9_not_approved" in out
+
+
+def test_the_bakeoff_commands_post_to_their_routes(capsys: pytest.CaptureFixture[str]) -> None:
+    from kshitij.ops.smoke import bakeoff
+
+    arm = {"concept_id": "MAT.C.A", "label": "A", "status": "staged", "attempts": 1,
+           "item_id": "i"}  # fmt: skip
+    started = {"run_id": "L5-MAT.C-1", "arms": [arm], "cost_usd": "0.2", "rule": "r"}
+    sent: list[tuple[str, Any]] = []
+
+    def call(method: str, path: str, body: Any, auth: dict[str, str]) -> Reply:
+        sent.append((path, body))
+        if path.endswith("/score"):
+            return Reply(409, {"code": "not_judged"}, {})
+        return Reply(200, started if path == "/v1/l5/bakeoff" else {"ok": 1}, {})
+
+    assert bakeoff(call, {}, "bakeoff", ["MAT.C", "3"]) == started
+    assert bakeoff(call, {}, "bakeoff-promote", ["L5-MAT.C-1"]) == {"ok": 1}
+    assert bakeoff(call, {}, "legacy", ["gs://b/x.csv", "Mathematics", "MAT.C"]) == {"ok": 1}
+    with pytest.raises(SmokeFailed, match="bakeoff-score: expected 200, got 409"):
+        bakeoff(call, {}, "bakeoff-score", ["L5-MAT.C-1"])
+    for command, args in (("bakeoff", []), ("legacy", ["x"]), ("bakeoff-recall", [])):
+        with pytest.raises(SmokeFailed, match="needs"):
+            bakeoff(call, {}, command, args)
+    assert sent == [
+        ("/v1/l5/bakeoff", {"scope_id": "MAT.C", "run_cap_usd": "3"}),
+        ("/v1/l5/bakeoff/L5-MAT.C-1/promote", {}),
+        ("/v1/eval/legacy-bank/import",
+         {"uri": "gs://b/x.csv", "subject": "Mathematics", "scope_id": "MAT.C"}),
+        ("/v1/l5/bakeoff/L5-MAT.C-1/score", {}),
+    ]  # fmt: skip
+    out = capsys.readouterr().out
+    assert '"run_id": "L5-MAT.C-1"' in out
+    assert "not_judged" in out

@@ -1,7 +1,8 @@
-"""What each layer reads, checks and writes (B20 L1; B21 L2, L3, L4; B22 L9 core).
+"""What each layer reads, checks and writes (B20 L1; B21 L2, L3, L4; B22 L9 core; B23 L5).
 
 A layer's spec says which contract builds it, which layer must be approved first (§6.1's
-order L1 -> L2 -> L3 -> L4 -> L9 core), how one concept's context is read from Postgres, and what
+order L1 -> L2 -> L3 -> L4 -> L9 core -> L5, L5 also needing the subject's locked
+vocabulary), how one concept's context is read from Postgres, and what
 faculty approval writes. Counts are always SQL's (S1). A concept whose layer would be
 invented from nothing (L2 with no mapped question, L4 with no locked prerequisite) is staged
 without a model call, flagged, so faculty still decide it.
@@ -15,7 +16,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from kshitij.build.contract import Context
-from kshitij.layers import l1, l2, l3, l4, l9
+from kshitij.layers import l1, l2, l3, l4, l5, l9
 from kshitij.llm.routing import Tier
 from kshitij.review.model import Conn, Item, ReviewError, ReviewKind
 
@@ -746,6 +747,222 @@ async def apply_l9(conn: Conn, item: Item) -> None:
         )
 
 
+# --- L5 --------------------------------------------------------------------------------------
+
+
+KEYED = (
+    "FROM questions WHERE primary_concept_id = %s AND NOT fixture "
+    "AND status IN ('approved', 'published') AND answer_status <> 'pending'"
+)
+
+
+async def keyed_ids(conn: Conn, concept_id: str) -> set[str]:
+    """Every keyed past question with this primary concept: what evidence may cite."""
+    rows = await (await conn.execute(f"SELECT question_id {KEYED}", (concept_id,))).fetchall()
+    return {str(r[0]) for r in rows}
+
+
+async def wrong_options(conn: Conn, concept_id: str) -> tuple[list[str], list[str], int]:
+    """Doc 10 §3: the real wrong answers, newest paper first. Up to l5.MAX_QUESTIONS keyed
+    questions with their ids, options marked right and wrong, and the count of questions left
+    out because their answer key is still pending (they cannot show a wrong answer)."""
+    questions = await (
+        await conn.execute(
+            "SELECT question_id, paper_id, section, question_type, question_text, "
+            f"correct_answer {KEYED} ORDER BY paper_id DESC, order_in_paper LIMIT %s",
+            (concept_id, l5.MAX_QUESTIONS),
+        )
+    ).fetchall()
+    pending = await (
+        await conn.execute(
+            "SELECT count(*) FROM questions WHERE primary_concept_id = %s AND NOT fixture "
+            "AND status IN ('approved', 'published') AND answer_status = 'pending'",
+            (concept_id,),
+        )
+    ).fetchone()
+    blocks, ids = [], []
+    for q in questions:
+        options = await (
+            await conn.execute(
+                "SELECT option_label, option_text, is_correct FROM question_options "
+                "WHERE question_id = %s ORDER BY option_label",
+                (q[0],),
+            )
+        ).fetchall()
+        lines = [f"QUESTION {q[0]} ({q[1]}, {q[2] or 'section ?'}, {q[3]}): {q[4]}"]
+        lines += [f"  {o[0]}) {o[1]}   [{'correct' if o[2] else 'wrong'}]" for o in options]
+        if q[3] != "MCQ":
+            lines.append(f"  Correct answer: {q[5]}")
+        blocks.append("\n".join(lines))
+        ids.append(str(q[0]))
+    return blocks, ids, int(pending[0]) if pending else 0
+
+
+async def templates_text(conn: Conn, concept_id: str) -> str:
+    found = await record_l9(conn, concept_id)
+    if found is None:
+        return "(no approved templates)"
+    return "\n".join(
+        f"- {t['name']} ({t['question_type']}): components {', '.join(t['required_components'])}"
+        for t in found["content"]["templates"]
+    )
+
+
+async def prepare_l5(conn: Conn, concept_id: str) -> Prepared:
+    n = await node(conn, concept_id)
+    version, tokens = await vocabulary(conn, n.subject)
+    if not version:
+        raise LayerError(
+            409,
+            "vocabulary_not_locked",
+            f"the {n.subject} trigger vocabulary is not locked; L5 needs it (doc 10 Step 0)",
+        )
+    blocks, ids, pending = await wrong_options(conn, concept_id)
+    sheet = await factsheet_text(conn, concept_id)
+    overlay = await overlay_text(conn, concept_id)
+    templates = await templates_text(conn, concept_id)
+    listed = "\n".join(f"- {t}: {d}" for t, d in tokens.items())
+    past = "\n\n".join(blocks) or "(no keyed past-paper question is mapped to this concept)"
+    variables = {
+        "concept_id": concept_id,
+        "concept_name": n.name,
+        "path": n.path,
+        "factsheet": sheet,
+        "overlay": overlay,
+        "templates": templates,
+        "questions": past,
+        "version": str(version),
+        "vocabulary": listed,
+        "most": str(l5.MAX_PER_CONCEPT),
+    }
+    shown = (
+        f"{concept_id}: {n.name}\n{n.path}\n\nExam overlay:\n{overlay}\n\nTemplates:\n"
+        f"{templates}\n\nKeyed past questions ({len(blocks)}; {pending} left out, key "
+        f"pending):\n\n{past}"
+    )
+    source = {"kind": "text", "title": f"L5 sources for {concept_id}", "text": shown}
+    context = Context(variables, source, (f"concept:{concept_id}",))
+    note = "no keyed past-paper question is mapped to this concept; built from L1 and L2 alone"
+    flags = () if blocks else (flag("no_evidence", note),)
+    return Prepared(context, l5.rules_for(concept_id, set(tokens), version, set(ids)), flags)
+
+
+MISCONCEPTION_FIELDS = ("statement", "correct_conception", "why_held", "symptom",
+                        "paper_evidence", "remediation", "student_friendly_explanation",
+                        "trigger_features", "severity")  # fmt: skip
+L5_LINKED = (
+    "SELECT m.misconception_id FROM misconceptions m JOIN misconception_concept_links l "
+    "USING (misconception_id) WHERE l.concept_id = %s AND NOT m.fixture"
+)
+
+
+async def record_l5(conn: Conn, concept_id: str) -> dict[str, Any] | None:
+    rows = await (
+        await conn.execute(
+            "SELECT m.statement, m.correct_conception, m.why_held, m.symptom, "
+            "m.evidence_question_ids, m.remediation, m.student_friendly_explanation, "
+            "coalesce((SELECT array_agg(t.token ORDER BY t.token) FROM trigger_features t "
+            "WHERE t.misconception_id = m.misconception_id), '{}'), m.severity, "
+            "m.approved_by, m.approved_at, m.misconception_id FROM misconceptions m "
+            "JOIN misconception_concept_links l USING (misconception_id) "
+            "WHERE l.concept_id = %s AND m.faculty_approved AND NOT m.fixture "
+            "ORDER BY m.position",
+            (concept_id,),
+        )
+    ).fetchall()
+    if not rows:
+        return None
+    found = [
+        {"misconception_id": r[11], **dict(zip(MISCONCEPTION_FIELDS, r[:9], strict=True))}
+        for r in rows
+    ]
+    for m in found:
+        m["paper_evidence"] = list(m["paper_evidence"])
+        m["trigger_features"] = list(m["trigger_features"])
+    return {
+        "content": {"concept_id": concept_id, "misconceptions": found},
+        "evidence": None,
+        "approved_by": rows[0][9],
+        "approved_at": rows[0][10],
+    }
+
+
+async def apply_l5(conn: Conn, item: Item) -> None:
+    if item.state == "rejected" or item.final is None:
+        return
+    data = parse(l5.Misconceptions, item)
+    await locked(conn, item.entity_id)
+    version, tokens = await vocabulary(conn, item.subject)
+    if not version:
+        raise ReviewError(f"the {item.subject} trigger vocabulary is not locked")
+    allowed = await keyed_ids(conn, item.entity_id)
+    rules = (l5.in_vocabulary(set(tokens), version), l5.evidence_known(allowed))
+    broken = [v.text() for rule in rules for v in rule(data)]
+    if broken:
+        raise ReviewError("; ".join(broken))
+    ids = [l5.misconception_id(item.entity_id, i) for i in range(len(data["misconceptions"]))]
+    stale = [
+        str(r[0])
+        for r in await (await conn.execute(L5_LINKED, (item.entity_id,))).fetchall()
+        if str(r[0]) not in ids
+    ]
+    if stale:
+        await conn.execute("DELETE FROM trigger_features WHERE misconception_id = ANY(%s)",
+                           (stale,))  # fmt: skip
+        await conn.execute(
+            "DELETE FROM misconception_concept_links WHERE misconception_id = ANY(%s)", (stale,)
+        )
+        await conn.execute("DELETE FROM misconceptions WHERE misconception_id = ANY(%s)",
+                           (stale,))  # fmt: skip
+    for i, m in enumerate(data["misconceptions"]):
+        await conn.execute(
+            "INSERT INTO misconceptions (misconception_id, statement, correct_conception, "
+            "why_held, symptom, paper_evidence, evidence_question_ids, remediation, "
+            "student_friendly_explanation, severity, severity_basis, scope, position, "
+            "prompt_version, item_id, faculty_approved, approved_by, approved_at) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'estimated', 'single', %s, %s, %s, "
+            "true, %s, now()) ON CONFLICT (misconception_id) DO UPDATE SET "
+            "statement = excluded.statement, correct_conception = excluded.correct_conception, "
+            "why_held = excluded.why_held, symptom = excluded.symptom, "
+            "paper_evidence = excluded.paper_evidence, "
+            "evidence_question_ids = excluded.evidence_question_ids, "
+            "remediation = excluded.remediation, "
+            "student_friendly_explanation = excluded.student_friendly_explanation, "
+            "severity = excluded.severity, severity_basis = excluded.severity_basis, "
+            "position = excluded.position, prompt_version = excluded.prompt_version, "
+            "item_id = excluded.item_id, faculty_approved = true, "
+            "approved_by = excluded.approved_by, approved_at = now()",
+            (
+                ids[i],
+                m["statement"],
+                m["correct_conception"],
+                m["why_held"],
+                m["symptom"],
+                ", ".join(m["paper_evidence"]) or None,
+                m["paper_evidence"],
+                m["remediation"],
+                m["student_friendly_explanation"],
+                m["severity"],
+                i,
+                "layer_l5/v1",
+                item.item_id,
+                item.decided_by,
+            ),
+        )
+        await conn.execute(
+            "INSERT INTO misconception_concept_links (misconception_id, concept_id) "
+            "VALUES (%s, %s) ON CONFLICT DO NOTHING",
+            (ids[i], item.entity_id),
+        )
+        await conn.execute("DELETE FROM trigger_features WHERE misconception_id = %s", (ids[i],))
+        for token in m["trigger_features"]:
+            await conn.execute(
+                "INSERT INTO trigger_features (misconception_id, token, source_concept_id) "
+                "VALUES (%s, %s, %s)",
+                (ids[i], token, item.entity_id),
+            )
+
+
 SPECS: dict[str, Spec] = {
     "L1": Spec(
         l1.LAYER, l1.KIND, l1.ENTITY, "reason", l1.Factsheet, None,  # Gemini 3.8 Flash (doc 06)
@@ -775,6 +992,13 @@ SPECS: dict[str, Spec] = {
         "SELECT DISTINCT concept_id FROM question_type_templates WHERE faculty_approved "
         "AND concept_id = ANY(%s)",
         prepare_l9, record_l9, checked(l9.Templates, l9.rules_for), apply_l9,
+    ),
+    "L5": Spec(
+        l5.LAYER, l5.KIND, l5.ENTITY, "reason", l5.Misconceptions, "L9",  # 3.8 Flash (doc 10 §2)
+        "SELECT DISTINCT l.concept_id FROM misconception_concept_links l "
+        "JOIN misconceptions m USING (misconception_id) WHERE m.faculty_approved "
+        "AND NOT m.fixture AND l.concept_id = ANY(%s)",
+        prepare_l5, record_l5, checked(l5.Misconceptions, l5.rules_for), apply_l5,
     ),
 }  # fmt: skip
 

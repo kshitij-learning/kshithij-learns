@@ -1,5 +1,6 @@
 """The layer routes (baseline §12 `layers`): generate a layer for one concept or every locked
-concept under a node, and read one concept's layer: L1 (B20), L2, L3 and L4 (B21).
+concept under a node, and read one concept's layer: L1 (B20), L2, L3 and L4 (B21), L9 core
+(B22) and L5 (B23); the vocabulary lock (B22); the L5 bake-off and the golden set (B23).
 
 Ops and admin generate and propose; faculty review what is staged in the Studio (one
 `layer_l<n>` item per concept, one `vocabulary` item per subject, whose approval is the lock);
@@ -17,6 +18,7 @@ from pydantic import Field
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel, Usd
+from kshitij.layers.bakeoff import RULE, THRESHOLD, Bakeoff, BakeoffBuilder
 from kshitij.layers.builder import LayerBuilder, LayerError, LayerRun
 from kshitij.layers.vocabulary import VocabularyBuilder
 from kshitij.llm.api import to_api_error
@@ -25,9 +27,12 @@ from kshitij.resilience import BulkheadFull, CircuitOpen, TimedOut
 
 router = APIRouter(prefix="/v1/layers", tags=["layers"])
 vocabulary_router = APIRouter(prefix="/v1/vocabulary", tags=["layers"])
+bakeoff_router = APIRouter(prefix="/v1/l5/bakeoff", tags=["layers"])
+legacy_router = APIRouter(prefix="/v1/eval/legacy-bank", tags=["layers"])
 Ops = Annotated[Principal, Depends(require_roles("ops", "admin"))]
 Reader = Annotated[Principal, Depends(require_roles("faculty", "ops", "admin"))]
-Layer = Literal["L1", "L2", "L3", "L4", "L9"]
+Admin = Annotated[Principal, Depends(require_roles("admin"))]
+Layer = Literal["L1", "L2", "L3", "L4", "L5", "L9"]
 FAILURES = (LayerError, LlmError, CircuitOpen, BulkheadFull, TimedOut)
 
 
@@ -206,3 +211,155 @@ async def vocabulary(subject: str, request: Request, _: Reader) -> VocabularyOut
     """The subject's latest locked vocabulary, every locked version, and a proposal waiting
     for review."""
     return VocabularyOut(**await _vocabulary(request).read(subject))
+
+
+class BakeoffIn(StrictModel):
+    scope_id: str = Field(min_length=1, max_length=120, description="the chapter or node to run")
+    run_cap_usd: Decimal | None = Field(default=None, gt=0, description="for both arms together")
+
+
+class BakeoffArmOut(StrictModel):
+    concept_id: str
+    label: Literal["A", "B"]
+    status: Literal["staged", "human"]
+    attempts: int
+    item_id: UUID | None
+
+
+class BakeoffOut(StrictModel):
+    run_id: str
+    subject: str
+    scope_id: str
+    rule: str = Field(description="the decision rule, fixed before the run")
+    arms: list[BakeoffArmOut] = Field(description="blind: which model is behind a label is "
+                                      "not shown until the bake-off is scored")  # fmt: skip
+    cost_usd: Usd
+
+
+class BakeoffReadOut(StrictModel):
+    run_id: str
+    subject: str
+    scope_id: str
+    rule: str
+    items: list[dict[str, Any]]
+    judged: int
+    to_judge: int
+    scored: dict[str, Any] | None
+    promoted: bool
+    recall: dict[str, Any] | None
+
+
+class RecallIn(StrictModel):
+    threshold: float = Field(default=THRESHOLD, ge=0.5, le=0.99)
+
+
+class RecallOut(StrictModel):
+    run_id: str
+    measured: dict[str, Any]
+    item_id: UUID | None
+
+
+class LegacyImportIn(StrictModel):
+    uri: str = Field(min_length=1, max_length=500, description="a CSV in the papers bucket")
+    subject: str = Field(min_length=1, max_length=60)
+    scope_id: str = Field(min_length=1, max_length=120, description="the chapter it covers")
+
+
+class LegacyImportOut(StrictModel):
+    scope_id: str
+    added: int
+    already_loaded: int
+
+
+def _bakeoff(request: Request) -> BakeoffBuilder:
+    return request.app.state.bakeoff  # type: ignore[no-any-return]
+
+
+def _blind(run: Bakeoff) -> BakeoffOut:
+    return BakeoffOut(
+        run_id=run.run_id,
+        subject=run.subject,
+        scope_id=run.scope_id,
+        rule=RULE,
+        arms=[
+            BakeoffArmOut(
+                concept_id=a.concept_id,
+                label=a.label,  # type: ignore[arg-type]  # A or B
+                status=a.status,  # type: ignore[arg-type]  # the loop's statuses
+                attempts=a.attempts,
+                item_id=a.item_id,
+            )
+            for a in sorted(run.arms, key=lambda a: (a.concept_id, a.label))
+        ],
+        cost_usd=run.cost_usd,
+    )
+
+
+@bakeoff_router.post("", response_model=BakeoffOut)
+async def bakeoff(body: BakeoffIn, request: Request, principal: Ops) -> BakeoffOut:
+    """Run the L5 bake-off (doc 99 §5): Gemini 3.8 Flash and Gemini 4 Argon on every locked
+    concept at or under `scope_id`, each arm staged as one blind `l5_bakeoff` item labelled A
+    or B. Needs approved L9 for every concept (409 `not_ready`) and the subject's locked
+    vocabulary (409 `vocabulary_not_locked`)."""
+    try:
+        run = await _bakeoff(request).start(body.scope_id, principal.user_id, body.run_cap_usd)
+    except FAILURES as exc:
+        raise _error(exc) from exc
+    return _blind(run)
+
+
+@bakeoff_router.get("/{run_id}", response_model=BakeoffReadOut)
+async def bakeoff_read(run_id: str, request: Request, _: Ops) -> BakeoffReadOut:
+    """How far the blind review is; once scored, the report with the models named."""
+    try:
+        return BakeoffReadOut(**await _bakeoff(request).read(run_id))
+    except LayerError as exc:
+        raise _error(exc) from exc
+
+
+@bakeoff_router.post("/{run_id}/score", response_model=dict[str, Any])
+async def bakeoff_score(run_id: str, request: Request, _: Ops) -> dict[str, Any]:
+    """Score every arm from the blind verdicts and choose the model by the rule fixed before
+    the run. 409 `not_judged` while a blind item waits for review."""
+    try:
+        return await _bakeoff(request).score(run_id)
+    except LayerError as exc:
+        raise _error(exc) from exc
+
+
+@bakeoff_router.post("/{run_id}/promote", response_model=dict[str, Any])
+async def bakeoff_promote(run_id: str, request: Request, _: Ops) -> dict[str, Any]:
+    """Stage the chosen arm's reviewed records as `layer_l5` items, with no model call."""
+    try:
+        return await _bakeoff(request).promote(run_id)
+    except LayerError as exc:
+        raise _error(exc) from exc
+
+
+@bakeoff_router.post("/{run_id}/recall", response_model=RecallOut)
+async def bakeoff_recall(run_id: str, body: RecallIn, request: Request, _: Ops) -> RecallOut:
+    """Match the golden set in the run's scope to each arm by embedding, and stage the
+    matches as one `l5_recall` item to confirm. 409 `no_golden_set` when none is loaded."""
+    try:
+        return RecallOut(**await _bakeoff(request).recall(run_id, body.threshold))
+    except FAILURES as exc:
+        raise _error(exc) from exc
+
+
+@legacy_router.post("/import", response_model=LegacyImportOut)
+async def legacy_import(
+    body: LegacyImportIn, request: Request, principal: Admin
+) -> LegacyImportOut:
+    """Load the old bank for one chapter from a CSV in the papers bucket into the golden set
+    (`eval.legacy_bank`), which no prompt reads."""
+    try:
+        data = await request.app.state.intake.store.get(body.uri)
+    except (ValueError, FileNotFoundError) as exc:
+        raise ApiError(422, "invalid_uri", str(exc)) from exc
+    try:
+        found = await _bakeoff(request).load_legacy(
+            body.subject, body.scope_id, body.uri, data, principal.user_id
+        )
+    except LayerError as exc:
+        raise _error(exc) from exc
+    return LegacyImportOut(**found)

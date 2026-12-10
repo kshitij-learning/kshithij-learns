@@ -535,6 +535,212 @@
         "title": "BackfillOut",
         "type": "object"
       },
+      "BakeoffArmOut": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "concept_id": {
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "label": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "staged",
+              "human"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "concept_id",
+          "label",
+          "status",
+          "attempts",
+          "item_id"
+        ],
+        "title": "BakeoffArmOut",
+        "type": "object"
+      },
+      "BakeoffIn": {
+        "additionalProperties": false,
+        "properties": {
+          "run_cap_usd": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for both arms together",
+            "title": "Run Cap Usd"
+          },
+          "scope_id": {
+            "description": "the chapter or node to run",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Scope Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope_id"
+        ],
+        "title": "BakeoffIn",
+        "type": "object"
+      },
+      "BakeoffOut": {
+        "additionalProperties": false,
+        "properties": {
+          "arms": {
+            "description": "blind: which model is behind a label is not shown until the bake-off is scored",
+            "items": {
+              "$ref": "#/components/schemas/BakeoffArmOut"
+            },
+            "title": "Arms",
+            "type": "array"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "rule": {
+            "description": "the decision rule, fixed before the run",
+            "title": "Rule",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "subject",
+          "scope_id",
+          "rule",
+          "arms",
+          "cost_usd"
+        ],
+        "title": "BakeoffOut",
+        "type": "object"
+      },
+      "BakeoffReadOut": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "judged": {
+            "title": "Judged",
+            "type": "integer"
+          },
+          "promoted": {
+            "title": "Promoted",
+            "type": "boolean"
+          },
+          "recall": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "scored": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "to_judge": {
+            "title": "To Judge",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "subject",
+          "scope_id",
+          "rule",
+          "items",
+          "judged",
+          "to_judge",
+          "scored",
+          "promoted",
+          "recall"
+        ],
+        "title": "BakeoffReadOut",
+        "type": "object"
+      },
       "BatchItemIn": {
         "additionalProperties": false,
         "properties": {
@@ -4115,6 +4321,62 @@
         "title": "LayoutQuestionOut",
         "type": "object"
       },
+      "LegacyImportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "scope_id": {
+            "description": "the chapter it covers",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "subject": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          },
+          "uri": {
+            "description": "a CSV in the papers bucket",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri",
+          "subject",
+          "scope_id"
+        ],
+        "title": "LegacyImportIn",
+        "type": "object"
+      },
+      "LegacyImportOut": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "already_loaded": {
+            "title": "Already Loaded",
+            "type": "integer"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope_id",
+          "added",
+          "already_loaded"
+        ],
+        "title": "LegacyImportOut",
+        "type": "object"
+      },
       "LockIn": {
         "additionalProperties": false,
         "properties": {
@@ -5493,6 +5755,53 @@
           "schema_version"
         ],
         "title": "Ready",
+        "type": "object"
+      },
+      "RecallIn": {
+        "additionalProperties": false,
+        "properties": {
+          "threshold": {
+            "default": 0.8,
+            "maximum": 0.99,
+            "minimum": 0.5,
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "title": "RecallIn",
+        "type": "object"
+      },
+      "RecallOut": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "measured": {
+            "additionalProperties": true,
+            "title": "Measured",
+            "type": "object"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "measured",
+          "item_id"
+        ],
+        "title": "RecallOut",
         "type": "object"
       },
       "RejectIn": {
@@ -8152,6 +8461,53 @@
         ]
       }
     },
+    "/v1/eval/legacy-bank/import": {
+      "post": {
+        "description": "Load the old bank for one chapter from a CSV in the papers bucket into the golden set\n(`eval.legacy_bank`), which no prompt reads.",
+        "operationId": "legacy_import_v1_eval_legacy_bank_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegacyImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legacy Import",
+        "tags": [
+          "layers"
+        ]
+      }
+    },
     "/v1/graph/{subject}": {
       "get": {
         "description": "Each chapter's state, the counts, the JEE units no node cites yet, citations to an\nolder source text, and what the graph has cost so far.",
@@ -8468,6 +8824,259 @@
         ]
       }
     },
+    "/v1/l5/bakeoff": {
+      "post": {
+        "description": "Run the L5 bake-off (doc 99 \u00a75): Gemini 3.8 Flash and Gemini 4 Argon on every locked\nconcept at or under `scope_id`, each arm staged as one blind `l5_bakeoff` item labelled A\nor B. Needs approved L9 for every concept (409 `not_ready`) and the subject's locked\nvocabulary (409 `vocabulary_not_locked`).",
+        "operationId": "bakeoff_v1_l5_bakeoff_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BakeoffIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BakeoffOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bakeoff",
+        "tags": [
+          "layers"
+        ]
+      }
+    },
+    "/v1/l5/bakeoff/{run_id}": {
+      "get": {
+        "description": "How far the blind review is; once scored, the report with the models named.",
+        "operationId": "bakeoff_read_v1_l5_bakeoff__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BakeoffReadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bakeoff Read",
+        "tags": [
+          "layers"
+        ]
+      }
+    },
+    "/v1/l5/bakeoff/{run_id}/promote": {
+      "post": {
+        "description": "Stage the chosen arm's reviewed records as `layer_l5` items, with no model call.",
+        "operationId": "bakeoff_promote_v1_l5_bakeoff__run_id__promote_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Bakeoff Promote V1 L5 Bakeoff  Run Id  Promote Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bakeoff Promote",
+        "tags": [
+          "layers"
+        ]
+      }
+    },
+    "/v1/l5/bakeoff/{run_id}/recall": {
+      "post": {
+        "description": "Match the golden set in the run's scope to each arm by embedding, and stage the\nmatches as one `l5_recall` item to confirm. 409 `no_golden_set` when none is loaded.",
+        "operationId": "bakeoff_recall_v1_l5_bakeoff__run_id__recall_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bakeoff Recall",
+        "tags": [
+          "layers"
+        ]
+      }
+    },
+    "/v1/l5/bakeoff/{run_id}/score": {
+      "post": {
+        "description": "Score every arm from the blind verdicts and choose the model by the rule fixed before\nthe run. 409 `not_judged` while a blind item waits for review.",
+        "operationId": "bakeoff_score_v1_l5_bakeoff__run_id__score_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Bakeoff Score V1 L5 Bakeoff  Run Id  Score Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bakeoff Score",
+        "tags": [
+          "layers"
+        ]
+      }
+    },
     "/v1/layers/{layer}/generate": {
       "post": {
         "description": "Build the layer for the locked concepts at or under `scope_id`, one review item per\nconcept. Needs the subject's manifest locked (409 `not_locked`). Concepts waiting for\nreview, and approved ones unless `regenerate`, are skipped without a call; a concept\nwhose previous layer is not approved is `blocked`.",
@@ -8483,6 +9092,7 @@
                 "L2",
                 "L3",
                 "L4",
+                "L5",
                 "L9"
               ],
               "title": "Layer",
@@ -8548,6 +9158,7 @@
                 "L2",
                 "L3",
                 "L4",
+                "L5",
                 "L9"
               ],
               "title": "Layer",
