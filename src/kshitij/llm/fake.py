@@ -242,9 +242,14 @@ def canned(request: ProviderRequest) -> ProviderResponse:
     elif "[[concept_pick]]" in request.prompt or "[[concept_support]]" in request.prompt:
         text = concept(request)
     elif "[[layer_l" in request.prompt and "[[build_repair]]" not in request.prompt:
-        text = {"1": layer_l1, "2": layer_l2, "3": layer_l3, "4": layer_l4, "9": layer_l9}[
-            request.prompt.split("[[layer_l", 1)[1][0]
-        ](request)
+        text = {
+            "1": layer_l1,
+            "2": layer_l2,
+            "3": layer_l3,
+            "4": layer_l4,
+            "5": layer_l5,
+            "9": layer_l9,
+        }[request.prompt.split("[[layer_l", 1)[1][0]](request)
     elif "[[vocabulary]]" in request.prompt and "[[build_repair]]" not in request.prompt:
         text = vocabulary(request)
     else:
@@ -346,6 +351,53 @@ def layer_l9(request: ProviderRequest) -> str:
                 }
                 for name, kind, structure, slots, components in shapes
             ],
+        }
+    )
+
+
+L5_QUESTION = re.compile(r"^QUESTION (\S+) \(", re.MULTILINE)
+L5_TOKEN = re.compile(r"^- ([a-z][a-z0-9_]+): ", re.MULTILINE)
+
+
+def layer_l5(request: ProviderRequest) -> str:
+    """B23: three misconceptions that pass every L5 rule, keyed to the first locked token and
+    citing the first keyed question shown, if any."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    locked = request.prompt.split("Locked trigger vocabulary", 1)[-1]
+    tokens = L5_TOKEN.findall(locked) or ["domain_condition"]
+    cited = L5_QUESTION.findall(request.prompt)[:1]
+    beliefs = (
+        ("The student takes the argument of a logarithm to be non-negative instead of "
+         "strictly positive.", "The argument of a logarithm must be strictly positive; zero "
+         "is excluded from every domain.", "Critical"),
+        ("The student multiplies an inequality by a negative quantity and keeps its "
+         "direction.", "Multiplying both sides by a negative number reverses the inequality "
+         "sign every time.", "High"),
+        ("The student drops the base condition and accepts a base equal to one.",
+         "A logarithm's base must be positive and different from one; base one is "
+         "undefined.", "Medium"),
+    )  # fmt: skip
+    return json.dumps(
+        {
+            "concept_id": found.group(1) if found else "none",
+            "misconceptions": [
+                {
+                    "statement": statement,
+                    "correct_conception": correct,
+                    "why_held": "Earlier work only ever used positive values, so the edge "
+                    "case was never met.",
+                    "symptom": "Includes an endpoint the correct answer excludes.",
+                    "paper_evidence": cited if i == 0 else [],
+                    "remediation": "Test the endpoint in the original expression before "
+                    "writing the answer.",
+                    "student_friendly_explanation": "Check the edge values: plug them in and "
+                    "see whether the expression still makes sense.",
+                    "trigger_features": tokens[:1],
+                    "severity": severity,
+                }
+                for i, (statement, correct, severity) in enumerate(beliefs)
+            ],
+            "vocabulary_gaps": [],
         }
     )
 

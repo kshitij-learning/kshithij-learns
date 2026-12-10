@@ -127,7 +127,7 @@ This measures how often the automatic concept mapper (B15) agrees with faculty.
 
 ## D. Layers for the pilot chapter (Milestone 5)
 
-The pilot chapter is **Conic Sections**. Its concepts are built one layer at a time, in this order: L1 → L2 → L3 → L4 → L9 core, then the vocabulary lock. A layer runs only for concepts whose previous layer you have approved, and dev quotes the cost before each run.
+The pilot chapter is **Conic Sections**. Its concepts are built one layer at a time, in this order: L1 → L2 → L3 → L4 → L9 core, then the vocabulary lock, then L5 (misconceptions), which starts with a model bake-off. A layer runs only for concepts whose previous layer you have approved, and dev quotes the cost before each run.
 
 | Filter (kind) | Layer | What to check |
 |---|---|---|
@@ -137,14 +137,18 @@ The pilot chapter is **Conic Sections**. Its concepts are built one layer at a t
 | `layer_l4` | Prerequisite strength | Each locked edge is marked `hard` or `soft` correctly, with a sensible weight. Anything under `missing` is a suggestion for the next graph version, not a change. |
 | `layer_l9` | Question templates | 3–5 templates per concept. Each `prompt_structure` reads as an instruction a generator could follow, with every changing value as `[PARAM_X]`. The difficulty calibration is right. The `required_components` name the features a question must contain. |
 | `vocabulary` | Trigger vocabulary (one item for the subject) | Each token names one feature, once, with a clear definition. Where two template tokens mean the same thing, keep one and alias the other to it (edit: remove it from `additions`, add `{"from_token", "to_token"}` to `aliases`). **Approving this item locks the version: it can never be changed.** Later tokens become a new version. |
+| `l5_bakeoff` | Misconceptions, blind (bake-off) | Two items per concept, labelled **A** and **B**; each was written by a different model, and you are not told which. Judge each on its own: keep a good record unchanged, fix one that is nearly right, delete one that is wrong or vague, add one the model missed. Reject the item only if it is wrong throughout. Your edits are the score: unchanged counts as accepted, changed as edited, deleted as rejected. |
+| `l5_recall` | Golden-set matches (one item per bake-off) | Each old-bank misconception is shown with the closest statement each model wrote, if any was close. Where the match is wrong (the two say different things), set it to `null`. Keep every old-bank record in the list. |
+| `layer_l5` | Misconceptions | Up to 12 per concept. Each `statement` is a precise wrong rule, not "confuses X with Y"; the `correct_conception` contradicts it; `paper_evidence` cites only questions shown on the left; the `trigger_features` are locked tokens; `student_friendly_explanation` is accurate and kind. Severity is an estimate until student answers can measure it. |
 
 **Flags you will see:**
 - `no_evidence`: no April question is mapped to the concept. L1 was built from the syllabus alone. L2 is counts-only (LOW) with no templates; you may add shapes.
 - `no_prerequisites`: the locked graph has no edge into the concept, so there is nothing to annotate in L4.
+- `bakeoff`: a `layer_l5` item built from the chosen model's bake-off output, already edited by you; the flag gives your verdicts. Approve it again to write it.
 
 **After the lock:** an L9 template using a token outside the locked vocabulary can't be approved. Dev proposes an addition (the next version) for you to approve first.
 
-**Messages to send dev:** "L1 reviewed", "L2 reviewed", "L3 reviewed", "L4 reviewed", "L9 reviewed", "Vocabulary locked". Dev then quotes the next step.
+**Messages to send dev:** "L1 reviewed", "L2 reviewed", "L3 reviewed", "L4 reviewed", "L9 reviewed", "Vocabulary locked", "Bake-off reviewed", "Recall confirmed", "L5 reviewed". Dev then quotes the next step.
 
 ## What to tell dev when you're done
 

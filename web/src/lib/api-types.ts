@@ -439,6 +439,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/eval/legacy-bank/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Legacy Import
+         * @description Load the old bank for one chapter from a CSV in the papers bucket into the golden set
+         *     (`eval.legacy_bank`), which no prompt reads.
+         */
+        post: operations["legacy_import_v1_eval_legacy_bank_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/graph/{subject}": {
         parameters: {
             query?: never;
@@ -537,6 +558,111 @@ export interface paths {
          * @description Pass 2: typical question phrasings for approved concepts that have none.
          */
         post: operations["properties_v1_graph__subject__properties_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/l5/bakeoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bakeoff
+         * @description Run the L5 bake-off (doc 99 §5): Gemini 3.8 Flash and Gemini 4 Argon on every locked
+         *     concept at or under `scope_id`, each arm staged as one blind `l5_bakeoff` item labelled A
+         *     or B. Needs approved L9 for every concept (409 `not_ready`) and the subject's locked
+         *     vocabulary (409 `vocabulary_not_locked`).
+         */
+        post: operations["bakeoff_v1_l5_bakeoff_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/l5/bakeoff/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bakeoff Read
+         * @description How far the blind review is; once scored, the report with the models named.
+         */
+        get: operations["bakeoff_read_v1_l5_bakeoff__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/l5/bakeoff/{run_id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bakeoff Promote
+         * @description Stage the chosen arm's reviewed records as `layer_l5` items, with no model call.
+         */
+        post: operations["bakeoff_promote_v1_l5_bakeoff__run_id__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/l5/bakeoff/{run_id}/recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bakeoff Recall
+         * @description Match the golden set in the run's scope to each arm by embedding, and stage the
+         *     matches as one `l5_recall` item to confirm. 409 `no_golden_set` when none is loaded.
+         */
+        post: operations["bakeoff_recall_v1_l5_bakeoff__run_id__recall_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/l5/bakeoff/{run_id}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bakeoff Score
+         * @description Score every arm from the blind verdicts and choose the model by the rule fixed before
+         *     the run. 409 `not_judged` while a blind item waits for review.
+         */
+        post: operations["bakeoff_score_v1_l5_bakeoff__run_id__score_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1591,6 +1717,88 @@ export interface components {
             remaining: number;
             /** Up To Date */
             up_to_date: number;
+        };
+        /** BakeoffArmOut */
+        BakeoffArmOut: {
+            /** Attempts */
+            attempts: number;
+            /** Concept Id */
+            concept_id: string;
+            /** Item Id */
+            item_id: string | null;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "A" | "B";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "staged" | "human";
+        };
+        /** BakeoffIn */
+        BakeoffIn: {
+            /**
+             * Run Cap Usd
+             * @description for both arms together
+             */
+            run_cap_usd?: number | string | null;
+            /**
+             * Scope Id
+             * @description the chapter or node to run
+             */
+            scope_id: string;
+        };
+        /** BakeoffOut */
+        BakeoffOut: {
+            /**
+             * Arms
+             * @description blind: which model is behind a label is not shown until the bake-off is scored
+             */
+            arms: components["schemas"]["BakeoffArmOut"][];
+            /** Cost Usd */
+            cost_usd: string;
+            /**
+             * Rule
+             * @description the decision rule, fixed before the run
+             */
+            rule: string;
+            /** Run Id */
+            run_id: string;
+            /** Scope Id */
+            scope_id: string;
+            /** Subject */
+            subject: string;
+        };
+        /** BakeoffReadOut */
+        BakeoffReadOut: {
+            /** Items */
+            items: {
+                [key: string]: unknown;
+            }[];
+            /** Judged */
+            judged: number;
+            /** Promoted */
+            promoted: boolean;
+            /** Recall */
+            recall: {
+                [key: string]: unknown;
+            } | null;
+            /** Rule */
+            rule: string;
+            /** Run Id */
+            run_id: string;
+            /** Scope Id */
+            scope_id: string;
+            /** Scored */
+            scored: {
+                [key: string]: unknown;
+            } | null;
+            /** Subject */
+            subject: string;
+            /** To Judge */
+            to_judge: number;
         };
         /** BatchItemIn */
         BatchItemIn: {
@@ -2773,6 +2981,30 @@ export interface components {
             /** Subject */
             subject: string | null;
         };
+        /** LegacyImportIn */
+        LegacyImportIn: {
+            /**
+             * Scope Id
+             * @description the chapter it covers
+             */
+            scope_id: string;
+            /** Subject */
+            subject: string;
+            /**
+             * Uri
+             * @description a CSV in the papers bucket
+             */
+            uri: string;
+        };
+        /** LegacyImportOut */
+        LegacyImportOut: {
+            /** Added */
+            added: number;
+            /** Already Loaded */
+            already_loaded: number;
+            /** Scope Id */
+            scope_id: string;
+        };
         /** LockIn */
         LockIn: {
             /** Subject */
@@ -3229,6 +3461,25 @@ export interface components {
              * @constant
              */
             status: "ready";
+        };
+        /** RecallIn */
+        RecallIn: {
+            /**
+             * Threshold
+             * @default 0.8
+             */
+            threshold: number;
+        };
+        /** RecallOut */
+        RecallOut: {
+            /** Item Id */
+            item_id: string | null;
+            /** Measured */
+            measured: {
+                [key: string]: unknown;
+            };
+            /** Run Id */
+            run_id: string;
         };
         /** RejectIn */
         RejectIn: {
@@ -4368,6 +4619,39 @@ export interface operations {
             };
         };
     };
+    legacy_import_v1_eval_legacy_bank_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegacyImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegacyImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     report_v1_graph__subject__get: {
         parameters: {
             query?: never;
@@ -4535,12 +4819,177 @@ export interface operations {
             };
         };
     };
+    bakeoff_v1_l5_bakeoff_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BakeoffIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BakeoffOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bakeoff_read_v1_l5_bakeoff__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BakeoffReadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bakeoff_promote_v1_l5_bakeoff__run_id__promote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bakeoff_recall_v1_l5_bakeoff__run_id__recall_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecallIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bakeoff_score_v1_l5_bakeoff__run_id__score_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     generate_v1_layers__layer__generate_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                layer: "L1" | "L2" | "L3" | "L4" | "L9";
+                layer: "L1" | "L2" | "L3" | "L4" | "L5" | "L9";
             };
             cookie?: never;
         };
@@ -4575,7 +5024,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                layer: "L1" | "L2" | "L3" | "L4" | "L9";
+                layer: "L1" | "L2" | "L3" | "L4" | "L5" | "L9";
                 concept_id: string;
             };
             cookie?: never;

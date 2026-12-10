@@ -1,0 +1,274 @@
+$ bash -x evidence/B23/demo.sh
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.43kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [build 1/7] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#6 resolve docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df 0.0s done
+#6 DONE 0.0s
+
+#7 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#7 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 42.77kB done
+#8 DONE 0.0s
+
+#9 [build 2/7] COPY --from=uv /uv /bin/uv
+#9 CACHED
+
+#10 [build 4/7] COPY pyproject.toml uv.lock ./
+#10 CACHED
+
+#11 [build 3/7] WORKDIR /app
+#11 CACHED
+
+#12 [build 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#12 CACHED
+
+#13 [build 6/7] COPY src ./src
+#13 DONE 0.1s
+
+#14 [build 7/7] RUN uv sync --frozen --no-dev --no-editable
+#14 0.290    Building kshitij @ file:///app
+#14 1.064       Built kshitij @ file:///app
+#14 1.103 Prepared 1 package in 814ms
+#14 1.112 Installed 1 package in 8ms
+#14 1.387 Bytecode compiled 4001 files in 275ms
+#14 1.388  + kshitij==0.0.0 (from file:///app)
+#14 DONE 1.4s
+
+#15 [stage-2 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends poppler-utils     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [stage-2 3/4] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+#16 CACHED
+
+#17 [stage-2 4/4] COPY --from=build /app/.venv /app/.venv
+#17 DONE 0.3s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 3.2s done
+#18 exporting manifest sha256:c18db66fca4ac24ae00d7f4abf3a91b727593a83f962a5085b9a7ad5c539bf75 done
+#18 exporting config sha256:339fd00ab0bcdb63f166c466c56b6ba013e710de26bab0dd628010fcfab75d98 done
+#18 exporting attestation manifest sha256:f83d30462e74863443340fba2ccd08ddc08dcac1bf2b2a1fea918ceb1cafe06a done
+#18 exporting manifest list sha256:90c77f945be346881718cf967ca1d6368c742c179cbec7902e57de42edc7567a done
+#18 naming to docker.io/library/kshitij-api:latest done
+#18 unpacking to docker.io/library/kshitij-api:latest
+#18 unpacking to docker.io/library/kshitij-api:latest 0.9s done
+#18 DONE 4.2s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+{"status":"ok"}
+{"status":"ready","schema_version":"0025","content_version":null}
+== L1-L4 and L9 approved (B20-B22); L5 waits for the vocabulary lock
+generate L1: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}]
+generate L2: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 0, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 0, "flags": ["no_evidence"]}]
+generate L3: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": []}]
+generate L4: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 0, "flags": ["no_prerequisites"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 0, "flags": ["no_prerequisites"]}]
+generate L9: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}]
+generate L5: HTTP 409 "the Mathematics trigger vocabulary is not locked; L5 needs it (doc 10 Step 0)"
+vocabulary v1 locked: HTTP 200
+== the bake-off: both models, each arm staged blind as A or B
+bake-off as faculty: HTTP 403 "Requires one of: admin, ops."
+bake-off: HTTP 200 {"run_id": "L5-MAT.DEMO-20261210T154243", "rule": "Choose Gemini 3.8 Flash (reason) unless its accept rate (accepted plus edited records over records generated) is more than 10 points below Gemini 4 Argon's (author), or the confirmed recall shows a golden-set misconception Argon recovers and Flash misses; then choose Argon.", "cost_usd": "0.04778975"}
+  arm: {"concept_id": "MAT.DEMO.DOM.LOG", "label": "A", "status": "staged", "attempts": 1, "item_id": "8fc08e38-aa42-4d92-8571-9d197c025bfd"}
+  arm: {"concept_id": "MAT.DEMO.DOM.LOG", "label": "B", "status": "staged", "attempts": 1, "item_id": "b51d99a1-2f53-4ebb-be96-3146e786adc3"}
+  arm: {"concept_id": "MAT.DEMO.DOM.RANGE", "label": "A", "status": "staged", "attempts": 1, "item_id": "ff3e6e42-a229-4b5e-9ef6-e80c2b5f95a2"}
+  arm: {"concept_id": "MAT.DEMO.DOM.RANGE", "label": "B", "status": "staged", "attempts": 1, "item_id": "61381a44-ba2b-415d-a76e-3c4238998ce9"}
+  arm: {"concept_id": "MAT.DEMO.DOM.ROOT", "label": "A", "status": "staged", "attempts": 1, "item_id": "a019d373-04a9-4d0f-9bd2-c00da7cd044f"}
+  arm: {"concept_id": "MAT.DEMO.DOM.ROOT", "label": "B", "status": "staged", "attempts": 1, "item_id": "1580bda2-2173-4a21-ac8e-a0a92031c649"}
+a blind item: kind=l5_bakeoff keys=['arm', 'concept_id', 'misconceptions', 'vocabulary_gaps']
+  its first record: {"symptom": "Includes an endpoint the correct answer excludes.", "severity": "Critical", "why_held": "Earlier work only ever used positive values, so the edge case was never met.", "statement": "The student takes the argument of a logarithm to be non-negative instead of strictly positive.", "remediation": "Test the endpoint in the original expression before writing the answer.", "paper_evidence": ["DEMO_Q1"], "trigger_features": ["domain_condition"], "correct_conception": "The argument of a logarithm must be strictly positive; zero is excluded from every domain.", "student_friendly_explanation": "Check the edge values: plug them in and see whether the expression still makes sense."}
+score before review: HTTP 409 "6 blind item(s) still wait for review"
+== blind review: every A approved; every B edited (its last record removed)
+  MAT.DEMO.DOM.LOG A: HTTP 200
+  MAT.DEMO.DOM.LOG B: HTTP 200
+  MAT.DEMO.DOM.RANGE A: HTTP 200
+  MAT.DEMO.DOM.RANGE B: HTTP 200
+  MAT.DEMO.DOM.ROOT A: HTTP 200
+  MAT.DEMO.DOM.ROOT B: HTTP 200
+progress: HTTP 200 judged 6 of 6
+== the golden set: the old bank loaded by an admin, matched, confirmed
+load as ops: HTTP 403 "Requires one of: admin."
+load as admin: HTTP 200 {"scope_id": "MAT.DEMO", "added": 2, "already_loaded": 0}
+recall: HTTP 200 {"threshold": 0.8, "legacy": 2, "reason": {"recovered": 1, "recall": 0.5}, "author": {"recovered": 1, "recall": 0.5}, "author_only": [], "reason_only": []}
+recall confirmed: HTTP 200
+== scored by the rule fixed before the run, then the chosen arm promoted
+score: HTTP 200 {"reason": {"concepts": 3, "failed_checks": [], "records": 9, "accept": 6, "edit": 0, "reject": 3, "added": 0, "accept_rate": 0.667, "cost_usd": "0.007546"}, "author": {"concepts": 3, "failed_checks": [], "records": 9, "accept": 9, "edit": 0, "reject": 0, "added": 0, "accept_rate": 1.0, "cost_usd": "0.040244"}, "chosen_tier": "author", "why": "Flash's accept rate is more than 10 points below Argon's"}
+promote: HTTP 200 {"run_id": "L5-MAT.DEMO-20261210T154243", "tier": "author", "staged": [{"concept_id": "MAT.DEMO.DOM.LOG", "item_id": "773183b0-0cb5-4c97-84ef-43dd6684ebf4"}, {"concept_id": "MAT.DEMO.DOM.RANGE", "item_id": "c18f519a-e90a-41e4-9066-360883a0e777"}, {"concept_id": "MAT.DEMO.DOM.ROOT", "item_id": "af9ac9c7-42dc-45d5-a335-2670b82e2393"}], "left": []}
+promote again: HTTP 409 "L5-MAT.DEMO-20261210T154243 was promoted already"
+the promoted item: kind=layer_l5 flags=[{"code": "bakeoff", "field": "$", "message": "from bake-off L5-MAT.DEMO-20261210T154243 (author), reviewed blind: 3 accept"}]
+== faculty checks on L5: evidence from the shown questions, tokens from the lock
+an edit citing an unknown question and an unlocked token: HTTP 422 "misconceptions[0].trigger_features: 'made_up' is not in locked vocabulary v1; use a locked token, or name the gap in vocabulary_gaps (in_vocabulary); misconceptions[0].paper_evidence: 'Q_NOPE' is not a keyed past question of this concept (evidence_known)"
+read L5: HTTP 200 state=approved first={"misconception_id": "MIS.MAT.DEMO.DOM.LOG.01", "statement": "The student takes the argument of a logarithm to be non-negative instead of strictly positive.", "correct_conception": "The argument of a logarithm must be strictly positive; zero is excluded from every domain.", "why_held": "Earlier work only ever used positive values, so the edge case was never met.", "symptom": "Includes an endpoint the correct answer excludes.", "paper_evidence": ["DEMO_Q1"], "remediation": "Test the endpoint in the original expression before writing the answer.", "student_friendly_explanation": "Check the edge 
+MIS.MAT.DEMO.DOM.LOG.01|MAT.DEMO.DOM.LOG|Critical|estimated|{DEMO_Q1}|demo-faculty
+MIS.MAT.DEMO.DOM.LOG.02|MAT.DEMO.DOM.LOG|High|estimated|{}|demo-faculty
+MIS.MAT.DEMO.DOM.LOG.03|MAT.DEMO.DOM.LOG|Medium|estimated|{}|demo-faculty
+MIS.MAT.DEMO.DOM.RANGE.01|MAT.DEMO.DOM.RANGE|Critical|estimated|{}|demo-faculty
+MIS.MAT.DEMO.DOM.RANGE.02|MAT.DEMO.DOM.RANGE|High|estimated|{}|demo-faculty
+MIS.MAT.DEMO.DOM.RANGE.03|MAT.DEMO.DOM.RANGE|Medium|estimated|{}|demo-faculty
+MIS.MAT.DEMO.DOM.ROOT.01|MAT.DEMO.DOM.ROOT|Critical|estimated|{}|demo-faculty
+MIS.MAT.DEMO.DOM.ROOT.02|MAT.DEMO.DOM.ROOT|High|estimated|{}|demo-faculty
+MIS.MAT.DEMO.DOM.ROOT.03|MAT.DEMO.DOM.ROOT|Medium|estimated|{}|demo-faculty
+MIS.MAT.DEMO.DOM.LOG.01|domain_condition|MAT.DEMO.DOM.LOG
+MIS.MAT.DEMO.DOM.LOG.02|domain_condition|MAT.DEMO.DOM.LOG
+MIS.MAT.DEMO.DOM.LOG.03|domain_condition|MAT.DEMO.DOM.LOG
+MIS.MAT.DEMO.DOM.RANGE.01|domain_condition|MAT.DEMO.DOM.RANGE
+MIS.MAT.DEMO.DOM.RANGE.02|domain_condition|MAT.DEMO.DOM.RANGE
+MIS.MAT.DEMO.DOM.RANGE.03|domain_condition|MAT.DEMO.DOM.RANGE
+MIS.MAT.DEMO.DOM.ROOT.01|domain_condition|MAT.DEMO.DOM.ROOT
+MIS.MAT.DEMO.DOM.ROOT.02|domain_condition|MAT.DEMO.DOM.ROOT
+MIS.MAT.DEMO.DOM.ROOT.03|domain_condition|MAT.DEMO.DOM.ROOT
+L5-MAT.DEMO-20261210T154243|MAT.DEMO.DOM.LOG|A|author|staged|1|["accept", "accept", "accept"]
+L5-MAT.DEMO-20261210T154243|MAT.DEMO.DOM.LOG|B|reason|staged|1|["accept", "accept", "reject"]
+L5-MAT.DEMO-20261210T154243|MAT.DEMO.DOM.RANGE|A|author|staged|1|["accept", "accept", "accept"]
+L5-MAT.DEMO-20261210T154243|MAT.DEMO.DOM.RANGE|B|reason|staged|1|["accept", "accept", "reject"]
+L5-MAT.DEMO-20261210T154243|MAT.DEMO.DOM.ROOT|A|author|staged|1|["accept", "accept", "accept"]
+L5-MAT.DEMO-20261210T154243|MAT.DEMO.DOM.ROOT|B|reason|staged|1|["accept", "accept", "reject"]
+author|Flash's accept rate is more than 10 points below Argon's|t
+OLD.MAT.DOM.01|MAT.DEMO|t|demo-admin
+OLD.MAT.DOM.02|MAT.DEMO|t|demo-admin
+{"recall": 0.5, "recovered": 1}|{"recall": 0.5, "recovered": 1}|t
+L5|MAT.DEMO.DOM.LOG|approved
+L5|MAT.DEMO.DOM.RANGE|approved
+L5|MAT.DEMO.DOM.ROOT|approved
+l5_bakeoff|approved|3
+l5_bakeoff|edited|3
+l5_recall|approved|1
+layer_l1|approved|3
+layer_l2|approved|3
+layer_l3|approved|3
+layer_l4|approved|3
+layer_l5|approved|3
+layer_l9|approved|3
+vocabulary|approved|1
+embed|gemini-embedding-001|4
+layer_l5|gemini-3.8-flash|3
+layer_l5|gemini-4-argon|3
+students cannot read misconceptions
+students cannot read the golden set
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55452
++ DB_PORT=55452
++ export BASE=http://localhost:8180
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Healthy 
+ Container kshitij-db-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-2fb2fc24adfd Creating 
+ Container kshitij-api-run-2fb2fc24adfd Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\''), ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\''),
+        ('\''demo-admin'\'', '\''admin'\'', '\''demo-seed'\'')'
++ mint demo-faculty
++ mint demo-ops
++ mint demo-admin
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_nodes (concept_id, subject, level, parent_id, name, status) VALUES
+        ('\''MAT.DEMO'\'', '\''Mathematics'\'', 2, NULL, '\''Relations and functions'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM'\'', '\''Mathematics'\'', 3, '\''MAT.DEMO'\'', '\''Domain and range'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.LOG'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Domain of a logarithmic function'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.ROOT'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Domain of a square-root function'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.RANGE'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Range of a rational function'\'', '\''approved'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO node_manifest (concept_id, subject, chapter, topic_group, position)
+        SELECT concept_id, '\''Mathematics'\'', '\''MAT.DEMO'\'', '\''MAT.DEMO.DOM'\'', row_number() OVER (ORDER BY concept_id)
+        FROM concept_nodes WHERE level = 5'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_sources (concept_id, source, line, text, source_sha256) VALUES
+        ('\''MAT.DEMO.DOM.LOG'\'', '\''JEE'\'', 14, '\''Relations and functions: domain, codomain and range.'\'', '\''demo'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO questions (question_id, exam_type, subject, question_text, question_type,
+        correct_answer, order_in_paper, section, primary_concept_id, status) VALUES
+        ('\''DEMO_Q1'\'', '\''jee_mains'\'', '\''Mathematics'\'', '\''The domain of $f(x) = \log(x^2 - 5x + 6)$ is'\'',
+         '\''MCQ'\'', '\''C'\'', 1, '\''Section A'\'', '\''MAT.DEMO.DOM.LOG'\'', '\''approved'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'UPDATE questions SET answer_status = '\''nta_key'\'' WHERE question_id = '\''DEMO_Q1'\'''
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+        ('\''DEMO_Q1'\'', '\''A'\'', '\''$(2, 3)$'\'', false), ('\''DEMO_Q1'\'', '\''B'\'', '\''$[2, 3]$'\'', false),
+        ('\''DEMO_Q1'\'', '\''C'\'', '\''$(-\infty, 2) \cup (3, \infty)$'\'', true), ('\''DEMO_Q1'\'', '\''D'\'', '\''$\mathbb{R}$'\'', false)'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_edges (from_concept_id, to_concept_id, edge_type, prior_tier, reason,
+        faculty_approved, approved_by, approved_at) VALUES ('\''MAT.DEMO.DOM.ROOT'\'', '\''MAT.DEMO.DOM.LOG'\'',
+        '\''prerequisite'\'', '\''informed_high'\'', '\''core: both read a domain off a condition'\'', true, '\''demo-seed'\'', now())'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO exam_overlay_yearly_frequency (concept_id, exam_type, year, session, appeared)
+        SELECT c.concept_id, '\''jee_mains'\'', 2026, s.session,
+               c.concept_id = '\''MAT.DEMO.DOM.LOG'\'' AND s.session <> '\''January Shift 1'\''
+        FROM concept_nodes c, (VALUES ('\''April Shift 1'\''), ('\''April Shift 2'\''), ('\''January Shift 1'\'')) s(session)
+        WHERE c.level = 5'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO manifest_locks (subject, locked_by) VALUES ('\''Mathematics'\'', '\''demo-seed'\'')'
++ docker-compose exec -T api sh -c 'mkdir -p /tmp/kshitij-papers/legacy && cat > /tmp/kshitij-papers/legacy/demo.csv'
++ uv run python evidence/B23/drive.py
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT m.misconception_id, l.concept_id, m.severity, m.severity_basis, m.evidence_question_ids, m.approved_by FROM misconceptions m JOIN misconception_concept_links l USING (misconception_id) ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT misconception_id, token, source_concept_id FROM trigger_features ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT run_id, concept_id, label, tier, status, attempts, verdicts FROM eval.l5_bakeoff ORDER BY 2, 3'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT chosen_tier, scored->>'\''why'\'', promoted_at IS NOT NULL FROM eval.l5_bakeoff_runs'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT legacy_id, scope_id, faculty_approved, loaded_by FROM eval.legacy_bank ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT measured->'\''reason'\'', measured->'\''author'\'', confirmed IS NOT NULL FROM eval.l5_recall'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT layer, scope_id, state FROM layer_status WHERE layer = '\''L5'\'' ORDER BY 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT kind, state, count(*) FROM review_items GROUP BY 1, 2 ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT task, model, count(*) FROM llm_calls WHERE task IN ('\''layer_l5'\'', '\''embed'\'') GROUP BY 1, 2 ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) FROM misconceptions'
+ERROR:  permission denied for table misconceptions
++ echo 'students cannot read misconceptions'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) FROM eval.legacy_bank'
+ERROR:  permission denied for schema eval
+LINE 1: SET ROLE student_api_role; SELECT count(*) FROM eval.legacy_...
+                                                        ^
++ echo 'students cannot read the golden set'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

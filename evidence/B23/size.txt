@@ -1,0 +1,36 @@
+Lines added since origin/main
+    14  src/kshitij/db/migrations/versions/v0025.py
+    10  src/kshitij/db/sql/0025_down.sql
+    90  src/kshitij/db/sql/0025_l5_misconceptions.sql
+   159  src/kshitij/layers/api.py
+   636  src/kshitij/layers/bakeoff.py
+     2  src/kshitij/layers/builder.py
+   188  src/kshitij/layers/l5.py
+   227  src/kshitij/layers/specs.py
+    55  src/kshitij/llm/fake.py
+    35  src/kshitij/llm/prompts/layer_l5/v1.md
+     7  src/kshitij/main.py
+    46  src/kshitij/ops/smoke.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     7  tests/kernel/test_main.py
+     1  tests/layers/test_l1_api.py
+     1  tests/layers/test_l2_l4_api.py
+   280  tests/layers/test_l5_bakeoff_api.py
+   156  tests/layers/test_l5_rules.py
+    34  tests/ops/test_smoke.py
+   451  web/src/lib/api-types.ts
+  2406  total
+
+Not counted (generated or copied unchanged):
+     2  docs/ARCHITECTURE_BASELINE.md
+     6  docs/REVIEW_RUNBOOK.md
+   617  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.
