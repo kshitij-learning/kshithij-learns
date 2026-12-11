@@ -190,3 +190,11 @@ def test_the_verifier_flags_each_kind_of_disagreement() -> None:
 def test_every_slip_pattern_is_a_valid_card_id(slip: str) -> None:
     assert slip.islower()
     assert 3 <= len(slip) <= 61
+
+
+def test_card_layers_get_the_longer_model_timeout() -> None:
+    from kshitij.layers.specs import SPECS
+
+    assert {k: SPECS[k].timeout_seconds for k in ("L6", "L8", "L1B", "L5")} == {
+        "L6": 150.0, "L8": 150.0, "L1B": 150.0, "L5": None,
+    }  # fmt: skip

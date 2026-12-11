@@ -425,7 +425,7 @@ class Matcher:
             contract = Contract(
                 name=KIND, task=KIND, version="v1", tier=TIER, schema=OptionMatch,
                 entity_type=ENTITY, review_kind=KIND, context=read,
-                rules=rules_for(question_id, known),
+                rules=rules_for(question_id, known), timeout_seconds=150.0,
                 description=f"options of {question_id} matched to misconceptions",
             )  # fmt: skip
             loop = BuildLoop(self.gateway, self.gateway.ledger, self.queue)

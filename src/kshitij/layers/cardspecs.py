@@ -393,24 +393,27 @@ async def apply_l1b(conn: Conn, item: Item) -> None:
     )
 
 
+# Per-call model timeout for these layers (v0.41, owner's choice on 11 Dec, as edges in v0.35).
+LONG = 150.0
+
 CARD_SPECS: dict[str, Spec] = {
     "L6": Spec(
         l67.LAYER, l67.KIND, l67.ENTITY, "fill", l67.Distractors, "L5",  # Flash-Lite (doc 11)
         "SELECT scope_id FROM layer_status WHERE scope_type = 'node' AND layer = 'L6' "
         "AND state = 'approved' AND scope_id = ANY(%s)",
-        prepare_l6, record_l6, checked(l67.Distractors, l67.rules_for), apply_l6,
+        prepare_l6, record_l6, checked(l67.Distractors, l67.rules_for), apply_l6, LONG,
     ),
     "L8": Spec(
         l8.LAYER, l8.KIND, l8.ENTITY, "fill", l8.Probes, "L5",  # Flash-Lite (doc 12)
         "SELECT DISTINCT l.concept_id FROM misconception_concept_links l "
         "JOIN diagnostic_probes p USING (misconception_id) WHERE p.faculty_approved "
         "AND NOT p.fixture AND l.concept_id = ANY(%s)",
-        prepare_l8, record_l8, checked(l8.Probes, l8.rules_for), apply_l8,
+        prepare_l8, record_l8, checked(l8.Probes, l8.rules_for), apply_l8, LONG,
     ),
     "L1B": Spec(
         l1b.LAYER, l1b.KIND, l1b.ENTITY, "fill", l1b.BackLinks, "L5",  # Flash-Lite
         "SELECT scope_id FROM layer_status WHERE scope_type = 'node' AND layer = 'L1B' "
         "AND state = 'approved' AND scope_id = ANY(%s)",
-        prepare_l1b, record_l1b, checked(l1b.BackLinks, l1b.rules_for), apply_l1b,
+        prepare_l1b, record_l1b, checked(l1b.BackLinks, l1b.rules_for), apply_l1b, LONG,
     ),
 }  # fmt: skip

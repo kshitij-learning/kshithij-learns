@@ -138,6 +138,7 @@ class LayerBuilder:
             review_kind=spec.kind,
             context=read,
             rules=prepared.rules,
+            timeout_seconds=spec.timeout_seconds,
             description=f"{spec.layer}: one concept's {spec.entity.replace('_', ' ')}",
         )
 
