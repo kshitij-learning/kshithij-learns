@@ -202,7 +202,15 @@ class LayerBuilder:
             shown = prepared.flags + found if outcome.status != "skipped" else ()
             return ConceptRun(concept_id, outcome.status, reason, outcome.item_id, shown, outcome)
 
-        runs = await asyncio.gather(*(one(c) for c in concepts))
+        try:  # a TaskGroup: one concept's outage cancels the others, none left running (B24)
+            async with asyncio.TaskGroup() as group:
+                tasks = [group.create_task(one(c)) for c in concepts]
+        except BaseExceptionGroup as failed:
+            first: BaseException = failed
+            while isinstance(first, BaseExceptionGroup):
+                first = first.exceptions[0]
+            raise first from failed
+        runs = [t.result() for t in tasks]
         return LayerRun(spec.layer, scope_id, subject, list(runs))
 
     async def read(self, layer: str, concept_id: str) -> dict[str, Any]:
