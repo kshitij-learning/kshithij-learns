@@ -4,7 +4,9 @@ For one contract and one entity: generate on the contract's tier; check the outp
 fails, repair once (the same request, with the numbered failures and the previous answer);
 if that fails, generate once on the escalation tier; then stage the result for faculty
 review, or, if it still fails, put it in the same review queue flagged with every failure
-(the human queue, decision 2). At most three model calls.
+(the human queue, decision 2). At most three model calls. A contract may add an async
+`verify` that runs on output that passed its rules (v0.42: L8's independent key solve); its
+failures are repaired and escalated the same way.
 
 Every call is a ledger row through the gateway (budget, breaker, retry, result cache). Every
 broken rule is a `validator_reject` decision and an escalation is a `model_route` decision
@@ -183,6 +185,8 @@ class BuildLoop:
             run.text = result.text
             run.output = result.data
             violations = contract.check(result.data)
+            if not violations and contract.verify is not None:
+                violations = await contract.verify(result.data)
         attempt = Attempt(
             len(run.attempts) + 1, step, tier, call_id, cost, cached, tuple(violations)
         )

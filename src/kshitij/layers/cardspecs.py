@@ -404,7 +404,9 @@ CARD_SPECS: dict[str, Spec] = {
         prepare_l6, record_l6, checked(l67.Distractors, l67.rules_for), apply_l6, LONG,
     ),
     "L8": Spec(
-        l8.LAYER, l8.KIND, l8.ENTITY, "fill", l8.Probes, "L5",  # Flash-Lite (doc 12)
+        # The reason tier (v0.42, owner's choice 11 Dec): Flash-Lite's keys failed the solve on
+        # 6 of 7 Conic Sections concepts (225 for 81, 20 for 2*sqrt(101)).
+        l8.LAYER, l8.KIND, l8.ENTITY, "reason", l8.Probes, "L5",
         "SELECT DISTINCT l.concept_id FROM misconception_concept_links l "
         "JOIN diagnostic_probes p USING (misconception_id) WHERE p.faculty_approved "
         "AND NOT p.fixture AND l.concept_id = ANY(%s)",

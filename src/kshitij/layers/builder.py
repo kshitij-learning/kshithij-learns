@@ -21,7 +21,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from kshitij.build.contract import Context, Contract, Target
+from kshitij.build.contract import Context, Contract, Target, Verify
 from kshitij.build.loop import BY, BuildLoop, Outcome
 from kshitij.layers import l8
 from kshitij.layers.specs import LAYER_KINDS, SPECS, LayerError, Prepared, Spec, evidence
@@ -124,7 +124,7 @@ class LayerBuilder:
             rows = await (await conn.execute(spec.approved_sql, (concepts,))).fetchall()
         return {str(r[0]) for r in rows}
 
-    def contract(self, spec: Spec, prepared: Prepared) -> Contract:
+    def contract(self, spec: Spec, prepared: Prepared, verify: Verify | None = None) -> Contract:
         async def read(_: Target) -> Context:
             return prepared.context
 
@@ -139,6 +139,7 @@ class LayerBuilder:
             context=read,
             rules=prepared.rules,
             timeout_seconds=spec.timeout_seconds,
+            verify=verify,
             description=f"{spec.layer}: one concept's {spec.entity.replace('_', ' ')}",
         )
 
@@ -190,11 +191,19 @@ class LayerBuilder:
                 stager: Flagging | Checking = Flagging(self.queue, prepared.flags)
                 if spec.layer == l8.LAYER:  # every probe's key is solved before staging
                     stager = Checking(
-                        self.queue, self.verifier, self.pool, prepared.flags, run_id, cap
+                        self.queue,
+                        self.verifier,
+                        self.pool,
+                        prepared.flags,
+                        run_id,
+                        cap,
+                        concept_id,
                     )
                 loop = BuildLoop(self.gateway, self.gateway.ledger, stager)
                 target = Target(concept_id, subject, concept_id, spec.layer, "node", concept_id)
-                outcome = await loop.run(self.contract(spec, prepared), target, run_id, cap)
+                verify = stager.verify if isinstance(stager, Checking) else None
+                contract = self.contract(spec, prepared, verify)
+                outcome = await loop.run(contract, target, run_id, cap)
             reason = "pending review" if outcome.status == "skipped" else ""
             if outcome.status == "human":
                 reason = "; ".join(v.text() for v in outcome.attempts[-1].violations)[:500]

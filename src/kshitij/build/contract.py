@@ -31,6 +31,8 @@ class Violation:
 
 
 Rule = Callable[[dict[str, Any]], list[Violation]]
+# An async check after the rules pass, such as an independent solve (L8, v0.42).
+Verify = Callable[[dict[str, Any]], Awaitable[list[Violation]]]
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,9 @@ class Contract:
     description: str = ""
     thinking_level: ThinkingLevel | None = None  # the tier's unless set (B12: low)
     timeout_seconds: float | None = None  # the gateway's 60 s unless set (v0.35: edges 150 s)
+    # Runs only on output that passed the rules; its failures are repaired and escalated like
+    # theirs (v0.42: L8's key solve). A faculty edit is checked by the rules only.
+    verify: Verify | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
     def check(self, payload: dict[str, Any]) -> list[Violation]:
