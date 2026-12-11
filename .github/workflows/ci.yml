@@ -43,7 +43,17 @@ jobs:
       - name: Dependency audit
         run: |
           uv export --frozen --format requirements-txt --no-emit-project > requirements.txt
-          uvx pip-audit@2.10.1 --requirement requirements.txt --strict
+          # Owner-approved exception (11 Dec 2026, baseline v0.39): orjson 3.13.0 (latest; pulled
+          # in by LangGraph/LangSmith for the tutor) has four advisories with no fixed release.
+          # They are ignored only until 31 Dec 2026; after that the audit fails again unless the
+          # exception is renewed. Drop it as soon as orjson ships a fix.
+          ignore=()
+          if [[ "$(date -u +%F)" < "2027-01-01" ]]; then
+            for id in PYSEC-2026-4403 PYSEC-2026-4404 PYSEC-2026-4405 PYSEC-2026-4406; do
+              ignore+=(--ignore-vuln "$id")
+            done
+          fi
+          uvx pip-audit@2.10.1 --requirement requirements.txt --strict "${ignore[@]}"
 
   secrets:
     runs-on: ubuntu-24.04
