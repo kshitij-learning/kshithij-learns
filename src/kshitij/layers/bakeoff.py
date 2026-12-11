@@ -355,20 +355,20 @@ class BakeoffBuilder:
             labels = ["A", "B"]
             if secrets.randbelow(2):
                 labels.reverse()
-            return list(
-                await asyncio.gather(
-                    *(
-                        arm(concept_id, prepared, t, lab)
-                        for t, lab in zip(ARMS, labels, strict=True)
-                    )
-                )
-            )
+            # A TaskGroup, not gather: if one arm fails, its sibling is cancelled before the run
+            # is voided, so no blind item is staged after the void (CI caught it, 11 Dec).
+            async with asyncio.TaskGroup() as arms:
+                started = [arms.create_task(arm(concept_id, prepared, t, lab))
+                           for t, lab in zip(ARMS, labels, strict=True)]  # fmt: skip
+            return [t.result() for t in started]
 
         try:
             async with asyncio.TaskGroup() as group:
                 tasks = [group.create_task(concept(c)) for c in concepts]
         except BaseExceptionGroup as failed:
-            first = failed.exceptions[0]
+            first: BaseException = failed
+            while isinstance(first, BaseExceptionGroup):  # the arm's own error, not a wrapper
+                first = first.exceptions[0]
             await self.void(run_id, by, f"an arm failed: {type(first).__name__}: {first}"[:300])
             if isinstance(first, Exception):
                 raise first from failed
