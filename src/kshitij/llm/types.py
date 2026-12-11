@@ -34,6 +34,9 @@ class ProviderRequest:
     max_output_tokens: int
     cached_content: str | None = None  # the provider's name for an explicit context cache
     documents: tuple[Document, ...] = ()
+    # Built-in tools the model may run while answering (B24: "code_execution" for the §6.4
+    # key verifier); the answer is still the final JSON.
+    builtin_tools: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

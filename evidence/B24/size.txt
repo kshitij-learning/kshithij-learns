@@ -1,0 +1,52 @@
+Lines added since origin/main
+     1  src/kshitij/build/loop.py
+   101  src/kshitij/content/api.py
+     1  src/kshitij/content/cards.py
+   444  src/kshitij/content/matching.py
+   389  src/kshitij/content/release.py
+    14  src/kshitij/db/migrations/versions/v0027.py
+    18  src/kshitij/db/sql/0027_down.sql
+    93  src/kshitij/db/sql/0027_l678_cards.sql
+     4  src/kshitij/layers/api.py
+   113  src/kshitij/layers/base.py
+    11  src/kshitij/layers/builder.py
+   416  src/kshitij/layers/cardspecs.py
+    85  src/kshitij/layers/l1b.py
+   217  src/kshitij/layers/l67.py
+   141  src/kshitij/layers/l8.py
+    32  src/kshitij/layers/specs.py
+   241  src/kshitij/layers/verify.py
+   116  src/kshitij/llm/fake.py
+    20  src/kshitij/llm/gateway.py
+    13  src/kshitij/llm/prompts/layer_l1b/v1.md
+    25  src/kshitij/llm/prompts/layer_l6/v1.md
+    21  src/kshitij/llm/prompts/layer_l8/v1.md
+    15  src/kshitij/llm/prompts/layer_l8_verify/v1.md
+    19  src/kshitij/llm/prompts/option_match/v1.md
+     3  src/kshitij/llm/types.py
+     9  src/kshitij/llm/vertex.py
+     7  src/kshitij/main.py
+    42  src/kshitij/ops/smoke.py
+     4  src/kshitij/resilience/bulkhead.py
+   192  tests/content/test_card_rules.py
+   195  tests/content/test_cards_api.py
+     2  tests/db/test_migrations_integration.py
+     2  tests/db/test_migrations_unit.py
+     3  tests/kernel/test_kernel_integration.py
+     4  tests/kernel/test_main.py
+     1  tests/layers/test_l1_api.py
+     1  tests/layers/test_l2_l4_api.py
+   221  web/src/lib/api-types.ts
+  3236  total
+
+Not counted (generated or copied unchanged):
+     2  docs/ARCHITECTURE_BASELINE.md
+    10  docs/REVIEW_RUNBOOK.md
+   302  openapi.json
+
+Dependencies added:
+  (none)
+Dependencies removed:
+  (none)
+
+The reason for each added dependency is in REVIEW.md.

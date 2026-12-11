@@ -1,0 +1,195 @@
+"""B24 and B25 over HTTP on a real database, on the fake model: L6+7 and L8 after L5, every
+L8 key solved independently before staging, the L1 back-links, option matching, then a draft
+release compiled from approved records only and published by one review."""
+
+import dataclasses
+import json
+from typing import Any
+
+import psycopg
+from fastapi.testclient import TestClient
+
+from kshitij.content.cards import parse_card
+from kshitij.llm.fake import canned
+from kshitij.llm.types import ProviderRequest, ProviderResponse
+from tests.layers.test_l1_api import A, B
+from tests.layers.test_l2_l4_api import approve_all, generate, prompts, setup
+from tests.layers.test_l5_bakeoff_api import keyed, locked
+from tests.papers.test_papers_api import api, as_user, rows
+from tests.papers.test_transcription_api import act, item, script
+
+__all__ = ["api"]
+VERSION = "mat-c-v1"
+
+
+def more_questions(database_url: str) -> None:
+    """Q1 gets two more wrong options (a slip, and one nothing explains); Q4 is a keyed
+    numeric question on A."""
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        for label, text in (("C", "$x > 3$"), ("D", "$x < 2$")):
+            conn.execute(
+                "INSERT INTO question_options (question_id, option_label, option_text, "
+                "is_correct) VALUES ('Q1', %s, %s, false)",
+                (label, text),
+            )
+        conn.execute(
+            "INSERT INTO questions (question_id, exam_type, subject, question_text, "
+            "question_type, correct_answer, order_in_paper, section, primary_concept_id, "
+            "status, answer_status) VALUES ('Q4', 'jee_mains', 'Mathematics', 'How many "
+            "integers are in the domain?', 'numeric', '3', 3, 'Section B', %s, 'approved', "
+            "'nta_key')",
+            (A,),
+        )
+
+
+def through_l5(client: TestClient) -> None:
+    locked(client)
+    approve_all(client, generate(client, "L5"))
+
+
+def post(client: TestClient, path: str, body: dict[str, Any]) -> Any:
+    return client.post(path, json=body, headers=as_user(client, "ops-1"))
+
+
+def test_cards_are_built_checked_reviewed_compiled_and_released(
+    api: TestClient, database_url: str
+) -> None:
+    setup(database_url)
+    keyed(database_url)
+    more_questions(database_url)
+    with api:
+        requests = script(api, canned)
+        through_l4_only = api.post("/v1/layers/L6/generate", json={"scope_id": "MAT.C"},
+                                   headers=as_user(api, "ops-1"))  # fmt: skip
+        through_l5(api)
+        l6 = generate(api, "L6")
+        approve_all(api, l6)
+        l8 = generate(api, "L8")
+        l8_draft = item(api, str(l8[A]["item_id"]))["draft"]
+        approve_all(api, l8)
+        l1b = generate(api, "L1B")
+        approve_all(api, l1b)
+        early = post(api, "/v1/content/compile", {"scope_id": "MAT.C", "version_id": VERSION})
+        matched = post(api, "/v1/content/match", {"scope_id": "MAT.C"}).json()
+        q1 = next(q for q in matched["questions"] if q["question_id"] == "Q1")
+        approved_match = act(api, str(q1["item_id"]), "approve")
+        compiled = post(api, "/v1/content/compile", {"scope_id": "MAT.C", "version_id": VERSION})
+        released = act(api, compiled.json()["item_id"], "approve")
+        frozen = post(api, "/v1/content/compile", {"scope_id": "MAT.C", "version_id": VERSION})
+        report = api.get("/v1/content/key-checks?scope_id=MAT.C",
+                         headers=as_user(api, "faculty-1")).json()  # fmt: skip
+        record = api.get(f"/v1/layers/L1B/{A}", headers=as_user(api, "faculty-1")).json()
+
+    # L6+7 needs L5 approved; then one template per eligible pair, each with defaults
+    assert through_l4_only.status_code == 409 or all(
+        c["status"] == "blocked" for c in through_l4_only.json()["concepts"]
+    )
+    assert l6[A]["status"] == "staged"
+    l6_prompt = next(p for p in prompts(requests, "L6") if f"Concept: {A}" in p)
+    assert "PAIR: MIS." in l6_prompt
+    templates = rows(database_url, "SELECT template_id, misconception_id, param_defaults FROM "
+                     "distractor_templates WHERE concept_id = %s ORDER BY position", A)  # fmt: skip
+    assert templates
+    assert templates[0][0] == f"DT.{A}.01"
+    assert all(t[2] for t in templates)
+    sources = rows(database_url, "SELECT wrong_option_sources FROM question_type_templates "
+                   "WHERE concept_id = %s", A)  # fmt: skip
+    assert any(s[0]["distractor_templates"] for s in sources)
+    # L8: one probe per misconception, both keys solved before staging, with code execution
+    verify = [r for r in requests if "[[layer_l8_verify]]" in r.prompt]
+    assert len(verify) == 2 * len(l8_draft["probes"])  # A and B: one call solves both parts
+    assert all(r.builtin_tools == ("code_execution",) for r in verify)
+    assert "compare it with this stated answer: 3" in verify[0].prompt
+    checks = rows(database_url, "SELECT part, agrees FROM probe_key_checks ORDER BY position, part")
+    assert {c[1] for c in checks} == {True}
+    assert report["diagnostic"]["checked"] == report["diagnostic"]["agreed"] > 0
+    probes = rows(database_url, "SELECT misconception_label, key_check->>'faculty_changed' "
+                  "FROM diagnostic_probes WHERE NOT fixture")  # fmt: skip
+    assert probes
+    assert all(p == ("B", "false") for p in probes)
+    # back-links land on the factsheet's steps
+    assert record["record"]["branches"][0]["misconception_ids"]
+    # compile refuses until every wrong option of Q1 is matched... it leaves Q1 out
+    assert early.status_code == 200
+    assert early.json()["summary"]["left_out_unmatched"] == ["Q1"]
+    # matching: one item per keyed MCQ; the pending-key question is never matched
+    assert [q["question_id"] for q in matched["questions"]] == ["Q1"]
+    assert approved_match.status_code == 200, approved_match.text
+    kinds = rows(database_url, "SELECT o.option_label, d.kind, d.misconception_id FROM "
+                 "option_diagnoses d JOIN question_options o USING (option_id) "
+                 "ORDER BY 1")  # fmt: skip
+    assert [(k[0], k[1]) for k in kinds] == [
+        ("A", "misconception"),
+        ("C", "execution_slip"),
+        ("D", "unmapped"),
+    ]
+    assert rows(database_url, "SELECT misconception_id FROM question_options WHERE "
+                "question_id = 'Q1' AND option_label = 'A'") == [(kinds[0][2],)]  # fmt: skip
+    # compile: three option cards and a numeric fallback, all valid; release publishes
+    assert compiled.status_code == 200, compiled.text
+    summary = compiled.json()["summary"]
+    assert summary["by_type"] == {"misconception": 1, "execution_slip": 1, "concept_fallback": 2}
+    assert summary["left_out_unmatched"] == []
+    for (card,) in rows(database_url, "SELECT card FROM diagnostic_cards WHERE "
+                        "content_version = %s", VERSION):  # fmt: skip
+        parse_card(card)
+    assert released.status_code == 200, released.text
+    assert rows(database_url, "SELECT state FROM content_versions WHERE version_id = %s",
+                VERSION) == [("published",)]  # fmt: skip
+    assert rows(database_url, "SELECT question_id, status FROM questions WHERE question_id IN "
+                "('Q1', 'Q3', 'Q4') ORDER BY 1") == [
+        ("Q1", "published"), ("Q3", "approved"), ("Q4", "published")
+    ]  # fmt: skip
+    published = rows(database_url, "SELECT concept_id FROM concept_nodes WHERE status = "
+                     "'published' ORDER BY 1")  # fmt: skip
+    assert [p[0] for p in published] == ["MAT.C", "MAT.C.T", A]
+    assert frozen.status_code == 409
+    assert B  # B has no questions: it gets no card and stays unpublished
+
+
+def wrong_key(request: ProviderRequest) -> ProviderResponse:
+    """The solver says the first probe's key is C, not A."""
+    out = canned(request)
+    if "[[layer_l8_verify]]" in request.prompt:
+        data = json.loads(out.text)
+        data["diagnostic_label"] = "C"
+        return dataclasses.replace(out, text=json.dumps(data))
+    return out
+
+
+def test_a_disputed_key_is_flagged_and_cannot_be_approved_unchanged(
+    api: TestClient, database_url: str
+) -> None:
+    setup(database_url)
+    keyed(database_url)
+    with api:
+        script(api, canned)
+        through_l5(api)
+        script(api, wrong_key)
+        l8 = generate(api, "L8")
+        item_id = str(l8[A]["item_id"])
+        draft = item(api, item_id)["draft"]
+        unchanged = act(api, item_id, "approve")
+        fixed = [{**p, "correct_label": "C", "misconception_label": "B"} for p in draft["probes"]]
+        edited = act(api, item_id, "edit", payload={**draft, "probes": fixed})
+        report = api.get("/v1/content/key-checks?scope_id=MAT.C",
+                         headers=as_user(api, "faculty-1")).json()  # fmt: skip
+        script(api, canned)
+        approve_all(api, generate(api, "L6"))
+        fewer = generate(api, "L5", regenerate=True)
+        l5_item = str(fewer[A]["item_id"])
+        l5_draft = item(api, l5_item)["draft"]
+        dropped = act(api, l5_item, "edit", payload={
+            **l5_draft, "misconceptions": l5_draft["misconceptions"][:1]})  # fmt: skip
+
+    assert "key_mismatch" in [f["code"] for f in l8[A]["flags"]]
+    assert unchanged.status_code == 422
+    assert "key" in unchanged.text
+    assert edited.status_code == 200, edited.text
+    assert report["diagnostic"]["disagreed"] > 0
+    assert report["diagnostic"]["faculty_changed_or_rejected"] > 0
+    assert rows(database_url, "SELECT DISTINCT correct_label FROM diagnostic_probes "
+                "WHERE NOT fixture") == [("C",)]  # fmt: skip
+    # L5 cannot drop a misconception that later layers use
+    assert dropped.status_code == 422
+    assert "rebuild the later layers first" in dropped.text

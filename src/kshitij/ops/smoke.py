@@ -390,8 +390,8 @@ def answer_key(call: Call, auth: dict[str, str], uri: str) -> Any:
 
 
 def layer(call: Call, auth: dict[str, str], name: str, scope_id: str, cap: str = "1") -> Any:
-    """B20-B22: one layer (L1-L4, L9) for the locked concepts at or under a node; a line per
-    concept, then the totals."""
+    """B20-B25: one layer (L1-L6, L8, L9, L1B) for the locked concepts at or under a node;
+    a line per concept, then the totals."""
     body = {"scope_id": scope_id, "run_cap_usd": cap}
     reply = call("POST", f"/v1/layers/{name}/generate", body, auth)
     if reply.status != 200:
@@ -521,6 +521,41 @@ def id_token(audience: str) -> str:  # pragma: no cover - needs the metadata ser
     return token
 
 
+def cards(call: Call, auth: dict[str, str], command: str, args: list[str]) -> Any:
+    """B24-B25: `match SCOPE [CAP]` matches past-paper options, a line per question;
+    `compile SCOPE VERSION` compiles a draft release; `key-checks SCOPE` reports the L8 key
+    verifier."""
+    if command == "match":
+        if len(args) not in (1, 2):
+            raise SmokeFailed("match needs SCOPE_ID [CAP]")
+        body: dict[str, Any] = {
+            "scope_id": args[0],
+            "run_cap_usd": args[1] if len(args) > 1 else "1",
+        }
+        found = expect(call("POST", "/v1/content/match", body, auth), 200, "match")
+        counts: dict[str, int] = {}
+        for q in found["questions"]:
+            counts[q["status"]] = counts.get(q["status"], 0) + 1
+            say("match", question_id=q["question_id"], status=q["status"], reason=q["reason"],
+                item_id=q["item_id"], cost_usd=q["cost_usd"])  # fmt: skip
+        say("match run", run_id=found["run_id"], questions=counts, cost_usd=found["cost_usd"])
+        return found
+    if command == "compile":
+        if len(args) != 2:
+            raise SmokeFailed("compile needs SCOPE_ID VERSION_ID")
+        body = {"scope_id": args[0], "version_id": args[1]}
+        found = expect(call("POST", "/v1/content/compile", body, auth), 200, "compile")
+        say("compile", version_id=found["version_id"], item_id=found["item_id"],
+            summary=found["summary"])  # fmt: skip
+        return found
+    if len(args) != 1:
+        raise SmokeFailed("key-checks needs SCOPE_ID")
+    found = expect(call("GET", f"/v1/content/key-checks?scope_id={args[0]}", None, auth), 200,
+                   "key-checks")  # fmt: skip
+    say("key-checks", **found)
+    return found
+
+
 def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's entry point
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -548,6 +583,9 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "bakeoff-read",
             "bakeoff-void",
             "legacy",
+            "match",
+            "compile",
+            "key-checks",
         ],
     )
     parser.add_argument(
@@ -587,6 +625,8 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             vocabulary(http(base, timeout=590), auth, *args.graph)
         elif args.command.startswith("bakeoff") or args.command == "legacy":
             bakeoff(http(base, timeout=590), auth, args.command, args.graph)
+        elif args.command in ("match", "compile", "key-checks"):
+            cards(http(base, timeout=590), auth, args.command, args.graph)
         elif args.command == "transcribe":
             if len(args.graph) not in (1, 2):
                 raise SmokeFailed("transcribe needs PAPER_ID [CAP]")

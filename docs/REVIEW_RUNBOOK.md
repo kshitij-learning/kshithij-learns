@@ -127,7 +127,7 @@ This measures how often the automatic concept mapper (B15) agrees with faculty.
 
 ## D. Layers for the pilot chapter (Milestone 5)
 
-The pilot chapter is **Conic Sections**. Its concepts are built one layer at a time, in this order: L1 → L2 → L3 → L4 → L9 core, then the vocabulary lock, then L5 (misconceptions), which starts with a model bake-off. A layer runs only for concepts whose previous layer you have approved, and dev quotes the cost before each run.
+The pilot chapter is **Conic Sections**. Its concepts are built one layer at a time, in this order: L1 → L2 → L3 → L4 → L9 core, then the vocabulary lock, then L5 (misconceptions), which starts with a model bake-off, then L6+7 (distractor templates) and L8 (probes), then the back-links and the matching of each past question's wrong options, and last one release of cards. A layer runs only for concepts whose previous layer you have approved, and dev quotes the cost before each run.
 
 | Filter (kind) | Layer | What to check |
 |---|---|---|
@@ -140,12 +140,21 @@ The pilot chapter is **Conic Sections**. Its concepts are built one layer at a t
 | `l5_bakeoff` | Misconceptions, blind (bake-off) | Two items per concept, labelled **A** and **B**; each was written by a different model, and you are not told which. Judge each on its own: keep a good record unchanged, fix one that is nearly right, delete one that is wrong or vague, add one the model missed. Reject the item only if it is wrong throughout. Your edits are the score: unchanged counts as accepted, changed as edited, deleted as rejected. |
 | `l5_recall` | Golden-set matches (one item per bake-off) | Each old-bank misconception is shown with the closest statement each model wrote, if any was close. Where the match is wrong (the two say different things), set it to `null`. Keep every old-bank record in the list. |
 | `layer_l5` | Misconceptions | Up to 12 per concept. Each `statement` is a precise wrong rule, not "confuses X with Y"; the `correct_conception` contradicts it; `paper_evidence` cites only questions shown on the left; the `trigger_features` are locked tokens; `student_friendly_explanation` is accurate and kind. Severity is an estimate until student answers can measure it. |
+| `layer_l6` | Distractor templates (L6+7) | One template per misconception × question-template pair that share a trigger token. The `wrong_reasoning_chain` is the actual wrong calculation with numbers, not a description; every `[PARAM_X]` it uses has a realistic default; the `fix_cue` would stop a student at the wrong step. |
+| `layer_l8` | Diagnostic probes | One probe pair per misconception. The MCQ has four plain values (no explanations), the `correct_label` is right and the `misconception_label` is exactly what the wrong belief gives; the practice problem has one clear step where the belief goes wrong. Every key was solved independently first: see the flags. |
+| `layer_l1b` | Back-links | Each misconception sits on the solution-path step where it first changes the student's work. |
+| `option_match` | Wrong options of one past question | Each wrong option is a `misconception` (only when you are sure it produces exactly that value; check "what you calculated" uses this question's numbers), an `execution_slip` (a careless step, not a belief), or `unmapped`. When unsure, choose `unmapped`: the student then gets the concept card, which is safe. |
+| `content_release` | A release of cards (one item per compile) | The summary counts the cards by type and lists questions left out. Open the samples. **Approving publishes the version to students**; its cards can then never change. |
 
 **Flags you will see:**
 - `no_evidence`: no April question is mapped to the concept. L1 was built from the syllabus alone. L2 is counts-only (LOW) with no templates; you may add shapes.
 - `no_prerequisites`: the locked graph has no edge into the concept, so there is nothing to annotate in L4.
 - A blind `l5_bakeoff` item that disappears from your queue as rejected with code `other` and the reason "bake-off … voided" belongs to a run that dev voided (for example, one that failed part-way). Nothing you decided before is lost; the run is rerun as a new one.
 - `bakeoff`: a `layer_l5` item built from the chosen model's bake-off output, already edited by you; the flag gives your verdicts. Approve it again to write it.
+- `key_mismatch` / `practice_mismatch`: an independent solve (with code) got a different answer from the probe's key. Fix the key or the question, or reject; approving it unchanged is refused.
+- `key_unverified`: the solver could not decide; check that key by hand.
+- `no_eligible_pairs`: no approved misconception shares a trigger token with an approved template, so L6+7 has nothing to write for the concept.
+- A `content_release` item rejected with code `other` and the reason "… was compiled again" was replaced by a newer compile of the same version.
 
 **After the lock:** an L9 template using a token outside the locked vocabulary can't be approved. Dev proposes an addition (the next version) for you to approve first.
 

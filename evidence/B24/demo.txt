@@ -1,0 +1,321 @@
+$ bash -x evidence/B24/demo.sh
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.43kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.9
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+#6 resolve ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d done
+#6 DONE 0.0s
+
+#7 [build 1/7] FROM docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+#7 resolve docker.io/library/python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 16.85kB done
+#8 DONE 0.0s
+
+#9 [build 2/7] COPY --from=uv /uv /bin/uv
+#9 CACHED
+
+#10 [build 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#10 CACHED
+
+#11 [stage-2 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends poppler-utils     && rm -rf /var/lib/apt/lists/*
+#11 CACHED
+
+#12 [build 3/7] WORKDIR /app
+#12 CACHED
+
+#13 [stage-2 3/4] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+#13 CACHED
+
+#14 [build 4/7] COPY pyproject.toml uv.lock ./
+#14 CACHED
+
+#15 [build 6/7] COPY src ./src
+#15 CACHED
+
+#16 [build 7/7] RUN uv sync --frozen --no-dev --no-editable
+#16 CACHED
+
+#17 [stage-2 4/4] COPY --from=build /app/.venv /app/.venv
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:cbc821bad0c64c411c9cf6f8629fcebf709e2691f93f7ad3d8de81a264e3b019 done
+#18 exporting config sha256:d7ce2b01adf3bc2a036c483051aeaa883506665f923f0ebc583c3e6b8ccdcba7 done
+#18 exporting attestation manifest sha256:b89291e342b5442035855c2b1b41f3a88a04bd81582c7e23359da2c0c6df9f44 done
+#18 exporting manifest list sha256:65928a5c9bb682bb255cb950fc555302e2f9ef0d03b93418e742ef3f0c42c66d done
+#18 naming to docker.io/library/kshitij-api:latest done
+#18 unpacking to docker.io/library/kshitij-api:latest done
+#18 DONE 0.0s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+{"status":"ok"}
+{"status":"ready","schema_version":"0027","content_version":null}
+== L1-L4 and L9 approved, the vocabulary locked, then L5 approved (B20-B23)
+generate L1: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}]
+generate L2: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 0, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 0, "flags": ["no_evidence"]}]
+generate L3: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": []}]
+generate L4: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 0, "flags": ["no_prerequisites"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 0, "flags": ["no_prerequisites"]}]
+generate L9: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}]
+vocabulary v1 locked: HTTP 200
+generate L5: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": ["no_evidence"]}]
+== L6+7: one distractor template per eligible misconception x template pair
+generate L6: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": []}]
+  first template: {"fix_cue": "Is the expression still defined at this endpoint?", "how_it_catches": "Zero looks like a harmless boundary value.", "param_defaults": [{"slot": "BASE", "value": "4"}], "misconception_id": "MIS.MAT.DEMO.DOM.LOG.01", "question_type_id": "L9.MAT.DEMO.DOM.LOG.01", "trigger_condition": ["domain_condition"], "wrong_reasoning_chain": "Takes [PARAM_BASE] = 4 as allowed and writes $4 - 4 = 0 \\geq 0$, so keeps the endpoint the answer excludes.", "report_display_priority": "HIGH"}
+== L8: probes, every key solved independently (code execution) before staging
+generate L8: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": []}]
+  first probe: {"stem": "For which value of $x$ is $\\log_2(x - 3)$ defined: $x = 4$, $x = 3$, $x = 2$ or $x = 1$?", "options": [{"text": "$4$", "label": "A"}, {"text": "$3$", "label": "B"}, {"text": "$2$", "label": "C"}, {"text": "$1$", "label": "D"}], "correct_label": "A", "practice_answer": "3", "misconception_id": "MIS.MAT.DEMO.DOM.LOG.01", "practice_problem": "Find the number of integers $x$ with $0 < x < 10$ for which $\\log_2(x - 3)$ is defined and $\\log_2(x - 3) < 2$.", "misconception_label": "B"}
+  flags: []
+key checks: HTTP 200 {"scope_id": "MAT.DEMO", "diagnostic": {"checked": 9, "agreed": 9, "disagreed": 0, "unverified": 0, "disagreed_decided": 0, "faculty_changed_or_rejected": 0}, "practice": {"checked": 9, "agreed": 9, "disagreed": 0, "unverified": 0, "disagreed_decided": 0, "faculty_changed_or_rejected": 0}}
+== L1 back-links
+generate L1B: HTTP 200 [{"concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.RANGE", "status": "staged", "attempts": 1, "flags": []}, {"concept_id": "MAT.DEMO.DOM.ROOT", "status": "staged", "attempts": 1, "flags": []}]
+back-links: HTTP 200 {"concept_id": "MAT.DEMO.DOM.LOG", "layer": "L1B", "state": "approved", "pending_item_id": null, "record": {"concept_id": "MAT.DEMO.DOM.LOG", "branches": [{"step_id": "S1", "misconception_ids": ["MIS.MAT.DEMO.DOM.LOG.01", "MIS.MAT.DEMO.DOM.LOG.02", "MIS.MAT.DEMO.DOM.LOG.03"]}]}, "factsheet": null, "evidence": {"questions": 2, "supporting_only": 0, "mcq": 1, "numeric": 1, "by_section": {"Section A": 1, "Section B": 1}, "sessions_appeared": 2, "sessions_total": 3}, "evidence_at_approval": null, "approved_by": "demo-faculty", "approved_at": "2026-12-11T06:16:01.100248Z"}
+== option matching: one item per keyed past MCQ
+match as faculty: HTTP 403 "Requires one of: admin, ops."
+match: HTTP 200 {"run_id": "match:MAT.DEMO:20261211T061601", "scope_id": "MAT.DEMO", "questions": [{"question_id": "DEMO_Q1", "concept_id": "MAT.DEMO.DOM.LOG", "status": "staged", "reason": "", "item_id": "6207229f-559a-4de2-9f6f-53494f31e918", "cost_usd": "0.001488"}], "cost_usd": "0.001488"}
+  option: {"kind": "misconception", "label": "A", "params": [], "reasoning": "The wrong belief gives this value.", "confidence": 0.9, "correct_step": "", "slip_pattern": "", "what_happened": "", "misconception_id": "MIS.MAT.DEMO.DOM.LOG.01", "what_you_calculated": "You kept the endpoint: $4 - 4 = 0$.", "distractor_template_id": "DT.MAT.DEMO.DOM.LOG.01"}
+  option: {"kind": "execution_slip", "label": "B", "params": [], "reasoning": "A sign flip gives this value.", "confidence": 0.8, "correct_step": "Keep the sign: $x - 3 > 0$.", "slip_pattern": "sign_error", "what_happened": "A minus became a plus: $-3$ was read as $3$.", "misconception_id": "", "what_you_calculated": "", "distractor_template_id": ""}
+  option: {"kind": "unmapped", "label": "D", "params": [], "reasoning": "No listed belief or slip gives this value.", "confidence": 0.2, "correct_step": "", "slip_pattern": "", "what_happened": "", "misconception_id": "", "what_you_calculated": "", "distractor_template_id": ""}
+  approve DEMO_Q1: HTTP 200
+== compile a draft release from approved records, then publish it by review
+compile: HTTP 200 {"version_id": "mat-demo-v1", "summary": {"questions": 2, "cards": 4, "by_type": {"misconception": 1, "execution_slip": 1, "concept_fallback": 2}, "left_out_unmatched": [], "problems": []}, "item_id": "d55c5054-e33f-419f-ace3-dd6641b72e5f"}
+  sample card: {"concept_id": "MAT.DEMO.DOM.LOG", "concept_name": "Domain of a logarithmic function", "card_type": "misconception", "misconception_id": "MIS.MAT.DEMO.DOM.LOG.01", "what_you_calculated": "You kept the endpoint: $4 - 4 = 0$.", "why_it_felt_right": "Earlier work only ever used positive values, so the edge case was never met.", "root_belief": "Check the edge values: plug them in and see whether the expression still makes sense.", "how_to_fix": "Test the endpoint in the original expression before writing the answer.", "prereq_hints": [{"concept_id": "MAT.DEMO.DOM.ROOT", "name": "Domain of a square-root function", "why": "The concept is applied directly in every step."}], "probe": {"probe_id": 1,
+  sample card: {"concept_id": "MAT.DEMO.DOM.LOG", "concept_name": "Domain of a logarithmic function", "card_type": "execution_slip", "slip_pattern": {"pattern_id": "sign_error", "name": "A sign slipped in one step"}, "what_happened": "A minus became a plus: $-3$ was read as $3$.", "correct_step": "Keep the sign: $x - 3 > 0$.", "provenance": {"content_version": "mat-demo-v1", "fixture": false, "misconception_id": null, "distractor_template_id": null, "approved_by": "demo-faculty", "approved_at": "2026-12-11"}}
+  sample card: {"concept_id": "MAT.DEMO.DOM.LOG", "concept_name": "Domain of a logarithmic function", "card_type": "concept_fallback", "reason": "unmapped_option", "solution_path": ["Read what is given.", "Apply $a + b = c$."], "top_misconceptions": [{"misconception_id": "MIS.MAT.DEMO.DOM.LOG.01", "statement": "The student takes the argument of a logarithm to be non-negative instead of strictly positive."}, {"misconception_id": "MIS.MAT.DEMO.DOM.LOG.02", "statement": "The student multiplies an inequality by a negative quantity and keeps its direction."}, {"misconception_id": "MIS.MAT.DEMO.DOM.LOG.03", "statement": "The student drops the base condition and accepts a base equal to one."}], "prereq_hints": [{
+approve release: HTTP 200
+compile again: HTTP 409 "mat-demo-v1 is published; name a new one"
+DT.MAT.DEMO.DOM.LOG.01|MIS.MAT.DEMO.DOM.LOG.01|L9.MAT.DEMO.DOM.LOG.01|HIGH|{"BASE": "4"}
+DT.MAT.DEMO.DOM.LOG.02|MIS.MAT.DEMO.DOM.LOG.01|L9.MAT.DEMO.DOM.LOG.02|HIGH|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.LOG.03|MIS.MAT.DEMO.DOM.LOG.01|L9.MAT.DEMO.DOM.LOG.03|HIGH|{"EXPRESSION": "4"}
+DT.MAT.DEMO.DOM.LOG.04|MIS.MAT.DEMO.DOM.LOG.02|L9.MAT.DEMO.DOM.LOG.01|HIGH|{"BASE": "4"}
+DT.MAT.DEMO.DOM.LOG.05|MIS.MAT.DEMO.DOM.LOG.02|L9.MAT.DEMO.DOM.LOG.02|HIGH|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.LOG.06|MIS.MAT.DEMO.DOM.LOG.02|L9.MAT.DEMO.DOM.LOG.03|HIGH|{"EXPRESSION": "4"}
+DT.MAT.DEMO.DOM.LOG.07|MIS.MAT.DEMO.DOM.LOG.03|L9.MAT.DEMO.DOM.LOG.01|LOW|{"BASE": "4"}
+DT.MAT.DEMO.DOM.LOG.08|MIS.MAT.DEMO.DOM.LOG.03|L9.MAT.DEMO.DOM.LOG.02|LOW|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.LOG.09|MIS.MAT.DEMO.DOM.LOG.03|L9.MAT.DEMO.DOM.LOG.03|LOW|{"EXPRESSION": "4"}
+DT.MAT.DEMO.DOM.RANGE.01|MIS.MAT.DEMO.DOM.RANGE.01|L9.MAT.DEMO.DOM.RANGE.01|HIGH|{"BASE": "4"}
+DT.MAT.DEMO.DOM.RANGE.02|MIS.MAT.DEMO.DOM.RANGE.01|L9.MAT.DEMO.DOM.RANGE.02|HIGH|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.RANGE.03|MIS.MAT.DEMO.DOM.RANGE.01|L9.MAT.DEMO.DOM.RANGE.03|HIGH|{"EXPRESSION": "4"}
+DT.MAT.DEMO.DOM.RANGE.04|MIS.MAT.DEMO.DOM.RANGE.02|L9.MAT.DEMO.DOM.RANGE.01|HIGH|{"BASE": "4"}
+DT.MAT.DEMO.DOM.RANGE.05|MIS.MAT.DEMO.DOM.RANGE.02|L9.MAT.DEMO.DOM.RANGE.02|HIGH|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.RANGE.06|MIS.MAT.DEMO.DOM.RANGE.02|L9.MAT.DEMO.DOM.RANGE.03|HIGH|{"EXPRESSION": "4"}
+DT.MAT.DEMO.DOM.RANGE.07|MIS.MAT.DEMO.DOM.RANGE.03|L9.MAT.DEMO.DOM.RANGE.01|LOW|{"BASE": "4"}
+DT.MAT.DEMO.DOM.RANGE.08|MIS.MAT.DEMO.DOM.RANGE.03|L9.MAT.DEMO.DOM.RANGE.02|LOW|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.RANGE.09|MIS.MAT.DEMO.DOM.RANGE.03|L9.MAT.DEMO.DOM.RANGE.03|LOW|{"EXPRESSION": "4"}
+DT.MAT.DEMO.DOM.ROOT.01|MIS.MAT.DEMO.DOM.ROOT.01|L9.MAT.DEMO.DOM.ROOT.01|HIGH|{"BASE": "4"}
+DT.MAT.DEMO.DOM.ROOT.02|MIS.MAT.DEMO.DOM.ROOT.01|L9.MAT.DEMO.DOM.ROOT.02|HIGH|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.ROOT.03|MIS.MAT.DEMO.DOM.ROOT.01|L9.MAT.DEMO.DOM.ROOT.03|HIGH|{"EXPRESSION": "4"}
+DT.MAT.DEMO.DOM.ROOT.04|MIS.MAT.DEMO.DOM.ROOT.02|L9.MAT.DEMO.DOM.ROOT.01|HIGH|{"BASE": "4"}
+DT.MAT.DEMO.DOM.ROOT.05|MIS.MAT.DEMO.DOM.ROOT.02|L9.MAT.DEMO.DOM.ROOT.02|HIGH|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.ROOT.06|MIS.MAT.DEMO.DOM.ROOT.02|L9.MAT.DEMO.DOM.ROOT.03|HIGH|{"EXPRESSION": "4"}
+DT.MAT.DEMO.DOM.ROOT.07|MIS.MAT.DEMO.DOM.ROOT.03|L9.MAT.DEMO.DOM.ROOT.01|LOW|{"BASE": "4"}
+DT.MAT.DEMO.DOM.ROOT.08|MIS.MAT.DEMO.DOM.ROOT.03|L9.MAT.DEMO.DOM.ROOT.02|LOW|{"FIRST": "4"}
+DT.MAT.DEMO.DOM.ROOT.09|MIS.MAT.DEMO.DOM.ROOT.03|L9.MAT.DEMO.DOM.ROOT.03|LOW|{"EXPRESSION": "4"}
+L9.MAT.DEMO.DOM.LOG.01|{"distractor_templates": ["DT.MAT.DEMO.DOM.LOG.01", "DT.MAT.DEMO.DOM.LOG.04", "DT.MAT.DEMO.DOM.LOG.07"]}
+L9.MAT.DEMO.DOM.LOG.02|{"distractor_templates": ["DT.MAT.DEMO.DOM.LOG.02", "DT.MAT.DEMO.DOM.LOG.05", "DT.MAT.DEMO.DOM.LOG.08"]}
+L9.MAT.DEMO.DOM.LOG.03|{"distractor_templates": ["DT.MAT.DEMO.DOM.LOG.03", "DT.MAT.DEMO.DOM.LOG.06", "DT.MAT.DEMO.DOM.LOG.09"]}
+L9.MAT.DEMO.DOM.RANGE.01|{"distractor_templates": ["DT.MAT.DEMO.DOM.RANGE.01", "DT.MAT.DEMO.DOM.RANGE.04", "DT.MAT.DEMO.DOM.RANGE.07"]}
+L9.MAT.DEMO.DOM.RANGE.02|{"distractor_templates": ["DT.MAT.DEMO.DOM.RANGE.02", "DT.MAT.DEMO.DOM.RANGE.05", "DT.MAT.DEMO.DOM.RANGE.08"]}
+L9.MAT.DEMO.DOM.RANGE.03|{"distractor_templates": ["DT.MAT.DEMO.DOM.RANGE.03", "DT.MAT.DEMO.DOM.RANGE.06", "DT.MAT.DEMO.DOM.RANGE.09"]}
+L9.MAT.DEMO.DOM.ROOT.01|{"distractor_templates": ["DT.MAT.DEMO.DOM.ROOT.01", "DT.MAT.DEMO.DOM.ROOT.04", "DT.MAT.DEMO.DOM.ROOT.07"]}
+L9.MAT.DEMO.DOM.ROOT.02|{"distractor_templates": ["DT.MAT.DEMO.DOM.ROOT.02", "DT.MAT.DEMO.DOM.ROOT.05", "DT.MAT.DEMO.DOM.ROOT.08"]}
+L9.MAT.DEMO.DOM.ROOT.03|{"distractor_templates": ["DT.MAT.DEMO.DOM.ROOT.03", "DT.MAT.DEMO.DOM.ROOT.06", "DT.MAT.DEMO.DOM.ROOT.09"]}
+MIS.MAT.DEMO.DOM.LOG.01|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MIS.MAT.DEMO.DOM.LOG.02|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MIS.MAT.DEMO.DOM.LOG.03|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MIS.MAT.DEMO.DOM.RANGE.01|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MIS.MAT.DEMO.DOM.RANGE.02|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MIS.MAT.DEMO.DOM.RANGE.03|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MIS.MAT.DEMO.DOM.ROOT.01|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MIS.MAT.DEMO.DOM.ROOT.02|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MIS.MAT.DEMO.DOM.ROOT.03|A|B|{"practice": {"agrees": true, "solved": "3"}, "diagnostic": {"agrees": true, "solved": "A"}, "faculty_changed": false}
+MAT.DEMO.DOM.LOG|0|diagnostic|A|A|t
+MAT.DEMO.DOM.LOG|0|practice|3|3|t
+MAT.DEMO.DOM.LOG|1|diagnostic|A|A|t
+MAT.DEMO.DOM.LOG|1|practice|3|3|t
+MAT.DEMO.DOM.LOG|2|diagnostic|A|A|t
+MAT.DEMO.DOM.LOG|2|practice|3|3|t
+MAT.DEMO.DOM.RANGE|0|diagnostic|A|A|t
+MAT.DEMO.DOM.RANGE|0|practice|3|3|t
+MAT.DEMO.DOM.RANGE|1|diagnostic|A|A|t
+MAT.DEMO.DOM.RANGE|1|practice|3|3|t
+MAT.DEMO.DOM.RANGE|2|diagnostic|A|A|t
+MAT.DEMO.DOM.RANGE|2|practice|3|3|t
+MAT.DEMO.DOM.ROOT|0|diagnostic|A|A|t
+MAT.DEMO.DOM.ROOT|0|practice|3|3|t
+MAT.DEMO.DOM.ROOT|1|diagnostic|A|A|t
+MAT.DEMO.DOM.ROOT|1|practice|3|3|t
+MAT.DEMO.DOM.ROOT|2|diagnostic|A|A|t
+MAT.DEMO.DOM.ROOT|2|practice|3|3|t
+MAT.DEMO.DOM.LOG|[["MIS.MAT.DEMO.DOM.LOG.01", "MIS.MAT.DEMO.DOM.LOG.02", "MIS.MAT.DEMO.DOM.LOG.03"], []]
+MAT.DEMO.DOM.RANGE|[["MIS.MAT.DEMO.DOM.RANGE.01", "MIS.MAT.DEMO.DOM.RANGE.02", "MIS.MAT.DEMO.DOM.RANGE.03"], []]
+MAT.DEMO.DOM.ROOT|[["MIS.MAT.DEMO.DOM.ROOT.01", "MIS.MAT.DEMO.DOM.ROOT.02", "MIS.MAT.DEMO.DOM.ROOT.03"], []]
+DEMO_Q1|A|misconception|MIS.MAT.DEMO.DOM.LOG.01|DT.MAT.DEMO.DOM.LOG.01||0.90
+DEMO_Q1|B|execution_slip|||sign_error|0.80
+DEMO_Q1|D|unmapped||||0.20
+mat-demo-v1|published|f|MAT.DEMO|{"misconception": 1, "execution_slip": 1, "concept_fallback": 2}|demo-faculty
+DEMO_Q1|1|misconception|MIS.MAT.DEMO.DOM.LOG.01|1
+DEMO_Q1|2|execution_slip||
+DEMO_Q1|4|concept_fallback||1
+DEMO_Q2|numeric|concept_fallback||1
+DEMO_Q1|published
+DEMO_Q2|published
+MAT.DEMO|published
+MAT.DEMO.DOM|published
+MAT.DEMO.DOM.LOG|published
+MAT.DEMO.DOM.RANGE|approved
+MAT.DEMO.DOM.ROOT|approved
+content_release|approved|1
+layer_l1|approved|3
+layer_l1b|approved|3
+layer_l2|approved|3
+layer_l3|approved|3
+layer_l4|approved|3
+layer_l5|approved|3
+layer_l6|approved|3
+layer_l8|approved|3
+layer_l9|approved|3
+option_match|approved|1
+vocabulary|approved|1
+layer_l1b|gemini-3.5-flash-lite|3
+layer_l6|gemini-3.5-flash-lite|3
+layer_l8|gemini-3.5-flash-lite|3
+layer_l8_verify|gemini-3.8-flash|9
+option_match|gemini-3.8-flash|1
+DEMO_Q1|published
+DEMO_Q2|published
+4
+students cannot read key checks
+students cannot read option diagnoses
++ set -euo pipefail
++ COMPOSE=docker-compose
++ export API_PORT=8180
++ API_PORT=8180
++ export DB_PORT=55452
++ DB_PORT=55452
++ export BASE=http://localhost:8180
++ BASE=http://localhost:8180
++ SQL='docker-compose exec -T db psql -U kshitij -d kshitij -qtAc'
++ test -f .dev-auth/jwks.json
++ docker-compose down --volumes
++ docker-compose up --build --detach --wait --quiet-pull
+ Image kshitij-api Building 
+ Image kshitij-api Built 
+ Network kshitij_default Creating 
+ Network kshitij_default Creating 
+ Network kshitij_default Created 
+ Network kshitij_default Created 
+ Container kshitij-db-1 Creating 
+ Container kshitij-db-1 Created 
+ Container kshitij-api-1 Creating 
+ Container kshitij-api-1 Created 
+ Container kshitij-db-1 Starting 
+ Container kshitij-db-1 Started 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-1 Starting 
+ Container kshitij-api-1 Started 
+ Container kshitij-api-1 Waiting 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-api-1 Healthy 
+ Container kshitij-db-1 Healthy 
++ curl -s --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8180/healthz
++ echo
++ docker-compose run --rm api python -m kshitij.db.migrate upgrade head
+ Container kshitij-db-1 Running 
+ Container kshitij-db-1 Waiting 
+ Container kshitij-db-1 Healthy 
+ Container kshitij-api-run-80ae0ff84d10 Creating 
+ Container kshitij-api-run-80ae0ff84d10 Created 
++ curl -s --retry 5 --retry-all-errors --fail http://localhost:8180/readyz
++ echo
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO user_roles (auth_uid, role, granted_by) VALUES
+        ('\''demo-faculty'\'', '\''faculty'\'', '\''demo-seed'\''), ('\''demo-ops'\'', '\''ops'\'', '\''demo-seed'\''),
+        ('\''demo-admin'\'', '\''admin'\'', '\''demo-seed'\'')'
++ mint demo-faculty
++ mint demo-ops
++ mint demo-admin
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_nodes (concept_id, subject, level, parent_id, name, status) VALUES
+        ('\''MAT.DEMO'\'', '\''Mathematics'\'', 2, NULL, '\''Relations and functions'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM'\'', '\''Mathematics'\'', 3, '\''MAT.DEMO'\'', '\''Domain and range'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.LOG'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Domain of a logarithmic function'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.ROOT'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Domain of a square-root function'\'', '\''approved'\''),
+        ('\''MAT.DEMO.DOM.RANGE'\'', '\''Mathematics'\'', 5, '\''MAT.DEMO.DOM'\'', '\''Range of a rational function'\'', '\''approved'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO node_manifest (concept_id, subject, chapter, topic_group, position)
+        SELECT concept_id, '\''Mathematics'\'', '\''MAT.DEMO'\'', '\''MAT.DEMO.DOM'\'', row_number() OVER (ORDER BY concept_id)
+        FROM concept_nodes WHERE level = 5'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_sources (concept_id, source, line, text, source_sha256) VALUES
+        ('\''MAT.DEMO.DOM.LOG'\'', '\''JEE'\'', 14, '\''Relations and functions: domain, codomain and range.'\'', '\''demo'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO questions (question_id, exam_type, subject, question_text, question_type,
+        correct_answer, order_in_paper, section, primary_concept_id, status) VALUES
+        ('\''DEMO_Q1'\'', '\''jee_mains'\'', '\''Mathematics'\'', '\''The domain of $f(x) = \log(x^2 - 5x + 6)$ is'\'',
+         '\''MCQ'\'', '\''C'\'', 1, '\''Section A'\'', '\''MAT.DEMO.DOM.LOG'\'', '\''approved'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'UPDATE questions SET answer_status = '\''nta_key'\'' WHERE question_id = '\''DEMO_Q1'\'''
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+        ('\''DEMO_Q1'\'', '\''A'\'', '\''$(2, 3)$'\'', false), ('\''DEMO_Q1'\'', '\''B'\'', '\''$[2, 3]$'\'', false),
+        ('\''DEMO_Q1'\'', '\''C'\'', '\''$(-\infty, 2) \cup (3, \infty)$'\'', true), ('\''DEMO_Q1'\'', '\''D'\'', '\''$\mathbb{R}$'\'', false)'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO concept_edges (from_concept_id, to_concept_id, edge_type, prior_tier, reason,
+        faculty_approved, approved_by, approved_at) VALUES ('\''MAT.DEMO.DOM.ROOT'\'', '\''MAT.DEMO.DOM.LOG'\'',
+        '\''prerequisite'\'', '\''informed_high'\'', '\''core: both read a domain off a condition'\'', true, '\''demo-seed'\'', now())'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO exam_overlay_yearly_frequency (concept_id, exam_type, year, session, appeared)
+        SELECT c.concept_id, '\''jee_mains'\'', 2026, s.session,
+               c.concept_id = '\''MAT.DEMO.DOM.LOG'\'' AND s.session <> '\''January Shift 1'\''
+        FROM concept_nodes c, (VALUES ('\''April Shift 1'\''), ('\''April Shift 2'\''), ('\''January Shift 1'\'')) s(session)
+        WHERE c.level = 5'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO manifest_locks (subject, locked_by) VALUES ('\''Mathematics'\'', '\''demo-seed'\'')'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'INSERT INTO questions (question_id, exam_type, subject, question_text, question_type,
+        correct_answer, order_in_paper, section, primary_concept_id, status, answer_status) VALUES
+        ('\''DEMO_Q2'\'', '\''jee_mains'\'', '\''Mathematics'\'', '\''How many integers lie in the domain of $\log(6 - x) + \log(x - 2)$?'\'',
+         '\''numeric'\'', '\''3'\'', 2, '\''Section B'\'', '\''MAT.DEMO.DOM.LOG'\'', '\''approved'\'', '\''nta_key'\'')'
++ uv run python evidence/B24/drive.py
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT template_id, misconception_id, question_type_id, report_display_priority, param_defaults FROM distractor_templates ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT template_id, wrong_option_sources FROM question_type_templates WHERE wrong_option_sources IS NOT NULL ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT misconception_id, correct_label, misconception_label, key_check FROM diagnostic_probes ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT concept_id, position, part, stated, solved, agrees FROM probe_key_checks ORDER BY 1, 2, 3'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT concept_id, jsonb_path_query_array(solution_path_tree, '\''$[*].wrong_branches'\'') FROM concept_factsheets ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT d.question_id, o.option_label, d.kind, d.misconception_id, d.distractor_template_id, d.slip_pattern, d.confidence FROM option_diagnoses d JOIN question_options o USING (option_id) ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT version_id, state, fixture, scope_id, summary->'\''by_type'\'', published_by FROM content_versions'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT question_id, coalesce(option_id::text, '\''numeric'\''), card_type, misconception_id, probe_id FROM diagnostic_cards ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT question_id, status FROM questions ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT concept_id, status FROM concept_nodes ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT kind, state, count(*) FROM review_items GROUP BY 1, 2 ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SELECT task, model, count(*) FROM llm_calls WHERE task IN ('\''layer_l6'\'', '\''layer_l8'\'', '\''layer_l8_verify'\'', '\''layer_l1b'\'', '\''option_match'\'') GROUP BY 1, 2 ORDER BY 1, 2'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT question_id, status FROM questions ORDER BY 1'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) FROM diagnostic_cards WHERE content_version = '\''mat-demo-v1'\'''
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) FROM probe_key_checks'
+ERROR:  permission denied for table probe_key_checks
++ echo 'students cannot read key checks'
++ docker-compose exec -T db psql -U kshitij -d kshitij -qtAc 'SET ROLE student_api_role; SELECT count(*) FROM option_diagnoses'
+ERROR:  permission denied for table option_diagnoses
++ echo 'students cannot read option diagnoses'
++ docker-compose down --volumes
+ Container kshitij-api-1 Stopping 
+ Container kshitij-api-1 Stopped 
+ Container kshitij-api-1 Removing 
+ Container kshitij-api-1 Removed 
+ Container kshitij-db-1 Stopping 
+ Container kshitij-db-1 Stopped 
+ Container kshitij-db-1 Removing 
+ Container kshitij-db-1 Removed 
+ Network kshitij_default Removing 
+ Network kshitij_default Removed
+[demo: exit 0]

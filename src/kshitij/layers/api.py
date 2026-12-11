@@ -1,6 +1,8 @@
 """The layer routes (baseline §12 `layers`): generate a layer for one concept or every locked
 concept under a node, and read one concept's layer: L1 (B20), L2, L3 and L4 (B21), L9 core
-(B22) and L5 (B23); the vocabulary lock (B22); the L5 bake-off and the golden set (B23).
+(B22), L5 (B23),
+L6+7 and L8 (B24) and the L1 back-links `L1B` (B25); the vocabulary lock (B22); the L5
+bake-off and the golden set (B23).
 
 Ops and admin generate and propose; faculty review what is staged in the Studio (one
 `layer_l<n>` item per concept, one `vocabulary` item per subject, whose approval is the lock);
@@ -32,7 +34,7 @@ legacy_router = APIRouter(prefix="/v1/eval/legacy-bank", tags=["layers"])
 Ops = Annotated[Principal, Depends(require_roles("ops", "admin"))]
 Reader = Annotated[Principal, Depends(require_roles("faculty", "ops", "admin"))]
 Admin = Annotated[Principal, Depends(require_roles("admin"))]
-Layer = Literal["L1", "L2", "L3", "L4", "L5", "L9"]
+Layer = Literal["L1", "L2", "L3", "L4", "L5", "L9", "L6", "L8", "L1B"]
 FAILURES = (LayerError, LlmError, CircuitOpen, BulkheadFull, TimedOut)
 
 

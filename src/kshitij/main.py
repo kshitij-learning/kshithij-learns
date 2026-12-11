@@ -11,6 +11,9 @@ from opentelemetry.sdk.trace import TracerProvider
 from kshitij.build import api as build_api
 from kshitij.build.contract import Contract
 from kshitij.build.loop import BuildLoop
+from kshitij.content import api as content_api
+from kshitij.content.matching import MATCH_KINDS, Matcher
+from kshitij.content.release import RELEASE_KINDS, Releases
 from kshitij.db.migrate import schema_head
 from kshitij.explain import api as explain_api
 from kshitij.graph import api as graph_api
@@ -107,7 +110,7 @@ def create_app(
         queue.bind(app.state.engine.execute)
     app.state.idempotency = Idempotency(PostgresIdempotencyStore(pool))
     kinds = dict(DUMMY_KINDS) | GRAPH_KINDS | PAPER_KINDS | MAPPING_KINDS | LAYER_KINDS
-    kinds |= VOCABULARY_KINDS | BAKEOFF_KINDS
+    kinds |= VOCABULARY_KINDS | BAKEOFF_KINDS | MATCH_KINDS | RELEASE_KINDS
     contracts: dict[str, Contract] = {}  # real contracts register here from B10 on
     if settings.environment in ("dev", "staging"):  # B41/B18: demo drafts and dummy, never prod
         from kshitij.build.dummy import DUMMY_CONTRACTS
@@ -127,6 +130,8 @@ def create_app(
     app.state.bakeoff = BakeoffBuilder(
         pool, app.state.gateway, app.state.review, app.state.embedder, app.state.layers.scope
     )
+    app.state.matcher = Matcher(pool, app.state.gateway, app.state.review, app.state.layers.scope)
+    app.state.releases = Releases(pool, app.state.review, app.state.layers.scope)
     app.state.content = ContentCache()
     app.state.intake = Intake(pool, _paper_store(settings))
     app.state.answer_keys = AnswerKeys(pool, app.state.intake)
@@ -156,6 +161,7 @@ def create_app(
     app.include_router(layers_api.vocabulary_router)
     app.include_router(layers_api.bakeoff_router)
     app.include_router(layers_api.legacy_router)
+    app.include_router(content_api.router)
     app.include_router(practice_api.router)
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)
