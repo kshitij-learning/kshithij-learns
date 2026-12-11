@@ -89,6 +89,7 @@ class VertexProvider:
             response_mime_type="application/json" if request.response_schema else None,
             response_json_schema=request.response_schema,
             cached_content=request.cached_content,
+            tools=[builtin_tool(t) for t in request.builtin_tools] or None,
         )
         response = await _vertex(
             lambda: self._client(request.location).aio.models.generate_content(
@@ -347,6 +348,14 @@ def content(turn: Turn) -> types.Content:
         ]
         return types.Content(role="model", parts=parts)
     return types.Content(role="user", parts=[types.Part(text=turn.text)])
+
+
+def builtin_tool(name: str) -> types.Tool:
+    """A Gemini built-in tool by name. Code execution with JSON output was checked live on
+    gemini-3.8-flash in Vertex `global` on 11 Dec 2026 (B24)."""
+    if name == "code_execution":
+        return types.Tool(code_execution=types.ToolCodeExecution())
+    raise ValueError(f"no built-in tool {name!r}")
 
 
 def to_response(response: types.GenerateContentResponse) -> ProviderResponse:

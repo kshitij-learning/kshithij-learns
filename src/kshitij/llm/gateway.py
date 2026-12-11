@@ -81,6 +81,13 @@ class Call:
     # Overrides TIMEOUT_SECONDS for this call; only build steps whose calls are known to run
     # long set it (v0.35: graph edges, 150 s). Not a cache input: it does not change output.
     timeout_seconds: float | None = None
+    # Built-in tools the model may use (B24: "code_execution" for the §6.4 key verifier).
+    # A cache input: the same prompt with a tool is a different call.
+    builtin_tools: tuple[str, ...] = ()
+    # Queue for a free slot of the tier instead of failing fast with BulkheadFull (B24: build
+    # steps run many calls at once; a busy tier must slow them, not fail them). Live traffic
+    # leaves it off. Not a cache input.
+    wait_for_slot: bool = False
 
 
 @dataclass(frozen=True)
@@ -170,7 +177,10 @@ class Gateway:
         if call.cache is not None:
             self._check_cache(call.cache, route)
         route = effective(route, call)
-        key = cache_key(route, prompt, text, json_schema(call.schema), call.cache, call.documents)
+        key = cache_key(
+            route, prompt, text, json_schema(call.schema), call.cache, call.documents,
+            call.builtin_tools,
+        )  # fmt: skip
         base = self._record(call, route, prompt, key)
 
         hit = await self.ledger.cached(key)
@@ -485,6 +495,7 @@ class Gateway:
             route.max_output_tokens,
             call.cache.provider_name if call.cache else None,
             call.documents,
+            call.builtin_tools,
         )
         return await self._loop(
             call.tier,
@@ -494,6 +505,7 @@ class Gateway:
             lambda: self.provider.generate(request),
             lambda response: evaluate(response, call.schema, route),
             call.timeout_seconds,
+            call.wait_for_slot,
         )
 
     async def _loop(
@@ -505,6 +517,7 @@ class Gateway:
         send: Callable[[], Awaitable[ProviderResponse]],
         check: Callable[[ProviderResponse], tuple[str, Any, LlmError | None]],
         timeout_seconds: float | None = None,
+        wait_for_slot: bool = False,
     ) -> _Attempt:
         """Retry (outermost) → bulkhead → breaker → timeout → provider, at one location."""
         timeout = timeout_seconds or self.timeout_seconds
@@ -536,7 +549,9 @@ class Gateway:
                 await self.ledger.record(base(location, attempts + 1, "circuit_open"))
                 raise
 
-        return await retry(lambda: bulkhead.call(guarded), self.retry_policy, retryable)
+        return await retry(
+            lambda: bulkhead.call(guarded, wait=wait_for_slot), self.retry_policy, retryable
+        )
 
 
 # Keywords Vertex's response schema rejects with a bare 400 INVALID_ARGUMENT (seen live on
@@ -581,6 +596,7 @@ def cache_key(
     schema: dict[str, Any] | None,
     context: ContextCache | None = None,
     documents: tuple[Document, ...] = (),
+    builtin_tools: tuple[str, ...] = (),
 ) -> str:
     """hash(model, prompt version, inputs) per §6.2; settings that change output are inputs,
     and so is the content of an explicit cache the prompt continues, and of every document."""
@@ -595,6 +611,8 @@ def cache_key(
     }
     if documents:  # keys of calls without documents are unchanged
         material["documents"] = [[d.mime_type, d.sha256] for d in documents]
+    if builtin_tools:  # likewise for calls without tools
+        material["builtin_tools"] = sorted(builtin_tools)
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
 
 

@@ -1,0 +1,348 @@
+--- origin/main:openapi.json
++++ current
+@@ -1757,6 +1757,28 @@
+           "cost_usd"
+         ],
+         "title": "ChunkOut",
++        "type": "object"
++      },
++      "CompileIn": {
++        "additionalProperties": false,
++        "properties": {
++          "scope_id": {
++            "maxLength": 120,
++            "minLength": 1,
++            "title": "Scope Id",
++            "type": "string"
++          },
++          "version_id": {
++            "pattern": "^[a-z0-9][a-z0-9._-]{2,80}$",
++            "title": "Version Id",
++            "type": "string"
++          }
++        },
++        "required": [
++          "scope_id",
++          "version_id"
++        ],
++        "title": "CompileIn",
+         "type": "object"
+       },
+       "ConceptFallbackCard": {
+@@ -4880,6 +4902,129 @@
+         "title": "MappingRowOut",
+         "type": "object"
+       },
++      "MatchIn": {
++        "additionalProperties": false,
++        "properties": {
++          "regenerate": {
++            "default": false,
++            "description": "also re-match approved questions",
++            "title": "Regenerate",
++            "type": "boolean"
++          },
++          "run_cap_usd": {
++            "anyOf": [
++              {
++                "exclusiveMinimum": 0.0,
++                "type": "number"
++              },
++              {
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Run Cap Usd"
++          },
++          "scope_id": {
++            "description": "a concept, or any node above",
++            "maxLength": 120,
++            "minLength": 1,
++            "title": "Scope Id",
++            "type": "string"
++          }
++        },
++        "required": [
++          "scope_id"
++        ],
++        "title": "MatchIn",
++        "type": "object"
++      },
++      "MatchOut": {
++        "additionalProperties": false,
++        "properties": {
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "questions": {
++            "items": {
++              "$ref": "#/components/schemas/MatchQuestionOut"
++            },
++            "title": "Questions",
++            "type": "array"
++          },
++          "run_id": {
++            "title": "Run Id",
++            "type": "string"
++          },
++          "scope_id": {
++            "title": "Scope Id",
++            "type": "string"
++          }
++        },
++        "required": [
++          "run_id",
++          "scope_id",
++          "questions",
++          "cost_usd"
++        ],
++        "title": "MatchOut",
++        "type": "object"
++      },
++      "MatchQuestionOut": {
++        "additionalProperties": false,
++        "properties": {
++          "concept_id": {
++            "title": "Concept Id",
++            "type": "string"
++          },
++          "cost_usd": {
++            "title": "Cost Usd",
++            "type": "string"
++          },
++          "item_id": {
++            "anyOf": [
++              {
++                "format": "uuid",
++                "type": "string"
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Item Id"
++          },
++          "question_id": {
++            "title": "Question Id",
++            "type": "string"
++          },
++          "reason": {
++            "title": "Reason",
++            "type": "string"
++          },
++          "status": {
++            "enum": [
++              "staged",
++              "human",
++              "skipped",
++              "blocked"
++            ],
++            "title": "Status",
++            "type": "string"
++          }
++        },
++        "required": [
++          "question_id",
++          "concept_id",
++          "status",
++          "reason",
++          "item_id",
++          "cost_usd"
++        ],
++        "title": "MatchQuestionOut",
++        "type": "object"
++      },
+       "Me": {
+         "additionalProperties": false,
+         "properties": {
+@@ -5641,6 +5786,9 @@
+           },
+           "distractor_template_id": {
+             "anyOf": [
++              {
++                "type": "string"
++              },
+               {
+                 "type": "integer"
+               },
+@@ -7725,6 +7873,152 @@
+         "summary": "Finish Test",
+         "tags": [
+           "practice"
++        ]
++      }
++    },
++    "/v1/content/compile": {
++      "post": {
++        "description": "Rebuild the draft version's cards from approved records (no model call), check each\nagainst the card contract, and stage one `content_release` item. 409 `version_frozen`\nonce the version is published; 422 `cards_invalid` lists what failed.",
++        "operationId": "compile_cards_v1_content_compile_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/CompileIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "additionalProperties": true,
++                  "title": "Response Compile Cards V1 Content Compile Post",
++                  "type": "object"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Compile Cards",
++        "tags": [
++          "content"
++        ]
++      }
++    },
++    "/v1/content/key-checks": {
++      "get": {
++        "description": "How the independent solver (\u00a76.4) did on the L8 keys under `scope_id`: checked,\nagreed, disagreed, unverified, and what faculty did with the disagreements.",
++        "operationId": "key_checks_v1_content_key_checks_get",
++        "parameters": [
++          {
++            "in": "query",
++            "name": "scope_id",
++            "required": true,
++            "schema": {
++              "title": "Scope Id",
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "additionalProperties": true,
++                  "title": "Response Key Checks V1 Content Key Checks Get",
++                  "type": "object"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Key Checks",
++        "tags": [
++          "content"
++        ]
++      }
++    },
++    "/v1/content/match": {
++      "post": {
++        "description": "Match every keyed past-paper MCQ under `scope_id` whose concept has approved L6+7:\none reason-tier call per question, one `option_match` review item per question.\nQuestions with approved matches are skipped unless `regenerate`.",
++        "operationId": "match_v1_content_match_post",
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/MatchIn"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/MatchOut"
++                }
++              }
++            },
++            "description": "Successful Response"
++          },
++          "422": {
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HTTPValidationError"
++                }
++              }
++            },
++            "description": "Validation Error"
++          }
++        },
++        "security": [
++          {
++            "HTTPBearer": []
++          }
++        ],
++        "summary": "Match",
++        "tags": [
++          "content"
+         ]
+       }
+     },
+@@ -9316,7 +9610,10 @@
+                 "L3",
+                 "L4",
+                 "L5",
+-                "L9"
++                "L9",
++                "L6",
++                "L8",
++                "L1B"
+               ],
+               "title": "Layer",
+               "type": "string"
+@@ -9382,7 +9679,10 @@
+                 "L3",
+                 "L4",
+                 "L5",
+-                "L9"
++                "L9",
++                "L6",
++                "L8",
++                "L1B"
+               ],
+               "title": "Layer",
+               "type": "string"

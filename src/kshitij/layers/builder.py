@@ -23,7 +23,9 @@ from uuid import UUID
 
 from kshitij.build.contract import Context, Contract, Target
 from kshitij.build.loop import BY, BuildLoop, Outcome
+from kshitij.layers import l8
 from kshitij.layers.specs import LAYER_KINDS, SPECS, LayerError, Prepared, Spec, evidence
+from kshitij.layers.verify import Checking, Verifier
 from kshitij.llm.gateway import Gateway
 from kshitij.llm.ledger import Pool
 from kshitij.review.model import Draft
@@ -76,6 +78,7 @@ class Flagging:
 class LayerBuilder:
     def __init__(self, pool: Pool, gateway: Gateway, queue: ReviewQueue) -> None:
         self.pool, self.gateway, self.queue = pool, gateway, queue
+        self.verifier = Verifier(gateway)  # one per app: its gate bounds every L8 run (§6.4)
 
     @staticmethod
     def spec(layer: str) -> Spec:
@@ -183,14 +186,19 @@ class LayerBuilder:
                     prepared = await spec.prepare(conn, concept_id)
                 if prepared.direct is not None:
                     return await self._stage(spec, subject, concept_id, prepared)
-                flagged = Flagging(self.queue, prepared.flags)
-                loop = BuildLoop(self.gateway, self.gateway.ledger, flagged)
+                stager: Flagging | Checking = Flagging(self.queue, prepared.flags)
+                if spec.layer == l8.LAYER:  # every probe's key is solved before staging
+                    stager = Checking(
+                        self.queue, self.verifier, self.pool, prepared.flags, run_id, cap
+                    )
+                loop = BuildLoop(self.gateway, self.gateway.ledger, stager)
                 target = Target(concept_id, subject, concept_id, spec.layer, "node", concept_id)
                 outcome = await loop.run(self.contract(spec, prepared), target, run_id, cap)
             reason = "pending review" if outcome.status == "skipped" else ""
             if outcome.status == "human":
                 reason = "; ".join(v.text() for v in outcome.attempts[-1].violations)[:500]
-            shown = prepared.flags if outcome.status != "skipped" else ()
+            found = stager.found if isinstance(stager, Checking) else ()
+            shown = prepared.flags + found if outcome.status != "skipped" else ()
             return ConceptRun(concept_id, outcome.status, reason, outcome.item_id, shown, outcome)
 
         runs = await asyncio.gather(*(one(c) for c in concepts))

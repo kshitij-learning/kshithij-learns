@@ -184,6 +184,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/content/compile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compile Cards
+         * @description Rebuild the draft version's cards from approved records (no model call), check each
+         *     against the card contract, and stage one `content_release` item. 409 `version_frozen`
+         *     once the version is published; 422 `cards_invalid` lists what failed.
+         */
+        post: operations["compile_cards_v1_content_compile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/content/key-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Key Checks
+         * @description How the independent solver (§6.4) did on the L8 keys under `scope_id`: checked,
+         *     agreed, disagreed, unverified, and what faculty did with the disagreements.
+         */
+        get: operations["key_checks_v1_content_key_checks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/content/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match
+         * @description Match every keyed past-paper MCQ under `scope_id` whose concept has approved L6+7:
+         *     one reason-tier call per question, one `option_match` review item per question.
+         *     Questions with approved matches are skipped unless `regenerate`.
+         */
+        post: operations["match_v1_content_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cost/by/{dimension}": {
         parameters: {
             query?: never;
@@ -2159,6 +2224,13 @@ export interface components {
             /** Passed */
             passed: boolean;
         };
+        /** CompileIn */
+        CompileIn: {
+            /** Scope Id */
+            scope_id: string;
+            /** Version Id */
+            version_id: string;
+        };
         /** ConceptFallbackCard */
         ConceptFallbackCard: {
             /**
@@ -3204,6 +3276,51 @@ export interface components {
             /** Supporting */
             supporting: string[];
         };
+        /** MatchIn */
+        MatchIn: {
+            /**
+             * Regenerate
+             * @description also re-match approved questions
+             * @default false
+             */
+            regenerate: boolean;
+            /** Run Cap Usd */
+            run_cap_usd?: number | string | null;
+            /**
+             * Scope Id
+             * @description a concept, or any node above
+             */
+            scope_id: string;
+        };
+        /** MatchOut */
+        MatchOut: {
+            /** Cost Usd */
+            cost_usd: string;
+            /** Questions */
+            questions: components["schemas"]["MatchQuestionOut"][];
+            /** Run Id */
+            run_id: string;
+            /** Scope Id */
+            scope_id: string;
+        };
+        /** MatchQuestionOut */
+        MatchQuestionOut: {
+            /** Concept Id */
+            concept_id: string;
+            /** Cost Usd */
+            cost_usd: string;
+            /** Item Id */
+            item_id: string | null;
+            /** Question Id */
+            question_id: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "staged" | "human" | "skipped" | "blocked";
+        };
         /** Me */
         Me: {
             /** Roles */
@@ -3459,7 +3576,7 @@ export interface components {
             /** Content Version */
             content_version: string;
             /** Distractor Template Id */
-            distractor_template_id: number | null;
+            distractor_template_id: string | number | null;
             /** Fixture */
             fixture: boolean;
             /** Misconception Id */
@@ -4278,6 +4395,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChapterTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compile_cards_v1_content_compile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    key_checks_v1_content_key_checks_get: {
+        parameters: {
+            query: {
+                scope_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_v1_content_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"];
                 };
             };
             /** @description Validation Error */
@@ -5125,7 +5343,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                layer: "L1" | "L2" | "L3" | "L4" | "L5" | "L9";
+                layer: "L1" | "L2" | "L3" | "L4" | "L5" | "L9" | "L6" | "L8" | "L1B";
             };
             cookie?: never;
         };
@@ -5160,7 +5378,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                layer: "L1" | "L2" | "L3" | "L4" | "L5" | "L9";
+                layer: "L1" | "L2" | "L3" | "L4" | "L5" | "L9" | "L6" | "L8" | "L1B";
                 concept_id: string;
             };
             cookie?: never;

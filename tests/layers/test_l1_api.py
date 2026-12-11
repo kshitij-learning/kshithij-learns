@@ -228,7 +228,7 @@ def test_the_gate_and_the_roles(api: TestClient, database_url: str) -> None:
         unread = api.get("/v1/layers/L1/MAT.NOPE", headers=as_user(api, "faculty-1"))
         student = api.get(f"/v1/layers/L1/{A}", headers=as_user(api, "student-1"))
         bad_layer = api.post(
-            "/v1/layers/L6/generate", json={"scope_id": A}, headers=as_user(api, "ops-1")
+            "/v1/layers/L7/generate", json={"scope_id": A}, headers=as_user(api, "ops-1")
         )
         item_id = str(generate(api, scope_id=A).json()["concepts"][0]["item_id"])
         assert act(api, item_id, "approve").status_code == 200

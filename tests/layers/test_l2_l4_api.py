@@ -199,7 +199,7 @@ def test_students_read_approved_objectives_of_concepts_they_can_see_and_no_overl
         approve_all(api, generate(api, "L1"))
         approve_all(api, generate(api, "L2"))
         approve_all(api, generate(api, "L3"))
-        unknown = api.get("/v1/layers/L6/" + A, headers=as_user(api, "faculty-1"))
+        unknown = api.get("/v1/layers/L7/" + A, headers=as_user(api, "faculty-1"))
 
     assert unknown.status_code == 422
     with psycopg.connect(database_url) as conn:

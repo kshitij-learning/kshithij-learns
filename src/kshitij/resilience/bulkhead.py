@@ -20,8 +20,10 @@ class Bulkhead:
         self.active = 0
         self.waiting = 0
 
-    async def call[T](self, call: Callable[[], Awaitable[T]]) -> T:
-        if self._slots.locked() and self.waiting >= self.max_waiting:
+    async def call[T](self, call: Callable[[], Awaitable[T]], wait: bool = False) -> T:
+        """Run `call` in a slot. With `wait`, queue for one however many wait (offline build
+        work); without, refuse once `max_waiting` callers already queue (live traffic)."""
+        if not wait and self._slots.locked() and self.waiting >= self.max_waiting:
             raise BulkheadFull(self.name)
         self.waiting += 1
         try:

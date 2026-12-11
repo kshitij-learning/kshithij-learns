@@ -93,7 +93,7 @@ class Provenance(StrictModel):
     content_version: str
     fixture: bool
     misconception_id: ConceptId | None
-    distractor_template_id: int | None
+    distractor_template_id: str | int | None  # L6+7 ids are text (B24: DT.<concept>.NN)
     approved_by: str = Field(min_length=1, max_length=200)
     approved_at: datetime.date | None
 

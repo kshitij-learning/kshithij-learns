@@ -62,6 +62,9 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/l5/bakeoff/{run_id}/promote",
         "/v1/l5/bakeoff/{run_id}/recall",
         "/v1/l5/bakeoff/{run_id}/void",
+        "/v1/content/match",
+        "/v1/content/compile",
+        "/v1/content/key-checks",
         "/v1/eval/legacy-bank/import",
         "/v1/dedupe/run",
         "/v1/dedupe/calibrate",
@@ -87,4 +90,4 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/demo/seed",
         "/v1/demo/reset",
     }
-    assert app.state.schema_head == schema_head() == "0026"
+    assert app.state.schema_head == schema_head() == "0027"

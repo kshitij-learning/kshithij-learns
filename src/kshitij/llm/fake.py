@@ -242,14 +242,21 @@ def canned(request: ProviderRequest) -> ProviderResponse:
     elif "[[concept_pick]]" in request.prompt or "[[concept_support]]" in request.prompt:
         text = concept(request)
     elif "[[layer_l" in request.prompt and "[[build_repair]]" not in request.prompt:
+        task = LAYER_TASK.search(request.prompt)
         text = {
-            "1": layer_l1,
-            "2": layer_l2,
-            "3": layer_l3,
-            "4": layer_l4,
-            "5": layer_l5,
-            "9": layer_l9,
-        }[request.prompt.split("[[layer_l", 1)[1][0]](request)
+            "layer_l1": layer_l1,
+            "layer_l2": layer_l2,
+            "layer_l3": layer_l3,
+            "layer_l4": layer_l4,
+            "layer_l5": layer_l5,
+            "layer_l9": layer_l9,
+            "layer_l6": layer_l6,
+            "layer_l8": layer_l8,
+            "layer_l8_verify": layer_l8_verify,
+            "layer_l1b": layer_l1b,
+        }[task.group(1) if task else ""](request)
+    elif "[[option_match]]" in request.prompt and "[[build_repair]]" not in request.prompt:
+        text = option_match(request)
     elif "[[vocabulary]]" in request.prompt and "[[build_repair]]" not in request.prompt:
         text = vocabulary(request)
     else:
@@ -400,6 +407,108 @@ def layer_l5(request: ProviderRequest) -> str:
             "vocabulary_gaps": [],
         }
     )
+
+
+LAYER_TASK = re.compile(r"\[\[(layer_l[0-9a-z_]+)\]\]")
+L6_PAIR = re.compile(r"^PAIR: (\S+) x (\S+) \| shared tokens: ([a-z0-9_, ]+) \| suggested "
+                     r"priority: (HIGH|LOW)$", re.MULTILINE)  # fmt: skip
+L6_TEMPLATE = re.compile(r"^TEMPLATE (\S+): .*\n.*\n  slots: \[PARAM_([A-Z0-9_]+)\]", re.MULTILINE)
+L8_ORDER = re.compile(r"in this order: (.+)$", re.MULTILINE)
+L1B_STEP = re.compile(r"^STEP (\S+) \(", re.MULTILINE)
+L1B_MIS = re.compile(r"^MISCONCEPTION (\S+) \(", re.MULTILINE)
+
+
+def layer_l6(request: ProviderRequest) -> str:
+    """B24: one distractor template per eligible pair, using the template's first slot."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    first = dict(L6_TEMPLATE.findall(request.prompt))
+    out = []
+    for mid, tid, shared, priority in L6_PAIR.findall(request.prompt):
+        slot = first.get(tid, "X")
+        out.append(
+            {
+                "misconception_id": mid,
+                "question_type_id": tid,
+                "trigger_condition": [shared.split(", ")[0]],
+                "wrong_reasoning_chain": f"Takes [PARAM_{slot}] = 4 as allowed and writes "
+                "$4 - 4 = 0 \\geq 0$, so keeps the endpoint the answer excludes.",
+                "how_it_catches": "Zero looks like a harmless boundary value.",
+                "fix_cue": "Is the expression still defined at this endpoint?",
+                "param_defaults": [{"slot": slot, "value": "4"}],
+                "report_display_priority": priority,
+            }
+        )
+    return json.dumps({"concept_id": found.group(1) if found else "none", "distractors": out})
+
+
+def layer_l8(request: ProviderRequest) -> str:
+    """B24: one probe pair per misconception; the key is A, the wrong belief gives B."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    order = L8_ORDER.search(request.prompt)
+    ids = [i.strip() for i in order.group(1).split(",")] if order else []
+    probes = [
+        {
+            "misconception_id": mid,
+            "stem": "For which value of $x$ is $\\log_2(x - 3)$ defined: $x = 4$, $x = 3$, "
+            "$x = 2$ or $x = 1$?",
+            "options": [{"label": label, "text": f"${value}$"}
+                        for label, value in zip("ABCD", (4, 3, 2, 1), strict=True)],
+            "correct_label": "A",
+            "misconception_label": "B",
+            "practice_problem": "Find the number of integers $x$ with $0 < x < 10$ for which "
+            "$\\log_2(x - 3)$ is defined and $\\log_2(x - 3) < 2$.",
+            "practice_answer": "3",
+        }
+        for mid in ids
+    ]  # fmt: skip
+    return json.dumps({"concept_id": found.group(1) if found else "none", "probes": probes})
+
+
+def layer_l8_verify(request: ProviderRequest) -> str:
+    """B24: the independent solver agrees with the fake L8 keys (A, and 3)."""
+    return json.dumps({"diagnostic_label": "A", "practice_result": "3",
+                       "practice_verdict": "agrees", "work": "x - 3 > 0 gives x = 4."})  # fmt: skip
+
+
+def layer_l1b(request: ProviderRequest) -> str:
+    """B25: every misconception branches off the first step."""
+    found = LAYER_CONCEPT.search(request.prompt)
+    steps = L1B_STEP.findall(request.prompt)
+    ids = L1B_MIS.findall(request.prompt)
+    branches = [{"step_id": steps[0], "misconception_ids": ids}] if steps and ids else []
+    return json.dumps({"concept_id": found.group(1) if found else "none", "branches": branches})
+
+
+MATCH_QUESTION = re.compile(r"^Question (\S+), on ", re.MULTILINE)
+MATCH_WRONG = re.compile(r"^  ([A-D])\) .*\[wrong\]$", re.MULTILINE)
+MATCH_MIS = re.compile(r"^MISCONCEPTION (\S+): ", re.MULTILINE)
+MATCH_TEMPLATE = re.compile(r"^  TEMPLATE (\S+): ", re.MULTILINE)
+
+
+def option_match(request: ProviderRequest) -> str:
+    """B25: the first wrong option is the first misconception (via its first template), the
+    second a sign slip, any other unmapped."""
+    found = MATCH_QUESTION.search(request.prompt)
+    wrong = MATCH_WRONG.findall(request.prompt)
+    mis = MATCH_MIS.findall(request.prompt)
+    templates = MATCH_TEMPLATE.findall(request.prompt.split("MISCONCEPTION", 2)[1]) if mis else []
+    out: list[dict[str, object]] = []
+    for i, label in enumerate(wrong):
+        if i == 0 and mis:
+            out.append({"label": label, "kind": "misconception", "misconception_id": mis[0],
+                        "distractor_template_id": templates[0] if templates else "",
+                        "confidence": 0.9, "reasoning": "The wrong belief gives this value.",
+                        "what_you_calculated": "You kept the endpoint: $4 - 4 = 0$.",
+                        "params": []})  # fmt: skip
+        elif i == 1:
+            out.append({"label": label, "kind": "execution_slip", "slip_pattern": "sign_error",
+                        "confidence": 0.8, "reasoning": "A sign flip gives this value.",
+                        "what_happened": "A minus became a plus: $-3$ was read as $3$.",
+                        "correct_step": "Keep the sign: $x - 3 > 0$."})  # fmt: skip
+        else:
+            out.append({"label": label, "kind": "unmapped", "confidence": 0.2,
+                        "reasoning": "No listed belief or slip gives this value."})  # fmt: skip
+    return json.dumps({"question_id": found.group(1) if found else "none", "options": out})
 
 
 VOCAB_SUBJECT = re.compile(r"^Subject: (.+)$", re.MULTILINE)
