@@ -43,6 +43,9 @@ class Spec:
     record: Callable[[Conn, str], Awaitable[dict[str, Any] | None]]
     validate: Callable[[dict[str, Any]], list[str]]
     apply: Callable[[Conn, Item], Awaitable[None]]
+    # Overrides the gateway's 60 s per call (v0.41: L6+7, L8 and the back-links write long
+    # answers, and an Argon repair of one ran past 60 s live on 11 Dec).
+    timeout_seconds: float | None = None
 
     @property
     def prompt_version(self) -> str:

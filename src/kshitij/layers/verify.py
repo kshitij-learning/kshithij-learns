@@ -91,6 +91,7 @@ class Verifier:
             entity_id=f"{concept_id}#{position}",
             builtin_tools=TOOLS,
             wait_for_slot=True,
+            timeout_seconds=150.0,  # a code-execution solve can run long (v0.41)
         )
         try:
             async with self.gate:
