@@ -16,6 +16,13 @@ Decided with the owner on 10 Dec 2026 (baseline v0.38):
   golden-set misconception Argon recovers and Flash misses.
 - **No second generation:** the chosen arm's reviewed records are staged as ordinary
   `layer_l5` items, flagged with their bake-off verdicts.
+- **Each model's own limit:** an arm waits for a slot on its own tier, sized from the route's
+  `max_concurrent` (Argon allows 2), so the run never overfills a model's bulkhead. If any
+  arm fails, the others are cancelled and the run is voided at once (11 Dec 2026, after the
+  first live run overfilled Argon and left half a run behind).
+- **Void:** a voided run's pending blind items are withdrawn (rejected by the voiding
+  account, with an audit entry, code `other`) and it can never be scored, promoted or matched
+  for recall.
 - **Golden set:** the old bank is imported into `eval.legacy_bank` and never enters a
   prompt. Recall matches each old statement to each arm's statements by embedding; the
   reviewer confirms the matches in one `l5_recall` item.
@@ -26,6 +33,7 @@ import csv
 import datetime
 import io
 import json
+import logging
 import math
 import secrets
 from dataclasses import dataclass
@@ -46,6 +54,8 @@ from kshitij.llm.ledger import Pool
 from kshitij.review.model import Conn, Draft, Item, ReviewError, ReviewKind
 from kshitij.review.queue import ReviewQueue
 
+log = logging.getLogger(__name__)
+
 KIND = "l5_bakeoff"
 RECALL_KIND = "l5_recall"
 ENTITY = "l5_bakeoff"
@@ -53,7 +63,6 @@ RECALL_ENTITY = "l5_recall"
 ARMS: tuple[Literal["reason", "author"], ...] = ("reason", "author")
 MARGIN = 0.10
 THRESHOLD = 0.80
-CONCURRENT = 4
 MAX_LEGACY = 2000
 RULE = (
     "Choose Gemini 3.8 Flash (reason) unless its accept rate (accepted plus edited records "
@@ -139,6 +148,8 @@ async def apply_arm(conn: Conn, item: Item) -> None:
         await conn.execute("SELECT label FROM eval.l5_bakeoff WHERE item_id = %s", (item.item_id,))
     ).fetchone()
     if row is None:
+        if item.state == "rejected":  # an arm staged just before its run was voided
+            return
         raise ReviewError("this item is not part of a bake-off")
     final = None
     if item.state != "rejected" and item.final is not None:
@@ -284,7 +295,8 @@ class BakeoffBuilder:
                 "started_by) VALUES (%s, %s, %s, %s, %s, %s)",
                 (run_id, subject, scope_id, concepts, RULE, by),
             )
-        gate = asyncio.Semaphore(CONCURRENT)
+        log.info("bakeoff started", extra={"run_id": run_id, "concepts": len(concepts)})
+        gates = {t: asyncio.Semaphore(self.gateway.routes[t].max_concurrent) for t in ARMS}
 
         async def arm(concept_id: str, prepared: Prepared, tier: Tier, label: str) -> ArmRun:
             async def read(_: Target) -> Context:
@@ -305,7 +317,7 @@ class BakeoffBuilder:
             )
             capture = Capture()
             loop = BuildLoop(self.gateway, self.gateway.ledger, capture)
-            async with gate:
+            async with gates[tier]:
                 outcome = await loop.run(contract, Target(concept_id, subject), run_id, cap)
             assert capture.draft is not None  # noqa: S101 - the loop always stages
             payload = capture.draft.payload
@@ -352,20 +364,84 @@ class BakeoffBuilder:
                 )
             )
 
-        found = await asyncio.gather(*(concept(c) for c in concepts))
+        try:
+            async with asyncio.TaskGroup() as group:
+                tasks = [group.create_task(concept(c)) for c in concepts]
+        except BaseExceptionGroup as failed:
+            first = failed.exceptions[0]
+            await self.void(run_id, by, f"an arm failed: {type(first).__name__}: {first}"[:300])
+            if isinstance(first, Exception):
+                raise first from failed
+            raise
+        found = [t.result() for t in tasks]
         return Bakeoff(run_id, subject, scope_id, [a for arms in found for a in arms])
 
     async def _run(self, conn: Conn, run_id: str) -> tuple[Any, ...]:
         run = await (
             await conn.execute(
-                "SELECT subject, scope_id, concepts, chosen_tier, scored, promoted_at "
-                "FROM eval.l5_bakeoff_runs WHERE run_id = %s",
+                "SELECT subject, scope_id, concepts, chosen_tier, scored, promoted_at, "
+                "voided_at, void_reason FROM eval.l5_bakeoff_runs WHERE run_id = %s",
                 (run_id,),
             )
         ).fetchone()
         if run is None:
             raise LayerError(404, "not_found", f"no bake-off {run_id!r}")
         return tuple(run)
+
+    async def _open(self, conn: Conn, run_id: str) -> tuple[Any, ...]:
+        """The run, refused if it was voided."""
+        run = await self._run(conn, run_id)
+        if run[6] is not None:
+            raise LayerError(409, "voided", f"{run_id} was voided: {run[7]}")
+        return run
+
+    async def runs(self, scope_id: str) -> list[dict[str, Any]]:
+        """Every bake-off over a scope, newest first, without the models' names."""
+        async with self.pool.connection() as conn:
+            rows = await (
+                await conn.execute(
+                    "SELECT run_id, created_at, scored IS NOT NULL, promoted_at IS NOT NULL, "
+                    "voided_at IS NOT NULL, void_reason FROM eval.l5_bakeoff_runs "
+                    "WHERE scope_id = %s ORDER BY created_at DESC, run_id DESC",
+                    (scope_id,),
+                )
+            ).fetchall()
+        return [
+            {"run_id": r[0], "created_at": r[1], "scored": r[2], "promoted": r[3],
+             "voided": r[4], "void_reason": r[5]}
+            for r in rows
+        ]  # fmt: skip
+
+    async def void(self, run_id: str, by: str, reason: str) -> dict[str, Any]:
+        """Mark the run void and withdraw its pending blind items (rejected by `by`, code
+        `other`, through the review queue so the audit trail and decision log record it)."""
+        async with self.pool.connection() as conn:
+            run = await self._run(conn, run_id)
+            if run[5] is not None:
+                raise LayerError(409, "promoted", f"{run_id} was promoted; it cannot be voided")
+            if run[6] is None:
+                await conn.execute(
+                    "UPDATE eval.l5_bakeoff_runs SET voided_at = now(), voided_by = %s, "
+                    "void_reason = %s WHERE run_id = %s",
+                    (by, reason, run_id),
+                )
+            pending = await (
+                await conn.execute(
+                    "SELECT item_id, version FROM review_items WHERE kind = %s AND state = "
+                    "'pending' AND starts_with(entity_id, %s) ORDER BY entity_id",
+                    (KIND, f"{run_id}/"),
+                )
+            ).fetchall()
+        withdrawn = []
+        for item_id, version in pending:
+            await self.queue.act(
+                item_id, "reject", by, version,
+                reason=f"bake-off {run_id} voided: {reason}", reason_code="other",
+            )  # fmt: skip
+            withdrawn.append(str(item_id))
+        log.warning("bakeoff voided", extra={"run_id": run_id, "withdrawn": len(withdrawn)})
+        return {"run_id": run_id, "voided": True, "reason": run[7] or reason,
+                "withdrawn": withdrawn}  # fmt: skip
 
     async def read(self, run_id: str) -> dict[str, Any]:
         """Progress while the blind review is open (no tier shown); the report once scored."""
@@ -397,12 +473,14 @@ class BakeoffBuilder:
             "to_judge": len(to_judge),
             "scored": run[4],
             "promoted": run[5] is not None,
+            "voided": run[6] is not None,
+            "void_reason": run[7],
             "recall": {"measured": recall[0], "confirmed": recall[1]} if recall else None,
         }
 
     async def score(self, run_id: str) -> dict[str, Any]:
         async with self.pool.connection() as conn:
-            await self._run(conn, run_id)
+            await self._open(conn, run_id)
             rows = await (
                 await conn.execute(
                     "SELECT concept_id, tier, status, verdicts, cost_usd FROM eval.l5_bakeoff "
@@ -434,7 +512,7 @@ class BakeoffBuilder:
         A concept whose chosen arm failed its checks or was rejected outright is left for a
         normal `layer L5` run."""
         async with self.pool.connection() as conn:
-            run = await self._run(conn, run_id)
+            run = await self._open(conn, run_id)
             if run[3] is None:
                 raise LayerError(409, "not_scored", "score the bake-off first")
             if run[5] is not None:
@@ -489,7 +567,7 @@ class BakeoffBuilder:
         """Match every golden-set record in the run's scope to each arm's statements by
         embedding, and stage the matches for the reviewer to confirm."""
         async with self.pool.connection() as conn:
-            run = await self._run(conn, run_id)
+            run = await self._open(conn, run_id)
             legacy = await (
                 await conn.execute(
                     "SELECT legacy_id, statement FROM eval.legacy_bank WHERE subject = %s "

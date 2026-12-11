@@ -571,7 +571,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Bakeoff Runs
+         * @description Every bake-off over a scope, newest first (no model named).
+         */
+        get: operations["bakeoff_runs_v1_l5_bakeoff_get"];
         put?: never;
         /**
          * Bakeoff
@@ -663,6 +667,28 @@ export interface paths {
          *     the run. 409 `not_judged` while a blind item waits for review.
          */
         post: operations["bakeoff_score_v1_l5_bakeoff__run_id__score_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/l5/bakeoff/{run_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bakeoff Void
+         * @description Void a run: its pending blind items are withdrawn (rejected, code `other`, audited)
+         *     and it can never be scored, promoted or matched (409 `voided`). A promoted run cannot
+         *     be voided (409 `promoted`).
+         */
+        post: operations["bakeoff_void_v1_l5_bakeoff__run_id__void_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1799,6 +1825,50 @@ export interface components {
             subject: string;
             /** To Judge */
             to_judge: number;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided */
+            voided: boolean;
+        };
+        /** BakeoffRunOut */
+        BakeoffRunOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Promoted */
+            promoted: boolean;
+            /** Run Id */
+            run_id: string;
+            /** Scored */
+            scored: boolean;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided */
+            voided: boolean;
+        };
+        /** BakeoffVoidIn */
+        BakeoffVoidIn: {
+            /**
+             * Reason
+             * @description why the run is void
+             */
+            reason: string;
+        };
+        /** BakeoffVoidOut */
+        BakeoffVoidOut: {
+            /** Reason */
+            reason: string;
+            /** Run Id */
+            run_id: string;
+            /** Voided */
+            voided: boolean;
+            /**
+             * Withdrawn
+             * @description the blind items withdrawn from the queue
+             */
+            withdrawn: string[];
         };
         /** BatchItemIn */
         BatchItemIn: {
@@ -4819,6 +4889,37 @@ export interface operations {
             };
         };
     };
+    bakeoff_runs_v1_l5_bakeoff_get: {
+        parameters: {
+            query: {
+                scope_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BakeoffRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     bakeoff_v1_l5_bakeoff_post: {
         parameters: {
             query?: never;
@@ -4971,6 +5072,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bakeoff_void_v1_l5_bakeoff__run_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BakeoffVoidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BakeoffVoidOut"];
                 };
             };
             /** @description Validation Error */

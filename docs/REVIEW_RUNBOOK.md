@@ -144,6 +144,7 @@ The pilot chapter is **Conic Sections**. Its concepts are built one layer at a t
 **Flags you will see:**
 - `no_evidence`: no April question is mapped to the concept. L1 was built from the syllabus alone. L2 is counts-only (LOW) with no templates; you may add shapes.
 - `no_prerequisites`: the locked graph has no edge into the concept, so there is nothing to annotate in L4.
+- A blind `l5_bakeoff` item that disappears from your queue as rejected with code `other` and the reason "bake-off … voided" belongs to a run that dev voided (for example, one that failed part-way). Nothing you decided before is lost; the run is rerun as a new one.
 - `bakeoff`: a `layer_l5` item built from the chosen model's bake-off output, already edited by you; the flag gives your verdicts. Approve it again to write it.
 
 **After the lock:** an L9 template using a token outside the locked vocabulary can't be approved. Dev proposes an addition (the next version) for you to approve first.

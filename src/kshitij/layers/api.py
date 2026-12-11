@@ -246,7 +246,29 @@ class BakeoffReadOut(StrictModel):
     to_judge: int
     scored: dict[str, Any] | None
     promoted: bool
+    voided: bool
+    void_reason: str | None
     recall: dict[str, Any] | None
+
+
+class BakeoffRunOut(StrictModel):
+    run_id: str
+    created_at: datetime.datetime
+    scored: bool
+    promoted: bool
+    voided: bool
+    void_reason: str | None
+
+
+class BakeoffVoidIn(StrictModel):
+    reason: str = Field(min_length=3, max_length=300, description="why the run is void")
+
+
+class BakeoffVoidOut(StrictModel):
+    run_id: str
+    voided: bool
+    reason: str
+    withdrawn: list[UUID] = Field(description="the blind items withdrawn from the queue")
 
 
 class RecallIn(StrictModel):
@@ -306,6 +328,27 @@ async def bakeoff(body: BakeoffIn, request: Request, principal: Ops) -> BakeoffO
     except FAILURES as exc:
         raise _error(exc) from exc
     return _blind(run)
+
+
+@bakeoff_router.get("", response_model=list[BakeoffRunOut])
+async def bakeoff_runs(scope_id: str, request: Request, _: Ops) -> list[BakeoffRunOut]:
+    """Every bake-off over a scope, newest first (no model named)."""
+    return [BakeoffRunOut(**r) for r in await _bakeoff(request).runs(scope_id)]
+
+
+@bakeoff_router.post("/{run_id}/void", response_model=BakeoffVoidOut)
+async def bakeoff_void(
+    run_id: str, body: BakeoffVoidIn, request: Request, principal: Ops
+) -> BakeoffVoidOut:
+    """Void a run: its pending blind items are withdrawn (rejected, code `other`, audited)
+    and it can never be scored, promoted or matched (409 `voided`). A promoted run cannot
+    be voided (409 `promoted`)."""
+    try:
+        return BakeoffVoidOut(
+            **await _bakeoff(request).void(run_id, principal.user_id, body.reason)
+        )
+    except LayerError as exc:
+        raise _error(exc) from exc
 
 
 @bakeoff_router.get("/{run_id}", response_model=BakeoffReadOut)
