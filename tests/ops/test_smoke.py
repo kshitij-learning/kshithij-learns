@@ -706,3 +706,28 @@ def test_the_bakeoff_read_and_void_commands(capsys: pytest.CaptureFixture[str]) 
         ("POST", "/v1/l5/bakeoff/L5-MAT.C-1/void", {"reason": "broken run"}),
     ]
     assert capsys.readouterr().out.count('"run_id": "L5-MAT.C-1"') == 3
+
+
+def test_the_flags_command_lists_each_flag(capsys: pytest.CaptureFixture[str]) -> None:
+    from kshitij.ops.smoke import flags
+
+    item = {
+        "item_id": "i1",
+        "concept_id": "MAT.C",
+        "flags": [{"code": "key_mismatch", "field": "probes[0]", "message": "stated B, solved C"}],
+    }
+
+    def call(method: str, path: str, body: Any, auth: dict[str, str]) -> Reply:
+        assert (method, path) == ("GET", "/v1/review/items?kind=layer_l8&state=pending&limit=200")
+        return Reply(200, {"items": [item], "next_cursor": None}, {})
+
+    assert flags(call, {}, "layer_l8") == [item]
+    out = capsys.readouterr().out
+    assert "stated B, solved C" in out
+    assert '"flags": 1' in out
+
+    def refused(*_: Any) -> Reply:
+        return Reply(403, {"code": "forbidden"}, {})
+
+    with pytest.raises(SmokeFailed, match="403"):
+        flags(refused, {}, "layer_l8")

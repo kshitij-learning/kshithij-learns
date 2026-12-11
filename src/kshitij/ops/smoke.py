@@ -556,6 +556,28 @@ def cards(call: Call, auth: dict[str, str], command: str, args: list[str]) -> An
     return found
 
 
+def flags(call: Call, auth: dict[str, str], kind: str) -> list[dict[str, Any]]:
+    """Read only: every pending item of a review kind, with its flags in full (a line per
+    flag), so a live run's flags can be read without the Studio."""
+    reply = call("GET", f"/v1/review/items?kind={kind}&state=pending&limit=200", None, auth)
+    found = expect_quiet(reply, "flags")
+    for i in found["items"]:
+        for f in i["flags"]:
+            say("flag", concept_id=i["concept_id"], item_id=i["item_id"], code=f.get("code"),
+                field=f.get("field"), message=f.get("message"))  # fmt: skip
+    say("flags run", kind=kind, items=len(found["items"]),
+        flags=sum(len(i["flags"]) for i in found["items"]))  # fmt: skip
+    return list(found["items"])
+
+
+def expect_quiet(reply: Reply, step: str) -> Any:
+    """`expect` without echoing the body (a queue page is large)."""
+    if reply.status != 200:
+        say(step, status=reply.status, body=reply.body)
+        raise SmokeFailed(f"{step}: expected 200, got {reply.status}")
+    return reply.body
+
+
 def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's entry point
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -586,6 +608,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "match",
             "compile",
             "key-checks",
+            "flags",
         ],
     )
     parser.add_argument(
@@ -625,6 +648,10 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             vocabulary(http(base, timeout=590), auth, *args.graph)
         elif args.command.startswith("bakeoff") or args.command == "legacy":
             bakeoff(http(base, timeout=590), auth, args.command, args.graph)
+        elif args.command == "flags":
+            if len(args.graph) != 1:
+                raise SmokeFailed("flags needs KIND")
+            flags(http(base, timeout=120), auth, args.graph[0])
         elif args.command in ("match", "compile", "key-checks"):
             cards(http(base, timeout=590), auth, args.command, args.graph)
         elif args.command == "transcribe":
