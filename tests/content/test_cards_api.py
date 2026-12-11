@@ -10,7 +10,7 @@ import psycopg
 from fastapi.testclient import TestClient
 
 from kshitij.content.cards import parse_card
-from kshitij.llm.fake import canned
+from kshitij.llm.fake import canned, layer_l8
 from kshitij.llm.types import ProviderRequest, ProviderResponse
 from tests.layers.test_l1_api import A, B
 from tests.layers.test_l2_l4_api import approve_all, generate, prompts, setup
@@ -193,3 +193,44 @@ def test_a_disputed_key_is_flagged_and_cannot_be_approved_unchanged(
     # L5 cannot drop a misconception that later layers use
     assert dropped.status_code == 422
     assert "rebuild the later layers first" in dropped.text
+
+
+def test_a_disputed_key_is_repaired_before_staging(api: TestClient, database_url: str) -> None:
+    """v0.42: the solve runs inside the build loop, so a disagreement is repaired like a broken
+    rule; the staged item carries no dispute and the final probes are not solved twice."""
+    setup(database_url)
+    keyed(database_url)
+    seen: list[str] = []
+
+    def wrong_until_repaired(request: ProviderRequest) -> ProviderResponse:
+        """The first draft's keys are disputed; the repair writes the keys the solver gets."""
+        seen.append(request.prompt.split("]]", 1)[0])
+        if request.prompt.startswith("[[build_repair]]"):
+            text = layer_l8(request)  # the corrected probes
+            return ProviderResponse(text, "STOP", 1, 0, 1, 0)
+        out = canned(request)
+        if request.prompt.startswith("[[layer_l8]]"):  # the first draft, marked
+            return dataclasses.replace(out, text=out.text.replace("For which", "First: for which"))
+        if "[[layer_l8_verify]]" in request.prompt and "First: for which" in request.prompt:
+            data = json.loads(out.text)
+            data["diagnostic_label"] = "C"
+            return dataclasses.replace(out, text=json.dumps(data))
+        return out
+
+    with api:
+        script(api, canned)
+        through_l5(api)
+        requests = script(api, wrong_until_repaired)
+        l8 = generate(api, "L8")
+    tiers = [r.model for r in requests if r.prompt.startswith("[[layer_l8]]")]
+    assert {c["status"] for c in l8.values()} == {"staged"}, [c["reason"] for c in l8.values()]
+    assert not [f for c in l8.values() for f in c["flags"] if "key" in f["code"]]
+    assert seen.count("[[build_repair") == 2  # one repair per concept, no escalation
+    assert seen.count("[[layer_l8") == 2
+    assert tiers
+    assert all("flash-lite" not in m for m in tiers)  # L8 writes on the reason tier (v0.42)
+    # Only the staged payload's checks are kept, once each, and they agree.
+    kept = rows(database_url, "SELECT item_id, position, part, agrees FROM probe_key_checks")
+    assert kept
+    assert all(r[3] for r in kept)
+    assert len(kept) == len(set(kept))

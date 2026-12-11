@@ -26,6 +26,7 @@ from uuid import UUID
 
 from pydantic import Field
 
+from kshitij.build.contract import Violation
 from kshitij.kernel.models import StrictModel
 from kshitij.layers import l8
 from kshitij.llm.gateway import Call, Gateway
@@ -153,10 +154,24 @@ class Checking:
         flags: tuple[dict[str, Any], ...],
         run_id: str,
         cap: Decimal | None,
+        concept_id: str = "",
     ) -> None:
         self.queue, self.verifier, self.pool = queue, verifier, pool
+        self.concept_id = concept_id
         self.flags, self.run_id, self.cap = flags, run_id, cap
         self.found: tuple[dict[str, Any], ...] = ()  # what the solver flagged, for the run
+        self.solved: tuple[str, list[Check]] | None = None  # the last verified payload
+
+    async def verify(self, payload: dict[str, Any]) -> list[Violation]:
+        """The build loop's check (v0.42): solve every probe of an attempt that passed the
+        rules; each disagreement is a violation, so the loop repairs it and escalates before
+        staging. The checks are kept, so staging that same payload does not solve it again."""
+        probes = l8.Probes.model_validate(payload).model_dump(mode="json")["probes"]
+        checks = await self.verifier.check(self.concept_id, {"probes": probes}, self.run_id,
+                                           self.cap)  # fmt: skip
+        self.solved = (_key(probes), checks)
+        found = flags_of(checks, [p["misconception_id"] for p in probes])
+        return [Violation(f["code"], f["field"], f["message"]) for f in found]
 
     async def pending(self, kind: str, entity_type: str, entity_id: str) -> bool:
         return await self.queue.pending(kind, entity_type, entity_id)
@@ -166,11 +181,17 @@ class Checking:
             probes = l8.Probes.model_validate(draft.payload).model_dump(mode="json")["probes"]
         except ValueError:
             probes = []
-        checks = await self.verifier.check(draft.entity_id, {"probes": probes}, self.run_id,
-                                           self.cap) if probes else []  # fmt: skip
+        reused = self.solved is not None and probes and self.solved[0] == _key(probes)
+        if reused:  # verified in the loop: its flags are already the draft's (its violations)
+            assert self.solved is not None  # noqa: S101 - narrowed above
+            checks = self.solved[1]
+        else:
+            checks = await self.verifier.check(draft.entity_id, {"probes": probes}, self.run_id,
+                                               self.cap) if probes else []  # fmt: skip
         self.found = flags_of(checks, [p["misconception_id"] for p in probes])
+        extra = () if reused else self.found
         item_id = await self.queue.submit(
-            dataclasses.replace(draft, flags=draft.flags + self.flags + self.found)
+            dataclasses.replace(draft, flags=draft.flags + self.flags + extra)
         )
         async with self.pool.connection() as conn:
             await record(conn, item_id, draft.entity_id, checks)
@@ -206,6 +227,10 @@ async def blocked(conn: Conn, item_id: UUID, draft: dict[str, Any],
                 f"{solved!r}; change the probe or its key, or reject the item"
             )
     return found
+
+
+def _key(probes: list[dict[str, Any]]) -> str:
+    return json.dumps(probes, sort_keys=True)
 
 
 def _probe(payload: Any, position: int) -> str | None:
