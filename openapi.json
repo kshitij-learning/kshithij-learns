@@ -724,6 +724,21 @@
           "to_judge": {
             "title": "To Judge",
             "type": "integer"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided": {
+            "title": "Voided",
+            "type": "boolean"
           }
         },
         "required": [
@@ -736,9 +751,109 @@
           "to_judge",
           "scored",
           "promoted",
+          "voided",
+          "void_reason",
           "recall"
         ],
         "title": "BakeoffReadOut",
+        "type": "object"
+      },
+      "BakeoffRunOut": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "promoted": {
+            "title": "Promoted",
+            "type": "boolean"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "boolean"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided": {
+            "title": "Voided",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run_id",
+          "created_at",
+          "scored",
+          "promoted",
+          "voided",
+          "void_reason"
+        ],
+        "title": "BakeoffRunOut",
+        "type": "object"
+      },
+      "BakeoffVoidIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "why the run is void",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "BakeoffVoidIn",
+        "type": "object"
+      },
+      "BakeoffVoidOut": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "voided": {
+            "title": "Voided",
+            "type": "boolean"
+          },
+          "withdrawn": {
+            "description": "the blind items withdrawn from the queue",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Withdrawn",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "voided",
+          "reason",
+          "withdrawn"
+        ],
+        "title": "BakeoffVoidOut",
         "type": "object"
       },
       "BatchItemIn": {
@@ -8825,6 +8940,56 @@
       }
     },
     "/v1/l5/bakeoff": {
+      "get": {
+        "description": "Every bake-off over a scope, newest first (no model named).",
+        "operationId": "bakeoff_runs_v1_l5_bakeoff_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope_id",
+            "required": true,
+            "schema": {
+              "title": "Scope Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BakeoffRunOut"
+                  },
+                  "title": "Response Bakeoff Runs V1 L5 Bakeoff Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bakeoff Runs",
+        "tags": [
+          "layers"
+        ]
+      },
       "post": {
         "description": "Run the L5 bake-off (doc 99 \u00a75): Gemini 3.8 Flash and Gemini 4 Argon on every locked\nconcept at or under `scope_id`, each arm staged as one blind `l5_bakeoff` item labelled A\nor B. Needs approved L9 for every concept (409 `not_ready`) and the subject's locked\nvocabulary (409 `vocabulary_not_locked`).",
         "operationId": "bakeoff_v1_l5_bakeoff_post",
@@ -9072,6 +9237,64 @@
           }
         ],
         "summary": "Bakeoff Score",
+        "tags": [
+          "layers"
+        ]
+      }
+    },
+    "/v1/l5/bakeoff/{run_id}/void": {
+      "post": {
+        "description": "Void a run: its pending blind items are withdrawn (rejected, code `other`, audited)\nand it can never be scored, promoted or matched (409 `voided`). A promoted run cannot\nbe voided (409 `promoted`).",
+        "operationId": "bakeoff_void_v1_l5_bakeoff__run_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BakeoffVoidIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BakeoffVoidOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bakeoff Void",
         "tags": [
           "layers"
         ]

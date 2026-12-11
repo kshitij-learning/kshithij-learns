@@ -3,6 +3,7 @@ lock, with its evidence checked; then the bake-off, blind review, golden-set rec
 by the rule fixed before the run, and promotion of the chosen arm without a second call."""
 
 import asyncio
+import collections
 import dataclasses
 import json
 
@@ -11,7 +12,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from kshitij.llm.fake import canned
-from kshitij.llm.types import ProviderRequest, ProviderResponse
+from kshitij.llm.types import ProviderError, ProviderRequest, ProviderResponse
+from kshitij.resilience.bulkhead import Bulkhead
 from tests.layers.test_l1_api import A, B
 from tests.layers.test_l2_l4_api import approve_all, generate, prompts, setup
 from tests.layers.test_l9_vocabulary_api import propose, through_l4
@@ -278,3 +280,112 @@ def test_a_bakeoff_needs_approved_l9(api: TestClient, database_url: str) -> None
     assert early.status_code == 409
     assert early.json()["code"] == "not_ready"
     assert missing.status_code == 404
+
+
+def one_argon_at_a_time(client: TestClient) -> collections.Counter[str]:
+    """Argon's route and bulkhead allow one call; every model call takes a moment, so arms
+    overlap. Returns the peak number of calls in flight per model."""
+    gateway = client.app.state.gateway  # type: ignore[attr-defined]
+    gateway.routes["author"] = gateway.routes["author"].model_copy(update={"max_concurrent": 1})
+    gateway.bulkheads["author"] = Bulkhead("author", 1)
+    provider = gateway.provider
+    plain = provider.generate
+    flying: collections.Counter[str] = collections.Counter()
+    peak: collections.Counter[str] = collections.Counter()
+
+    async def slow(request: ProviderRequest) -> ProviderResponse:
+        flying[request.model] += 1
+        peak[request.model] = max(peak[request.model], flying[request.model])
+        try:
+            await asyncio.sleep(0.02)
+            return await plain(request)  # type: ignore[no-any-return]
+        finally:
+            flying[request.model] -= 1
+
+    provider.generate = slow
+    return peak
+
+
+def test_each_arm_waits_for_its_own_model(api: TestClient, database_url: str) -> None:
+    """The first live run (11 Dec 2026) let 4 Argon calls start against a bulkhead of 2."""
+    setup(database_url)
+    keyed(database_url)
+    with api:
+        script(api, two_models)
+        locked(api)
+        peak = one_argon_at_a_time(api)
+        started = api.post("/v1/l5/bakeoff", json={"scope_id": "MAT.C"},
+                           headers=as_user(api, "ops-1"))  # fmt: skip
+    assert started.status_code == 200, started.json()
+    assert len(started.json()["arms"]) == 4
+    assert peak["gemini-4-argon"] == 1
+    assert peak["gemini-3.8-flash"] == 2  # Flash's arms still run side by side
+
+
+def test_a_failed_arm_voids_the_run(api: TestClient, database_url: str) -> None:
+    def argon_fails_on_b(request: ProviderRequest) -> ProviderResponse:
+        if request.model == "gemini-4-argon" and f"Concept: {B}" in request.prompt:
+            raise ProviderError(400, False, "refused")
+        return two_models(request)
+
+    setup(database_url)
+    keyed(database_url)
+    with api:
+        script(api, argon_fails_on_b)
+        locked(api)
+        ops = as_user(api, "ops-1")
+        failed = api.post("/v1/l5/bakeoff", json={"scope_id": "MAT.C"}, headers=ops)
+        runs = api.get("/v1/l5/bakeoff", params={"scope_id": "MAT.C"}, headers=ops).json()
+        run_id = runs[0]["run_id"]
+        read = api.get(f"/v1/l5/bakeoff/{run_id}", headers=ops).json()
+        scored = api.post(f"/v1/l5/bakeoff/{run_id}/score", headers=ops)
+        promoted = api.post(f"/v1/l5/bakeoff/{run_id}/promote", headers=ops)
+        recall = api.post(f"/v1/l5/bakeoff/{run_id}/recall", json={}, headers=ops)
+        again = api.post(f"/v1/l5/bakeoff/{run_id}/void", json={"reason": "twice"}, headers=ops)
+    assert failed.status_code >= 500
+    assert len(runs) == 1
+    assert runs[0]["voided"] is True
+    assert "ProviderError" in runs[0]["void_reason"]
+    assert read["voided"] is True
+    for refused in (scored, promoted, recall):
+        assert refused.status_code == 409
+        assert refused.json()["code"] == "voided"
+    assert again.status_code == 200
+    assert again.json()["withdrawn"] == []
+    assert again.json()["reason"] == runs[0]["void_reason"]  # the first reason stays
+    # nothing of the run is left for the reviewer
+    assert rows(database_url, "SELECT count(*) FROM review_items WHERE kind = 'l5_bakeoff' "
+                "AND state = 'pending'") == [(0,)]  # fmt: skip
+
+
+def test_ops_can_void_a_run_and_its_items_are_withdrawn(api: TestClient, database_url: str) -> None:
+    setup(database_url)
+    keyed(database_url)
+    with api:
+        script(api, two_models)
+        locked(api)
+        ops = as_user(api, "ops-1")
+        run_id = api.post("/v1/l5/bakeoff", json={"scope_id": "MAT.C"}, headers=ops).json()[
+            "run_id"
+        ]
+        first = arm(database_url, A, "reason")
+        assert act(api, first, "approve").status_code == 200
+        faculty = api.post(f"/v1/l5/bakeoff/{run_id}/void", json={"reason": "broken run"},
+                           headers=as_user(api, "faculty-1"))  # fmt: skip
+        short = api.post(f"/v1/l5/bakeoff/{run_id}/void", json={"reason": "x"}, headers=ops)
+        voided = api.post(f"/v1/l5/bakeoff/{run_id}/void", json={"reason": "broken run"},
+                          headers=ops)  # fmt: skip
+        missing = api.post("/v1/l5/bakeoff/L5-none/void", json={"reason": "gone"}, headers=ops)
+        withdrawn = [item(api, i) for i in voided.json()["withdrawn"]]
+    assert faculty.status_code == 403
+    assert short.status_code == 422
+    assert missing.status_code == 404
+    assert voided.status_code == 200
+    assert len(withdrawn) == 3  # the one already approved stays as decided
+    assert {w["state"] for w in withdrawn} == {"rejected"}
+    assert rows(database_url, "SELECT DISTINCT actor, reason_code, reason FROM review_actions "
+                "WHERE item_id = ANY(%s::uuid[])", voided.json()["withdrawn"]) == [
+        ("ops-1", "other", f"bake-off {run_id} voided: broken run")
+    ]  # fmt: skip
+    assert rows(database_url, "SELECT voided_by, void_reason FROM eval.l5_bakeoff_runs "
+                "WHERE run_id = %s", run_id) == [("ops-1", "broken run")]  # fmt: skip

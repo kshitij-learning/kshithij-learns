@@ -442,11 +442,27 @@ def bakeoff(call: Call, auth: dict[str, str], command: str, args: list[str]) -> 
     """B23: the L5 bake-off. `bakeoff SCOPE [CAP]` runs both arms (blind: a line per label, no
     model named); `bakeoff-score RUN`, `bakeoff-promote RUN` and `bakeoff-recall RUN` score
     it by its rule, stage the chosen arm as layer_l5 items, and match the golden set;
-    `legacy URI SUBJECT SCOPE` loads the old bank from a CSV in the papers bucket."""
-    if command == "bakeoff":
+    `legacy URI SUBJECT SCOPE` loads the old bank from a CSV in the papers bucket. Read-only:
+    `bakeoff-runs SCOPE` lists runs, `bakeoff-read RUN` shows one; `bakeoff-void RUN REASON`
+    withdraws a run's pending blind items."""
+    method = "POST"
+    body: dict[str, Any] | None
+    if command == "bakeoff-runs":
+        if len(args) != 1:
+            raise SmokeFailed("bakeoff-runs needs SCOPE_ID")
+        method, body, path = "GET", None, f"/v1/l5/bakeoff?scope_id={args[0]}"
+    elif command == "bakeoff-read":
+        if len(args) != 1:
+            raise SmokeFailed("bakeoff-read needs RUN_ID")
+        method, body, path = "GET", None, f"/v1/l5/bakeoff/{args[0]}"
+    elif command == "bakeoff-void":
+        if len(args) != 2:
+            raise SmokeFailed("bakeoff-void needs RUN_ID REASON")
+        body, path = {"reason": args[1]}, f"/v1/l5/bakeoff/{args[0]}/void"
+    elif command == "bakeoff":
         if len(args) not in (1, 2):
             raise SmokeFailed("bakeoff needs SCOPE_ID [CAP]")
-        body: dict[str, Any] = {"scope_id": args[0]}
+        body = {"scope_id": args[0]}
         if len(args) == 2:
             body["run_cap_usd"] = args[1]
         path = "/v1/l5/bakeoff"
@@ -461,12 +477,15 @@ def bakeoff(call: Call, auth: dict[str, str], command: str, args: list[str]) -> 
         if len(args) != 1:
             raise SmokeFailed(f"{command} needs RUN_ID")
         body, path = {}, f"/v1/l5/bakeoff/{args[0]}/{command.removeprefix('bakeoff-')}"
-    reply = call("POST", path, body, auth)
+    reply = call(method, path, body, auth)
     if reply.status != 200:
         say(command, status=reply.status, body=reply.body)
         raise SmokeFailed(f"{command}: expected 200, got {reply.status}")
     found = reply.body
-    if command == "bakeoff":
+    if command == "bakeoff-runs":
+        for r in found:
+            say(command, **r)
+    elif command == "bakeoff":
         for a in found["arms"]:
             say("bakeoff", **a)
         say("bakeoff run", run_id=found["run_id"], arms=len(found["arms"]),
@@ -525,6 +544,9 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "bakeoff-score",
             "bakeoff-promote",
             "bakeoff-recall",
+            "bakeoff-runs",
+            "bakeoff-read",
+            "bakeoff-void",
             "legacy",
         ],
     )
@@ -563,8 +585,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) not in (1, 2):
                 raise SmokeFailed("vocabulary needs SCOPE_ID [CAP]")
             vocabulary(http(base, timeout=590), auth, *args.graph)
-        elif args.command in ("bakeoff", "bakeoff-score", "bakeoff-promote", "bakeoff-recall",
-                              "legacy"):  # fmt: skip
+        elif args.command.startswith("bakeoff") or args.command == "legacy":
             bakeoff(http(base, timeout=590), auth, args.command, args.graph)
         elif args.command == "transcribe":
             if len(args.graph) not in (1, 2):

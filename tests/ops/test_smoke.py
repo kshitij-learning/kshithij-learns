@@ -682,3 +682,27 @@ def test_the_bakeoff_commands_post_to_their_routes(capsys: pytest.CaptureFixture
     out = capsys.readouterr().out
     assert '"run_id": "L5-MAT.C-1"' in out
     assert "not_judged" in out
+
+
+def test_the_bakeoff_read_and_void_commands(capsys: pytest.CaptureFixture[str]) -> None:
+    from kshitij.ops.smoke import bakeoff
+
+    run = {"run_id": "L5-MAT.C-1", "voided": False}
+    sent: list[tuple[str, str, Any]] = []
+
+    def call(method: str, path: str, body: Any, auth: dict[str, str]) -> Reply:
+        sent.append((method, path, body))
+        return Reply(200, [run] if "?" in path else run, {})
+
+    assert bakeoff(call, {}, "bakeoff-runs", ["MAT.C"]) == [run]
+    assert bakeoff(call, {}, "bakeoff-read", ["L5-MAT.C-1"]) == run
+    assert bakeoff(call, {}, "bakeoff-void", ["L5-MAT.C-1", "broken run"]) == run
+    for command, args in (("bakeoff-runs", []), ("bakeoff-read", []), ("bakeoff-void", ["x"])):
+        with pytest.raises(SmokeFailed, match="needs"):
+            bakeoff(call, {}, command, args)
+    assert sent == [
+        ("GET", "/v1/l5/bakeoff?scope_id=MAT.C", None),
+        ("GET", "/v1/l5/bakeoff/L5-MAT.C-1", None),
+        ("POST", "/v1/l5/bakeoff/L5-MAT.C-1/void", {"reason": "broken run"}),
+    ]
+    assert capsys.readouterr().out.count('"run_id": "L5-MAT.C-1"') == 3
