@@ -198,3 +198,16 @@ def test_card_layers_get_the_longer_model_timeout() -> None:
     assert {k: SPECS[k].timeout_seconds for k in ("L6", "L8", "L1B", "L5")} == {
         "L6": 150.0, "L8": 150.0, "L1B": 150.0, "L5": None,
     }  # fmt: skip
+
+
+def test_l6_writes_with_prompt_v2_that_keeps_defaults_bare() -> None:
+    """v0.44: hyperbola's defaults were sentences three runs running; v2 says a default is a
+    bare value. The other layers stay on v1."""
+    from kshitij.layers.specs import SPECS
+    from kshitij.llm.prompts import load_prompt
+
+    assert SPECS["L6"].prompt_version == "layer_l6/v2"
+    assert SPECS["L8"].prompt_version == "layer_l8/v1"
+    text = load_prompt("layer_l6", "v2").template
+    assert "never a sentence" in text
+    assert load_prompt("layer_l6", "v1").template != text

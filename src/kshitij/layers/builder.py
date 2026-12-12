@@ -133,7 +133,7 @@ class LayerBuilder:
         return Contract(
             name=spec.kind,
             task=spec.kind,
-            version="v1",
+            version=spec.version,
             tier=spec.tier,
             schema=spec.schema,
             entity_type=spec.entity,
