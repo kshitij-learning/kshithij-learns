@@ -202,7 +202,7 @@ async def apply_l6(conn: Conn, item: Item) -> None:
                 item.entity_id,
                 d["fix_cue"],
                 i,
-                "layer_l6/v1",
+                CARD_SPECS["L6"].prompt_version,  # the version that wrote it (v0.44: v2)
                 item.item_id,
                 item.decided_by,
             ),
@@ -402,6 +402,7 @@ CARD_SPECS: dict[str, Spec] = {
         "SELECT scope_id FROM layer_status WHERE scope_type = 'node' AND layer = 'L6' "
         "AND state = 'approved' AND scope_id = ANY(%s)",
         prepare_l6, record_l6, checked(l67.Distractors, l67.rules_for), apply_l6, LONG,
+        version="v2",  # defaults are bare values (v0.44: hyperbola wrote a sentence, 3 runs)
     ),
     "L8": Spec(
         # The reason tier (v0.42, owner's choice 11 Dec): Flash-Lite's keys failed the solve on

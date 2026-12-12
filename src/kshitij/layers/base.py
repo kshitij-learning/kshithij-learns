@@ -46,10 +46,11 @@ class Spec:
     # Overrides the gateway's 60 s per call (v0.41: L6+7, L8 and the back-links write long
     # answers, and an Argon repair of one ran past 60 s live on 11 Dec).
     timeout_seconds: float | None = None
+    version: str = "v1"  # the prompt's version (v0.44: L6+7 is on v2)
 
     @property
     def prompt_version(self) -> str:
-        return f"{self.kind}/v1"
+        return f"{self.kind}/{self.version}"
 
 
 def flag(code: str, message: str) -> dict[str, Any]:
