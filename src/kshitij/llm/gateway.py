@@ -88,6 +88,10 @@ class Call:
     # steps run many calls at once; a busy tier must slow them, not fail them). Live traffic
     # leaves it off. Not a cache input.
     wait_for_slot: bool = False
+    # Skip the result cache's read, so the model is called again (v0.42: a faculty-rejected
+    # draft re-run with new calls, not the cached answer). The first stored result still wins
+    # the cache. Not a cache input.
+    fresh: bool = False
 
 
 @dataclass(frozen=True)
@@ -183,7 +187,7 @@ class Gateway:
         )  # fmt: skip
         base = self._record(call, route, prompt, key)
 
-        hit = await self.ledger.cached(key)
+        hit = None if call.fresh else await self.ledger.cached(key)
         if hit is not None:
             call_id = await self.ledger.record(base(self.primary, 0, "cache_hit"))
             return Result(

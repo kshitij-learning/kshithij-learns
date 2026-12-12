@@ -234,3 +234,23 @@ def test_a_disputed_key_is_repaired_before_staging(api: TestClient, database_url
     assert kept
     assert all(r[3] for r in kept)
     assert len(kept) == len(set(kept))
+
+
+def test_a_fresh_rerun_calls_the_model_again(api: TestClient, database_url: str) -> None:
+    """v0.42: after a rejection, a plain re-run replays the cached answers; `fresh` does not."""
+    setup(database_url)
+    keyed(database_url)
+    with api:
+        script(api, canned)
+        through_l5(api)
+        first = generate(api, "L8")
+        for c in first.values():
+            act(api, str(c["item_id"]), "reject", reason="wrong keys", reason_code="other")
+        replayed = generate(api, "L8")
+        for c in replayed.values():
+            act(api, str(c["item_id"]), "reject", reason="wrong keys", reason_code="other")
+        fresh = generate(api, "L8", fresh=True)
+
+    assert all(c["cost_usd"] == "0" for c in replayed.values())
+    assert all(c["cost_usd"] != "0" for c in fresh.values())
+    assert {c["status"] for c in fresh.values()} == {"staged"}

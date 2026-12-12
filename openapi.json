@@ -4316,6 +4316,12 @@
       "LayerRunIn": {
         "additionalProperties": false,
         "properties": {
+          "fresh": {
+            "default": false,
+            "description": "call the model again instead of replaying cached answers",
+            "title": "Fresh",
+            "type": "boolean"
+          },
           "regenerate": {
             "default": false,
             "description": "also rebuild approved concepts",

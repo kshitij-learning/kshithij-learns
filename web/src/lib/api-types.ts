@@ -3075,6 +3075,12 @@ export interface components {
         /** LayerRunIn */
         LayerRunIn: {
             /**
+             * Fresh
+             * @description call the model again instead of replaying cached answers
+             * @default false
+             */
+            fresh: boolean;
+            /**
              * Regenerate
              * @description also rebuild approved concepts
              * @default false
