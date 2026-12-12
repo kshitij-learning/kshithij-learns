@@ -389,10 +389,17 @@ def answer_key(call: Call, auth: dict[str, str], uri: str) -> Any:
     return found
 
 
-def layer(call: Call, auth: dict[str, str], name: str, scope_id: str, cap: str = "1") -> Any:
+def layer(
+    call: Call, auth: dict[str, str], name: str, scope_id: str, cap: str = "1", fresh: str = ""
+) -> Any:
     """B20-B25: one layer (L1-L6, L8, L9, L1B) for the locked concepts at or under a node;
-    a line per concept, then the totals."""
-    body = {"scope_id": scope_id, "run_cap_usd": cap}
+    a line per concept, then the totals. A fourth argument `fresh` calls the model again
+    instead of replaying cached answers (v0.42)."""
+    if fresh not in ("", "fresh"):
+        raise SmokeFailed("layer's fourth argument can only be 'fresh'")
+    body: dict[str, Any] = {"scope_id": scope_id, "run_cap_usd": cap}
+    if fresh:
+        body["fresh"] = True
     reply = call("POST", f"/v1/layers/{name}/generate", body, auth)
     if reply.status != 200:
         say(f"layer {name}", status=reply.status, body=reply.body)
@@ -639,8 +646,8 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
         elif args.command in ("corpus", "key", "dedupe", "calibrate", "map"):
             intake(args.command, http(base, timeout=590), auth, args.graph)
         elif args.command == "layer":
-            if len(args.graph) not in (2, 3):
-                raise SmokeFailed("layer needs LAYER SCOPE_ID [CAP]")
+            if len(args.graph) not in (2, 3, 4):
+                raise SmokeFailed("layer needs LAYER SCOPE_ID [CAP] [fresh]")
             layer(http(base, timeout=590), auth, *args.graph)
         elif args.command == "vocabulary":
             if len(args.graph) not in (1, 2):

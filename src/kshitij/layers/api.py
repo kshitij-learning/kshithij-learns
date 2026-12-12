@@ -42,6 +42,9 @@ class LayerRunIn(StrictModel):
     scope_id: str = Field(min_length=1, max_length=120, description="a concept, or any node above")
     run_cap_usd: Decimal | None = Field(default=None, gt=0)
     regenerate: bool = Field(default=False, description="also rebuild approved concepts")
+    fresh: bool = Field(
+        default=False, description="call the model again instead of replaying cached answers"
+    )
 
 
 class LayerFlagOut(StrictModel):
@@ -123,7 +126,7 @@ async def generate(layer: Layer, body: LayerRunIn, request: Request, _: Ops) -> 
     whose previous layer is not approved is `blocked`."""
     try:
         run = await _builder(request).generate(
-            layer, body.scope_id, body.run_cap_usd, body.regenerate
+            layer, body.scope_id, body.run_cap_usd, body.regenerate, body.fresh
         )
     except FAILURES as exc:
         raise _error(exc) from exc

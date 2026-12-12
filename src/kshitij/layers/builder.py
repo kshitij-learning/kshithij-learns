@@ -124,7 +124,9 @@ class LayerBuilder:
             rows = await (await conn.execute(spec.approved_sql, (concepts,))).fetchall()
         return {str(r[0]) for r in rows}
 
-    def contract(self, spec: Spec, prepared: Prepared, verify: Verify | None = None) -> Contract:
+    def contract(
+        self, spec: Spec, prepared: Prepared, verify: Verify | None = None, fresh: bool = False
+    ) -> Contract:
         async def read(_: Target) -> Context:
             return prepared.context
 
@@ -140,6 +142,7 @@ class LayerBuilder:
             rules=prepared.rules,
             timeout_seconds=spec.timeout_seconds,
             verify=verify,
+            fresh=fresh,
             description=f"{spec.layer}: one concept's {spec.entity.replace('_', ' ')}",
         )
 
@@ -167,7 +170,12 @@ class LayerBuilder:
         return ConceptRun(concept_id, "staged", "", item, p.flags)
 
     async def generate(
-        self, layer: str, scope_id: str, cap: Decimal | None = None, regenerate: bool = False
+        self,
+        layer: str,
+        scope_id: str,
+        cap: Decimal | None = None,
+        regenerate: bool = False,
+        fresh: bool = False,
     ) -> LayerRun:
         spec = self.spec(layer)
         subject, concepts = await self.scope(scope_id)
@@ -202,7 +210,7 @@ class LayerBuilder:
                 loop = BuildLoop(self.gateway, self.gateway.ledger, stager)
                 target = Target(concept_id, subject, concept_id, spec.layer, "node", concept_id)
                 verify = stager.verify if isinstance(stager, Checking) else None
-                contract = self.contract(spec, prepared, verify)
+                contract = self.contract(spec, prepared, verify, fresh)
                 outcome = await loop.run(contract, target, run_id, cap)
             reason = "pending review" if outcome.status == "skipped" else ""
             if outcome.status == "human":

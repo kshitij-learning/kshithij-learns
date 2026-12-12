@@ -81,6 +81,7 @@ class Contract:
     # Runs only on output that passed the rules; its failures are repaired and escalated like
     # theirs (v0.42: L8's key solve). A faculty edit is checked by the rules only.
     verify: Verify | None = None
+    fresh: bool = False  # every call skips the result cache (v0.42: a re-run after a rejection)
     extra: dict[str, Any] = field(default_factory=dict)
 
     def check(self, payload: dict[str, Any]) -> list[Violation]:

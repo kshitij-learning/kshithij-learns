@@ -2,6 +2,7 @@
 fallback, finish-reason handling and the result cache (the B04a unit-test list)."""
 
 import asyncio
+import dataclasses
 import datetime
 from decimal import Decimal
 
@@ -344,6 +345,19 @@ async def test_a_repeat_call_is_served_from_the_cache_at_no_cost(
     )
     assert len(provider.requests) == 1
     assert ledger.statuses() == [("ok", "us-central1"), ("cache_hit", "us-central1")]
+
+
+async def test_a_fresh_call_skips_the_cache(make_gateway: GatewayFactory) -> None:
+    """v0.42: a re-run after a rejection calls the model again."""
+    gateway, provider = make_gateway(json_response({"answer": 5}))
+
+    await gateway.generate(smoke())
+    fresh = await gateway.generate(dataclasses.replace(smoke(), fresh=True))
+    after = await gateway.generate(smoke())
+
+    assert not fresh.cached
+    assert len(provider.requests) == 2
+    assert after.cached  # the first stored answer still serves a plain call
 
 
 async def test_different_inputs_or_tiers_are_not_cache_hits(make_gateway: GatewayFactory) -> None:

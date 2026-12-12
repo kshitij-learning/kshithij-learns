@@ -167,6 +167,7 @@ class BuildLoop:
             thinking_level=contract.thinking_level,
             timeout_seconds=contract.timeout_seconds,
             wait_for_slot=True,  # offline build work queues for its tier (B24)
+            fresh=contract.fresh,
         )
         call_id: UUID | None
         cost, cached = Decimal(0), False
