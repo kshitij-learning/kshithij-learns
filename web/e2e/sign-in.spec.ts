@@ -1,42 +1,16 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
 import { expect, type Page, test } from "@playwright/test";
 
+import { CHAPTER, FOCUS, HAS_NUMERIC, MISCONCEPTION, RIGHT, WRONG, named, sheet, startsWith } from "./content";
+
 // B40 and B42 exits against dev: sign in with the test number, then play the student loop
-// on the fixture. The number and its code come from Secret Manager (kshitij-dev-test-phone)
-// through the environment, never git. The account keeps its history in dev, so nothing here
-// depends on which question comes first: each question is read and answered on purpose.
+// on the pinned content (mat-conics-v1 since the B25 switch-over). The number and its code
+// come from Secret Manager (kshitij-dev-test-phone) through the environment, never git. The
+// account keeps its history in dev, so nothing here depends on which question comes first:
+// each question is read and answered on purpose, from the key sheet (./content).
 const phone = process.env.KSHITIJ_TEST_PHONE ?? "";
 const code = process.env.KSHITIJ_TEST_CODE ?? "";
 // Dev scales to zero, so the first request after sign-in may wait for an API cold start.
 const SETTLE = 20_000;
-// The fixture itself says which option is right and which shows a misconception, so the
-// test never assumes a letter (fixture v2 spreads the keys across A-D).
-type Spec = {
-  questions: {
-    question_id: string;
-    type: string;
-    correct_answer: string;
-    options?: { label: string; diagnosis?: { type: string } }[];
-  }[];
-};
-const spec = JSON.parse(
-  readFileSync(fileURLToPath(new URL("../../src/kshitij/content/fixtures/functions_domain.json", import.meta.url)), "utf8"),
-) as Spec;
-const RIGHT = new Map(spec.questions.map((q) => [q.question_id, q.correct_answer]));
-const MISCONCEPTION = new Map(
-  spec.questions.flatMap((q) => {
-    const label = (q.options ?? []).find((o) => o.diagnosis?.type === "misconception")?.label;
-    return label ? [[q.question_id, label] as const] : [];
-  }),
-);
-const WRONG = new Map(
-  spec.questions.flatMap((q) => {
-    const label = (q.options ?? []).find((o) => o.diagnosis)?.label;
-    return label ? [[q.question_id, label] as const] : [];
-  }),
-);
 const pick = (page: Page, label: string) => page.getByRole("radio", { name: new RegExp(`^${label}\\.`) }).check();
 
 test.skip(!phone || !code, "KSHITIJ_TEST_PHONE and KSHITIJ_TEST_CODE are not set");
@@ -76,16 +50,16 @@ test("a signed-out visitor is sent to sign in", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
-test("the student loop on fixture content", async ({ page }) => {
+test("the student loop on the pinned content", async ({ page }) => {
   test.setTimeout(240_000);
   await signIn(page);
 
-  // Topics, with the fixture banner.
+  // Topics: real content, so no fixture banner.
   await expect(page.getByRole("heading", { name: "Choose a topic" })).toBeVisible({ timeout: SETTLE });
-  await expect(page.getByRole("status").filter({ hasText: "Practice content (fixture)" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Practice content (fixture)" })).toHaveCount(0);
   await snap(page, "topics");
-  const domain = page.getByRole("listitem").filter({ hasText: "Domain of a function" });
-  await domain.getByRole("link", { name: "Practise" }).click();
+  const focus = page.getByRole("listitem").filter({ hasText: named(FOCUS) }).last();
+  await focus.getByRole("link", { name: "Practise" }).click();
 
   // A wrong answer with a misconception card, its provenance, and its probe moving the gap.
   let q = await served(page);
@@ -104,7 +78,8 @@ test("the student loop on fixture content", async ({ page }) => {
   await expect(card.getByText("The belief behind it")).toBeVisible();
   await expect(card.locator(".katex").first()).toBeVisible();
   await card.getByText("Why am I seeing this?").click();
-  await expect(card.getByText(/practice fixture/)).toBeVisible();
+  await expect(card.getByText(sheet.version)).toBeVisible();
+  await expect(card.getByText(/practice fixture/)).toHaveCount(0);
   await snap(page, "misconception-card");
   const probe = page.getByLabel("Probe");
   await probe.getByRole("radio").first().check();
@@ -112,9 +87,9 @@ test("the student loop on fixture content", async ({ page }) => {
   await expect(probe.getByRole("status")).toContainText(/%.*→.*%/);
   await snap(page, "probe");
 
-  // One right answer and one numeric answer, whichever comes first.
+  // One right answer and, where the version has one, a numeric answer, whichever comes first.
   let right = false;
-  let numeric = false;
+  let numeric = !HAS_NUMERIC;
   for (let i = 0; !(right && numeric); i += 1) {
     expect(i).toBeLessThan(12);
     await next(page);
@@ -143,13 +118,18 @@ test("the student loop on fixture content", async ({ page }) => {
 
   // Progress shows the gap profile.
   await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Progress" }).click();
-  await expect(page.getByRole("meter", { name: /Domain of a function/ })).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByRole("meter", { name: named(FOCUS) }).first()).toBeVisible({ timeout: SETTLE });
   await snap(page, "progress");
 
   // A five-question chapter test: no marks while open, then the score and every card.
   await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Topics" }).click();
   await page.getByLabel("Chapter test size").selectOption("5");
-  await page.getByRole("listitem").filter({ hasText: /^Functions/ }).getByRole("button", { name: "Chapter test" }).click();
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: startsWith(CHAPTER) })
+    .first()
+    .getByRole("button", { name: "Chapter test" })
+    .click();
   await expect(page).toHaveURL(/\/app\/test\//, { timeout: SETTLE });
   for (let i = 0; i < 5; i += 1) {
     q = await served(page);

@@ -23,7 +23,7 @@ export function publicConfig(env: Env = process.env): PublicConfig {
     // Never in prod, whatever the variable says.
     testNumbersOnly: environment !== "prod" && env.KSHITIJ_AUTH_TEST_NUMBERS === "true",
     environment,
-    shellTopic: env.KSHITIJ_SHELL_TOPIC || "FIX.MAT.FUNC",
+    shellTopic: env.KSHITIJ_SHELL_TOPIC || "MAT.CONICS",
     tutorEnabled: Boolean(env.KSHITIJ_CHAT_URL),
   };
 }

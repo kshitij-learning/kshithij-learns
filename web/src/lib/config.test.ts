@@ -26,7 +26,7 @@ describe("publicConfig", () => {
       firebaseProject: null,
       testNumbersOnly: false,
       environment: "local",
-      shellTopic: "FIX.MAT.FUNC",
+      shellTopic: "MAT.CONICS",
     });
     expect(
       publicConfig({ KSHITIJ_AUTH_TEST_NUMBERS: "true", KSHITIJ_DEPLOY_ENVIRONMENT: "prod" }).testNumbersOnly,

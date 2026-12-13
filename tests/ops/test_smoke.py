@@ -76,7 +76,7 @@ def test_smoke_fails_without_the_roles_or_with_a_bad_reply(
         )
     with client:
         with pytest.raises(SmokeFailed, match="lacks ops and admin"):
-            smoke(adapter(client), auth)
+            smoke(adapter(client), auth, "FIX.MAT.FUNC")
         with pytest.raises(SmokeFailed, match="expected 200, got 401"):
             smoke(adapter(client), {})
 
@@ -142,7 +142,7 @@ def test_where_content_is_pinned_the_smoke_test_plays_the_practice_loop(
     )
     auth = {"Authorization": f"Bearer {dev_token.mint(tmp_path, 'smoke', 'test-project')}"}
     with TestClient(create_app(settings)) as client:
-        smoke(adapter(client), auth)
+        smoke(adapter(client), auth, "FIX.MAT.FUNC")
 
     out = capsys.readouterr().out
     assert out.count('"step": "answer"') == 4  # FIX_Q01 has four options
