@@ -217,3 +217,43 @@ def test_readiness_refuses_unservable_content(
         assert detail in response.json()["detail"]
     else:
         assert response.json()["content_version"] == version
+
+
+def test_the_key_sheet_reads_back_what_the_fixture_file_says(db: str) -> None:
+    """B25: the e2e tests read keys from this sheet once the fixture is gone, so for the
+    fixture it must agree with the fixture file option for option."""
+    import asyncio
+
+    from psycopg import AsyncConnection
+
+    from kshitij.content import keysheet
+
+    with psycopg.connect(db, autocommit=True) as conn:
+        fixture.load(conn, fixture.read_spec(), "admin-1")
+
+    async def read() -> dict[str, Any]:
+        async with await AsyncConnection.connect(db) as conn:
+            return await keysheet.sheet(conn, VERSION)
+
+    found = asyncio.run(read())
+    spec = fixture.read_spec()
+    assert found["version"] == VERSION
+    assert [q["question_id"] for q in found["questions"]] == sorted(
+        q.question_id for q in spec.questions
+    )
+    by_id = {q["question_id"]: q for q in found["questions"]}
+    for q in spec.questions:
+        got = by_id[q.question_id]
+        assert (got["type"], got["concept_id"]) == (q.type, q.concept_id)
+        assert got["correct_answer"] == q.correct_answer
+        for option in q.options:
+            mine = next(o for o in got["options"] if o["label"] == option.label)
+            assert mine["is_correct"] == (option.label == q.correct_answer)
+            if option.diagnosis is not None:
+                assert mine["diagnosis"]["type"] == option.diagnosis.type
+    q01 = next(o for o in by_id["FIX_Q01"]["options"] if o["label"] == "A")
+    assert q01["diagnosis"] == {
+        "type": "misconception",
+        "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
+    }
+    assert by_id["FIX_Q01"]["concept_name"] != "FIX_Q01"
