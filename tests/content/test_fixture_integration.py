@@ -256,4 +256,7 @@ def test_the_key_sheet_reads_back_what_the_fixture_file_says(db: str) -> None:
         "type": "misconception",
         "misconception_id": "FIX.MIS.FUNC_DOMAIN.01",
     }
-    assert by_id["FIX_Q01"]["concept_name"] != "FIX_Q01"
+    assert by_id["FIX_Q01"]["concept_name"] != by_id["FIX_Q01"]["concept_id"]
+    assert {(q["chapter_id"], q["chapter_name"]) for q in found["questions"]} == {
+        ("FIX.MAT.FUNC", "Functions")
+    }

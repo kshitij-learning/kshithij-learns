@@ -1,7 +1,7 @@
 """The key sheet of a content version (B25 switch-over): for every question the version serves,
 its concept, its key and what each option's card is. Read only.
 
-The e2e tests and the demo script need to know which option is right and which one shows a
+The e2e tests need to know which option is right and which one shows a
 misconception. For the fixture that came from the fixture file; for real content it lives only
 in the database, so this prints it in the fixture file's shape (`questions[].options[]
 .diagnosis.type`), and the tests read the printed sheet, committed beside them.
@@ -21,8 +21,25 @@ from psycopg import AsyncConnection
 from kshitij.content.cards import MisconceptionCard
 from kshitij.practice.content import Conn, ContentCache, Question
 
+# Each concept's name, and the chapter (level 2) above it with its name.
+CHAPTERS = """
+WITH RECURSIVE up AS (
+  SELECT concept_id AS start, concept_id, parent_id, level FROM concept_nodes
+  WHERE concept_id = ANY(%s)
+  UNION ALL
+  SELECT up.start, c.concept_id, c.parent_id, c.level
+  FROM concept_nodes c JOIN up ON c.concept_id = up.parent_id
+)
+SELECT n.concept_id, n.name, ch.concept_id, ch.name
+FROM concept_nodes n
+JOIN up ON up.start = n.concept_id AND up.level = 2
+JOIN concept_nodes ch ON ch.concept_id = up.concept_id
+"""
 
-def _entry(question: Question, concept_name: str) -> dict[str, Any]:
+
+def _entry(
+    question: Question, concept_name: str, chapter_id: str, chapter_name: str
+) -> dict[str, Any]:
     options = []
     for option in question.options:
         stored = question.cards.get(option.option_id)
@@ -40,6 +57,8 @@ def _entry(question: Question, concept_name: str) -> dict[str, Any]:
         "question_id": question.question_id,
         "concept_id": question.concept_id,
         "concept_name": concept_name,
+        "chapter_id": chapter_id,
+        "chapter_name": chapter_name,
         "type": question.question_type,
         "correct_answer": question.key,
         "options": options,
@@ -50,15 +69,15 @@ async def sheet(conn: Conn, version: str) -> dict[str, Any]:
     """The served questions of `version`, in question-id order, with their keys and cards."""
     questions = await ContentCache().served(conn, version)
     rows = await (
-        await conn.execute(
-            "SELECT concept_id, name FROM concept_nodes WHERE concept_id = ANY(%s)",
-            (sorted({q.concept_id for q in questions}),),
-        )
+        await conn.execute(CHAPTERS, (sorted({q.concept_id for q in questions}),))
     ).fetchall()
-    names = {str(r[0]): str(r[1]) for r in rows}
+    names = {str(r[0]): (str(r[1]), str(r[2]), str(r[3])) for r in rows}
     return {
         "version": version,
-        "questions": [_entry(q, names.get(q.concept_id, q.concept_id)) for q in questions],
+        "questions": [
+            _entry(q, *names.get(q.concept_id, (q.concept_id, q.concept_id, q.concept_id)))
+            for q in questions
+        ],
     }
 
 
