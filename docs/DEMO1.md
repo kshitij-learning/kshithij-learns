@@ -9,6 +9,7 @@ content replaces it at B25 without any change to what is shown here.
 > are drawn from the pinned version (baseline v0.46): read *Domain of a function* as the
 > Conic Sections concept the demo seed picks, and **FIX_Q08:B** as the last of the eight
 > staged drafts. There is no fixture banner. The recorded script is `web/e2e/demo1.spec.ts`.
+> **For the MVP demo on real content, use [DEMO2.md](DEMO2.md)** (baseline v0.47).
 
 ## Before you start
 

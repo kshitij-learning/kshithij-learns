@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { CHAPTER, FLAGGED_DRAFT, FOCUS, MISCONCEPTION, RIGHT, named, startsWith } from "./content";
+import { CHAPTER, FLAGGED_DRAFT, FOCUS, HAS_NUMERIC, MISCONCEPTION, RIGHT, named, startsWith } from "./content";
 
 // Demo 1 (B45), recorded: the scripted walkthrough of docs/DEMO1.md as Asha, then the fresh
 // student and the demo admin. Run after `demo-reset`. The accounts' numbers and codes come
@@ -52,6 +52,7 @@ test("Demo 1", async ({ page }) => {
   const meter = page.getByRole("meter", { name: named(FOCUS) }).first();
   await expect(meter).toBeVisible({ timeout: SETTLE });
   await expect(page.getByText("· confirmed")).toBeVisible();
+  await shot(page, "03-progress-confirmed");
   await pause(page);
 
   // 4–6. A misconception card, its provenance, and the probe moving the gap.
@@ -75,13 +76,16 @@ test("Demo 1", async ({ page }) => {
   await page.getByRole("button", { name: "Submit" }).click();
   const card = page.getByRole("region", { name: "Report card" });
   await expect(card).toHaveAttribute("data-card-type", "misconception");
+  await shot(page, "04-misconception-card");
   await pause(page);
   await card.getByText("Why am I seeing this?").click();
+  await shot(page, "05-why-am-i-seeing-this");
   await pause(page);
   const probe = page.getByLabel("Probe");
   await probe.getByRole("radio").first().check();
   await probe.getByRole("button", { name: "Check" }).click();
   await expect(probe.getByRole("status")).toContainText(/%.*→.*%/);
+  await shot(page, "06-probe-moves-gap");
   await pause(page);
 
   // 7–9. The tutor explains her own work, cites it, and will not solve a new problem.
@@ -92,6 +96,7 @@ test("Demo 1", async ({ page }) => {
   const reply = panel.getByTestId("tutor-turn").last();
   await expect(reply.getByLabel("What the tutor is doing")).toHaveCount(0, { timeout: SETTLE });
   await expect(reply.getByRole("alert")).toHaveCount(0);
+  await shot(page, "07-tutor-answer");
   await pause(page);
   await panel.getByLabel("Your question").fill("Solve this for me: find the foci of x^2/25 + y^2/9 = 1.");
   await panel.getByRole("button", { name: "Send" }).click();
@@ -99,6 +104,7 @@ test("Demo 1", async ({ page }) => {
   await expect(panel.getByTestId("tutor-turn").last()).toHaveAttribute("data-outcome", /declined|answered/, {
     timeout: SETTLE,
   });
+  await shot(page, "08-tutor-declines");
   await pause(page);
   const chip = panel.getByRole("link", { name: "Your answer" }).first();
   if (await chip.count()) {
@@ -107,6 +113,32 @@ test("Demo 1", async ({ page }) => {
     await pause(page);
   }
   await page.getByRole("button", { name: "Close the tutor" }).click().catch(() => undefined);
+
+  // Demo 2 (C3): a wrong numeric answer gets a concept-level card, not a diagnosis.
+  if (HAS_NUMERIC) {
+    await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Topics" }).click();
+    await page.getByRole("listitem").filter({ hasText: named(FOCUS) }).last().getByRole("link", { name: "Practise" }).click();
+    for (let i = 0; ; i += 1) {
+      expect(i).toBeLessThan(12);
+      const box = page.locator("[data-question-id]");
+      await expect(box).toBeVisible({ timeout: SETTLE });
+      const q = (await box.getAttribute("data-question-id")) ?? "";
+      if ((await box.getAttribute("data-question-type")) === "numeric") {
+        await page.getByLabel("Your answer (a number)").fill(RIGHT.get(q) === "0" ? "1" : "0");
+        await page.getByRole("button", { name: "Submit" }).click();
+        await expect(page.getByRole("region", { name: "Report card" })).toHaveAttribute(
+          "data-card-type",
+          "concept_fallback",
+        );
+        await shot(page, "09-numeric-fallback");
+        await pause(page);
+        break;
+      }
+      await page.getByRole("radio", { name: new RegExp(`^${RIGHT.get(q) ?? "A"}\\.`) }).check();
+      await page.getByRole("button", { name: "Submit" }).click();
+      await page.getByRole("button", { name: "Next question" }).click();
+    }
+  }
 
   // 10. A five-question chapter test.
   await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Topics" }).click();
@@ -128,6 +160,7 @@ test("Demo 1", async ({ page }) => {
   }
   await page.getByRole("button", { name: "Finish test" }).click();
   await expect(page.getByRole("status").filter({ hasText: /You got \d of 5 right/ })).toBeVisible();
+  await shot(page, "10-chapter-test");
   await pause(page);
   await signOut(page);
 
