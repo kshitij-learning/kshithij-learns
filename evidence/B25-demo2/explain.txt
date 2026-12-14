@@ -1,0 +1,16 @@
+$ gcloud run jobs execute kshitij-smoke --region asia-south1 --wait --args=explain,questions:JEE_APR26_6S1_Q012
+# execution kshitij-smoke-jxmnr, 14 Dec 2026 12:06 UTC, after the deploy of d0f989e
+{"actor": "user:demo-admin", "at": "2026-12-11T17:39:10.141651Z", "depth": 0, "entity": "questions:JEE_APR26_6S1_Q012", "kind": "review", "outcome": "approved", "prompt_version": null, "step": "decision"}
+{"calls": 1, "cost_usd": "0.01876125", "depth": 0, "entity": "questions:JEE_APR26_6S1_Q012", "step": "entity"}
+{"calls": 0, "cost_usd": "0", "depth": 1, "entity": "review_item:9f2a8af4-2f01-4b45-9d79-6727152d0073", "step": "entity"}
+{"cost_usd": "0.01876125", "decisions": 1, "entity": "questions:JEE_APR26_6S1_Q012", "records": 2, "step": "explain run", "truncated": false, "unreadable": []}
+{"step": "explain: ok"}
+
+$ gcloud run jobs execute kshitij-smoke --region asia-south1 --wait --args=explain,misconceptions:MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES
+# execution kshitij-smoke-w6nnw, 14 Dec 2026 12:09 UTC: the L5 record the card's misconception comes from
+
+{"actor": "user:demo-admin", "at": "2026-12-11T04:34:32.497530Z", "depth": 0, "entity": "misconceptions:MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES", "kind": "review", "outcome": "approved", "prompt_version": null, "step": "decision"}
+{"calls": 0, "cost_usd": "0", "depth": 0, "entity": "misconceptions:MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES", "step": "entity"}
+{"calls": 0, "cost_usd": "0", "depth": 1, "entity": "review_item:fab4dba5-9b49-4b10-bbca-bba7e00c315a", "step": "entity"}
+{"cost_usd": "0", "decisions": 1, "entity": "misconceptions:MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES", "records": 2, "step": "explain run", "truncated": false, "unreadable": []}
+{"step": "explain: ok"}

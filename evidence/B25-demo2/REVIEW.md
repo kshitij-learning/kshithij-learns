@@ -7,7 +7,7 @@ when"), B25's exit in §15.5. Script: `docs/DEMO2.md`.
 (option a): B26 was left out, so there is no measurement of the old bank to decide it on. It
 is decided at Milestone 6.
 
-## Result: Demo 2 passed in dev; the provenance step follows the merge
+## Result: Demo 2 passed in dev, except that the cost and decision chain is only partly retrievable
 
 `demo1.spec.ts` played the walkthrough end to end against
 `https://kshitij-web-548372255010.asia-south1.run.app` in **53 seconds** on
@@ -25,7 +25,7 @@ is decided at Milestone 6.
 | Numeric questions: concept-level card (C3) | Parabola's numeric question (`JEE_APR26_4S2_Q024`, key 16), wrong answer: **"Let's go through this one"** with how to solve it and the common mistakes | `09-numeric-fallback` |
 | Chapter test | 5 questions on Conic Sections, score at the end, a card for every wrong answer | `10-chapter-test` |
 | Faculty review in the Studio | Eight drafts drawn from `mat-conics-v1`; the flagged `JEE_APR26_6S1_Q003:B` refused as it stands (no *why_held*), edited and approved; one rejected *Duplicate*; two bulk-approved; Stats count them | `13`–`17` |
-| Cost and decision chain through `/v1/cost` and `/v1/decisions` | **Follows the merge**: the new read-only smoke command `explain` runs on the deployed job (below) | — |
+| Cost and decision chain through `/v1/cost` and `/v1/decisions` | **Partly met** (after merge, `explain.txt`): the card's question shows its match approval (demo-admin, 11 Dec) and the match call's cost, $0.0188. The chain stops there; see below | — |
 
 The fresh student's Progress was empty, as it should be.
 
@@ -79,9 +79,24 @@ review as written. Raise it as a prompt or review-guideline fix for `mat-conics-
 Only the tutor made live model calls (two questions on the flash-lite tier); no build-time
 call was made. The live total stays at about **$2.73 of the $5 cap**.
 
-## After merge (dev)
+## After merge (dev): the cost and decision chain (14 Dec)
 
-1. The CI deploy ships the `explain` command in the smoke image.
-2. Run `--args=explain,questions:JEE_APR26_6S1_Q012` (the question of the card in step 4)
-   and add its log here as `explain.txt`.
-3. Reset the demo.
+The deploy of `d0f989e` passed every job, including e2e. Two read-only `explain` runs
+(`explain.txt`):
+
+1. **The card's question, `questions:JEE_APR26_6S1_Q012`:** 1 decision (the faculty approval
+   of the option match, by demo-admin on 11 Dec), 1 model call, **$0.0188**.
+2. **The misconception's L5 record**, for the parabola concept: 1 decision (the approval on
+   11 Dec), but **0 calls and $0**.
+
+**What is missing for §3's "every card's cost and decision chain":**
+- **The chain stops at the match.** The match decision does not reference the records the card
+  rests on (the L5 misconception, the L6+7 template, the L8 probe), so `explain` cannot walk
+  from a card to them. Each can be read on its own, as in run 2.
+- **L5's cost is not on the concept.** Conic Sections' L5 came from the B23 bake-off, whose
+  calls are charged to the bake-off run, not to the concept or the record it promoted.
+
+So a card's decisions can be found one record at a time, but its full chain and full cost
+can't be read in one query. Fixing it is a code change (references in the match and compile
+decisions, and cost attribution for promoted bake-off items). It is proposed as a follow-up,
+not part of this PR.
