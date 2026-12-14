@@ -1,0 +1,87 @@
+# Demo 2: the MVP demo, live on real content (B25 exit)
+
+Baseline: `docs/ARCHITECTURE_BASELINE.md` v0.47. Criteria: §3 ("the MVP demo is passed
+when"), B25's exit in §15.5. Script: `docs/DEMO2.md`.
+
+**Your answers (14 Dec):** you approved the Demo 2 brief as written, so **D3b stays open**
+(option a): B26 was left out, so there is no measurement of the old bank to decide it on. It
+is decided at Milestone 6.
+
+## Result: Demo 2 passed in dev; the provenance step follows the merge
+
+`demo1.spec.ts` played the walkthrough end to end against
+`https://kshitij-web-548372255010.asia-south1.run.app` in **53 seconds** on
+14 Dec 2026, with the live tutor, on `mat-conics-v1`. Video: `demo2-dev.webm`. Log:
+`demo2-dev.txt`. Screens: `screens/`.
+
+| §3 criterion | Seen in the recording | Screen |
+|---|---|---|
+| Sign in, practise by topic | Asha signs in by test number; Topics lists Conic Sections; no fixture banner | — |
+| Gap profile | Progress: *Standard Equations of a Parabola* at 87%, **confirmed**, with the evidence lines behind it | `03-progress-confirmed` |
+| A card for every wrong answer | A **misconception** card on `JEE_APR26_6S1_Q012`: what she calculated (cos α = 4/5 where sin α was asked), why it felt right, the belief, the fix, what to revisit | `04-misconception-card` |
+| "Why am I seeing this?" | `mat-conics-v1`, the misconception id, "checked by demo-admin, 2026-12-11" | `05-why-am-i-seeing-this` |
+| A probe moves the gap | Wrong probe answer: the gap moved to 89%, still confirmed | `06-probe-moves-gap` |
+| The tutor on her own cards | "Why was my last answer wrong?" answered from her card, with the **Your answer** chip; "Solve this for me: find the foci of…" **declined** ("I can only explain your own practice…", D9) | `07-tutor-answer`, `08-tutor-declines` |
+| Numeric questions: concept-level card (C3) | Parabola's numeric question (`JEE_APR26_4S2_Q024`, key 16), wrong answer: **"Let's go through this one"** with how to solve it and the common mistakes | `09-numeric-fallback` |
+| Chapter test | 5 questions on Conic Sections, score at the end, a card for every wrong answer | `10-chapter-test` |
+| Faculty review in the Studio | Eight drafts drawn from `mat-conics-v1`; the flagged `JEE_APR26_6S1_Q003:B` refused as it stands (no *why_held*), edited and approved; one rejected *Duplicate*; two bulk-approved; Stats count them | `13`–`17` |
+| Cost and decision chain through `/v1/cost` and `/v1/decisions` | **Follows the merge**: the new read-only smoke command `explain` runs on the deployed job (below) | — |
+
+The fresh student's Progress was empty, as it should be.
+
+## Resolved share (the go/no-go figure, §3)
+
+From the committed key sheet (`web/e2e/content/mat-conics-v1.json`), computed the same way as
+the compile: 12 MCQs, 36 wrong options.
+
+| Concept | Misconception | Execution slip | Unmapped |
+|---|---|---|---|
+| Circle (standard and general forms) | 3 | 2 | 4 |
+| Parabola | 3 | 1 | 5 |
+| Ellipse | 2 | 1 | 3 |
+| Hyperbola | 3 | 3 | 6 |
+| **All** | **11 (31%)** | **7 (19%)** | **18 (50%)** |
+
+Every wrong option is resolved or covered: unmapped options and the 3 numeric questions get the
+concept fallback card, so no wrong answer is left without a card. One keyed MCQ
+(`JEE_APR26_6S2_Q011`) is left out of v1: its match was rejected twice (reasoning over the
+length limit, replayed from the cache).
+
+**Answer-key checks** (§6.4, `GET /v1/content/key-checks?scope_id=MAT.CONICS`): the
+independent solver agreed with **81 of 95** probe keys and **59 of 95** practice answers.
+Disputed probes were never approved unchanged.
+
+## What changed in this PR
+
+| Part | Where | Behaviour |
+|---|---|---|
+| Numeric step | `web/e2e/demo1.spec.ts` | After the tutor, practise the focus topic until its numeric question, answer it wrongly, and expect a `concept_fallback` card. Skipped if the pinned version has no numeric question |
+| Evidence screens | `web/e2e/demo1.spec.ts` | Screenshots of the student steps as well as the Studio |
+| `explain` smoke command | `src/kshitij/ops/smoke.py` | Read only. `--args=explain,ENTITY` prints the decision chain behind a record and what every call in it cost, from `/v1/decisions/explain`. Tested with a fake API, including a refusal |
+| Script | `docs/DEMO2.md` | The presenter's walkthrough on real content, mapped to §3's criteria, with the numeric card said out loud and the provenance step |
+| Pointer | `docs/DEMO1.md` | Points to DEMO2 for the real-content demo |
+| Baseline | v0.47 row | Demo 2 passed in dev; resolved share; D3b open |
+
+## Found on the way
+
+**The first recording failed at the Studio: the queue was empty.** The reset at 05:59 UTC
+staged all 8 drafts, but two Studio bulk actions at 06:03 decided them before the recording
+started (API log: two `POST /v1/review/items/bulk`, both 200). That is the queue working:
+decided drafts leave it. A second `demo-reset` put them back and the recording passed.
+`DEMO2.md` now says not to use the Studio between the reset and the demo.
+
+**Content worth a faculty look (not a demo failure):** the parabola card's *How to fix it*
+reads as advice to a teacher ("Always train students to…"), not to the student. It passed
+review as written. Raise it as a prompt or review-guideline fix for `mat-conics-v2`.
+
+## Cost
+
+Only the tutor made live model calls (two questions on the flash-lite tier); no build-time
+call was made. The live total stays at about **$2.73 of the $5 cap**.
+
+## After merge (dev)
+
+1. The CI deploy ships the `explain` command in the smoke image.
+2. Run `--args=explain,questions:JEE_APR26_6S1_Q012` (the question of the card in step 4)
+   and add its log here as `explain.txt`.
+3. Reset the demo.

@@ -39,6 +39,9 @@ organization's domain policy forbids that; baseline v0.14).
                                         line per concept (B20, B21). Safe to run again: staged
                                         and approved concepts are skipped, and a concept whose
                                         previous layer is not approved is blocked
+    python -m kshitij.ops.smoke explain ENTITY
+                                        read only: the decision chain behind a record and what
+                                        every call in it cost, e.g. questions:<id> (Demo 2)
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
 question (B32); SMOKE_CONCEPT the topic the practice check uses (default Conic
@@ -55,6 +58,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote
 
 Call = Callable[[str, str, dict[str, Any] | None, dict[str, str]], "Reply"]
 
@@ -578,6 +582,26 @@ def flags(call: Call, auth: dict[str, str], kind: str) -> list[dict[str, Any]]:
     return list(found["items"])
 
 
+def explain(call: Call, auth: dict[str, str], entity: str) -> dict[str, Any]:
+    """Read only: `/v1/decisions/explain` for one record (baseline §3, Demo 2): a line per
+    decision in its chain, a line per record with its calls and cost, then the total."""
+    reply = call("GET", "/v1/decisions/explain?entity=" + quote(entity, safe=""), None, auth)
+    found = expect_quiet(reply, "explain")
+    for d in found["decisions"]:
+        decision = d["decision"]
+        say("decision", depth=d["depth"], kind=decision["kind"],
+            entity=f"{decision['entity_type']}:{decision['entity_id']}",
+            outcome=decision["outcome"], actor=decision["actor"],
+            prompt_version=decision["prompt_version"], at=decision["created_at"])  # fmt: skip
+    for e in found["entities"]:
+        say("entity", entity=f"{e['entity_type']}:{e['entity_id']}", depth=e["depth"],
+            calls=e["calls"], cost_usd=e["cost_usd"])  # fmt: skip
+    say("explain run", entity=entity, decisions=len(found["decisions"]),
+        records=len(found["entities"]), cost_usd=found["cost_usd"],
+        truncated=found["truncated"], unreadable=found["unreadable_refs"])  # fmt: skip
+    return dict(found)
+
+
 def expect_quiet(reply: Reply, step: str) -> Any:
     """`expect` without echoing the body (a queue page is large)."""
     if reply.status != 200:
@@ -613,6 +637,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "bakeoff-read",
             "bakeoff-void",
             "legacy",
+            "explain",
             "match",
             "compile",
             "key-checks",
@@ -660,6 +685,10 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) != 1:
                 raise SmokeFailed("flags needs KIND")
             flags(http(base, timeout=120), auth, args.graph[0])
+        elif args.command == "explain":
+            if len(args.graph) != 1:
+                raise SmokeFailed("explain needs ENTITY")
+            explain(http(base, timeout=120), auth, args.graph[0])
         elif args.command in ("match", "compile", "key-checks"):
             cards(http(base, timeout=590), auth, args.command, args.graph)
         elif args.command == "transcribe":

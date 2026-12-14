@@ -731,3 +731,38 @@ def test_the_flags_command_lists_each_flag(capsys: pytest.CaptureFixture[str]) -
 
     with pytest.raises(SmokeFailed, match="403"):
         flags(refused, {}, "layer_l8")
+
+
+def test_the_explain_command_prints_the_chain_and_its_cost(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from kshitij.ops.smoke import explain
+
+    decision = {
+        "kind": "option_match", "entity_type": "questions", "entity_id": "Q1",
+        "outcome": "approved", "actor": "faculty-1", "prompt_version": "option_match/v1",
+        "created_at": "2026-12-13T10:00:00Z",
+    }  # fmt: skip
+    body = {
+        "entity_type": "questions", "entity_id": "Q1", "max_depth": 5, "truncated": False,
+        "cost_usd": "0.0123", "decisions": [{"depth": 0, "decision": decision}],
+        "entities": [{"entity_type": "questions", "entity_id": "Q1", "depth": 0, "calls": 2,
+                      "cost_usd": "0.0123"}],
+        "unreadable_refs": [],
+    }  # fmt: skip
+
+    def call(method: str, path: str, _: Any, auth: dict[str, str]) -> Reply:
+        assert (method, path) == ("GET", "/v1/decisions/explain?entity=questions%3AQ1")
+        return Reply(200, body, {})
+
+    assert explain(call, {}, "questions:Q1") == body
+    out = capsys.readouterr().out
+    assert '"outcome": "approved"' in out
+    assert '"calls": 2' in out
+    assert '"cost_usd": "0.0123"' in out
+
+    def refused(*_: Any) -> Reply:
+        return Reply(403, {"code": "forbidden"}, {})
+
+    with pytest.raises(SmokeFailed, match="403"):
+        explain(refused, {}, "questions:Q1")
