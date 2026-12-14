@@ -43,7 +43,7 @@ async def demo_seed(request: Request, _: Admin) -> SeedOut:
     return SeedOut(
         content_version=version,
         accounts=[AccountOut(**a) for a in accounts],
-        review_items_staged=await review.stage(request.app.state.review),
+        review_items_staged=await review.stage(request.app.state.review, version),
     )
 
 
@@ -58,5 +58,5 @@ async def demo_reset(request: Request, _: Admin) -> ResetOut:
         content_version=version,
         accounts=[AccountOut(**a) for a in result["accounts"]],
         removed=result["removed"],
-        review_items_staged=await review.stage(request.app.state.review),
+        review_items_staged=await review.stage(request.app.state.review, version),
     )

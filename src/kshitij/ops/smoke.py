@@ -41,8 +41,9 @@ organization's domain policy forbids that; baseline v0.14).
                                         previous layer is not approved is blocked
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
-question (B32); SMOKE_CONCEPT the topic the practice check uses (default the
-fixture's Functions chapter). Each line printed is JSON, so the job's log reads as a transcript.
+question (B32); SMOKE_CONCEPT the topic the practice check uses (default Conic
+Sections, MAT.CONICS, since the B25 switch-over). Each line printed is JSON, so the job's
+log reads as a transcript.
 """
 
 import argparse
@@ -80,7 +81,7 @@ def expect(reply: Reply, status: int, step: str) -> Any:
     return reply.body
 
 
-def smoke(call: Call, auth: dict[str, str], concept: str = "FIX.MAT.FUNC") -> None:
+def smoke(call: Call, auth: dict[str, str], concept: str = "MAT.CONICS") -> None:
     # /healthz is reserved by Cloud Run's front end on run.app URLs (it answers 404 there), so
     # only the startup probe, inside the instance, uses it. Readiness implies liveness.
     ready = expect(call("GET", "/readyz", None, {}), 200, "readyz")
@@ -626,7 +627,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
     auth = {"Authorization": f"Bearer {id_token(base)}"}
     try:
         if args.command == "smoke":
-            smoke(http(base), auth, os.environ.get("SMOKE_CONCEPT", "FIX.MAT.FUNC"))
+            smoke(http(base), auth, os.environ.get("SMOKE_CONCEPT", "MAT.CONICS"))
             if chat := os.environ.get("CHAT_URL", "").rstrip("/"):
                 tutor(http(chat), {"Authorization": f"Bearer {id_token(chat)}"})
         elif args.command == "demo-reset":

@@ -54,10 +54,10 @@ def test_seeding_creates_the_accounts_and_ashas_history_once(world: World) -> No
         "demo-student-asha", "demo-student-fresh", "demo-admin",
     ]  # fmt: skip
     assert first.json()["accounts"][0]["seeded"] == {
-        "answers": 13, "probe_answers": 2, "chapter_tests": 1,
+        "answers": 12, "probe_answers": 2, "chapter_tests": 1,
     }  # fmt: skip
     assert after["students"] == [
-        (ASHA, 13, 2, 1, 0, "0.5333 true"),  # a confirmed gap in Domain of a function
+        (ASHA, 12, 2, 1, 0, "0.5862 true"),  # a confirmed gap, drawn from the cards
         ("demo-student-fresh", 0, 0, 0, 0, None),
     ]
     assert after["roles"] == [
@@ -95,7 +95,7 @@ def test_reset_restores_the_start_state_and_touches_no_one_else(world: World, an
     removed = reply.json()["removed"]
     assert removed["tutor_conversations"] == 1
     assert removed["checkpoints"] == 1
-    assert removed["student_answers"] == 13
+    assert removed["student_answers"] == 12
     assert state(world) == start  # back to the seeded start
     assert world.rows(
         "SELECT count(*) FROM student_answers a JOIN students s USING (student_id) "
@@ -198,17 +198,18 @@ def pending_demo_items(world: World) -> list[tuple[str, str]]:
 
 
 def test_the_studio_drafts_are_staged_once_and_staged_again_by_reset(world: World) -> None:
-    """B41 decision 3: eight drafts from fixture v2; seeding twice stages nothing more; after
-    faculty decide some, reset puts them back in the queue and keeps the decisions."""
+    """B41 decision 3: eight drafts from the pinned version's misconception cards; seeding
+    twice stages nothing more; after faculty decide some, reset puts them back in the queue
+    and keeps the decisions."""
     auth = admin(world)
     first = world.client.post("/v1/demo/seed", headers=auth).json()
     second = world.client.post("/v1/demo/seed", headers=auth).json()
     staged = pending_demo_items(world)
 
     assert (first["review_items_staged"], second["review_items_staged"]) == (8, 0)
-    assert [e for e, _ in staged] == [
+    assert [e for e, _ in staged] == [  # the version's first eight misconception options
         "FIX_Q01:A", "FIX_Q01:B", "FIX_Q02:A", "FIX_Q03:A",
-        "FIX_Q04:B", "FIX_Q06:A", "FIX_Q07:B", "FIX_Q08:B",
+        "FIX_Q03:B", "FIX_Q04:B", "FIX_Q06:A", "FIX_Q07:A",
     ]  # fmt: skip
 
     faculty = world.auth("demo-admin")  # the demo admin holds the faculty role
@@ -219,7 +220,7 @@ def test_the_studio_drafts_are_staged_once_and_staged_again_by_reset(world: Worl
         json={"version": 1},
         headers=faculty,
     )
-    incomplete = by_entity["FIX_Q08:B"]
+    incomplete = by_entity["FIX_Q07:A"]
     refused = world.client.post(
         f"/v1/review/items/{incomplete['item_id']}/approve", json={"version": 1}, headers=faculty
     )
@@ -232,7 +233,7 @@ def test_the_studio_drafts_are_staged_once_and_staged_again_by_reset(world: Worl
 
     assert done.status_code == 200, done.text
     assert incomplete["flags"][0]["code"] == "why_held_missing"
-    assert incomplete["source_ref"]["highlight"] == "B"
+    assert incomplete["source_ref"]["highlight"] == "A"
     assert (refused.status_code, refused.json()["code"]) == (422, "invalid_review")
     assert "why_held" in refused.json()["detail"]
     assert edited.json()["state"] == "edited"
@@ -244,10 +245,21 @@ def test_the_studio_drafts_are_staged_once_and_staged_again_by_reset(world: Worl
     ) == [("approved", 1), ("edited", 1)]  # the audit trail keeps what was decided
 
 
-def test_the_demo_drafts_validator() -> None:
-    from kshitij.demo.review import drafts, validate
+def test_the_demo_drafts_validator(world: World) -> None:
+    import asyncio
 
-    complete = drafts()[0].payload
+    from kshitij.demo.review import DEMO_KINDS, drafts, validate
+    from kshitij.review.queue import ReviewQueue
+
+    async def first() -> dict[str, Any]:
+        from psycopg_pool import AsyncConnectionPool
+
+        async with AsyncConnectionPool(world.url, open=False) as pool:
+            return (await drafts(ReviewQueue(pool, dict(DEMO_KINDS)), seed_version(world)))[
+                0
+            ].payload
+
+    complete = asyncio.run(first())
     assert validate(complete) == []
     assert validate({**complete, "why_held": complete["statement"]}) == [
         "why_held: must not restate the statement"

@@ -1,9 +1,11 @@
-"""Staged items for the Studio before real content exists (B41 decision 3), dev and staging only.
+"""Staged items for the Studio demo (B41 decision 3), dev and staging only.
 
-Eight drafts of the kind the pipeline will stage at B25: a wrong option beside the
-misconception it is matched to, taken from fixture v2. Seven are complete; one has no
-`why_held`, so it cannot be approved as it stands and faculty must edit it (the validator at
-work). The kind is registered only in dev and staging, so prod can neither list nor act on it.
+Eight drafts of the option-match kind: a wrong option beside the misconception it is matched
+to, taken from the pinned content version's misconception cards (the first eight options by
+question id and label, so the same every time for a version; the fixture once, real content
+since the B25 switch-over). Seven are complete; the last has no `why_held`, so it cannot be
+approved as it stands and faculty must edit it (the validator at work). The kind is
+registered only in dev and staging, so prod can neither list nor act on it.
 
 The audit trail is append-only (B08), so decided items stay. Seeding submits a fresh pending
 item for every draft that has none, which makes it idempotent and makes a reset put every
@@ -12,24 +14,12 @@ draft back in the queue.
 
 from typing import Any
 
-from kshitij.content.fixture import FixtureSpec, MisconceptionDiagnosis, read_spec
 from kshitij.review.model import Draft, ReviewConflict, ReviewKind
 from kshitij.review.queue import ReviewQueue
 
 KIND = "demo_review"
 BY = "demo-seed"
-# (question, option) pairs from fixture v2; the last is staged without its `why_held`.
-PICKS = (
-    ("FIX_Q01", "A"),
-    ("FIX_Q01", "B"),
-    ("FIX_Q02", "A"),
-    ("FIX_Q03", "A"),
-    ("FIX_Q04", "B"),
-    ("FIX_Q06", "A"),
-    ("FIX_Q07", "B"),
-    ("FIX_Q08", "B"),
-)
-INCOMPLETE = ("FIX_Q08", "B")
+DRAFTS = 8  # the last one is staged without its `why_held`
 REQUIRED = ("question_id", "option_label", "misconception_id", "statement", "why_held")
 
 
@@ -48,40 +38,58 @@ def validate(payload: dict[str, Any]) -> list[str]:
 DEMO_KINDS = {KIND: ReviewKind(KIND, validate)}
 
 
-def drafts(spec: FixtureSpec | None = None) -> list[Draft]:
-    spec = spec or read_spec()
-    questions = {q.question_id: q for q in spec.questions}
-    misconceptions = {m.misconception_id: m for m in spec.misconceptions}
+PICKS = """
+SELECT c.question_id, o.option_label, c.misconception_id, m.statement,
+       c.card->>'why_it_felt_right', c.card->>'what_you_calculated', q.question_text,
+       q.primary_concept_id
+FROM diagnostic_cards c
+JOIN question_options o USING (option_id)
+JOIN questions q ON q.question_id = c.question_id
+JOIN misconceptions m ON m.misconception_id = c.misconception_id
+WHERE c.content_version = %s AND c.card_type = 'misconception'
+ORDER BY c.question_id COLLATE "C", o.option_label COLLATE "C"
+LIMIT %s
+"""
+
+
+async def drafts(queue: ReviewQueue, version: str) -> list[Draft]:
+    async with queue.pool.connection() as conn:
+        picks = await (await conn.execute(PICKS, (version, DRAFTS))).fetchall()
+        options = await (
+            await conn.execute(
+                "SELECT question_id, option_label, option_text FROM question_options "
+                "WHERE question_id = ANY(%s) ORDER BY option_label",
+                ([str(p[0]) for p in picks],),
+            )
+        ).fetchall()
     out = []
-    for question_id, label in PICKS:
-        question = questions[question_id]
-        option = next(o for o in question.options if o.label == label)
-        diagnosis = option.diagnosis
-        if not isinstance(diagnosis, MisconceptionDiagnosis):
-            raise ValueError(f"{question_id} {label} is not matched to a misconception")
-        mis = misconceptions[diagnosis.misconception_id]
-        incomplete = (question_id, label) == INCOMPLETE
+    for n, (question_id, label, mid, statement, why, calculated, text, concept) in enumerate(picks):
+        incomplete = n == len(picks) - 1
         out.append(
             Draft(
                 kind=KIND,
                 subject="Mathematics",
                 entity_type="question_option",
                 entity_id=f"{question_id}:{label}",
-                concept_id=question.concept_id,
+                concept_id=str(concept),
                 payload={
-                    "question_id": question_id,
-                    "option_label": label,
-                    "misconception_id": mis.misconception_id,
-                    "statement": mis.statement,
-                    "why_held": "" if incomplete else mis.why_held,
-                    "what_you_calculated": diagnosis.what_you_calculated,
+                    "question_id": str(question_id),
+                    "option_label": str(label),
+                    "misconception_id": str(mid),
+                    "statement": str(statement),
+                    "why_held": "" if incomplete else str(why or ""),
+                    "what_you_calculated": str(calculated or ""),
                 },
                 source_ref={
                     "kind": "options",
-                    "title": f"{question_id}, option {label} (fixture v2)",
-                    "stem": question.text,
-                    "options": [{"label": o.label, "text": o.text} for o in question.options],
-                    "highlight": label,
+                    "title": f"{question_id}, option {label} ({version})",
+                    "stem": str(text),
+                    "options": [
+                        {"label": str(o[1]), "text": str(o[2])}
+                        for o in options
+                        if o[0] == question_id
+                    ],
+                    "highlight": str(label),
                 },
                 flags=(
                     (
@@ -99,10 +107,10 @@ def drafts(spec: FixtureSpec | None = None) -> list[Draft]:
     return out
 
 
-async def stage(queue: ReviewQueue) -> int:
+async def stage(queue: ReviewQueue, version: str) -> int:
     """Submit each draft that has no pending item; returns how many were submitted."""
     staged = 0
-    for draft in drafts():
+    for draft in await drafts(queue, version):
         try:
             await queue.submit(draft)
         except ReviewConflict:  # already pending

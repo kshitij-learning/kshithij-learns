@@ -16,13 +16,13 @@ from uuid import UUID
 from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
 
+from kshitij.content.cards import MisconceptionCard
 from kshitij.kernel.db import runtime_transaction
 from kshitij.practice import gap_store, store
 from kshitij.practice.content import Conn, ContentCache, Question
 from kshitij.practice.marking import mark
 
 Pool = AsyncConnectionPool[AsyncConnection[tuple[object, ...]]]
-CHAPTER = "FIX.MAT.FUNC"
 BY = "demo-seed"
 
 
@@ -40,28 +40,99 @@ ACCOUNTS = (
     Account("demo-admin", "Demo admin", ("admin", "ops", "faculty")),
 )
 
-# Asha's practice, in order: (question, what she picks). "right", "slip", "unmapped",
-# "misconception:<id>" or a numeric value; "probe" answers the last card's probe wrongly.
-PRACTICE: tuple[tuple[str, str], ...] = (
-    ("FIX_Q01", "misconception:FIX.MIS.FUNC_DOMAIN.01"),
-    ("", "probe"),
-    ("FIX_Q02", "right"),
-    ("FIX_Q06", "misconception:FIX.MIS.FUNC_DOMAIN.02"),
-    ("", "probe"),
-    ("FIX_Q05", "slip"),
-    ("FIX_Q03", "right"),
-    ("FIX_Q09", "4"),
-    ("FIX_Q04", "right"),
-    ("FIX_Q07", "right"),
-)
-# A finished chapter test with a fixed draw, so the story is the same every time: 2 of 5.
-TEST: tuple[tuple[str, str], ...] = (
-    ("FIX_Q02", "right"),
-    ("FIX_Q04", "misconception:FIX.MIS.FUNC_DOMAIN.04"),
-    ("FIX_Q07", "misconception:FIX.MIS.FUNC_DOMAIN.01"),
-    ("FIX_Q08", "right"),
-    ("FIX_Q10", "5"),
-)
+CHAPTER_LEVEL = 2  # concept_nodes.level: 1 subject, 2 chapter
+
+# Asha's practice and her finished chapter test are not hard-coded to question ids: the demo
+# runs on whatever content version is pinned (the fixture once, `mat-conics-v1` now), so the
+# script is drawn from that version's cards, the same way every time for the same version.
+# A pick is "right", "slip", "misconception:<id>" or a numeric value; "probe" answers the last
+# card's probe wrongly.
+
+
+@dataclass(frozen=True)
+class Script:
+    focus: str  # the concept whose gap Asha's history confirms
+    practice: tuple[tuple[str, str], ...]
+    test: tuple[tuple[str, str], ...]
+
+
+def _wrong_number(question: Question) -> str:
+    return "0" if question.correct_answer.strip() != "0" else "1"
+
+
+def script(questions: Sequence[Question]) -> Script:
+    """Asha's story on these questions (served order is by question id, so it is stable):
+    two misconception answers in one concept, each followed by a wrong probe (her gap there
+    is confirmed), right answers elsewhere, one slip and one wrong number where the version
+    has them; then a five-question chapter test she gets 2 of 5 right."""
+    mis: list[tuple[Question, str]] = []
+    for q in questions:
+        for option in q.options:
+            stored = q.cards.get(option.option_id)
+            if stored is not None and isinstance(stored.card, MisconceptionCard):
+                mis.append((q, stored.card.misconception_id))
+    if not mis:
+        raise ValueError("the version has no misconception card to build the demo on")
+    by_concept: dict[str, list[tuple[Question, str]]] = {}
+    for q, mid in mis:
+        by_concept.setdefault(q.concept_id, []).append((q, mid))
+    focus = min(by_concept, key=lambda c: (-len({q.question_id for q, _ in by_concept[c]}), c))
+    in_focus = by_concept[focus]
+    first = in_focus[0]
+    second = next((m for m in in_focus if m[0].question_id != first[0].question_id), first)
+    used = {first[0].question_id, second[0].question_id}
+    mcq = [q for q in questions if q.question_type == "MCQ" and q.question_id not in used]
+    rights = [q for q in mcq if q.concept_id != focus] + [q for q in mcq if q.concept_id == focus]
+    slip = next(
+        (
+            q
+            for q in questions
+            if q.question_id not in used
+            and any(c.card.card_type == "execution_slip" for c in q.cards.values())
+        ),
+        None,
+    )
+    numeric = next((q for q in questions if q.question_type == "numeric"), None)
+    practice: list[tuple[str, str]] = [
+        (first[0].question_id, f"misconception:{first[1]}"),
+        ("", "probe"),
+    ]
+    if rights:
+        practice.append((rights[0].question_id, "right"))
+    practice += [(second[0].question_id, f"misconception:{second[1]}"), ("", "probe")]
+    if slip is not None:
+        practice.append((slip.question_id, "slip"))
+    practice += [(q.question_id, "right") for q in rights[1:3]]
+    if numeric is not None:
+        practice.append((numeric.question_id, _wrong_number(numeric)))
+    # The test: two right, three wrong, five different questions where the version has five.
+    wrong: list[tuple[str, str]] = []
+    for q, mid in mis:  # one misconception answer per question
+        if q.question_id not in {w[0] for w in wrong}:
+            wrong.append((q.question_id, f"misconception:{mid}"))
+    if slip is not None:
+        wrong.append((slip.question_id, "slip"))
+    if numeric is not None:
+        wrong.append((numeric.question_id, _wrong_number(numeric)))
+    test: list[tuple[str, str]] = []
+    for item in [*((q.question_id, "right") for q in rights[:2]), *wrong]:
+        if len(test) < 5 and item[0] not in {t[0] for t in test}:
+            test.append(item)
+    return Script(focus, tuple(practice), tuple(test))
+
+
+async def chapter_of(conn: Conn, concept_id: str) -> str:
+    """The chapter (level 2) above a concept, for the chapter test."""
+    row = await (
+        await conn.execute(
+            "WITH RECURSIVE up AS (SELECT concept_id, parent_id, level FROM concept_nodes "
+            "WHERE concept_id = %s UNION ALL SELECT c.concept_id, c.parent_id, c.level "
+            "FROM concept_nodes c JOIN up ON c.concept_id = up.parent_id) "
+            "SELECT concept_id FROM up WHERE level = %s",
+            (concept_id, CHAPTER_LEVEL),
+        )
+    ).fetchone()
+    return str(row[0]) if row else concept_id
 
 
 def choice(question: Question, pick: str) -> tuple[str | None, str | None]:
@@ -112,9 +183,10 @@ async def answer(
 
 async def history(conn: Conn, cache: ContentCache, sid: UUID, version: str) -> dict[str, int]:
     """Asha's practice, two wrong probes, and a finished chapter test."""
+    plan = script(await cache.served(conn, version))
     answers = probes = 0
     last: tuple[store.AnswerRow, Question, Any] | None = None
-    for question_id, pick in PRACTICE:
+    for question_id, pick in plan.practice:
         if pick == "probe":
             assert last is not None  # noqa: S101 - a probe follows a wrong answer
             assert last[2] is not None  # noqa: S101
@@ -132,14 +204,15 @@ async def history(conn: Conn, cache: ContentCache, sid: UUID, version: str) -> d
             continue
         last = await answer(conn, cache, sid, version, question_id, pick)
         answers += 1
-    test_id = await store.create_test(conn, sid, CHAPTER, version, [q for q, _ in TEST])
+    chapter = await chapter_of(conn, plan.focus)
+    test_id = await store.create_test(conn, sid, chapter, version, [q for q, _ in plan.test])
     rows = []
-    for question_id, pick in TEST:
+    for question_id, pick in plan.test:
         rows.append(await answer(conn, cache, sid, version, question_id, pick, test_id))
     await store.finish(conn, test_id)
     for row, question, card in rows:
         await gap_store.record_answer(conn, cache, sid, row.answer_id, version, question, card)
-    return {"answers": answers + len(TEST), "probe_answers": probes, "chapter_tests": 1}
+    return {"answers": answers + len(plan.test), "probe_answers": probes, "chapter_tests": 1}
 
 
 async def seed(pool: Pool, cache: ContentCache, version: str) -> list[dict[str, Any]]:
@@ -259,7 +332,7 @@ async def _run(command: str, url: str, version: str) -> dict[str, Any]:  # pragm
             if command == "reset"
             else {"accounts": await seed(pool, cache, version)}
         )
-        out["review_items_staged"] = await stage(ReviewQueue(pool, dict(DEMO_KINDS)))
+        out["review_items_staged"] = await stage(ReviewQueue(pool, dict(DEMO_KINDS)), version)
         return out
     finally:
         await pool.close()

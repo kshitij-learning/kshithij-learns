@@ -140,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - run agains
     parser.add_argument("--base", required=True)
     parser.add_argument("--keys", type=Path, required=True)
     parser.add_argument("--project", default="local-dev")
-    parser.add_argument("--concept", default="FIX.MAT.FUNC")
+    parser.add_argument("--concept", default="MAT.CONICS")
     parser.add_argument("--students", type=int, default=20)
     parser.add_argument("--seconds", type=float, default=120)
     parser.add_argument("--warmup", type=float, default=5)
