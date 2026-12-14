@@ -1,5 +1,6 @@
 """The key sheet of a content version (B25 switch-over): for every question the version serves,
-its concept, its key and what each option's card is. Read only.
+its concept, its key, what each option's card is and the card's id (the entity
+`explain` starts from, v0.48). Read only.
 
 The e2e tests need to know which option is right and which one shows a
 misconception. For the fixture that came from the fixture file; for real content it lives only
@@ -52,6 +53,7 @@ def _entry(
             elif card.card_type == "concept_fallback":
                 diagnosis["type"] = "unmapped"
             entry["diagnosis"] = diagnosis
+            entry["card_id"] = str(stored.card_id)  # for `explain diagnostic_cards:<id>`
         options.append(entry)
     return {
         "question_id": question.question_id,
@@ -62,6 +64,7 @@ def _entry(
         "type": question.question_type,
         "correct_answer": question.key,
         "options": options,
+        **({"card_id": str(question.cards[None].card_id)} if None in question.cards else {}),
     }
 
 

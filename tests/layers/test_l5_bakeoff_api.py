@@ -195,6 +195,8 @@ def test_the_bakeoff_is_blind_scored_by_its_rule_and_promoted(
         staged = {s["concept_id"]: s["item_id"] for s in promoted.json()["staged"]}
         promoted_a = item(api, staged[A])
         written = act(api, staged[A], "approve")
+        chain = api.get(f"/v1/decisions/explain?entity=misconceptions:{A}",
+                        headers=as_user(api, "faculty-1")).json()  # fmt: skip
 
     assert refused.status_code == 403
     assert started.status_code == 200, started.text
@@ -258,6 +260,15 @@ def test_the_bakeoff_is_blind_scored_by_its_rule_and_promoted(
     assert read["scored"]["chosen_tier"] == "author"
     assert read["judged"] == read["to_judge"] == 4
     assert written.status_code == 200, written.text
+    # promote logs where the concept's L5 came from, so explain counts its bake-off (v0.48)
+    label = rows(database_url, "SELECT label FROM eval.l5_bakeoff WHERE run_id = %s AND "
+                 "concept_id = %s AND tier = 'author'", run_id, A)[0][0]  # fmt: skip
+    assert rows(database_url, "SELECT inputs_ref, alternatives FROM decision_log WHERE kind = "
+                "'bakeoff_promote' AND entity_id = %s", A) == [
+        ([f"l5_bakeoff:{A}"], {"run_id": run_id, "label": label, "tier": "author"})
+    ]  # fmt: skip
+    reached = {f"{e['entity_type']}:{e['entity_id']}": e for e in chain["entities"]}
+    assert reached[f"l5_bakeoff:{A}"]["calls"] == 2  # both arms
     assert rows(database_url, "SELECT count(*) FROM misconception_concept_links "
                 "WHERE concept_id = %s", A) == [(3,)]  # fmt: skip
     # the golden set never reaches a prompt, and no student can read the eval schema

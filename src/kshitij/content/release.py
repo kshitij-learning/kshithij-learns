@@ -23,8 +23,9 @@ from pydantic import ValidationError
 
 from kshitij.content.cards import parse_card
 from kshitij.content.matching import SLIPS
+from kshitij.content.provenance import card_inputs, compile_decision, probe_positions
 from kshitij.layers.base import LayerError
-from kshitij.llm.ledger import Pool
+from kshitij.llm.ledger import Pool, insert_decision
 from kshitij.review.model import Conn, Draft, Item, ReviewError, ReviewKind
 from kshitij.review.queue import ReviewQueue
 
@@ -305,15 +306,31 @@ class Releases:
             await conn.execute(
                 "DELETE FROM diagnostic_cards WHERE content_version = %s", (version_id,)
             )
+            positions = await probe_positions(
+                conn, [b.probe_id for b in built if b.probe_id is not None]
+            )
             for b in built:
-                await conn.execute(
-                    "INSERT INTO diagnostic_cards (content_version, question_id, option_id, "
-                    "card_type, concept_id, misconception_id, probe_id, card) "
-                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-                    (version_id, b.question_id, b.option_id, b.card["card_type"],
-                     b.card["concept_id"], b.misconception_id, b.probe_id,
-                     json.dumps(b.card, default=str)),
+                row = await (
+                    await conn.execute(
+                        "INSERT INTO diagnostic_cards (content_version, question_id, option_id, "
+                        "card_type, concept_id, misconception_id, probe_id, card) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING card_id::text",
+                        (version_id, b.question_id, b.option_id, b.card["card_type"],
+                         b.card["concept_id"], b.misconception_id, b.probe_id,
+                         json.dumps(b.card, default=str)),
+                    )
+                ).fetchone()  # fmt: skip
+                if row is None:
+                    raise RuntimeError("INSERT ... RETURNING returned no row")
+                position = positions.get(b.probe_id) if b.probe_id is not None else None
+                inputs = card_inputs(
+                    version_id, b.question_id, b.option_id, b.card["card_type"],
+                    b.card["concept_id"], position,
                 )  # fmt: skip
+                # Each card's sources, in the decision log (v0.48): explain starts here.
+                await insert_decision(
+                    conn, compile_decision(row[0], inputs, b.card["card_type"], by)
+                )
             await conn.execute(
                 "UPDATE content_versions SET summary = %s, scope_id = %s WHERE version_id = %s",
                 (json.dumps(summary), scope_id, version_id),
