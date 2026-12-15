@@ -806,6 +806,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/layers/{layer}/{concept_id}/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revise
+         * @description Stage the concept's approved record again, unchanged and without a model call, for
+         *     faculty to correct its text in the Studio (L5 only, v0.50). Approval rewrites it and keeps
+         *     every misconception's id. 409 `not_approved` with nothing to revise, `pending` while an
+         *     item waits; 422 `not_revisable` for another layer.
+         */
+        post: operations["revise_v1_layers__layer___concept_id__revise_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/llm/batches": {
         parameters: {
             query?: never;
@@ -5406,6 +5429,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LayerReadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revise_v1_layers__layer___concept_id__revise_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                layer: "L1" | "L2" | "L3" | "L4" | "L5" | "L9" | "L6" | "L8" | "L1B";
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayerRunOut"];
                 };
             };
             /** @description Validation Error */
