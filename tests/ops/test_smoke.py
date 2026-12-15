@@ -766,3 +766,32 @@ def test_the_explain_command_prints_the_chain_and_its_cost(
 
     with pytest.raises(SmokeFailed, match="403"):
         explain(refused, {}, "questions:Q1")
+
+
+def test_read_prints_the_record_and_revise_stages_it(capsys: pytest.CaptureFixture[str]) -> None:
+    from kshitij.ops.smoke import record
+
+    seen: list[tuple[str, str]] = []
+
+    def call(method: str, path: str, _: Any, auth: dict[str, str]) -> Reply:
+        seen.append((method, path))
+        if method == "GET":
+            found = {"misconceptions": [{"remediation": "Check it."}]}
+            at = "2026-12-11T04:34:32Z"
+            body = {"state": "approved", "approved_by": "faculty-1", "approved_at": at}
+            return Reply(200, {**body, "record": found}, {})
+        return Reply(200, {"concepts": [{"concept_id": "MAT.X", "status": "staged",
+                                         "item_id": "i-1", "cost_usd": "0"}]}, {})  # fmt: skip
+
+    record(call, {}, "read", "L5", "MAT.X")
+    record(call, {}, "revise", "L5", "MAT.X")
+    out = capsys.readouterr().out
+    assert seen == [("GET", "/v1/layers/L5/MAT.X"), ("POST", "/v1/layers/L5/MAT.X/revise")]
+    assert '"remediation": "Check it."' in out
+    assert '"item_id": "i-1"' in out
+
+    def refused(*_: Any) -> Reply:
+        return Reply(409, {"code": "pending"}, {})
+
+    with pytest.raises(SmokeFailed, match="409"):
+        record(refused, {}, "revise", "L5", "MAT.X")

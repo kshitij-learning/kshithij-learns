@@ -39,6 +39,12 @@ organization's domain policy forbids that; baseline v0.14).
                                         line per concept (B20, B21). Safe to run again: staged
                                         and approved concepts are skipped, and a concept whose
                                         previous layer is not approved is blocked
+    python -m kshitij.ops.smoke read LAYER CONCEPT_ID
+                                        read only: a concept's approved layer record, one JSON
+                                        line (v0.50)
+    python -m kshitij.ops.smoke revise LAYER CONCEPT_ID
+                                        stage the approved record again, unchanged and with no
+                                        model call, for faculty to correct (L5 only, v0.50)
     python -m kshitij.ops.smoke explain ENTITY
                                         read only: the decision chain behind a record and what
                                         every call in it cost, e.g. questions:<id> (Demo 2)
@@ -585,6 +591,23 @@ def flags(call: Call, auth: dict[str, str], kind: str) -> list[dict[str, Any]]:
     return list(found["items"])
 
 
+def record(call: Call, auth: dict[str, str], command: str, layer: str, concept: str) -> Any:
+    """v0.50: `read` prints a concept's approved layer record (read only); `revise` stages it
+    again for faculty to correct, and prints the item."""
+    path = f"/v1/layers/{quote(layer, safe='')}/{quote(concept, safe='')}"
+    if command == "read":
+        found = expect(call("GET", path, None, auth), 200, "read")
+        say("read", layer=layer, concept_id=concept, state=found["state"],
+            approved_by=found["approved_by"], approved_at=found["approved_at"],
+            record=found["record"])  # fmt: skip
+        return found
+    found = expect(call("POST", path + "/revise", None, auth), 200, "revise")
+    for c in found["concepts"]:
+        say("revise", layer=layer, concept_id=c["concept_id"], status=c["status"],
+            item_id=c["item_id"], cost_usd=c["cost_usd"])  # fmt: skip
+    return found
+
+
 def explain(call: Call, auth: dict[str, str], entity: str) -> dict[str, Any]:
     """Read only: `/v1/decisions/explain` for one record (baseline §3, Demo 2): a line per
     decision in its chain, a line per record with its calls and cost, then the total."""
@@ -641,6 +664,8 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             "bakeoff-void",
             "legacy",
             "explain",
+            "read",
+            "revise",
             "match",
             "compile",
             "key-checks",
@@ -688,6 +713,10 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
             if len(args.graph) != 1:
                 raise SmokeFailed("flags needs KIND")
             flags(http(base, timeout=120), auth, args.graph[0])
+        elif args.command in ("read", "revise"):
+            if len(args.graph) != 2:
+                raise SmokeFailed(f"{args.command} needs LAYER CONCEPT_ID")
+            record(http(base, timeout=120), auth, args.command, *args.graph)
         elif args.command == "explain":
             if len(args.graph) != 1:
                 raise SmokeFailed("explain needs ENTITY")

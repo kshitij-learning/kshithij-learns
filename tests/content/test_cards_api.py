@@ -344,3 +344,57 @@ def test_a_fresh_rematch_calls_the_model_again_and_a_budget_stop_is_402(
     assert replayed["cost_usd"] == "0"
     assert (fresh["status"], fresh["question_id"]) == ("staged", "Q1")
     assert fresh["cost_usd"] != "0"
+
+
+def test_an_approved_l5_is_revised_in_place_without_a_model_call(
+    api: TestClient, database_url: str
+) -> None:
+    """v0.50: ops stage the approved L5 again, unchanged; faculty correct its text; approval
+    rewrites it and keeps every id, so L6+7, L8 and matched options still point at it."""
+    setup(database_url)
+    keyed(database_url)
+    with api:
+        requests = script(api, canned)
+        ops = as_user(api, "ops-1")
+        nothing = api.post(f"/v1/layers/L5/{A}/revise", headers=ops)
+        through_l5(api)
+        approve_all(api, generate(api, "L6"))
+        before = rows(database_url, "SELECT misconception_id, remediation FROM misconceptions "
+                      "WHERE NOT fixture ORDER BY 1")  # fmt: skip
+        calls = len(requests)
+        revised = api.post(f"/v1/layers/L5/{A}/revise", headers=ops)
+        twice = api.post(f"/v1/layers/L5/{A}/revise", headers=ops)
+        other = api.post(f"/v1/layers/L6/{A}/revise", headers=ops)
+        not_ops = api.post(f"/v1/layers/L5/{A}/revise", headers=as_user(api, "faculty-1"))
+        staged = revised.json()["concepts"][0]
+        draft = item(api, str(staged["item_id"]))["draft"]
+        fixed = "Start from the vertex form and check which axis the parabola opens along."
+        edited = act(api, str(staged["item_id"]), "edit", payload={**draft, "misconceptions": [
+            {**draft["misconceptions"][0], "remediation": fixed}, *draft["misconceptions"][1:]
+        ]})  # fmt: skip
+
+    assert nothing.status_code == 409
+    assert nothing.json()["code"] == "not_approved"
+    assert revised.status_code == 200, revised.text
+    assert (staged["status"], staged["cost_usd"]) == ("staged", "0")
+    assert [f["code"] for f in staged["flags"]] == ["revise"]
+    assert len(requests) == calls  # no model call
+    # the draft is the approved record as it is, in the layer's own shape
+    assert [m["remediation"] for m in draft["misconceptions"]] == [
+        r[1] for r in before if r[0].startswith(f"MIS.{A}.")
+    ]
+    assert "misconception_id" not in draft["misconceptions"][0]
+    assert twice.status_code == 409
+    assert twice.json()["code"] == "pending"
+    assert other.status_code == 422
+    assert other.json()["code"] == "not_revisable"
+    assert not_ops.status_code == 403
+    assert edited.status_code == 200, edited.text
+    after = rows(database_url, "SELECT misconception_id, remediation FROM misconceptions "
+                 "WHERE NOT fixture ORDER BY 1")  # fmt: skip
+    assert [r[0] for r in after] == [r[0] for r in before]  # every id kept
+    assert after[0][1] == fixed
+    assert after[1:] == before[1:]
+    used = rows(database_url, "SELECT count(*) FROM distractor_templates d JOIN misconceptions "
+                "m USING (misconception_id) WHERE NOT m.fixture")  # fmt: skip
+    assert used[0][0] > 0  # L6+7 still points at the revised misconceptions

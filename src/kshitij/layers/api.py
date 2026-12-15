@@ -133,6 +133,18 @@ async def generate(layer: Layer, body: LayerRunIn, request: Request, _: Ops) -> 
     return _run(run)
 
 
+@router.post("/{layer}/{concept_id}/revise", response_model=LayerRunOut)
+async def revise(layer: Layer, concept_id: str, request: Request, principal: Ops) -> LayerRunOut:
+    """Stage the concept's approved record again, unchanged and without a model call, for
+    faculty to correct its text in the Studio (L5 only, v0.50). Approval rewrites it and keeps
+    every misconception's id. 409 `not_approved` with nothing to revise, `pending` while an
+    item waits; 422 `not_revisable` for another layer."""
+    try:
+        return _run(await _builder(request).revise(layer, concept_id, principal.user_id))
+    except FAILURES as exc:
+        raise _error(exc) from exc
+
+
 @router.get("/{layer}/{concept_id}", response_model=LayerReadOut)
 async def read(layer: Layer, concept_id: str, request: Request, _: Reader) -> LayerReadOut:
     """One concept's layer: its state, the pending review item, the approved record, and its

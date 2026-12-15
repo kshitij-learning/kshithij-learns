@@ -9743,6 +9743,74 @@
         ]
       }
     },
+    "/v1/layers/{layer}/{concept_id}/revise": {
+      "post": {
+        "description": "Stage the concept's approved record again, unchanged and without a model call, for\nfaculty to correct its text in the Studio (L5 only, v0.50). Approval rewrites it and keeps\nevery misconception's id. 409 `not_approved` with nothing to revise, `pending` while an\nitem waits; 422 `not_revisable` for another layer.",
+        "operationId": "revise_v1_layers__layer___concept_id__revise_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "layer",
+            "required": true,
+            "schema": {
+              "enum": [
+                "L1",
+                "L2",
+                "L3",
+                "L4",
+                "L5",
+                "L9",
+                "L6",
+                "L8",
+                "L1B"
+              ],
+              "title": "Layer",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "concept_id",
+            "required": true,
+            "schema": {
+              "title": "Concept Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayerRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revise",
+        "tags": [
+          "layers"
+        ]
+      }
+    },
     "/v1/llm/batches": {
       "post": {
         "description": "Send a Batch API job (half the live price, results within about 24 h).",
