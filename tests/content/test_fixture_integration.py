@@ -260,3 +260,11 @@ def test_the_key_sheet_reads_back_what_the_fixture_file_says(db: str) -> None:
     assert {(q["chapter_id"], q["chapter_name"]) for q in found["questions"]} == {
         ("FIX.MAT.FUNC", "Functions")
     }
+    # each card's id, so a presenter can run explain on it (v0.48)
+    ids = {r[0] for r in rows(db, "SELECT card_id::text FROM diagnostic_cards "
+                              "WHERE content_version = %s", VERSION)}  # fmt: skip
+    listed = [o["card_id"] for q in found["questions"] for o in q["options"] if "card_id" in o]
+    listed += [q["card_id"] for q in found["questions"] if "card_id" in q]
+    assert sorted(listed) == sorted(ids)
+    assert all("card_id" in o for q in found["questions"] for o in q["options"]
+               if "diagnosis" in o)  # fmt: skip

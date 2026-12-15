@@ -45,12 +45,13 @@ from pydantic import Field
 
 from kshitij.build.contract import Context, Contract, Target
 from kshitij.build.loop import BY, BuildLoop
+from kshitij.content.provenance import promote_decision
 from kshitij.kernel.models import StrictModel
 from kshitij.layers import l5
 from kshitij.layers.specs import SPECS, LayerError, Prepared, flag
 from kshitij.llm.embeddings import Embedder, EmbedText
 from kshitij.llm.gateway import Gateway
-from kshitij.llm.ledger import Pool
+from kshitij.llm.ledger import Pool, insert_decision
 from kshitij.review.model import Conn, Draft, Item, ReviewError, ReviewKind
 from kshitij.review.queue import ReviewQueue
 
@@ -519,14 +520,15 @@ class BakeoffBuilder:
                 raise LayerError(409, "promoted", f"{run_id} was promoted already")
             rows = await (
                 await conn.execute(
-                    "SELECT b.concept_id, b.status, b.verdicts, r.state, r.final, b.payload "
+                    "SELECT b.concept_id, b.status, b.verdicts, r.state, r.final, b.label "
                     "FROM eval.l5_bakeoff b LEFT JOIN review_items r USING (item_id) "
                     "WHERE b.run_id = %s AND b.tier = %s ORDER BY b.concept_id",
                     (run_id, run[3]),
                 )
             ).fetchall()
         staged, left = [], []
-        for concept_id, status, judged, state, final, _ in rows:
+        arms: dict[str, str] = {}
+        for concept_id, status, judged, state, final, label in rows:
             if status != "staged" or state == "rejected" or final is None:
                 left.append(concept_id)
                 continue
@@ -556,11 +558,16 @@ class BakeoffBuilder:
                 )
             )
             staged.append({"concept_id": concept_id, "item_id": str(item)})
-        async with self.pool.connection() as conn:
+            arms[concept_id] = str(label)
+        async with self.pool.connection() as conn, conn.transaction():
             await conn.execute(
                 "UPDATE eval.l5_bakeoff_runs SET promoted_at = now() WHERE run_id = %s",
                 (run_id,),
             )
+            # Which arm each concept's misconceptions came from, so explain reaches the
+            # calls that wrote them (they are charged to the arm, v0.48).
+            for concept_id, label in arms.items():
+                await insert_decision(conn, promote_decision(run_id, concept_id, label, run[3]))
         return {"run_id": run_id, "tier": run[3], "staged": staged, "left": left}
 
     async def recall(self, run_id: str, threshold: float = THRESHOLD) -> dict[str, Any]:

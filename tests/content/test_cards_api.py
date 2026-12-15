@@ -7,6 +7,7 @@ import json
 from typing import Any
 
 import psycopg
+import pytest
 from fastapi.testclient import TestClient
 
 from kshitij.content.cards import parse_card
@@ -79,6 +80,15 @@ def test_cards_are_built_checked_reviewed_compiled_and_released(
         report = api.get("/v1/content/key-checks?scope_id=MAT.C",
                          headers=as_user(api, "faculty-1")).json()  # fmt: skip
         record = api.get(f"/v1/layers/L1B/{A}", headers=as_user(api, "faculty-1")).json()
+        cards = rows(database_url, "SELECT card_id::text, card_type, option_id FROM "
+                     "diagnostic_cards WHERE content_version = %s", VERSION)  # fmt: skip
+        chains = {
+            c[1] + ("" if c[2] is not None else "/numeric"): api.get(
+                f"/v1/decisions/explain?entity=diagnostic_cards:{c[0]}",
+                headers=as_user(api, "faculty-1"),
+            ).json()
+            for c in cards
+        }
 
     # L6+7 needs L5 approved; then one template per eligible pair, each with defaults
     assert through_l4_only.status_code == 409 or all(
@@ -144,6 +154,40 @@ def test_cards_are_built_checked_reviewed_compiled_and_released(
                      "'published' ORDER BY 1")  # fmt: skip
     assert [p[0] for p in published] == ["MAT.C", "MAT.C.T", A]
     assert frozen.status_code == 409
+    # each card's sources are in the decision log (v0.48): explain from a card reaches the
+    # match, L1, L1B, L5, L6+7, L8 and its key check, and the release, with their calls
+    compiled_ids = {c[0] for c in cards}
+    logged = rows(database_url, "SELECT entity_id, inputs_ref FROM decision_log WHERE "
+                  "kind = 'card_compile'")  # fmt: skip
+    assert compiled_ids <= {r[0] for r in logged}
+    # the early compile's cards keep their decisions after the draft is rebuilt; the refused
+    # (frozen) compile logs none
+    assert len(logged) == len(cards) + early.json()["summary"]["cards"]
+    reached = {k: {f"{e['entity_type']}:{e['entity_id']}" for e in v["entities"]}
+               for k, v in chains.items()}  # fmt: skip
+    probe = rows(database_url, "SELECT position FROM diagnostic_probes p JOIN diagnostic_cards "
+                 "c USING (probe_id) WHERE c.card_type = 'misconception'")[0][0]  # fmt: skip
+    assert {
+        "questions:Q1", f"misconceptions:{A}", f"distractor_templates:{A}",
+        f"diagnostic_probes:{A}", f"diagnostic_probes:{A}#{probe}",
+        f"content_versions:{VERSION}",
+    } < reached["misconception"]  # fmt: skip
+    assert reached["execution_slip"] >= {"questions:Q1", f"content_versions:{VERSION}"}
+    assert {f"concept_factsheet:{A}", f"concept_factsheets:{A}", f"misconceptions:{A}",
+            f"content_versions:{VERSION}"} < reached["concept_fallback/numeric"]  # fmt: skip
+    assert "questions:Q1" in reached["concept_fallback"]
+    assert "questions:Q4" not in reached["concept_fallback/numeric"]
+    mis = chains["misconception"]
+    costs = {f"{e['entity_type']}:{e['entity_id']}": e for e in mis["entities"]}
+    for ref in ("questions:Q1", f"misconceptions:{A}", f"distractor_templates:{A}",
+                f"diagnostic_probes:{A}", f"diagnostic_probes:{A}#{probe}"):  # fmt: skip
+        assert costs[ref]["calls"] > 0, ref
+    assert float(mis["cost_usd"]) == pytest.approx(
+        sum(float(e["cost_usd"]) for e in mis["entities"])
+    )
+    steps = {(d["depth"], d["decision"]["kind"]) for d in mis["decisions"]}
+    assert (0, "card_compile") in steps
+    assert {(1, "review")} <= steps  # the faculty approvals of what the card rests on
     assert B  # B has no questions: it gets no card and stays unpublished
 
 
