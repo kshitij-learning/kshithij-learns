@@ -54,3 +54,17 @@ cards).
 Terraform `content_version` → `mat-conics-v2` (owner's OK needed for the apply); e2e reads
 the v2 sheet; Demo 2's explain step names Asha's v2 card (Q012 B, `8a73ffe0…`).
 `mat-conics-v1` stays published but unserved.
+
+## 6. After the switch-over
+
+Applied with the owner's OK: api-00054 and chat-00044 serve `mat-conics-v2`; `/readyz` 200
+once release `39c19ecc` was approved. Main run after the merge passed deploy and e2e on v2.
+
+`demo-reset` (`kshitij-smoke-mv29s`) re-seeded Asha from v2 cards (12 answers, 2 probe
+answers, 1 chapter test); 8 demo drafts pending (7 staged, `JEE_APR26_6S1_Q003:B` already
+pending).
+
+`explain,diagnostic_cards:8a73ffe0-2556-42dd-9c2c-c24ceaf4613f` (`kshitij-smoke-xc4jp`):
+**62 decisions over 22 records, $0.73707205**, not truncated, none unreadable. Output in
+[explain-card-v2.txt](explain-card-v2.txt). v1's card showed 59 over 19; the extra entries
+are this round's L5 review items and v2's compile, all at $0.
