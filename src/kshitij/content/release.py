@@ -134,21 +134,23 @@ class Concepts:
         found = await self._once(("probe", misconception_id), read)
         return dict(found) if found else None
 
-    async def path(self, concept_id: str) -> tuple[list[str], str]:
-        async def read() -> tuple[list[str], str]:
+    async def path(self, concept_id: str) -> tuple[list[str], str, Any]:
+        """The approved solution path (L1), who approved it and when."""
+
+        async def read() -> tuple[list[str], str, Any]:
             row = await (
                 await self.conn.execute(
-                    "SELECT solution_path_tree, approved_by FROM concept_factsheets "
+                    "SELECT solution_path_tree, approved_by, approved_at FROM concept_factsheets "
                     "WHERE concept_id = %s AND faculty_approved",
                     (concept_id,),
                 )
             ).fetchone()
             if row is None:
-                return [], ""
-            return [str(s["action"]) for s in row[0]][:8], str(row[1] or "")
+                return [], "", None
+            return [str(s["action"]) for s in row[0]][:8], str(row[1] or ""), row[2]
 
         found = await self._once(("path", concept_id), read)
-        return list(found[0]), str(found[1])
+        return list(found[0]), str(found[1]), found[2]
 
     def provenance(
         self, misconception_id: str | None, template: str | None, by: str, at: Any
@@ -163,7 +165,7 @@ class Concepts:
         }
 
     async def fallback(self, concept_id: str, reason: str) -> tuple[dict[str, Any], int | None]:
-        steps, by = await self.path(concept_id)
+        steps, by, at = await self.path(concept_id)
         if not steps:
             raise ReviewError(f"{concept_id} has no approved solution path for a fallback card")
         top = (await self.misconceptions(concept_id))[:3]
@@ -178,7 +180,7 @@ class Concepts:
             ],
             "prereq_hints": await self.hints(concept_id),
             "probe": probe,
-            "provenance": self.provenance(None, None, by, None),
+            "provenance": self.provenance(None, None, by, at),  # the L1 approval (v0.49)
         }
         return card, probe["probe_id"] if probe else None
 

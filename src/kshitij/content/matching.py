@@ -379,8 +379,9 @@ class Matcher:
         self.gate = asyncio.Semaphore(gateway.routes[TIER].max_concurrent)
 
     async def run(
-        self, scope_id: str, cap: Decimal | None = None, regenerate: bool = False
-    ) -> tuple[str, list[QuestionRun]]:
+        self, scope_id: str, cap: Decimal | None = None, regenerate: bool = False,
+        fresh: bool = False,
+    ) -> tuple[str, list[QuestionRun]]:  # fmt: skip
         subject, concepts = await self.scope(scope_id)
         async with self.pool.connection() as conn:
             rows = await (await conn.execute(QUESTIONS, (concepts,))).fetchall()
@@ -425,7 +426,7 @@ class Matcher:
             contract = Contract(
                 name=KIND, task=KIND, version="v1", tier=TIER, schema=OptionMatch,
                 entity_type=ENTITY, review_kind=KIND, context=read,
-                rules=rules_for(question_id, known), timeout_seconds=150.0,
+                rules=rules_for(question_id, known), timeout_seconds=150.0, fresh=fresh,
                 description=f"options of {question_id} matched to misconceptions",
             )  # fmt: skip
             loop = BuildLoop(self.gateway, self.gateway.ledger, self.queue)
@@ -439,6 +440,12 @@ class Matcher:
             return QuestionRun(question_id, concept_id, outcome.status, reason,
                                outcome.item_id, outcome.cost_usd)  # fmt: skip
 
-        async with asyncio.TaskGroup() as group:
-            tasks = [group.create_task(one(str(r[0]), str(r[1]))) for r in rows]
+        try:  # one question's outage or budget stop cancels the others; raise it, not the group
+            async with asyncio.TaskGroup() as group:
+                tasks = [group.create_task(one(str(r[0]), str(r[1]))) for r in rows]
+        except BaseExceptionGroup as failed:
+            first: BaseException = failed
+            while isinstance(first, BaseExceptionGroup):
+                first = first.exceptions[0]
+            raise first from failed
         return run_id, [t.result() for t in tasks]

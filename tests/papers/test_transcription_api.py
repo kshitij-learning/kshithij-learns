@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 from kshitij.llm.fake import json_response, transcribe
 from kshitij.llm.types import ProviderRequest, ProviderResponse
 from kshitij.papers import pdf
+from kshitij.resilience.breaker import BreakerPolicy
 from kshitij.resilience.errors import TimedOut
 from kshitij.resilience.retry import RetryPolicy
 from tests.papers.pdfgen import fixture_pages
@@ -548,7 +549,7 @@ def test_a_chunk_the_model_cannot_answer_in_time_shrinks(
     ) == [("Section A", True, None), ("Section B", True, None), ("all", False, "timeout")]
 
 
-def test_one_question_that_times_out_is_an_outage(api: TestClient) -> None:
+def test_one_question_that_times_out_is_an_outage(api: TestClient, database_url: str) -> None:
     """A chunk shrinks only so far: a single question the model cannot answer in time stops
     the request (504), rather than staging a subject of empty questions."""
 
@@ -560,12 +561,18 @@ def test_one_question_that_times_out_is_an_outage(api: TestClient) -> None:
     with api:
         ready(api)
         no_waits(api)
+        # The breaker stays out of it: the chunks holding question 50 time out while their
+        # siblings succeed concurrently, so whether 5 timeouts land in a row (and the breaker
+        # opens mid-request, a 503) depended on database timing. That was the flake (v0.49).
+        # The breaker opening on timeouts is tested in tests/resilience.
+        api.app.state.gateway.breaker_policy = BreakerPolicy(  # type: ignore[attr-defined]
+            consecutive_failures=10_000, failure_rate=2.0
+        )
         script(api, question_50_is_slow)
         out = run(api, subjects=["Physics"])
-        again = run(api, subjects=["Physics"])
 
     assert out.status_code == 504, out.text
     assert out.json()["code"] == "model_timeout"
-    # nothing was staged; after that many timeouts the model's breaker is open, so the next
-    # request is refused at once instead of waiting on the model again
-    assert (again.status_code, again.json()["code"]) == (503, "model_unavailable")
+    assert rows(database_url, "SELECT count(*) FROM review_items WHERE kind = 'paper_subject'") == [
+        (0,)
+    ]  # nothing was staged

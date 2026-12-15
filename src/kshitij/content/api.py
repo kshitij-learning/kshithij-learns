@@ -39,6 +39,9 @@ class MatchIn(StrictModel):
     scope_id: str = Field(min_length=1, max_length=120, description="a concept, or any node above")
     run_cap_usd: Decimal | None = Field(default=None, gt=0)
     regenerate: bool = Field(default=False, description="also re-match approved questions")
+    fresh: bool = Field(
+        default=False, description="call the model again instead of replaying cached answers"
+    )
 
 
 class MatchQuestionOut(StrictModel):
@@ -66,10 +69,14 @@ class CompileIn(StrictModel):
 async def match(body: MatchIn, request: Request, _: Ops) -> MatchOut:
     """Match every keyed past-paper MCQ under `scope_id` whose concept has approved L6+7:
     one reason-tier call per question, one `option_match` review item per question.
-    Questions with approved matches are skipped unless `regenerate`."""
+    Questions with approved matches are skipped unless `regenerate`; `fresh` skips the result
+    cache (a re-match after a rejection). A budget stop or an outage fails the run with its
+    own error."""
     matcher: Matcher = request.app.state.matcher
     try:
-        run_id, runs = await matcher.run(body.scope_id, body.run_cap_usd, body.regenerate)
+        run_id, runs = await matcher.run(
+            body.scope_id, body.run_cap_usd, body.regenerate, body.fresh
+        )
     except FAILURES as exc:
         raise _error(exc) from exc
     questions = [MatchQuestionOut(**r.__dict__) for r in runs]

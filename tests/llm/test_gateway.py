@@ -213,6 +213,26 @@ async def test_timeouts_are_retried_then_raised(
     assert ledger.statuses() == [("timeout", "us-central1")] * 3
 
 
+async def test_repeated_timeouts_open_the_breaker(
+    make_gateway: GatewayFactory, ledger: MemoryLedger
+) -> None:
+    """Timeouts count as failures: after enough in a row the model is refused at once
+    (moved here from the transcription test, where it raced with sibling chunks; v0.49)."""
+
+    async def never(request: ProviderRequest) -> ProviderResponse:
+        await asyncio.Event().wait()
+        raise AssertionError
+
+    gateway, provider = make_gateway(timeout=0.01, fallback=None)
+    provider.generate = never  # type: ignore[method-assign]
+
+    for _ in range(2):  # 3 tries each: the 5th timeout in a row opens the breaker
+        with pytest.raises((TimedOut, CircuitOpen)):
+            await gateway.generate(smoke())
+    with pytest.raises(CircuitOpen):
+        await gateway.generate(smoke())
+
+
 async def test_a_call_may_wait_longer_than_the_default(
     make_gateway: GatewayFactory, ledger: MemoryLedger
 ) -> None:

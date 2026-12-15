@@ -534,16 +534,19 @@ def id_token(audience: str) -> str:  # pragma: no cover - needs the metadata ser
 
 
 def cards(call: Call, auth: dict[str, str], command: str, args: list[str]) -> Any:
-    """B24-B25: `match SCOPE [CAP]` matches past-paper options, a line per question;
+    """B24-B25: `match SCOPE [CAP] [fresh]` matches past-paper options, a line per question
+    (`fresh` calls the model again instead of replaying a cached answer);
     `compile SCOPE VERSION` compiles a draft release; `key-checks SCOPE` reports the L8 key
     verifier."""
     if command == "match":
-        if len(args) not in (1, 2):
-            raise SmokeFailed("match needs SCOPE_ID [CAP]")
+        if len(args) not in (1, 2, 3) or args[2:] not in ([], ["fresh"]):
+            raise SmokeFailed("match needs SCOPE_ID [CAP] [fresh]")
         body: dict[str, Any] = {
             "scope_id": args[0],
             "run_cap_usd": args[1] if len(args) > 1 else "1",
         }
+        if args[2:] == ["fresh"]:
+            body["fresh"] = True
         found = expect(call("POST", "/v1/content/match", body, auth), 200, "match")
         counts: dict[str, int] = {}
         for q in found["questions"]:

@@ -143,6 +143,8 @@ def test_cards_are_built_checked_reviewed_compiled_and_released(
     for (card,) in rows(database_url, "SELECT card FROM diagnostic_cards WHERE "
                         "content_version = %s", VERSION):  # fmt: skip
         parse_card(card)
+        # every card says when its source was approved; a fallback, when L1 was (v0.49)
+        assert card["provenance"]["approved_at"], card["card_type"]
     assert released.status_code == 200, released.text
     assert rows(database_url, "SELECT state FROM content_versions WHERE version_id = %s",
                 VERSION) == [("published",)]  # fmt: skip
@@ -298,3 +300,47 @@ def test_a_fresh_rerun_calls_the_model_again(api: TestClient, database_url: str)
     assert all(c["cost_usd"] == "0" for c in replayed.values())
     assert all(c["cost_usd"] != "0" for c in fresh.values())
     assert {c["status"] for c in fresh.values()} == {"staged"}
+
+
+def bad_match(request: ProviderRequest) -> ProviderResponse:
+    """Every option-match answer names a misconception the concept does not have."""
+    out = canned(request)
+    if "[[option_match]]" in request.prompt:
+        data = json.loads(out.text)
+        for option in data["options"]:
+            if option["kind"] == "misconception":
+                option["misconception_id"] = "MIS.NOT.THERE"
+        return dataclasses.replace(out, text=json.dumps(data))
+    return out
+
+
+def matched_q1(client: TestClient, **body: Any) -> Any:
+    return post(client, "/v1/content/match", {"scope_id": "MAT.C", **body})
+
+
+def test_a_fresh_rematch_calls_the_model_again_and_a_budget_stop_is_402(
+    api: TestClient, database_url: str
+) -> None:
+    """After a rejected match, a plain re-match replays the cached answer and `fresh` calls
+    the model; a run cap too small for one call fails with 402, not 500 (v0.49)."""
+    setup(database_url)
+    keyed(database_url)
+    with api:
+        script(api, canned)
+        through_l5(api)
+        approve_all(api, generate(api, "L6"))
+        script(api, bad_match)  # the first answer breaks a rule, so the loop calls again
+        capped = matched_q1(api, run_cap_usd="0.000001")
+        script(api, canned)
+        first = matched_q1(api).json()["questions"][0]
+        act(api, str(first["item_id"]), "reject", reason="wrong match", reason_code="other")
+        replayed = matched_q1(api).json()["questions"][0]
+        act(api, str(replayed["item_id"]), "reject", reason="wrong match", reason_code="other")
+        fresh = matched_q1(api, fresh=True).json()["questions"][0]
+
+    assert capped.status_code == 402, capped.text
+    assert capped.json()["code"] == "budget_exceeded"
+    assert first["cost_usd"] != "0"
+    assert replayed["cost_usd"] == "0"
+    assert (fresh["status"], fresh["question_id"]) == ("staged", "Q1")
+    assert fresh["cost_usd"] != "0"
