@@ -4,7 +4,7 @@ Baseline §3, Milestone 3. Everything runs on **fixture content**: ten hand-writ
 on Functions → Domain of a function, labelled as fixture on every screen. Real past-paper
 content replaces it at B25 without any change to what is shown here.
 
-> **Since v0.46 (13 Dec 2026) dev serves real content, `mat-conics-v1` (Conic Sections).** The
+> **Since v0.46 (13 Dec 2026) dev serves real content (Conic Sections; `mat-conics-v2` since v0.51).** The
 > steps below are unchanged, but the topic, Asha's confirmed gap and the flagged Studio draft
 > are drawn from the pinned version (baseline v0.46): read *Domain of a function* as the
 > Conic Sections concept the demo seed picks, and **FIX_Q08:B** as the last of the eight

@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { CHAPTER, FOCUS, HAS_NUMERIC, MISCONCEPTION, RIGHT, WRONG, named, sheet, startsWith } from "./content";
 
 // B40 and B42 exits against dev: sign in with the test number, then play the student loop
-// on the pinned content (mat-conics-v1 since the B25 switch-over). The number and its code
+// on the pinned content (mat-conics-v2 since 15 Dec 2026). The number and its code
 // come from Secret Manager (kshitij-dev-test-phone) through the environment, never git. The
 // account keeps its history in dev, so nothing here depends on which question comes first:
 // each question is read and answered on purpose, from the key sheet (./content).

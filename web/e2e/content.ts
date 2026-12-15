@@ -24,7 +24,7 @@ type Entry = {
   card_id?: string; // a numeric question's fallback card
 };
 export const sheet = JSON.parse(
-  readFileSync(fileURLToPath(new URL("./content/mat-conics-v1.json", import.meta.url)), "utf8"),
+  readFileSync(fileURLToPath(new URL("./content/mat-conics-v2.json", import.meta.url)), "utf8"),
 ) as { version: string; questions: Entry[] };
 
 export const RIGHT = new Map(sheet.questions.map((q) => [q.question_id, q.correct_answer]));
