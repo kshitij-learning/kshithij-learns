@@ -4911,6 +4911,12 @@
       "MatchIn": {
         "additionalProperties": false,
         "properties": {
+          "fresh": {
+            "default": false,
+            "description": "call the model again instead of replaying cached answers",
+            "title": "Fresh",
+            "type": "boolean"
+          },
           "regenerate": {
             "default": false,
             "description": "also re-match approved questions",
@@ -7983,7 +7989,7 @@
     },
     "/v1/content/match": {
       "post": {
-        "description": "Match every keyed past-paper MCQ under `scope_id` whose concept has approved L6+7:\none reason-tier call per question, one `option_match` review item per question.\nQuestions with approved matches are skipped unless `regenerate`.",
+        "description": "Match every keyed past-paper MCQ under `scope_id` whose concept has approved L6+7:\none reason-tier call per question, one `option_match` review item per question.\nQuestions with approved matches are skipped unless `regenerate`; `fresh` skips the result\ncache (a re-match after a rejection). A budget stop or an outage fails the run with its\nown error.",
         "operationId": "match_v1_content_match_post",
         "requestBody": {
           "content": {
