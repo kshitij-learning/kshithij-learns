@@ -31,10 +31,10 @@ export function QuestionView({ question, value, onChange, disabled, correct }: P
   const name = `q-${question.question_id}`;
   return (
     <div>
-      <MathText text={question.text} className="block leading-relaxed" />
+      <MathText text={question.text} className="block text-[1.05rem] leading-relaxed" />
       {question.question_type === "numeric" ? (
         <div className="mt-4 max-w-xs">
-          <label className="mb-1 block text-sm font-medium" htmlFor={name}>
+          <label className="mb-1.5 block text-sm font-bold" htmlFor={name}>
             Your answer (a number)
           </label>
           <Input
@@ -50,15 +50,16 @@ export function QuestionView({ question, value, onChange, disabled, correct }: P
           )}
         </div>
       ) : (
-        <fieldset className="mt-4 space-y-2" disabled={disabled}>
+        <fieldset className="mt-5 space-y-2.5" disabled={disabled}>
           <legend className="sr-only">Options</legend>
           {question.options.map((o) => (
             <label
               key={o.label}
               className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-md border border-border p-3",
-                "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
-                value === o.label && "border-primary bg-muted",
+                "group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-border bg-surface p-3.5 transition",
+                "hover:border-border-strong hover:bg-bg",
+                "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+                value === o.label && "border-primary bg-primary-soft/60 hover:border-primary hover:bg-primary-soft/60",
                 correct === o.label && "border-success",
               )}
             >
@@ -68,10 +69,18 @@ export function QuestionView({ question, value, onChange, disabled, correct }: P
                 value={o.label}
                 checked={value === o.label}
                 onChange={() => onChange(o.label)}
-                className="mt-1"
+                className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
               />
-              <span className="font-medium">{o.label}.</span>
-              <MathText text={o.text} />
+              <span
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-extrabold text-muted-fg transition",
+                  value === o.label && "bg-primary text-primary-fg",
+                )}
+              >
+                {o.label}
+                <span className="sr-only">.</span>
+              </span>
+              <MathText text={o.text} className="pt-0.5" />
             </label>
           ))}
         </fieldset>

@@ -52,7 +52,7 @@ export function AnswerBox({ question, testId, onAnswered }: Props) {
   return (
     <Card className="space-y-4" data-question-id={question.question_id} data-question-type={question.question_type}>
       <QuestionView question={question} value={value} onChange={setValue} disabled={busy} />
-      <Button onClick={() => void submit()} disabled={!choice || busy || !online}>
+      <Button onClick={() => void submit()} disabled={!choice || busy || !online} className="w-full sm:w-auto sm:px-8">
         {busy ? "Sending…" : "Submit"}
       </Button>
       {!online && <p className="text-sm text-muted-fg">Reconnect to submit.</p>}

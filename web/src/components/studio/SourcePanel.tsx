@@ -10,8 +10,8 @@ import { sourceOf } from "@/lib/studio";
 export function SourcePanel({ sourceRef }: { sourceRef: Record<string, unknown> | null | undefined }) {
   const source = sourceOf(sourceRef);
   return (
-    <section aria-label="Source" className="space-y-2 rounded-lg border border-border bg-surface p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-fg">Source</h2>
+    <section aria-label="Source" className="space-y-2 rounded-3xl border border-border bg-surface p-5 shadow-card">
+      <h2 className="text-xs font-extrabold uppercase tracking-wide text-primary">Source</h2>
       {"title" in source && source.title && <p className="text-sm font-medium">{source.title}</p>}
       {source.kind === "none" && <p className="text-sm text-muted-fg">No source was recorded for this draft.</p>}
       {source.kind === "text" && (
@@ -22,7 +22,7 @@ export function SourcePanel({ sourceRef }: { sourceRef: Record<string, unknown> 
       {source.kind === "image" && (
         // A page image from storage (B11/B12); its size is unknown, so next/image is not used.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={source.url} alt={source.alt} className="max-w-full rounded border border-border" />
+        <img src={source.url} alt={source.alt} className="max-w-full rounded-2xl border border-border" />
       )}
       {source.kind === "pages" && (
         <div className="space-y-3">
@@ -69,7 +69,7 @@ function PageImage({ paperId, page }: { paperId: string; page: number }) {
   return (
     <figure className="space-y-1">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image.data} alt={alt} className="max-w-full rounded border border-border" />
+      <img src={image.data} alt={alt} className="max-w-full rounded-2xl border border-border" />
       <figcaption className="text-xs text-muted-fg">Page {page}</figcaption>
     </figure>
   );

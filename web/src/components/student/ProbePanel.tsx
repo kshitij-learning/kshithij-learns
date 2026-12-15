@@ -1,10 +1,12 @@
 "use client";
 
+import { Timer } from "lucide-react";
 import { useState } from "react";
 
 import { MathText } from "@/components/Math";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/cn";
 import { useApi } from "@/lib/api";
 import { idempotencyKey, message, unwrap, withRetry } from "@/lib/errors";
 import { useOnline } from "@/lib/online";
@@ -44,22 +46,42 @@ export function ProbePanel({ answerId, probe }: { answerId: number; probe: Probe
   }
 
   return (
-    <Card className="space-y-3" aria-label="Probe">
-      <h2 className="font-semibold">Quick check (30 seconds)</h2>
+    <Card className="space-y-4 border-2 border-primary/30" aria-label="Probe">
+      <h2 className="flex items-center gap-2 text-lg font-extrabold">
+        <span className="flex size-8 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg">
+          <Timer aria-hidden="true" className="size-4" />
+        </span>
+        Quick check (30 seconds)
+      </h2>
       <MathText text={probe.prompt} className="block" />
       <fieldset className="space-y-2" disabled={busy || result !== null}>
         <legend className="sr-only">Probe options</legend>
         {probe.options.map((o) => (
-          <label key={o.label} className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-2">
+          <label
+            key={o.label}
+            className={cn(
+              "relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-border p-3 transition hover:border-border-strong",
+              "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+              choice === o.label && "border-primary bg-primary-soft/60 hover:border-primary",
+            )}
+          >
             <input
               type="radio"
               name={`probe-${answerId}`}
               value={o.label}
               checked={choice === o.label}
               onChange={() => setChoice(o.label)}
-              className="mt-1"
+              className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
             />
-            <span className="font-medium">{o.label}.</span>
+            <span
+              className={cn(
+                "flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-extrabold text-muted-fg",
+                choice === o.label && "bg-primary text-primary-fg",
+              )}
+            >
+              {o.label}
+              <span className="sr-only">.</span>
+            </span>
             <MathText text={o.text} />
           </label>
         ))}
@@ -70,7 +92,12 @@ export function ProbePanel({ answerId, probe }: { answerId: number; probe: Probe
         </Button>
       ) : (
         <div role="status" className="space-y-2">
-          <p className={result.is_correct ? "font-semibold text-success" : "font-semibold text-danger"}>
+          <p
+            className={cn(
+              "rounded-2xl p-3 font-bold",
+              result.is_correct ? "bg-success-soft text-success-soft-fg" : "bg-danger-soft text-danger-soft-fg",
+            )}
+          >
             {result.is_correct
               ? "Right. The earlier answer was probably a slip."
               : `Not quite (answer: ${result.correct_label}). This looks like a real gap worth working on.`}

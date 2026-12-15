@@ -15,9 +15,9 @@ export default function Progress() {
     queryFn: async () => (await unwrap(api.GET("/v1/me/gaps", { params: { query: { evidence: 3 } } }))).data,
   });
   return (
-    <section className="space-y-4">
-      <h1 className="text-xl font-semibold">Your progress</h1>
-      <p className="text-sm text-muted-fg">
+    <section className="space-y-5">
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Your progress</h1>
+      <p className="max-w-prose text-sm text-muted-fg">
         How likely a gap is in each concept, from your answers and quick checks. A gap is confirmed only
         after more than one sign of it.
       </p>

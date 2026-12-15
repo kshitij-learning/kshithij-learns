@@ -1,11 +1,16 @@
+import { ShieldCheck } from "lucide-react";
+
 import type { Provenance } from "@/lib/types";
 
 /** "Why am I seeing this" (§9.3, §13): where the card came from and who stands behind it. */
 export function WhyPanel({ provenance }: { provenance: Provenance }) {
   return (
-    <details className="mt-4 rounded-md border border-border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">Why am I seeing this?</summary>
-      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+    <details className="group mt-4 rounded-2xl border border-border bg-bg p-3 text-sm open:pb-4">
+      <summary className="flex cursor-pointer list-none items-center gap-2 font-bold text-primary [&::-webkit-details-marker]:hidden">
+        <ShieldCheck aria-hidden="true" className="size-4" />
+        Why am I seeing this?
+      </summary>
+      <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 break-all">
         <dt className="text-muted-fg">Content version</dt>
         <dd>
           <code>{provenance.content_version}</code>

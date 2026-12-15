@@ -23,8 +23,8 @@ function Value({ value }: { value: unknown }) {
 
 export function DraftPanel({ title, payload }: { title: string; payload: Record<string, unknown> }) {
   return (
-    <section aria-label={title} className="space-y-2 rounded-lg border border-border p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-fg">{title}</h2>
+    <section aria-label={title} className="space-y-2 rounded-3xl border border-border bg-surface p-5 shadow-card">
+      <h2 className="text-xs font-extrabold uppercase tracking-wide text-primary">{title}</h2>
       <dl className="space-y-2 text-sm">
         {Object.entries(payload).map(([key, value]) => (
           <div key={key}>
@@ -45,7 +45,7 @@ function History({ actions }: { actions: ItemAction[] }) {
   if (actions.length === 0) return null;
   return (
     <section aria-label="History" className="text-sm">
-      <h2 className="mb-1 font-semibold">History</h2>
+      <h2 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-primary">History</h2>
       <ul className="space-y-1 text-muted-fg">
         {actions.map((a) => (
           <li key={a.action_id}>
@@ -92,12 +92,12 @@ function Decide({ item, next }: { item: ItemDetail; next: string | null }) {
   return (
     <div className="space-y-3">
       {act.isError && (
-        <p role="alert" className="rounded-md border border-danger p-3 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger-soft p-3 text-sm font-medium text-danger-soft-fg">
           Not saved: {studioMessage(act.error)}
         </p>
       )}
       {!pending && (
-        <p role="status" className="rounded-md bg-muted p-3 text-sm">
+        <p role="status" className="rounded-2xl bg-success-soft p-3 text-sm font-medium text-success-soft-fg">
           {DONE[item.state] ?? item.state}
           {act.isPending ? "… saving" : item.decided_by ? ` by ${item.decided_by}` : ""}.
         </p>
@@ -150,10 +150,10 @@ export function RecordView({ id }: { id: string }) {
   return (
     <article className="space-y-4">
       <header className="space-y-1">
-        <Link href="/studio" className="text-sm text-muted-fg underline">
+        <Link href="/studio" className="text-sm font-bold text-primary underline-offset-4 hover:underline">
           Review queue
         </Link>
-        <h1 className="text-xl font-semibold">{data.entity_id}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{data.entity_id}</h1>
         <p className="text-sm text-muted-fg">
           {data.kind} · {data.subject}
           {data.layer ? ` · ${data.layer}` : ""}
@@ -162,7 +162,7 @@ export function RecordView({ id }: { id: string }) {
         </p>
       </header>
       {data.flags.length > 0 && (
-        <ul aria-label="Flags" className="rounded-md border border-warning-border bg-warning-bg p-3 text-sm text-warning-fg">
+        <ul aria-label="Flags" className="rounded-2xl border border-warning-border/50 bg-warning-bg p-3 text-sm text-warning-fg">
           {data.flags.map((f, i) => (
             <li key={i}>{flagText(f)}</li>
           ))}

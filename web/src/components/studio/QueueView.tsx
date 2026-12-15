@@ -38,18 +38,18 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
     onChange(draft);
   };
   const text = (key: "kind" | "subject" | "layer" | "concept", label: string) => (
-    <label className="flex flex-col text-xs text-muted-fg">
+    <label className="flex flex-col gap-1 text-xs font-bold text-muted-fg">
       {label}
       <input
         value={draft[key] ?? ""}
         onChange={(e) => setDraft({ ...draft, [key]: e.target.value || undefined })}
-        className="h-9 w-36 rounded-md border border-border bg-bg px-2 text-sm text-fg"
+        className="h-9 w-36 rounded-xl border border-border-strong bg-surface px-3 text-sm font-normal text-fg focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring"
       />
     </label>
   );
   return (
-    <form onSubmit={submit} aria-label="Filters" className="mb-4 flex flex-wrap items-end gap-3">
-      <label className="flex flex-col text-xs text-muted-fg">
+    <form onSubmit={submit} aria-label="Filters" className="mb-5 flex flex-wrap items-end gap-3 rounded-3xl border border-border bg-surface p-4 shadow-card">
+      <label className="flex flex-col gap-1 text-xs font-bold text-muted-fg">
         Status
         <select
           value={draft.state}
@@ -58,7 +58,7 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
             setDraft(next);
             onChange(next);
           }}
-          className="h-9 rounded-md border border-border bg-bg px-2 text-sm text-fg"
+          className="h-9 rounded-xl border border-border-strong bg-surface px-3 text-sm font-normal text-fg focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring"
         >
           {STATES.map((s) => (
             <option key={s} value={s}>
@@ -81,7 +81,7 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
 function BulkResult({ result }: { result: BulkOut }) {
   const refused = result.results.filter((r) => !r.ok);
   return (
-    <div role="status" className="mb-4 rounded-md border border-border p-3 text-sm">
+    <div role="status" className="mb-4 rounded-2xl border border-border bg-success-soft p-3 text-sm text-success-soft-fg">
       <p>
         {result.done} decided{refused.length > 0 && `, ${refused.length} refused`}.
       </p>
@@ -120,8 +120,8 @@ function BulkBar({ selected, onDone }: { selected: Item[]; onDone: () => void })
         </p>
       )}
       {selected.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface p-3">
-          <span className="text-sm">{selected.length} selected</span>
+        <div className="sticky top-16 z-20 flex flex-wrap items-center gap-3 rounded-3xl border border-border-strong bg-primary-soft p-3 text-primary-soft-fg shadow-pop">
+          <span className="text-sm font-bold">{selected.length} selected</span>
           <Button disabled={bulk.isPending} onClick={() => run({ action: "approve" })}>
             Approve selected
           </Button>
@@ -193,22 +193,22 @@ export function QueueView() {
 
   return (
     <section className="space-y-2">
-      <h1 className="text-xl font-semibold">Review queue</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">Review queue</h1>
       <FilterBar key={writeFilters(filters)} filters={filters} onChange={change} />
       {canAct && <BulkBar selected={selected} onDone={() => setPicked(new Set())} />}
       {items.isPending && <Skeleton lines={5} />}
       {items.isError && <ErrorNote error={items.error} />}
       {items.data && list.length === 0 && (
-        <p className="text-muted-fg">Nothing {filters.state === "all" ? "here" : filters.state} matches these filters.</p>
+        <p className="rounded-3xl border border-dashed border-border-strong bg-surface p-6 text-center text-muted-fg">Nothing {filters.state === "all" ? "here" : filters.state} matches these filters.</p>
       )}
       {list.length > 0 && (
-        <ul aria-label="Review items" className="divide-y divide-border rounded-md border border-border">
+        <ul aria-label="Review items" className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
           {list.map((item, i) => (
             <li
               key={item.item_id}
               data-testid="review-row"
               aria-current={i === at ? "true" : undefined}
-              className={cn("flex items-start gap-3 p-3", i === at && "bg-muted")}
+              className={cn("flex items-start gap-3 p-4 transition hover:bg-bg", i === at && "bg-primary-soft/50 shadow-[inset_4px_0_0_var(--primary)]")}
             >
               {canAct && (
                 <input
@@ -217,22 +217,22 @@ export function QueueView() {
                   disabled={!selectable(item)}
                   checked={picked.has(item.item_id) && selectable(item)}
                   onChange={() => toggle(item.item_id)}
-                  className="mt-1"
+                  className="mt-1.5 size-4 accent-[var(--primary)]"
                 />
               )}
               <div className="min-w-0 flex-1">
-                <Link href={`/studio/items/${item.item_id}`} className="font-medium hover:underline">
+                <Link href={`/studio/items/${item.item_id}`} className="font-extrabold hover:text-primary hover:underline">
                   {item.entity_id}
                 </Link>
-                <span className="ml-2 text-xs text-muted-fg">
+                <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-fg">
                   {item.kind} · {item.subject}
                   {item.layer ? ` · ${item.layer}` : ""} · {item.state}
                 </span>
-                <p className="truncate text-sm text-muted-fg">
+                <p className="mt-1 truncate text-sm text-muted-fg">
                   <MathText text={summary(item)} />
                 </p>
                 {item.flags.length > 0 && (
-                  <p className="text-xs text-danger">Flagged: {item.flags.map(flagText).join("; ")}</p>
+                  <p className="mt-1.5 inline-block rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-bold text-danger-soft-fg">Flagged: {item.flags.map(flagText).join("; ")}</p>
                 )}
               </div>
             </li>

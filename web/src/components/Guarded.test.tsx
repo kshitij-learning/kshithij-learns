@@ -57,7 +57,7 @@ describe("Shell", () => {
   it("names the area and the signed-in number, and signs out", () => {
     auth = { status: "signed-in", user: { phoneNumber: "+16505550101" }, signOut: vi.fn(async () => {}) };
     render(<Shell title="Practice">body</Shell>);
-    expect(screen.getByText("Kshitij · Practice")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Kshitij · Practice" })).toBeInTheDocument();
     expect(screen.getByText("+16505550101")).toBeInTheDocument();
     screen.getByRole("button", { name: "Sign out" }).click();
     expect(auth.signOut).toHaveBeenCalled();

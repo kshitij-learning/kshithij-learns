@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
@@ -35,12 +36,12 @@ function store(): Storage | null {
 
 function TutorTurn({ turn }: { turn: Turn }) {
   if (turn.role === "student") {
-    return <p className="ml-8 rounded-md bg-muted p-3 text-sm">{turn.text}</p>;
+    return <p className="ml-10 rounded-3xl rounded-br-md bg-primary p-3 px-4 text-sm font-medium text-primary-fg">{turn.text}</p>;
   }
   // A cap or a guard ends in the server's own fixed reply, which says what happened.
   return (
     <div
-      className="mr-4 space-y-2 rounded-md border border-border p-3 text-sm"
+      className="mr-6 space-y-2 rounded-3xl rounded-bl-md border border-border bg-surface p-3 px-4 text-sm shadow-card"
       data-testid="tutor-turn"
       data-outcome={turn.outcome ?? undefined}
     >
@@ -62,11 +63,11 @@ function TutorTurn({ turn }: { turn: Turn }) {
           {chips(turn.citations).map((c) => (
             <li key={c.id}>
               {c.href ? (
-                <Link href={c.href} className="rounded-full border border-border px-2 py-0.5 text-xs underline">
+                <Link href={c.href} className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary-soft-fg hover:underline">
                   {c.label}
                 </Link>
               ) : (
-                <span className="rounded-full border border-border px-2 py-0.5 text-xs">{c.label}</span>
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-muted-fg">{c.label}</span>
               )}
             </li>
           ))}
@@ -190,22 +191,25 @@ export function TutorPanel() {
     <aside
       role="dialog"
       aria-label="Tutor"
-      className="fixed inset-0 z-50 flex flex-col bg-bg sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[420px] sm:border-l sm:border-border sm:shadow-xl"
+      className="fixed inset-0 z-50 flex flex-col bg-bg sm:inset-y-3 sm:right-3 sm:left-auto sm:w-[420px] sm:overflow-hidden sm:rounded-3xl sm:border sm:border-border sm:shadow-pop"
     >
-      <header className="flex items-center justify-between border-b border-border px-4 py-3">
-        <h2 className="font-semibold">Tutor</h2>
+      <header className="flex items-center justify-between bg-ink px-4 py-3 text-ink-fg">
+        <h2 className="flex items-center gap-2 font-extrabold">
+          <Sparkles aria-hidden="true" className="size-4" />
+          Tutor
+        </h2>
         <span className="flex gap-1">
-          <Button variant="ghost" onClick={restart} disabled={busy}>
+          <Button variant="ghost" onClick={restart} disabled={busy} className="text-ink-fg hover:bg-white/10">
             New conversation
           </Button>
-          <Button variant="ghost" onClick={close} aria-label="Close the tutor">
+          <Button variant="ghost" onClick={close} aria-label="Close the tutor" className="text-ink-fg hover:bg-white/10">
             ✕
           </Button>
         </span>
       </header>
       <div ref={log} className="flex-1 space-y-3 overflow-y-auto p-4" role="log" aria-live="polite">
         {turns.length === 0 && (
-          <p className="text-sm text-muted-fg">
+          <p className="rounded-3xl border border-dashed border-border-strong bg-surface p-4 text-sm text-muted-fg">
             Ask about your own practice: why an answer was wrong, what your gaps mean, or what to revise.
           </p>
         )}
@@ -213,7 +217,7 @@ export function TutorPanel() {
           <TutorTurn key={i} turn={t} />
         ))}
       </div>
-      <form onSubmit={submit} className="space-y-2 border-t border-border p-3">
+      <form onSubmit={submit} className="space-y-2 border-t border-border bg-surface p-3">
         <label htmlFor="tutor-text" className="sr-only">
           Your question
         </label>
@@ -231,7 +235,7 @@ export function TutorPanel() {
           }}
           disabled={busy || !online}
           placeholder={online ? "Ask the tutor…" : "You're offline"}
-          className="w-full resize-none rounded-md border border-border bg-bg p-2 text-sm"
+          className="w-full resize-none rounded-2xl border border-border-strong bg-bg p-3 text-sm focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring"
         />
         <div className="flex items-center justify-between text-xs text-muted-fg">
           <span>

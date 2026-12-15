@@ -12,7 +12,7 @@ function FieldInput({ field, onChange }: { field: Field; onChange: (f: Field) =>
   const id = `field-${field.name}`;
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-sm font-bold">
         {field.name}
       </label>
       {field.kind === "boolean" ? (
@@ -23,7 +23,7 @@ function FieldInput({ field, onChange }: { field: Field; onChange: (f: Field) =>
           inputMode="decimal"
           value={field.value}
           onChange={(e) => onChange({ ...field, value: e.target.value })}
-          className="h-9 w-40 rounded-md border border-border bg-bg px-2"
+          className="h-9 w-40 rounded-xl border border-border-strong bg-surface font-normal focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring px-2"
         />
       ) : (
         <textarea
@@ -31,11 +31,11 @@ function FieldInput({ field, onChange }: { field: Field; onChange: (f: Field) =>
           value={field.value}
           rows={field.kind === "json" ? 4 : Math.min(6, Math.max(2, Math.ceil(field.value.length / 80)))}
           onChange={(e) => onChange({ ...field, value: e.target.value })}
-          className={`w-full rounded-md border border-border bg-bg p-2 text-sm ${field.kind === "json" ? "font-mono" : ""}`}
+          className={`w-full rounded-xl border border-border-strong bg-surface font-normal focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring p-2 text-sm ${field.kind === "json" ? "font-mono" : ""}`}
         />
       )}
       {field.kind === "text" && hasMath(field.value) && (
-        <p aria-label={`${field.name} preview`} className="rounded bg-muted p-2 text-sm">
+        <p aria-label={`${field.name} preview`} className="rounded-xl bg-muted p-3 text-sm">
           <MathText text={field.value} />
         </p>
       )}
@@ -80,13 +80,13 @@ export function EditForm({
           <FieldInput key={f.name} field={f} onChange={(next) => setFields(fields.map((g, j) => (j === i ? next : g)))} />
         ))
       ) : (
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-bold">
           Draft as JSON
           <textarea
             value={raw}
             onChange={(e) => setRaw(e.target.value)}
             rows={14}
-            className="mt-1 w-full rounded-md border border-border bg-bg p-2 font-mono text-xs"
+            className="mt-1 w-full rounded-xl border border-border-strong bg-surface font-normal focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-ring p-2 font-mono text-xs"
           />
         </label>
       )}
