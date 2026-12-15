@@ -73,12 +73,12 @@ export function QuestionView({ question, value, onChange, disabled, correct }: P
               />
               <span
                 className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-extrabold text-muted-fg transition",
+                  "inline-block size-7 shrink-0 rounded-full bg-muted text-center text-sm leading-7 font-extrabold text-muted-fg transition",
                   value === o.label && "bg-primary text-primary-fg",
                 )}
               >
                 {o.label}
-                <span className="sr-only">.</span>
+                <span className="text-[0px]">.</span>
               </span>
               <MathText text={o.text} className="pt-0.5" />
             </label>

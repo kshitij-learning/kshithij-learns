@@ -75,12 +75,12 @@ export function ProbePanel({ answerId, probe }: { answerId: number; probe: Probe
             />
             <span
               className={cn(
-                "flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-extrabold text-muted-fg",
+                "inline-block size-7 shrink-0 rounded-full bg-muted text-center text-sm leading-7 font-extrabold text-muted-fg",
                 choice === o.label && "bg-primary text-primary-fg",
               )}
             >
               {o.label}
-              <span className="sr-only">.</span>
+              <span className="text-[0px]">.</span>
             </span>
             <MathText text={o.text} />
           </label>
