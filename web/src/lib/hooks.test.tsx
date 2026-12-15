@@ -56,6 +56,6 @@ describe("ui", () => {
       </Card>,
     );
     expect(screen.getByTestId("card")).toHaveClass("border-border");
-    expect(screen.getByLabelText("phone")).toHaveClass("extra", "border-border");
+    expect(screen.getByLabelText("phone")).toHaveClass("extra", "border-border-strong");
   });
 });

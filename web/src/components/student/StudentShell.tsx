@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { BookOpen, Sparkles, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -30,21 +31,22 @@ export function useTopics() {
 function Nav() {
   const path = usePathname();
   const items = [
-    { href: "/app", label: "Topics" },
-    { href: "/app/progress", label: "Progress" },
+    { href: "/app", label: "Topics", icon: BookOpen },
+    { href: "/app/progress", label: "Progress", icon: TrendingUp },
   ];
   return (
-    <nav aria-label="Student" className="mb-4 flex gap-2">
+    <nav aria-label="Student" className="mb-6 inline-flex gap-1 rounded-full bg-surface p-1 shadow-card ring-1 ring-border">
       {items.map((i) => (
         <Link
           key={i.href}
           href={i.href}
           aria-current={path === i.href ? "page" : undefined}
           className={cn(
-            "rounded-md px-3 py-1.5 text-sm hover:bg-muted",
-            path === i.href && "bg-muted font-medium",
+            "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold text-muted-fg transition hover:text-fg",
+            path === i.href && "bg-primary text-primary-fg hover:text-primary-fg",
           )}
         >
+          <i.icon aria-hidden="true" className="size-4" />
           {i.label}
         </Link>
       ))}
@@ -60,8 +62,9 @@ function AskButton() {
     <button
       type="button"
       onClick={() => open()}
-      className="fixed bottom-4 right-4 z-40 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-fg shadow-lg"
+      className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-ink-fg shadow-pop transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
+      <Sparkles aria-hidden="true" className="size-4" />
       Ask the tutor
     </button>
   );

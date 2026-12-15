@@ -1,5 +1,6 @@
 "use client";
 
+import { BarChart3, Inbox, Keyboard, Network } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useMemo, useState } from "react";
@@ -13,9 +14,9 @@ import { SHORTCUTS } from "@/lib/studio";
 import { useCanAct, useShortcuts } from "./hooks";
 
 const NAV = [
-  { href: "/studio", label: "Review queue" },
-  { href: "/studio/manifest", label: "Manifest" },
-  { href: "/studio/stats", label: "Stats" },
+  { href: "/studio", label: "Review queue", icon: Inbox },
+  { href: "/studio/manifest", label: "Manifest", icon: Network },
+  { href: "/studio/stats", label: "Stats", icon: BarChart3 },
 ];
 
 function Nav() {
@@ -23,14 +24,18 @@ function Nav() {
   const current = (href: string) =>
     href === "/studio" ? path === "/studio" || path.startsWith("/studio/items") : path.startsWith(href);
   return (
-    <nav aria-label="Studio" className="mb-4 flex gap-2">
+    <nav aria-label="Studio" className="mb-6 inline-flex gap-1 rounded-full bg-surface p-1 shadow-card ring-1 ring-border">
       {NAV.map((i) => (
         <Link
           key={i.href}
           href={i.href}
           aria-current={current(i.href) ? "page" : undefined}
-          className={cn("rounded-md px-3 py-1.5 text-sm hover:bg-muted", current(i.href) && "bg-muted font-medium")}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold text-muted-fg transition hover:text-fg",
+            current(i.href) && "bg-primary text-primary-fg hover:text-primary-fg",
+          )}
         >
+          <i.icon aria-hidden="true" className="size-4" />
           {i.label}
         </Link>
       ))}
@@ -40,14 +45,14 @@ function Nav() {
 
 export function ShortcutHelp({ onClose }: { onClose: () => void }) {
   return (
-    <div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" className="fixed inset-0 z-50 flex items-center justify-center bg-fg/40 p-4">
-      <div className="w-full max-w-md rounded-lg border border-border bg-bg p-5 shadow-lg">
-        <h2 className="mb-3 font-semibold">Keyboard shortcuts</h2>
+    <div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" className="fixed inset-0 z-50 flex items-center justify-center bg-[#1e1b3a]/50 p-4 backdrop-blur-sm">
+      <div className="animate-rise w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-pop">
+        <h2 className="mb-4 text-lg font-extrabold">Keyboard shortcuts</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           {SHORTCUTS.map((s) => (
             <div key={s.keys} className="contents">
               <dt>
-                <kbd className="rounded border border-border bg-muted px-1.5 font-mono text-xs">{s.keys}</kbd>
+                <kbd className="rounded-md border border-border-strong bg-primary-soft px-1.5 py-0.5 font-mono text-xs font-bold text-primary-soft-fg">{s.keys}</kbd>
               </dt>
               <dd className="text-muted-fg">
                 {s.what}
@@ -57,7 +62,7 @@ export function ShortcutHelp({ onClose }: { onClose: () => void }) {
           ))}
         </dl>
         <p className="mt-3 text-xs text-muted-fg">Shortcuts are off while you type in a field.</p>
-        <button type="button" autoFocus onClick={onClose} className="mt-4 rounded-md px-3 py-1.5 text-sm hover:bg-muted">
+        <button type="button" autoFocus onClick={onClose} className="mt-5 rounded-full bg-primary-soft px-4 py-1.5 text-sm font-bold text-primary-soft-fg hover:bg-primary-soft/70">
           Close
         </button>
       </div>
@@ -76,12 +81,17 @@ function Frame({ children }: { children: ReactNode }) {
       <Shell title="Faculty Studio" wide>
         <div className="flex items-start justify-between gap-4">
           <Nav />
-          <button type="button" onClick={() => setHelp(true)} className="text-sm text-muted-fg underline">
+          <button
+            type="button"
+            onClick={() => setHelp(true)}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-fg ring-1 ring-border hover:bg-surface hover:text-fg"
+          >
+            <Keyboard aria-hidden="true" className="size-4" />
             Shortcuts (?)
           </button>
         </div>
         {!canAct && (
-          <p className="mb-4 rounded-md border border-border bg-muted p-3 text-sm">
+          <p className="mb-4 rounded-2xl border border-warning-border/40 bg-warning-bg p-3 text-sm text-warning-fg">
             You can read the Studio. Approving, editing and rejecting need the faculty role.
           </p>
         )}

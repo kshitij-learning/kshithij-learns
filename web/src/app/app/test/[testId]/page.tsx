@@ -17,19 +17,20 @@ function Finished({ test }: { test: ChapterTest }) {
   const result = test.result;
   return (
     <section className="space-y-4">
-      <Card>
-        <h1 className="text-xl font-semibold">Chapter test finished</h1>
+      <Card className="bg-ink text-ink-fg">
+        <h1 className="text-2xl font-extrabold tracking-tight">Chapter test finished</h1>
         {result && (
-          <p role="status" className="mt-1">
-            You got <strong>{result.correct}</strong> of {result.total} right ({result.answered} answered).
+          <p role="status" className="mt-2 text-lg">
+            You got <strong className="text-3xl font-extrabold">{result.correct}</strong> of {result.total} right (
+            {result.answered} answered).
           </p>
         )}
       </Card>
       {test.answers.map((a, i) => (
         <div key={a.answer_id} className="space-y-1">
-          <p className="text-sm text-muted-fg">
+          <p className="text-sm font-semibold text-muted-fg">
             Answer {i + 1} ·{" "}
-            <Link className="underline" href={`/app/report/${a.answer_id}`}>
+            <Link className="font-bold text-primary underline-offset-4 hover:underline" href={`/app/report/${a.answer_id}`}>
               open report
             </Link>
           </p>
@@ -67,7 +68,10 @@ export default function ChapterTestPage() {
   const current = questions.find((q) => !q.answered);
   return (
     <section className="space-y-4">
-      <p className="text-sm text-muted-fg" aria-live="polite">
+      <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div className="h-2 rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(done / Math.max(questions.length, 1)) * 100}%` }} />
+      </div>
+      <p className="text-sm font-medium text-muted-fg" aria-live="polite">
         Chapter test · question {Math.min(done + 1, questions.length)} of {questions.length} · marks appear
         when you finish
       </p>

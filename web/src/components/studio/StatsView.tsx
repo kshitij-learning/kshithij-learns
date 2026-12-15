@@ -33,12 +33,12 @@ export function StatsView() {
   const { queue, reviewers, window_from, window_to } = stats.data;
   return (
     <section className="space-y-6">
-      <h1 className="text-xl font-semibold">Review stats</h1>
-      <div className="overflow-x-auto">
+      <h1 className="text-2xl font-extrabold tracking-tight">Review stats</h1>
+      <div className="overflow-x-auto rounded-3xl border border-border bg-surface p-2 shadow-card">
         <table className="w-full border-collapse text-sm">
-          <caption className="mb-1 text-left font-medium">The queue now</caption>
+          <caption className="px-2 pt-2 pb-1 text-left font-extrabold">The queue now</caption>
           <thead>
-            <tr className="border-b border-border text-left">
+            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-fg">
               {["Kind", "Subject", "Layer", "Waiting", "Oldest", "Median wait", "Approved", "Edited", "Rejected"].map((h) => (
                 <th key={h} scope="col" className="p-2">
                   {h}
@@ -83,13 +83,13 @@ export function StatsView() {
           </tbody>
         </table>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-3xl border border-border bg-surface p-2 shadow-card">
         <table className="w-full border-collapse text-sm">
-          <caption className="mb-1 text-left font-medium">
+          <caption className="px-2 pt-2 pb-1 text-left font-extrabold">
             Reviewers, {window_from} to {window_to}
           </caption>
           <thead>
-            <tr className="border-b border-border text-left">
+            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-fg">
               {["Reviewer", "Actions", "Approved", "Edited", "Rejected", "Active hours", "Per active hour"].map((h) => (
                 <th key={h} scope="col" className="p-2">
                   {h}

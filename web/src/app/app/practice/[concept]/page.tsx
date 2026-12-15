@@ -34,8 +34,8 @@ export default function Practice() {
 
   return (
     <section className="space-y-4">
-      <p className="text-sm text-muted-fg">
-        <Link href="/app" className="underline">
+      <p className="text-sm font-medium text-muted-fg">
+        <Link href="/app" className="font-bold text-primary underline-offset-4 hover:underline">
           Topics
         </Link>{" "}
         · {questions_in_topic} questions in this topic{seen_before ? " · you have seen this one before" : ""}

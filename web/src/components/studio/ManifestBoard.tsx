@@ -9,10 +9,10 @@ import { unwrap } from "@/lib/errors";
 import type { ManifestNode } from "@/lib/studio";
 
 const STATE_STYLE: Record<string, string> = {
-  approved: "bg-success/15 text-success",
+  approved: "bg-success-soft text-success-soft-fg",
   staged: "bg-warning-bg text-warning-fg",
-  rejected: "bg-danger/15 text-danger",
-  pending: "bg-muted text-muted-fg",
+  rejected: "bg-danger-soft text-danger-soft-fg",
+  pending: "bg-primary-soft text-primary-soft-fg",
 };
 
 /** The layers any node has a state for, in a stable order. */
@@ -34,7 +34,7 @@ export function ManifestBoard() {
   const columns = layerColumns(nodes);
   return (
     <section className="space-y-3">
-      <h1 className="text-xl font-semibold">Manifest</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">Manifest</h1>
       {nodes.length === 0 ? (
         <p className="text-muted-fg">
           No concept nodes in the manifest yet. The concept graph (B10) fills it once faculty approve the nodes.
@@ -43,16 +43,16 @@ export function ManifestBoard() {
         <>
           <ul className="flex flex-wrap gap-2 text-sm">
             {Object.entries(locks).map(([subject, lock]) => (
-              <li key={subject} className="rounded-md border border-border px-2 py-1">
+              <li key={subject} className="rounded-full bg-primary-soft px-3 py-1 font-semibold text-primary-soft-fg">
                 {subject}: {lock ? `locked by ${lock.locked_by}, ${lock.nodes} nodes` : "not locked"}
               </li>
             ))}
           </ul>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-3xl border border-border bg-surface p-2 shadow-card">
             <table className="w-full border-collapse text-sm">
               <caption className="sr-only">Layer status per concept node</caption>
               <thead>
-                <tr className="border-b border-border text-left">
+                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-fg">
                   <th scope="col" className="p-2">
                     Concept
                   </th>
@@ -80,7 +80,7 @@ export function ManifestBoard() {
                       return (
                         <td key={c} className="p-2">
                           {state ? (
-                            <span className={cn("rounded px-1.5 py-0.5 text-xs", STATE_STYLE[state] ?? "bg-muted")}>{state}</span>
+                            <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", STATE_STYLE[state] ?? "bg-muted")}>{state}</span>
                           ) : (
                             <span className="text-xs text-muted-fg">–</span>
                           )}
