@@ -240,7 +240,9 @@ export interface paths {
          * Match
          * @description Match every keyed past-paper MCQ under `scope_id` whose concept has approved L6+7:
          *     one reason-tier call per question, one `option_match` review item per question.
-         *     Questions with approved matches are skipped unless `regenerate`.
+         *     Questions with approved matches are skipped unless `regenerate`; `fresh` skips the result
+         *     cache (a re-match after a rejection). A budget stop or an outage fails the run with its
+         *     own error.
          */
         post: operations["match_v1_content_match_post"];
         delete?: never;
@@ -3284,6 +3286,12 @@ export interface components {
         };
         /** MatchIn */
         MatchIn: {
+            /**
+             * Fresh
+             * @description call the model again instead of replaying cached answers
+             * @default false
+             */
+            fresh: boolean;
             /**
              * Regenerate
              * @description also re-match approved questions
