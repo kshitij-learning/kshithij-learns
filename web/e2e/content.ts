@@ -6,7 +6,12 @@ import { fileURLToPath } from "node:url";
 // kshitij-db-admin job and committed here. Which option is right and which shows a
 // misconception comes from the sheet, so the tests never assume a letter. A new pinned
 // version needs a new sheet (and the pin, the sheet and the tests move in one PR).
-type Option = { label: string; is_correct: boolean; diagnosis?: { type: string; misconception_id?: string } };
+type Option = {
+  label: string;
+  is_correct: boolean;
+  diagnosis?: { type: string; misconception_id?: string };
+  card_id?: string; // for `explain diagnostic_cards:<id>` (v0.48)
+};
 type Entry = {
   question_id: string;
   concept_id: string;
@@ -16,6 +21,7 @@ type Entry = {
   type: "MCQ" | "numeric";
   correct_answer: string;
   options: Option[];
+  card_id?: string; // a numeric question's fallback card
 };
 export const sheet = JSON.parse(
   readFileSync(fileURLToPath(new URL("./content/mat-conics-v1.json", import.meta.url)), "utf8"),

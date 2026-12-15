@@ -12,14 +12,16 @@
           "label": "A",
           "diagnosis": {
             "type": "unmapped"
-          }
+          },
+          "card_id": "172b9a97-38c4-4867-8235-8f65518f2d7e"
         },
         {
           "diagnosis": {
             "type": "unmapped"
           },
           "is_correct": false,
-          "label": "B"
+          "label": "B",
+          "card_id": "dda346d8-90b6-4118-820d-0fa3b719c924"
         },
         {
           "label": "C",
@@ -31,7 +33,8 @@
             "type": "misconception"
           },
           "is_correct": false,
-          "label": "D"
+          "label": "D",
+          "card_id": "9f9f9416-78bb-4006-97b3-f0e588ee2107"
         }
       ],
       "concept_name": "Standard and General Forms of the Equation of a Circle, its Centre and Radius",
@@ -45,7 +48,8 @@
             "type": "execution_slip"
           },
           "label": "A",
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "24692b0b-a805-4280-b1c5-088c9e5e4e91"
         },
         {
           "label": "B",
@@ -57,14 +61,16 @@
             "type": "misconception"
           },
           "is_correct": false,
-          "label": "C"
+          "label": "C",
+          "card_id": "77a0306c-6541-41cc-8667-b366e9602301"
         },
         {
           "diagnosis": {
             "type": "execution_slip"
           },
           "is_correct": false,
-          "label": "D"
+          "label": "D",
+          "card_id": "b6cb91c3-f3dd-4f7b-b11a-5f0499adb31a"
         }
       ],
       "concept_id": "MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
@@ -82,7 +88,8 @@
       "question_id": "JEE_APR26_4S2_Q024",
       "concept_id": "MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
       "correct_answer": "16",
-      "chapter_id": "MAT.CONICS"
+      "chapter_id": "MAT.CONICS",
+      "card_id": "5ac1c0c7-e55c-422b-83fc-13d97616d4c8"
     },
     {
       "concept_id": "MAT.CONICS.ELLIPSE.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
@@ -98,14 +105,16 @@
           "label": "A",
           "diagnosis": {
             "type": "execution_slip"
-          }
+          },
+          "card_id": "abfbb10c-cdcc-4e65-b4e6-0a02e7f29b85"
         },
         {
           "diagnosis": {
             "type": "unmapped"
           },
           "is_correct": false,
-          "label": "B"
+          "label": "B",
+          "card_id": "f4a2ef5a-49bb-4e60-abd4-76848601c97d"
         },
         {
           "label": "C",
@@ -117,7 +126,8 @@
             "type": "misconception",
             "misconception_id": "MIS.MAT.CONICS.ELLIPSE.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.01"
           },
-          "label": "D"
+          "label": "D",
+          "card_id": "85b7ae4e-523d-41f4-9cb8-8101aa217d23"
         }
       ]
     },
@@ -132,7 +142,8 @@
             "misconception_id": "MIS.MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL.02",
             "type": "misconception"
           },
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "8604420b-7c95-4a8f-b516-701791c54cbc"
         },
         {
           "label": "B",
@@ -140,7 +151,8 @@
           "diagnosis": {
             "type": "misconception",
             "misconception_id": "MIS.MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL.01"
-          }
+          },
+          "card_id": "9fe3e8d3-35d8-4784-9d60-c4aaf2edb16f"
         },
         {
           "is_correct": true,
@@ -151,7 +163,8 @@
             "type": "unmapped"
           },
           "label": "D",
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "c2480323-93c7-4725-a0f4-ce771be53dcf"
         }
       ],
       "concept_id": "MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL",
@@ -168,7 +181,8 @@
           "label": "A",
           "diagnosis": {
             "type": "execution_slip"
-          }
+          },
+          "card_id": "b3afa956-af00-4bd1-aca5-309b34843167"
         },
         {
           "label": "B",
@@ -179,7 +193,8 @@
           "diagnosis": {
             "type": "unmapped"
           },
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "e77492d4-a519-41dd-ae26-915069cdb898"
         },
         {
           "diagnosis": {
@@ -187,7 +202,8 @@
             "type": "misconception"
           },
           "is_correct": false,
-          "label": "D"
+          "label": "D",
+          "card_id": "908b24f9-10d0-404e-b9c8-b9dc8634208a"
         }
       ],
       "chapter_id": "MAT.CONICS",
@@ -205,7 +221,8 @@
           "diagnosis": {
             "type": "misconception",
             "misconception_id": "MIS.MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.02"
-          }
+          },
+          "card_id": "42c0a87a-8a1b-4440-81c6-9d64d0a2fb95"
         },
         {
           "label": "B",
@@ -216,14 +233,16 @@
           "diagnosis": {
             "type": "unmapped"
           },
-          "label": "C"
+          "label": "C",
+          "card_id": "b2cce010-9314-4712-b6a2-89c214d2b5ba"
         },
         {
           "label": "D",
           "diagnosis": {
             "type": "unmapped"
           },
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "9eb43efa-8a82-4a1d-95ce-bdae331b76f3"
         }
       ],
       "question_id": "JEE_APR26_5S2_Q012",
@@ -245,14 +264,16 @@
           "is_correct": false,
           "diagnosis": {
             "type": "unmapped"
-          }
+          },
+          "card_id": "96fd7c66-b79d-4359-84d5-b93e16e41391"
         },
         {
           "label": "B",
           "is_correct": false,
           "diagnosis": {
             "type": "unmapped"
-          }
+          },
+          "card_id": "93781616-cdd2-47f0-98c7-9b639feb0488"
         },
         {
           "is_correct": true,
@@ -263,7 +284,8 @@
             "type": "unmapped"
           },
           "label": "D",
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "03571c4d-4500-44c2-a85e-c278f15d92b7"
         }
       ],
       "chapter_name": "Conic Sections",
@@ -281,7 +303,8 @@
           "diagnosis": {
             "type": "execution_slip"
           },
-          "label": "A"
+          "label": "A",
+          "card_id": "1541e8e4-acf5-43f5-9d5d-89b2d84c5155"
         },
         {
           "diagnosis": {
@@ -289,7 +312,8 @@
             "type": "misconception"
           },
           "label": "B",
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "ca27ed5e-5d59-4c38-b75a-c7d70932dd19"
         },
         {
           "is_correct": true,
@@ -301,7 +325,8 @@
             "misconception_id": "MIS.MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.05",
             "type": "misconception"
           },
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "7d74aaca-4511-4beb-9749-f88acadbe783"
         }
       ],
       "concept_id": "MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
@@ -318,21 +343,24 @@
             "type": "unmapped"
           },
           "is_correct": false,
-          "label": "B"
+          "label": "B",
+          "card_id": "28f57416-4f8f-421b-a5c7-de707eb16c24"
         },
         {
           "diagnosis": {
             "type": "unmapped"
           },
           "is_correct": false,
-          "label": "C"
+          "label": "C",
+          "card_id": "3d581b64-9331-4c49-be17-b39adfa30870"
         },
         {
           "is_correct": false,
           "diagnosis": {
             "type": "unmapped"
           },
-          "label": "D"
+          "label": "D",
+          "card_id": "a5a4acdf-c7eb-438a-bc7f-df06850714c0"
         }
       ],
       "chapter_id": "MAT.CONICS",
@@ -362,21 +390,24 @@
             "type": "misconception",
             "misconception_id": "MIS.MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.01"
           },
-          "label": "B"
+          "label": "B",
+          "card_id": "4f0421e8-92ef-4235-b6da-395e6cabea8d"
         },
         {
           "diagnosis": {
             "type": "unmapped"
           },
           "label": "C",
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "d3e20f1e-5fc0-49a0-940e-dbf24896a9f8"
         },
         {
           "is_correct": false,
           "diagnosis": {
             "type": "unmapped"
           },
-          "label": "D"
+          "label": "D",
+          "card_id": "4b0b8081-6837-428d-b1ce-6c8f4119dd8f"
         }
       ]
     },
@@ -388,7 +419,8 @@
       "question_id": "JEE_APR26_6S1_Q022",
       "chapter_name": "Conic Sections",
       "type": "numeric",
-      "chapter_id": "MAT.CONICS"
+      "chapter_id": "MAT.CONICS",
+      "card_id": "78c9b130-9daa-4a9f-96d7-24701e0a5dc0"
     },
     {
       "options": [
@@ -397,14 +429,16 @@
           "diagnosis": {
             "type": "unmapped"
           },
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "2da35537-61e7-4ab0-a98c-0723467a1e99"
         },
         {
           "is_correct": false,
           "label": "B",
           "diagnosis": {
             "type": "execution_slip"
-          }
+          },
+          "card_id": "ad047e03-4690-4e69-b67a-13f35e0b7be5"
         },
         {
           "is_correct": true,
@@ -415,7 +449,8 @@
           "diagnosis": {
             "type": "execution_slip"
           },
-          "label": "D"
+          "label": "D",
+          "card_id": "82f98e49-90bc-402e-82d8-291d80962784"
         }
       ],
       "question_id": "JEE_APR26_6S2_Q010",
@@ -443,7 +478,8 @@
           "diagnosis": {
             "type": "unmapped"
           },
-          "is_correct": false
+          "is_correct": false,
+          "card_id": "b569bfaa-44a4-4e0a-812a-91f19df7dc9c"
         },
         {
           "label": "C",
@@ -451,14 +487,16 @@
           "diagnosis": {
             "type": "misconception",
             "misconception_id": "MIS.MAT.CONICS.ELLIPSE.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.03"
-          }
+          },
+          "card_id": "e9cbd132-bf4b-4f2c-a37c-3f7211565276"
         },
         {
           "is_correct": false,
           "diagnosis": {
             "type": "unmapped"
           },
-          "label": "D"
+          "label": "D",
+          "card_id": "5ad25522-db96-4d60-8a31-eec4e06b6fe8"
         }
       ],
       "type": "MCQ"
@@ -471,7 +509,8 @@
       "concept_name": "Points of Intersection of a Straight Line and a Circle Centred at the Origin",
       "concept_id": "MAT.CONICS.CIRCLE.LINE_INTERSECTION.CENTRE_AT_ORIGIN",
       "question_id": "JEE_APR26_6S2_Q023",
-      "options": []
+      "options": [],
+      "card_id": "cd7b9b6e-2a49-4209-95da-3f274a233fa6"
     }
   ],
   "version": "mat-conics-v1"
