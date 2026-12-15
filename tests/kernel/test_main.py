@@ -54,6 +54,7 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/answer-keys/import",
         "/v1/layers/{layer}/generate",
         "/v1/layers/{layer}/{concept_id}",
+        "/v1/layers/{layer}/{concept_id}/revise",
         "/v1/vocabulary/lock",
         "/v1/vocabulary/{subject}",
         "/v1/l5/bakeoff",

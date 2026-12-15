@@ -24,6 +24,7 @@ from uuid import UUID
 from kshitij.build.contract import Context, Contract, Target, Verify
 from kshitij.build.loop import BY, BuildLoop, Outcome
 from kshitij.layers import l8
+from kshitij.layers.base import flag
 from kshitij.layers.specs import LAYER_KINDS, SPECS, LayerError, Prepared, Spec, evidence
 from kshitij.layers.verify import Checking, Verifier
 from kshitij.llm.gateway import Gateway
@@ -33,6 +34,7 @@ from kshitij.review.queue import ReviewQueue
 
 __all__ = ["LAYER_KINDS", "SPECS", "LayerBuilder", "LayerError", "LayerRun"]
 CONCURRENT = 4
+REVISABLE = ("L5",)  # whose records stage back as their own payload
 
 
 @dataclass(frozen=True)
@@ -229,6 +231,36 @@ class LayerBuilder:
             raise first from failed
         runs = [t.result() for t in tasks]
         return LayerRun(spec.layer, scope_id, subject, list(runs))
+
+    async def revise(self, layer: str, concept_id: str, by: str) -> LayerRun:
+        """Stage the concept's approved record again, as it is and with no model call, so
+        faculty can correct its text (v0.50: L5 only). Approval rewrites it in place, keeping
+        each misconception's id, so the cards, probes and matches that use them stay valid."""
+        if layer not in REVISABLE:
+            raise LayerError(422, "not_revisable", f"only {', '.join(REVISABLE)} can be revised")
+        spec = self.spec(layer)
+        subject, concepts = await self.scope(concept_id)
+        if concepts != [concept_id]:
+            raise LayerError(422, "not_a_concept", f"{concept_id!r} is not a single concept")
+        async with self.pool.connection() as conn:
+            record = await spec.record(conn, concept_id)
+        if record is None:
+            raise LayerError(409, "not_approved", f"{concept_id} has no approved {layer} to revise")
+        content = record["content"]
+        payload = {
+            **content,
+            "misconceptions": [
+                {k: v for k, v in m.items() if k != "misconception_id"}
+                for m in content["misconceptions"]
+            ],
+        }
+        note = flag("revise", f"the approved {layer}, staged unchanged by {by} to correct")
+        run = await self._stage(
+            spec, subject, concept_id, Prepared(Context({}), (), (note,), payload)
+        )
+        if run.status == "skipped":
+            raise LayerError(409, "pending", f"{concept_id} already has a {layer} item to review")
+        return LayerRun(spec.layer, concept_id, subject, [run])
 
     async def read(self, layer: str, concept_id: str) -> dict[str, Any]:
         """The concept's state in a layer, its pending item, its approved record if any, and
