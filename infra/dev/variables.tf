@@ -54,7 +54,7 @@ variable "content_version" {
     means none is pinned. Load the version before pinning it, or /readyz fails.
   EOT
   type        = string
-  default     = "mat-conics-v1"
+  default     = "mat-conics-v2"
 }
 
 variable "web_image" {
