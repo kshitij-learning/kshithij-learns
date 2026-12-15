@@ -7,7 +7,7 @@ when"), B25's exit in §15.5. Script: `docs/DEMO2.md`.
 (option a): B26 was left out, so there is no measurement of the old bank to decide it on. It
 is decided at Milestone 6.
 
-## Result: Demo 2 passed in dev, except that the cost and decision chain is only partly retrievable
+## Result: Demo 2 passed in dev (the cost and decision chain since v0.48, 15 Dec)
 
 `demo1.spec.ts` played the walkthrough end to end against
 `https://kshitij-web-548372255010.asia-south1.run.app` in **53 seconds** on
@@ -25,7 +25,7 @@ is decided at Milestone 6.
 | Numeric questions: concept-level card (C3) | Parabola's numeric question (`JEE_APR26_4S2_Q024`, key 16), wrong answer: **"Let's go through this one"** with how to solve it and the common mistakes | `09-numeric-fallback` |
 | Chapter test | 5 questions on Conic Sections, score at the end, a card for every wrong answer | `10-chapter-test` |
 | Faculty review in the Studio | Eight drafts drawn from `mat-conics-v1`; the flagged `JEE_APR26_6S1_Q003:B` refused as it stands (no *why_held*), edited and approved; one rejected *Duplicate*; two bulk-approved; Stats count them | `13`–`17` |
-| Cost and decision chain through `/v1/cost` and `/v1/decisions` | **Partly met** (after merge, `explain.txt`): the card's question shows its match approval (demo-admin, 11 Dec) and the match call's cost, $0.0188. The chain stops there; see below | — |
+| Cost and decision chain through `/v1/cost` and `/v1/decisions` | **Met since v0.48** (`explain-card.txt`): `explain` on Asha's card reaches 19 records and 59 decisions, $0.737 in all. On 14 Dec it was partly met (`explain.txt`, below) | — |
 
 The fresh student's Progress was empty, as it should be.
 
@@ -100,3 +100,29 @@ So a card's decisions can be found one record at a time, but its full chain and 
 can't be read in one query. Fixing it is a code change (references in the match and compile
 decisions, and cost attribution for promoted bake-off items). It is proposed as a follow-up,
 not part of this PR.
+
+## v0.48 (15 Dec): the full chain from a card
+
+PR 51 (`d96024f`) deployed with every job passing. Then, with the owner's OK:
+
+1. **Backfill** (`kshitij-db-admin-bzf9p`): 39 `card_compile` decisions (one per card of
+   `mat-conics-v1`) and 5 `bakeoff_promote` decisions. Only decision-log rows were added.
+2. **Key sheet** (`kshitij-db-admin-w5mtf`, read only): every card's id, now in
+   `web/e2e/content/mat-conics-v1.json`. Nothing else in the sheet changed.
+3. **`explain` on Asha's card** (`kshitij-smoke-dp2nh`, read only,
+   `diagnostic_cards:4f0421e8-…`): 59 decisions over 19 records, **$0.737**, not truncated:
+
+| Record | Calls | Cost |
+|---|---|---|
+| Option match, `questions:JEE_APR26_6S1_Q012` | 1 | $0.0188 |
+| L5 bake-off, `l5_bakeoff:<parabola>` (both arms, every run) | 6 | $0.1568 |
+| L6+7 templates, `distractor_templates:<parabola>` | 3 | $0.1032 |
+| L8 probes, `diagnostic_probes:<parabola>` | 15 | $0.4073 |
+| The card's probe key check, `diagnostic_probes:<parabola>#0` | 8 | $0.0510 |
+| Concept embeddings, `concept:<parabola>` | 2 | $0.00001 |
+| L5 record, release, review items | 0 | $0 |
+
+The chain shows each faculty approval and rejection (demo-admin), every validator retry and
+escalation, the release approval (13 Dec) and where the L5 came from. The L8 cost includes the
+rejected rounds before the probes were approved. The L6+7 and L8 costs are for the whole
+concept and are shared by its cards, not split between them.

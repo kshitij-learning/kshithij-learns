@@ -65,15 +65,19 @@ What the demo shows (baseline §3, "the MVP demo is passed when"):
 
 ### Step 19: a card's decisions and cost
 
-The card in step 4 came from the option match of its question. As ops or admin:
+The card in step 4 is Q012's option B; its id is in the key sheet
+(`web/e2e/content/mat-conics-v1.json`, `card_id`). As ops or admin:
 
 ```bash
 gcloud run jobs execute kshitij-smoke --region asia-south1 --wait \
-  --args=explain,questions:JEE_APR26_6S1_Q012
+  --args=explain,diagnostic_cards:4f0421e8-92ef-4235-b6da-395e6cabea8d
 ```
 
-The job's log prints a line per decision in the chain (the match, its approval, and the
-records it rests on), a line per record with its model calls and their cost, then the total.
+The job's log prints a line per decision in the chain: the card's compile, then what it rests
+on (the option match, the L5 misconceptions and the bake-off they came from, the L6+7
+templates, the L8 probes and the probe's key check, the release), with every approval and
+retry. Then a line per record with its model calls and their cost, and the total: **$0.737
+over 19 records** on 15 Dec 2026 (`evidence/B25-demo2/explain-card.txt`).
 The same data is behind `GET /v1/decisions/explain?entity=…` and `GET /v1/cost/entity/…`.
 
 ## What the numbers say
