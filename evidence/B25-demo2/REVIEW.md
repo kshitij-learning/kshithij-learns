@@ -11,8 +11,11 @@ is decided at Milestone 6.
 
 `demo1.spec.ts` played the walkthrough end to end against
 `https://kshitij-web-548372255010.asia-south1.run.app` in **53 seconds** on
-14 Dec 2026, with the live tutor, on `mat-conics-v1`. Video: `demo2-dev.webm`. Log:
-`demo2-dev.txt`. Screens: `screens/`.
+14 Dec 2026, with the live tutor, on `mat-conics-v1`. Log: `demo2-dev.txt`. Screens: `screens/`.
+
+**Video (16 Dec 2026): `demo-dev-v053.webm`.** The same walkthrough re-recorded on dev after the
+v0.53 restyle (violet, lime and coral; `c0d43fd`), on `mat-conics-v2`; it passed in 1.2 minutes.
+It replaces the 14 Dec recording, which showed the earlier look.
 
 | §3 criterion | Seen in the recording | Screen |
 |---|---|---|
