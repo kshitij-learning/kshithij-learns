@@ -57,7 +57,7 @@ const report = {
   invalid: [],
   foreign: [],
   changed: [],
-  joined: 2,
+  joined: 0, // what this request wrote: always 0 on a read
   awaiting: [3],
 };
 
@@ -177,6 +177,7 @@ describe("PaperView", () => {
     expect(await screen.findByText(/4 Apr 2026, Shift 2/)).toBeInTheDocument();
     const key = await screen.findByRole("region", { name: "Answer key" });
     expect(key).toHaveTextContent("Version 1 from NTA key k.pdf: 3 matched, 1 missing");
+    expect(key).toHaveTextContent("2 questions carry their answer; 1 wait for an approved transcription");
     const transcription = await screen.findByRole("region", { name: "Transcription" });
     expect(transcription).toHaveTextContent("Approved");
     expect(transcription).toHaveTextContent("2 flagged");
