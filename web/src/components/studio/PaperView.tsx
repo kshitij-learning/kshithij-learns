@@ -104,7 +104,7 @@ function Key({ id }: { id: string }) {
         <p className="text-sm">
           Version {key.data.version} from {key.data.source}: {key.data.matched.length} matched,{" "}
           {key.data.missing.length} missing, {key.data.dropped.length} dropped, {key.data.invalid.length} invalid.{" "}
-          {key.data.joined} questions carry their answer; {key.data.awaiting.length} wait for an approved transcription.
+          {key.data.matched.length - key.data.awaiting.length} questions carry their answer; {key.data.awaiting.length} wait for an approved transcription.
         </p>
       )}
     </Box>
