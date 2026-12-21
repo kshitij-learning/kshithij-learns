@@ -131,7 +131,7 @@ def _not_found(paper_id: str) -> ApiError:
     return ApiError(404, "not_found", f"no paper {paper_id!r}")
 
 
-async def _body(request: Request) -> bytes:
+async def read_pdf_body(request: Request) -> bytes:
     if request.headers.get("content-type", "").split(";")[0].strip() != "application/pdf":
         raise ApiError(415, "unsupported_media_type", "send the PDF as application/pdf")
     declared = request.headers.get("content-length")
@@ -170,7 +170,7 @@ async def upload(
     """Upload an NTA question paper. Refuses a file already uploaded (409 `duplicate_file`),
     a shift already uploaded as another file (409 `duplicate_session`), and a PDF whose page 1
     does not name a JEE Main paper 1 date and shift (422 `unsupported_layout`)."""
-    pdf = await _body(request)
+    pdf = await read_pdf_body(request)
     intake = _intake(request)
 
     async def go() -> str:

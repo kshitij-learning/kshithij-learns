@@ -10,6 +10,10 @@ const accounts = JSON.parse(process.env.KSHITIJ_DEMO_ACCOUNTS ?? "{}") as Record
   { phone: string; code: string }
 >;
 const SETTLE = 25_000;
+// A valid one-page PDF with no text: the API reads it and refuses it as not a JEE Main paper.
+const BLANK_PDF =
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
+  "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
 
 test.skip(!accounts["demo-student-asha"], "KSHITIJ_DEMO_ACCOUNTS is not set");
 test.use({ video: "on", viewport: { width: 1280, height: 800 } });
@@ -230,6 +234,29 @@ test("Demo 1", async ({ page }) => {
   await expect(page.getByText(/No concept nodes in the manifest yet|Layer status per concept node/)).toBeVisible({
     timeout: SETTLE,
   });
+
+  // 18. Papers (B46): the uploaded papers, one paper's steps, and uploads refused without a
+  // write (a file that is not a PDF; a PDF that is not a JEE Main paper).
+  await page.getByRole("link", { name: "Papers" }).click();
+  await expect(page.getByTestId("paper-row").first()).toBeVisible({ timeout: SETTLE });
+  await page.getByLabel("Question paper PDF").setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: Buffer.from("hello") });
+  await page.getByRole("button", { name: "Upload paper" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /not a PDF/ })).toBeVisible({ timeout: SETTLE });
+  await page.getByLabel("Question paper PDF").setInputFiles({
+    name: "blank.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(BLANK_PDF),
+  });
+  await page.getByRole("button", { name: "Upload paper" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /not an NTA paper|text layer cannot be read/ })).toBeVisible({ timeout: SETTLE });
+  await shot(page, "18-papers");
+  await page.getByTestId("paper-row").first().getByRole("link").click();
+  await expect(page.getByRole("region", { name: "Transcription" })).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByRole("region", { name: "Concept mapping" }).getByText("No concept graph yet").first()).toBeVisible({
+    timeout: SETTLE,
+  });
+  await shot(page, "19-paper");
+  await pause(page);
   await page.goto("/ops");
   await expect(page.getByText(/arrive in B44/)).toBeVisible();
   await pause(page);

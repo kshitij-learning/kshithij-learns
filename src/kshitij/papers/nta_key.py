@@ -16,6 +16,7 @@ An answer is one of:
 """
 
 import asyncio
+import hashlib
 import re
 from dataclasses import dataclass
 
@@ -87,10 +88,28 @@ async def import_key(keys: AnswerKeys, uri: str, by: str) -> KeyImport:
         raise AnswerKeyError(422, "not_in_store", str(exc)) from exc
     except FileNotFoundError as exc:
         raise AnswerKeyError(404, "not_found", f"no object {uri!r} in the papers bucket") from exc
+    return await _import(keys, await _read(keys, data), f"NTA key {uri.rsplit('/', 1)[-1]}", by)
+
+
+async def store_and_import_key(keys: AnswerKeys, data: bytes, filename: str, by: str) -> KeyImport:
+    """The key PDF sent from the Studio (B46): read first, so only a real key is kept; then
+    stored in the papers bucket under its hash (written once) and imported as `import_key`
+    does. The same file sent again stores nothing new and reports `already_stored`."""
+    if not data.startswith(b"%PDF-"):
+        raise AnswerKeyError(415, "not_pdf", "the file is not a PDF")
+    lines = await _read(keys, data)
+    await keys.intake.store.put(f"keys/{hashlib.sha256(data).hexdigest()}.pdf", data)
+    return await _import(keys, lines, f"NTA key {filename}", by)
+
+
+async def _read(keys: AnswerKeys, data: bytes) -> list[KeyLine]:
     lines = read_key(await asyncio.to_thread(keys.intake.extract, data))
     if not lines:
         raise AnswerKeyError(422, "not_a_key", "no (question id, answer) pairs were found")
-    source = f"NTA key {uri.rsplit('/', 1)[-1]}"
+    return lines
+
+
+async def _import(keys: AnswerKeys, lines: list[KeyLine], source: str, by: str) -> KeyImport:
     async with keys.pool.connection() as conn:
         rows = await (
             await conn.execute("SELECT paper_id FROM papers WHERE state = 'valid' ORDER BY 1")
