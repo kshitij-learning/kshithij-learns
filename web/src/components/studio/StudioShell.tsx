@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Inbox, Keyboard, Network } from "lucide-react";
+import { BarChart3, FileText, Inbox, Keyboard, Network } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useMemo, useState } from "react";
@@ -17,6 +17,7 @@ const NAV = [
   { href: "/studio", label: "Review queue", icon: Inbox },
   { href: "/studio/manifest", label: "Manifest", icon: Network },
   { href: "/studio/stats", label: "Stats", icon: BarChart3 },
+  { href: "/studio/papers", label: "Papers", icon: FileText },
 ];
 
 function Nav() {

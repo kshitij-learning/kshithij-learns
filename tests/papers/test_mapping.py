@@ -110,6 +110,10 @@ def test_questions_are_mapped_cheapest_signal_first(
         calls = len(requests) - before
         again = map_run(api)
         review = item(api, out.json()["review_item_ids"][0])
+        by_paper = api.get(
+            "/v1/mapping/papers/JEE_APR26_4S2", headers=as_user(api, "faculty-1")
+        ).json()
+        none = api.get("/v1/mapping/papers/NOPE", headers=as_user(api, "faculty-1")).json()
 
     assert out.status_code == 200, out.text
     body = out.json()
@@ -132,6 +136,11 @@ def test_questions_are_mapped_cheapest_signal_first(
     assert [q["question_id"] for q in review["draft"]["questions"]] == ["JEE_APR26_4S2_Q003"]
     assert again.json()["skipped"] == 25
     assert again.json()["mapped"] == []
+    listed = by_paper["questions"]
+    assert [q["question_id"][-3:] for q in listed] == sorted(mapped)  # paper order
+    assert {q["subject"] for q in listed} == {"Mathematics"}
+    assert next(q for q in listed if q["question_id"].endswith("003"))["status"] == "review"
+    assert none == {"paper_id": "NOPE", "questions": []}
     assert rows(
         database_url,
         "SELECT count(*) FILTER (WHERE primary_concept_id IS NOT NULL), "

@@ -7,19 +7,21 @@ current version's report (404 `no_key` when there is none).
 
 `POST /v1/answer-keys/import` reads NTA's published key PDF from the papers bucket
 (`papers/nta_key.py`) and stores each valid paper's part of it the same way.
+`POST /v1/answer-keys?filename=` takes the key PDF itself as the body (B46, the Studio).
 """
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import Field
 
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel
+from kshitij.papers.api import read_pdf_body
 from kshitij.papers.intake import PaperNotFound
 from kshitij.papers.keys import AnswerKeyError, AnswerKeys, KeyReport
-from kshitij.papers.nta_key import import_key
+from kshitij.papers.nta_key import KeyImport, import_key, store_and_import_key
 
 router = APIRouter(prefix="/v1/papers", tags=["papers"])
 import_router = APIRouter(prefix="/v1/answer-keys", tags=["papers"])
@@ -129,15 +131,7 @@ class KeyImportOut(StrictModel):
     unusual: list[KeyLineOut]
 
 
-@import_router.post("/import", response_model=KeyImportOut)
-async def import_nta_key(body: KeyImportIn, request: Request, principal: Ops) -> KeyImportOut:
-    """NTA's key PDF, already copied into the papers bucket: each valid paper it covers gets
-    its part as a new key version (or `already_stored`); the rest of the key is counted as
-    `unmatched`, and answers worth a look are listed as `unusual`."""
-    try:
-        found = await import_key(_keys(request), body.uri, principal.user_id)
-    except AnswerKeyError as exc:
-        raise ApiError(exc.status, exc.code, str(exc)) from exc
+def _import_out(found: KeyImport) -> KeyImportOut:
     return KeyImportOut(
         source=found.source,
         lines=found.lines,
@@ -148,3 +142,40 @@ async def import_nta_key(body: KeyImportIn, request: Request, principal: Ops) ->
         unmatched=found.unmatched,
         unusual=[KeyLineOut.model_validate(x.__dict__) for x in found.unusual],
     )
+
+
+@import_router.post(
+    "",
+    response_model=KeyImportOut,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
+async def upload_nta_key(
+    request: Request,
+    principal: Ops,
+    filename: Annotated[str, Query(min_length=1, max_length=255, pattern=r"^[^/\\]+$")],
+) -> KeyImportOut:
+    """NTA's key PDF sent as the body (B46, the Studio's Papers tab): stored in the papers
+    bucket, then imported as `/import` does. 413 over 25 MB, 415 not a PDF, 422 `not_a_key`."""
+    data = await read_pdf_body(request)
+    try:
+        found = await store_and_import_key(_keys(request), data, filename, principal.user_id)
+    except AnswerKeyError as exc:
+        raise ApiError(exc.status, exc.code, str(exc)) from exc
+    return _import_out(found)
+
+
+@import_router.post("/import", response_model=KeyImportOut)
+async def import_nta_key(body: KeyImportIn, request: Request, principal: Ops) -> KeyImportOut:
+    """NTA's key PDF, already copied into the papers bucket: each valid paper it covers gets
+    its part as a new key version (or `already_stored`); the rest of the key is counted as
+    `unmatched`, and answers worth a look are listed as `unusual`."""
+    try:
+        found = await import_key(_keys(request), body.uri, principal.user_id)
+    except AnswerKeyError as exc:
+        raise ApiError(exc.status, exc.code, str(exc)) from exc
+    return _import_out(found)

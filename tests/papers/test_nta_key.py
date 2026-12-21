@@ -93,3 +93,36 @@ def test_the_published_key_is_split_by_paper_stored_joined_and_reported(
         database_url,
         "SELECT answer_status, count(*) FROM questions GROUP BY 1",
     ) == [("nta_key", 25)]
+
+
+def send_key(client: TestClient, body: bytes, uid: str = "ops-1", name: str = "key.pdf") -> Any:
+    return client.post(
+        "/v1/answer-keys",
+        params={"filename": name},
+        content=body,
+        headers={**as_user(client, uid), "Content-Type": "application/pdf"},
+    )
+
+
+def test_the_key_pdf_sent_from_the_studio_is_stored_once_and_imported(api: TestClient) -> None:
+    root = api.app.state.intake.store.root  # type: ignore[attr-defined]
+    with api:
+        ready(api)  # 4 April Shift 2
+        first = send_key(api, fake_pdf(KEY), name="20260420409057044.pdf")
+        again = send_key(api, fake_pdf(KEY), name="20260420409057044.pdf")
+        faculty = send_key(api, fake_pdf(KEY), "faculty-1")
+        not_pdf = send_key(api, b"hello")
+        empty = send_key(api, b"")
+        no_pairs = send_key(api, fake_pdf("JEE_APR26_4S2"))  # a paper, not a key
+
+    assert first.status_code == 200, first.text
+    out = first.json()
+    assert out["source"] == "NTA key 20260420409057044.pdf"
+    assert [(p["paper_id"], p["status"]) for p in out["papers"]] == [("JEE_APR26_4S2", "stored")]
+    assert (out["lines"], out["unmatched"]) == (300, 225)
+    assert [p["status"] for p in again.json()["papers"]] == ["already_stored"]
+    assert len(list((root / "keys").glob("*.pdf"))) == 1  # stored under its hash, once
+    assert faculty.status_code == 403
+    assert (not_pdf.status_code, not_pdf.json()["code"]) == (415, "not_pdf")
+    assert (empty.status_code, empty.json()["code"]) == (422, "empty_upload")
+    assert (no_pairs.status_code, no_pairs.json()["code"]) == (422, "not_a_key")

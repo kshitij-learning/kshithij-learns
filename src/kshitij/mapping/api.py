@@ -172,6 +172,52 @@ async def question_mappings(question_id: str, request: Request, _: Reader) -> Qu
     )
 
 
+class PaperMappingOut(StrictModel):
+    question_id: str
+    subject: str
+    signal: str
+    concept_id: str | None
+    confidence: float | None
+    status: str
+
+
+class PaperMappingsOut(StrictModel):
+    paper_id: str
+    questions: list[PaperMappingOut]
+
+
+@router.get("/papers/{paper_id}", response_model=PaperMappingsOut)
+async def paper_mappings(paper_id: str, request: Request, _: Reader) -> PaperMappingsOut:
+    """The latest mapping of each of the paper's mapped questions (B46, the Studio's paper
+    page), in paper order. Questions never mapped are left out."""
+    async with _mapper(request).pool.connection() as conn:
+        rows = await (
+            await conn.execute(
+                "SELECT question_id, subject, signal, concept_id, confidence, status FROM ("
+                "SELECT DISTINCT ON (m.question_id) m.question_id, q.subject, m.signal, "
+                "m.concept_id, m.confidence, m.status, q.order_in_paper "
+                "FROM concept_mappings m JOIN questions q USING (question_id) "
+                "WHERE q.paper_id = %s ORDER BY m.question_id, m.mapping_id DESC"
+                ") latest ORDER BY order_in_paper",
+                (paper_id,),
+            )
+        ).fetchall()
+    return PaperMappingsOut(
+        paper_id=paper_id,
+        questions=[
+            PaperMappingOut(
+                question_id=r[0],
+                subject=r[1],
+                signal=r[2],
+                concept_id=r[3],
+                confidence=r[4],
+                status=r[5],
+            )
+            for r in rows
+        ],
+    )
+
+
 @router.post("/agreement", response_model=AgreementOut)
 async def agreement(body: AgreementIn, request: Request, _: Reader) -> AgreementOut:
     tags = {t.question_id: t.concept_id for t in body.tags}

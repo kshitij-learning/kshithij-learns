@@ -38,6 +38,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/answer-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Nta Key
+         * @description NTA's key PDF sent as the body (B46, the Studio's Papers tab): stored in the papers
+         *     bucket, then imported as `/import` does. 413 over 25 MB, 415 not a PDF, 422 `not_a_key`.
+         */
+        post: operations["upload_nta_key_v1_answer_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/answer-keys/import": {
         parameters: {
             query?: never;
@@ -955,6 +976,27 @@ export interface paths {
         put?: never;
         /** Agreement */
         post: operations["agreement_v1_mapping_agreement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mapping/papers/{paper_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Paper Mappings
+         * @description The latest mapping of each of the paper's mapped questions (B46, the Studio's paper
+         *     page), in paper order. Questions never mapped are left out.
+         */
+        get: operations["paper_mappings_v1_mapping_papers__paper_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3484,6 +3526,28 @@ export interface components {
             layout: components["schemas"]["LayoutQuestionOut"][];
             paper: components["schemas"]["PaperOut"];
         };
+        /** PaperMappingOut */
+        PaperMappingOut: {
+            /** Concept Id */
+            concept_id: string | null;
+            /** Confidence */
+            confidence: number | null;
+            /** Question Id */
+            question_id: string;
+            /** Signal */
+            signal: string;
+            /** Status */
+            status: string;
+            /** Subject */
+            subject: string;
+        };
+        /** PaperMappingsOut */
+        PaperMappingsOut: {
+            /** Paper Id */
+            paper_id: string;
+            /** Questions */
+            questions: components["schemas"]["PaperMappingOut"][];
+        };
         /** PaperOut */
         PaperOut: {
             /** By Subject */
@@ -4219,6 +4283,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ready"];
+                };
+            };
+        };
+    };
+    upload_nta_key_v1_answer_keys_post: {
+        parameters: {
+            query: {
+                filename: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/pdf": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5690,6 +5789,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgreementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    paper_mappings_v1_mapping_papers__paper_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperMappingsOut"];
                 };
             };
             /** @description Validation Error */

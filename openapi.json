@@ -5423,6 +5423,81 @@
         "title": "PaperLayoutOut",
         "type": "object"
       },
+      "PaperMappingOut": {
+        "additionalProperties": false,
+        "properties": {
+          "concept_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concept Id"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          },
+          "signal": {
+            "title": "Signal",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "subject",
+          "signal",
+          "concept_id",
+          "confidence",
+          "status"
+        ],
+        "title": "PaperMappingOut",
+        "type": "object"
+      },
+      "PaperMappingsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/PaperMappingOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "paper_id",
+          "questions"
+        ],
+        "title": "PaperMappingsOut",
+        "type": "object"
+      },
       "PaperOut": {
         "additionalProperties": false,
         "properties": {
@@ -7513,6 +7588,68 @@
         "summary": "Readyz",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/answer-keys": {
+      "post": {
+        "description": "NTA's key PDF sent as the body (B46, the Studio's Papers tab): stored in the papers\nbucket, then imported as `/import` does. 413 over 25 MB, 415 not a PDF, 422 `not_a_key`.",
+        "operationId": "upload_nta_key_v1_answer_keys_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[^/\\\\]+$",
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Nta Key",
+        "tags": [
+          "papers"
         ]
       }
     },
@@ -10197,6 +10334,54 @@
           }
         ],
         "summary": "Agreement",
+        "tags": [
+          "mapping"
+        ]
+      }
+    },
+    "/v1/mapping/papers/{paper_id}": {
+      "get": {
+        "description": "The latest mapping of each of the paper's mapped questions (B46, the Studio's paper\npage), in paper order. Questions never mapped are left out.",
+        "operationId": "paper_mappings_v1_mapping_papers__paper_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paper_id",
+            "required": true,
+            "schema": {
+              "title": "Paper Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperMappingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Paper Mappings",
         "tags": [
           "mapping"
         ]
