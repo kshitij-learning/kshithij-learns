@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, FileText, Inbox, Keyboard, Network } from "lucide-react";
+import { BarChart3, BookOpen, FileText, Inbox, Keyboard, Network } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useMemo, useState } from "react";
@@ -18,6 +18,7 @@ const NAV = [
   { href: "/studio/manifest", label: "Manifest", icon: Network },
   { href: "/studio/stats", label: "Stats", icon: BarChart3 },
   { href: "/studio/papers", label: "Papers", icon: FileText },
+  { href: "/studio/chapters", label: "Chapters", icon: BookOpen },
 ];
 
 function Nav() {
@@ -25,14 +26,14 @@ function Nav() {
   const current = (href: string) =>
     href === "/studio" ? path === "/studio" || path.startsWith("/studio/items") : path.startsWith(href);
   return (
-    <nav aria-label="Studio" className="mb-6 inline-flex gap-1 rounded-full bg-surface p-1 shadow-card ring-1 ring-border">
+    <nav aria-label="Studio" className="mb-6 inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 shadow-card ring-1 ring-border">
       {NAV.map((i) => (
         <Link
           key={i.href}
           href={i.href}
           aria-current={current(i.href) ? "page" : undefined}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold text-muted-fg transition hover:text-fg",
+            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold text-muted-fg transition hover:text-fg",
             current(i.href) && "bg-primary text-primary-fg hover:text-primary-fg",
           )}
         >
@@ -81,7 +82,7 @@ function Frame({ children }: { children: ReactNode }) {
       <OfflineBanner />
       <Shell title="Faculty Studio" wide>
         <div className="flex items-start justify-between gap-4">
-          <Nav />
+          <div className="min-w-0"><Nav /></div>
           <button
             type="button"
             onClick={() => setHelp(true)}

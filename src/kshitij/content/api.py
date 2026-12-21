@@ -1,10 +1,12 @@
 """The card-building routes (baseline §12 `content`; B24, B25): how well the L8 keys checked
-out, matching past-paper options to misconceptions, and compiling a release of cards.
+out, matching past-paper options to misconceptions, compiling a release of cards, and how far
+each chapter's build has got (B47).
 
 Ops and admin run them; faculty review what is staged in the Studio (one `option_match` item
 per question, one `content_release` item per compile, whose approval publishes the version).
 """
 
+import datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -12,6 +14,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
+from kshitij.content.chapters import Chapters
 from kshitij.content.matching import Matcher
 from kshitij.content.release import Releases
 from kshitij.kernel.auth import Principal, require_roles
@@ -106,3 +109,94 @@ async def key_checks(scope_id: str, request: Request, _: Reader) -> dict[str, An
         raise _error(exc) from exc
     async with request.app.state.pool.connection() as conn:
         return {"scope_id": scope_id, **await report(conn, concepts)}
+
+
+class CellOut(StrictModel):
+    state: Literal["blocked", "ready", "pending", "approved"]
+    item_id: UUID | None = Field(description="the review item, while it waits for faculty")
+    rejected: bool = Field(description="ready, and the last draft was rejected: run it `fresh`")
+
+
+class ReleaseOut(StrictModel):
+    version_id: str
+    state: str
+    questions: int
+    cards: int
+    left_out: list[str] = Field(description="questions whose options were not matched")
+    item_id: UUID | None = Field(description="the release item, while it waits for faculty")
+    published_by: str | None
+    published_at: datetime.datetime | None
+    served: bool = Field(description="the version students are served now")
+
+
+class ChapterOut(StrictModel):
+    chapter_id: str
+    name: str
+    subject: str
+    concepts: int
+    questions: int = Field(description="past questions with an answer, mapped to its concepts")
+    awaiting_key: int
+    layers_approved: int
+    layers_total: int
+    release: ReleaseOut | None = Field(description="the newest")
+
+
+class ChaptersOut(StrictModel):
+    chapters: list[ChapterOut]
+
+
+class ConceptBuildOut(StrictModel):
+    concept_id: str
+    name: str
+    mcq: int
+    numeric: int
+    awaiting_key: int
+    layers: dict[str, CellOut]
+
+
+class MergedTokenOut(StrictModel):
+    token: str
+    use: str
+
+
+class ChapterVocabularyOut(StrictModel):
+    state: Literal["blocked", "ready", "pending", "approved"]
+    item_id: UUID | None
+    new_tokens: list[str] = Field(description="template tokens outside the subject's lock")
+    merged: list[MergedTokenOut] = Field(description="tokens a lock merged into another: the "
+                                         "drafts still using one need an edit")  # fmt: skip
+
+
+class MatchStateOut(CellOut):
+    question_id: str
+    concept_id: str
+
+
+class ChapterBuildOut(StrictModel):
+    chapter_id: str
+    name: str
+    subject: str
+    concepts: list[ConceptBuildOut]
+    vocabulary: ChapterVocabularyOut
+    questions: list[MatchStateOut] = Field(description="the keyed MCQs, whose options are matched")
+    releases: list[ReleaseOut] = Field(description="newest first")
+    next_version: str = Field(description="the open draft, else the next number")
+    spent: dict[str, Usd] = Field(description="model cost per step: a layer, vocabulary, match")
+
+
+@router.get("/chapters", response_model=ChaptersOut)
+async def chapters(request: Request, _: Reader) -> dict[str, Any]:
+    """Every chapter of a locked subject, the most past questions first."""
+    found: Chapters = request.app.state.chapters
+    return {"chapters": await found.listing()}
+
+
+@router.get("/chapters/{chapter_id}", response_model=ChapterBuildOut)
+async def chapter(chapter_id: str, request: Request, _: Reader) -> dict[str, Any]:
+    """One chapter's build: each concept's layers, the vocabulary, the option matches, the
+    releases and the cost of each step. A `ready` step is one its own route accepts."""
+    found: Chapters = request.app.state.chapters
+    try:
+        return await found.read(chapter_id)
+    except LayerError as exc:
+        raise _error(exc) from exc

@@ -67,6 +67,8 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/content/match",
         "/v1/content/compile",
         "/v1/content/key-checks",
+        "/v1/content/chapters",
+        "/v1/content/chapters/{chapter_id}",
         "/v1/eval/legacy-bank/import",
         "/v1/dedupe/run",
         "/v1/dedupe/calibrate",

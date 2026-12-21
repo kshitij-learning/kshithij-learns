@@ -257,6 +257,16 @@ test("Demo 1", async ({ page }) => {
   });
   await shot(page, "19-paper");
   await pause(page);
+
+  // 19. Chapters (B47), read only: the served chapter is fully approved and live.
+  await page.getByRole("link", { name: "Chapters", exact: true }).click();
+  const conics = page.getByTestId("chapter-row").filter({ hasText: "Conic Sections" });
+  await expect(conics).toContainText("Live for students", { timeout: SETTLE });
+  await shot(page, "20-chapters");
+  await conics.getByRole("link").click();
+  await expect(page.getByRole("region", { name: "6. Release" })).toContainText("Live for students", { timeout: SETTLE });
+  await shot(page, "21-chapter");
+  await pause(page);
   await page.goto("/ops");
   await expect(page.getByText(/arrive in B44/)).toBeVisible();
   await pause(page);

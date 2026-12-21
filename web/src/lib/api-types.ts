@@ -205,6 +205,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/content/chapters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chapters
+         * @description Every chapter of a locked subject, the most past questions first.
+         */
+        get: operations["chapters_v1_content_chapters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/content/chapters/{chapter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chapter
+         * @description One chapter's build: each concept's layers, the vocabulary, the option matches, the
+         *     releases and the cost of each step. A `ready` step is one its own route accepts.
+         */
+        get: operations["chapter_v1_content_chapters__chapter_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/content/compile": {
         parameters: {
             query?: never;
@@ -2212,6 +2253,24 @@ export interface components {
             /** Thinking Tokens */
             thinking_tokens: number;
         };
+        /** CellOut */
+        CellOut: {
+            /**
+             * Item Id
+             * @description the review item, while it waits for faculty
+             */
+            item_id: string | null;
+            /**
+             * Rejected
+             * @description ready, and the last draft was rejected: run it `fresh`
+             */
+            rejected: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "blocked" | "ready" | "pending" | "approved";
+        };
         /** ChainDecisionOut */
         ChainDecisionOut: {
             decision: components["schemas"]["DecisionOut"];
@@ -2239,6 +2298,64 @@ export interface components {
             before: string | null;
             /** Number */
             number: number;
+        };
+        /** ChapterBuildOut */
+        ChapterBuildOut: {
+            /** Chapter Id */
+            chapter_id: string;
+            /** Concepts */
+            concepts: components["schemas"]["ConceptBuildOut"][];
+            /** Name */
+            name: string;
+            /**
+             * Next Version
+             * @description the open draft, else the next number
+             */
+            next_version: string;
+            /**
+             * Questions
+             * @description the keyed MCQs, whose options are matched
+             */
+            questions: components["schemas"]["MatchStateOut"][];
+            /**
+             * Releases
+             * @description newest first
+             */
+            releases: components["schemas"]["ReleaseOut"][];
+            /**
+             * Spent
+             * @description model cost per step: a layer, vocabulary, match
+             */
+            spent: {
+                [key: string]: string;
+            };
+            /** Subject */
+            subject: string;
+            vocabulary: components["schemas"]["ChapterVocabularyOut"];
+        };
+        /** ChapterOut */
+        ChapterOut: {
+            /** Awaiting Key */
+            awaiting_key: number;
+            /** Chapter Id */
+            chapter_id: string;
+            /** Concepts */
+            concepts: number;
+            /** Layers Approved */
+            layers_approved: number;
+            /** Layers Total */
+            layers_total: number;
+            /** Name */
+            name: string;
+            /**
+             * Questions
+             * @description past questions with an answer, mapped to its concepts
+             */
+            questions: number;
+            /** @description the newest */
+            release: components["schemas"]["ReleaseOut"] | null;
+            /** Subject */
+            subject: string;
         };
         /** ChapterTestIn */
         ChapterTestIn: {
@@ -2274,6 +2391,31 @@ export interface components {
              */
             test_id: string;
         };
+        /** ChapterVocabularyOut */
+        ChapterVocabularyOut: {
+            /** Item Id */
+            item_id: string | null;
+            /**
+             * Merged
+             * @description tokens a lock merged into another: the drafts still using one need an edit
+             */
+            merged: components["schemas"]["MergedTokenOut"][];
+            /**
+             * New Tokens
+             * @description template tokens outside the subject's lock
+             */
+            new_tokens: string[];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "blocked" | "ready" | "pending" | "approved";
+        };
+        /** ChaptersOut */
+        ChaptersOut: {
+            /** Chapters */
+            chapters: components["schemas"]["ChapterOut"][];
+        };
         /** ChunkOut */
         ChunkOut: {
             /** Attempts */
@@ -2297,6 +2439,23 @@ export interface components {
             scope_id: string;
             /** Version Id */
             version_id: string;
+        };
+        /** ConceptBuildOut */
+        ConceptBuildOut: {
+            /** Awaiting Key */
+            awaiting_key: number;
+            /** Concept Id */
+            concept_id: string;
+            /** Layers */
+            layers: {
+                [key: string]: components["schemas"]["CellOut"];
+            };
+            /** Mcq */
+            mcq: number;
+            /** Name */
+            name: string;
+            /** Numeric */
+            numeric: number;
         };
         /** ConceptFallbackCard */
         ConceptFallbackCard: {
@@ -3400,6 +3559,28 @@ export interface components {
              */
             status: "staged" | "human" | "skipped" | "blocked";
         };
+        /** MatchStateOut */
+        MatchStateOut: {
+            /** Concept Id */
+            concept_id: string;
+            /**
+             * Item Id
+             * @description the review item, while it waits for faculty
+             */
+            item_id: string | null;
+            /** Question Id */
+            question_id: string;
+            /**
+             * Rejected
+             * @description ready, and the last draft was rejected: run it `fresh`
+             */
+            rejected: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "blocked" | "ready" | "pending" | "approved";
+        };
         /** Me */
         Me: {
             /** Roles */
@@ -3408,6 +3589,13 @@ export interface components {
             student_id: string | null;
             /** User Id */
             user_id: string;
+        };
+        /** MergedTokenOut */
+        MergedTokenOut: {
+            /** Token */
+            token: string;
+            /** Use */
+            use: string;
         };
         /** MessageIn */
         MessageIn: {
@@ -3780,6 +3968,36 @@ export interface components {
             reason_code: "factually_wrong" | "off_syllabus" | "wrong_concept" | "source_mismatch" | "duplicate" | "unclear_wording" | "incomplete" | "other";
             /** Version */
             version: number;
+        };
+        /** ReleaseOut */
+        ReleaseOut: {
+            /** Cards */
+            cards: number;
+            /**
+             * Item Id
+             * @description the release item, while it waits for faculty
+             */
+            item_id: string | null;
+            /**
+             * Left Out
+             * @description questions whose options were not matched
+             */
+            left_out: string[];
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string | null;
+            /** Questions */
+            questions: number;
+            /**
+             * Served
+             * @description the version students are served now
+             */
+            served: boolean;
+            /** State */
+            state: string;
+            /** Version Id */
+            version_id: string;
         };
         /** ResetOut */
         ResetOut: {
@@ -4531,6 +4749,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChapterTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chapters_v1_content_chapters_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChaptersOut"];
+                };
+            };
+        };
+    };
+    chapter_v1_content_chapters__chapter_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chapter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterBuildOut"];
                 };
             };
             /** @description Validation Error */
