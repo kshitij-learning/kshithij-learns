@@ -1529,6 +1529,46 @@
         "title": "CallOut",
         "type": "object"
       },
+      "CellOut": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the review item, while it waits for faculty",
+            "title": "Item Id"
+          },
+          "rejected": {
+            "description": "ready, and the last draft was rejected: run it `fresh`",
+            "title": "Rejected",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "blocked",
+              "ready",
+              "pending",
+              "approved"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "item_id",
+          "rejected"
+        ],
+        "title": "CellOut",
+        "type": "object"
+      },
       "ChainDecisionOut": {
         "additionalProperties": false,
         "properties": {
@@ -1617,6 +1657,137 @@
           "after"
         ],
         "title": "ChangedOut",
+        "type": "object"
+      },
+      "ChapterBuildOut": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "concepts": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptBuildOut"
+            },
+            "title": "Concepts",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_version": {
+            "description": "the open draft, else the next number",
+            "title": "Next Version",
+            "type": "string"
+          },
+          "questions": {
+            "description": "the keyed MCQs, whose options are matched",
+            "items": {
+              "$ref": "#/components/schemas/MatchStateOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "releases": {
+            "description": "newest first",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseOut"
+            },
+            "title": "Releases",
+            "type": "array"
+          },
+          "spent": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "model cost per step: a layer, vocabulary, match",
+            "title": "Spent",
+            "type": "object"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "vocabulary": {
+            "$ref": "#/components/schemas/ChapterVocabularyOut"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "name",
+          "subject",
+          "concepts",
+          "vocabulary",
+          "questions",
+          "releases",
+          "next_version",
+          "spent"
+        ],
+        "title": "ChapterBuildOut",
+        "type": "object"
+      },
+      "ChapterOut": {
+        "additionalProperties": false,
+        "properties": {
+          "awaiting_key": {
+            "title": "Awaiting Key",
+            "type": "integer"
+          },
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "concepts": {
+            "title": "Concepts",
+            "type": "integer"
+          },
+          "layers_approved": {
+            "title": "Layers Approved",
+            "type": "integer"
+          },
+          "layers_total": {
+            "title": "Layers Total",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questions": {
+            "description": "past questions with an answer, mapped to its concepts",
+            "title": "Questions",
+            "type": "integer"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the newest"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "name",
+          "subject",
+          "concepts",
+          "questions",
+          "awaiting_key",
+          "layers_approved",
+          "layers_total",
+          "release"
+        ],
+        "title": "ChapterOut",
         "type": "object"
       },
       "ChapterTestIn": {
@@ -1712,6 +1883,74 @@
         "title": "ChapterTestOut",
         "type": "object"
       },
+      "ChapterVocabularyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "merged": {
+            "description": "tokens a lock merged into another: the drafts still using one need an edit",
+            "items": {
+              "$ref": "#/components/schemas/MergedTokenOut"
+            },
+            "title": "Merged",
+            "type": "array"
+          },
+          "new_tokens": {
+            "description": "template tokens outside the subject's lock",
+            "items": {
+              "type": "string"
+            },
+            "title": "New Tokens",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "blocked",
+              "ready",
+              "pending",
+              "approved"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "item_id",
+          "new_tokens",
+          "merged"
+        ],
+        "title": "ChapterVocabularyOut",
+        "type": "object"
+      },
+      "ChaptersOut": {
+        "additionalProperties": false,
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOut"
+            },
+            "title": "Chapters",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chapters"
+        ],
+        "title": "ChaptersOut",
+        "type": "object"
+      },
       "ChunkOut": {
         "additionalProperties": false,
         "properties": {
@@ -1779,6 +2018,48 @@
           "version_id"
         ],
         "title": "CompileIn",
+        "type": "object"
+      },
+      "ConceptBuildOut": {
+        "additionalProperties": false,
+        "properties": {
+          "awaiting_key": {
+            "title": "Awaiting Key",
+            "type": "integer"
+          },
+          "concept_id": {
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "layers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CellOut"
+            },
+            "title": "Layers",
+            "type": "object"
+          },
+          "mcq": {
+            "title": "Mcq",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "numeric": {
+            "title": "Numeric",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "concept_id",
+          "name",
+          "mcq",
+          "numeric",
+          "awaiting_key",
+          "layers"
+        ],
+        "title": "ConceptBuildOut",
         "type": "object"
       },
       "ConceptFallbackCard": {
@@ -5037,6 +5318,56 @@
         "title": "MatchQuestionOut",
         "type": "object"
       },
+      "MatchStateOut": {
+        "additionalProperties": false,
+        "properties": {
+          "concept_id": {
+            "title": "Concept Id",
+            "type": "string"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the review item, while it waits for faculty",
+            "title": "Item Id"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          },
+          "rejected": {
+            "description": "ready, and the last draft was rejected: run it `fresh`",
+            "title": "Rejected",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "blocked",
+              "ready",
+              "pending",
+              "approved"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "item_id",
+          "rejected",
+          "question_id",
+          "concept_id"
+        ],
+        "title": "MatchStateOut",
+        "type": "object"
+      },
       "Me": {
         "additionalProperties": false,
         "properties": {
@@ -5077,6 +5408,25 @@
           "student_id"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "MergedTokenOut": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "use"
+        ],
+        "title": "MergedTokenOut",
         "type": "object"
       },
       "MessageIn": {
@@ -6189,6 +6539,89 @@
           "reason_code"
         ],
         "title": "RejectIn",
+        "type": "object"
+      },
+      "ReleaseOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the release item, while it waits for faculty",
+            "title": "Item Id"
+          },
+          "left_out": {
+            "description": "questions whose options were not matched",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "served": {
+            "description": "the version students are served now",
+            "title": "Served",
+            "type": "boolean"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "state",
+          "questions",
+          "cards",
+          "left_out",
+          "item_id",
+          "published_by",
+          "published_at",
+          "served"
+        ],
+        "title": "ReleaseOut",
         "type": "object"
       },
       "ResetOut": {
@@ -8022,6 +8455,81 @@
         "summary": "Finish Test",
         "tags": [
           "practice"
+        ]
+      }
+    },
+    "/v1/content/chapters": {
+      "get": {
+        "description": "Every chapter of a locked subject, the most past questions first.",
+        "operationId": "chapters_v1_content_chapters_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChaptersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Chapters",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/v1/content/chapters/{chapter_id}": {
+      "get": {
+        "description": "One chapter's build: each concept's layers, the vocabulary, the option matches, the\nreleases and the cost of each step. A `ready` step is one its own route accepts.",
+        "operationId": "chapter_v1_content_chapters__chapter_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterBuildOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Chapter",
+        "tags": [
+          "content"
         ]
       }
     },
