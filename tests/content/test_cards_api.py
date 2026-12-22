@@ -141,6 +141,7 @@ def test_cards_are_built_checked_reviewed_compiled_and_released(
     assert summary["by_type"] == {"misconception": 1, "execution_slip": 1, "concept_fallback": 2}
     assert summary["left_out_unmatched"] == []
     ideas = rows(database_url, "SELECT correct_conception FROM misconceptions")
+    fixes = rows(database_url, "SELECT misconception_id, remediation FROM misconceptions")
     probe_keys = rows(
         database_url, "SELECT probe_id, options, correct_label FROM diagnostic_probes"
     )
@@ -150,12 +151,12 @@ def test_cards_are_built_checked_reviewed_compiled_and_released(
         parse_card(card)
         # every card says when its source was approved; a fallback, when L1 was (v0.49)
         assert card["provenance"]["approved_at"], card["card_type"]
-        # B48: students read the approved correct idea, never the advice to a teacher, and a
-        # probe's key still names the option faculty approved as right
+        # B48: a fallback card tells students the approved correct ideas, and a probe's key
+        # still names the option faculty approved as right
         for m in card.get("top_misconceptions", []):
             assert (m["correct_idea"],) in ideas
         if card["card_type"] == "misconception":
-            assert (card["how_to_fix"],) in ideas
+            assert (card["misconception_id"], card["how_to_fix"]) in fixes
         if card.get("probe"):
             given, key = keyed_probes[card["probe"]["probe_id"]]
             right = {o["label"]: o["text"] for o in card["probe"]["options"]}

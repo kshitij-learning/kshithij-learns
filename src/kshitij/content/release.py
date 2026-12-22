@@ -13,7 +13,8 @@ Decided with the owner on 11 Dec 2026 (baseline v0.40):
   its questions and the concepts above them (students see only published rows, §8); the
   runtime serves it once an admin makes it live (B48, `content.live`).
 - **What students read is written for them** (B48): "How to fix it" is the misconception's
-  approved correct idea, not its `remediation`, which is advice to a teacher.
+  `remediation`, which faculty reword for the student through L5 `revise` before a release; a
+  fallback card also carries the approved correct idea of each top misconception.
 - **Probe options are shuffled** (B48), as the drafts put most right answers at B.
 """
 
@@ -131,16 +132,16 @@ class Concepts:
             rows = await (
                 await self.conn.execute(
                     "SELECT m.misconception_id, m.statement, m.why_held, "
-                    "m.student_friendly_explanation, m.correct_conception, m.severity, "
-                    "m.approved_by, m.approved_at FROM misconceptions m "
+                    "m.student_friendly_explanation, m.remediation, m.correct_conception, "
+                    "m.severity, m.approved_by, m.approved_at FROM misconceptions m "
                     "JOIN misconception_concept_links l "
                     "USING (misconception_id) WHERE l.concept_id = %s AND m.faculty_approved "
                     "AND NOT m.fixture ORDER BY m.position",
                     (concept_id,),
                 )
             ).fetchall()
-            keys = ("misconception_id", "statement", "why_held", "explanation", "correct_idea",
-                    "severity", "approved_by", "approved_at")  # fmt: skip
+            keys = ("misconception_id", "statement", "why_held", "explanation", "remediation",
+                    "correct_idea", "severity", "approved_by", "approved_at")  # fmt: skip
             found = [dict(zip(keys, r, strict=True)) for r in rows]
             return sorted(found, key=lambda m: SEVERITY.get(str(m["severity"]), 9))
 
@@ -287,7 +288,7 @@ async def _option_card(
             "what_you_calculated": o[6],
             "why_it_felt_right": m["why_held"],
             "root_belief": m["explanation"],
-            "how_to_fix": m["correct_idea"],
+            "how_to_fix": m["remediation"],
             "prereq_hints": await reads.hints(cid),
             "probe": probe,
             "provenance": reads.provenance(mid, template, o[9], o[10]),
