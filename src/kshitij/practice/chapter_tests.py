@@ -1,9 +1,9 @@
 """The chapter test over HTTP (baseline §3, §12 v0.16; B30 decision 3).
 
 POST /v1/chapter-tests draws up to `size` questions, in random order, from the covered
-questions under one chapter in the pinned content version. Answers go to POST /v1/answers
-with the test's id; their marks and cards are withheld until POST .../finish. A student sees
-only their own tests.
+questions under one chapter in its live version, which the test keeps to the end. Answers go
+to POST /v1/answers with the test's id; their marks and cards are
+withheld until POST .../finish. A student sees only their own tests.
 """
 
 import random
@@ -15,7 +15,7 @@ from fastapi import APIRouter, Header, Request, Response
 from kshitij.kernel.db import runtime_transaction
 from kshitij.kernel.errors import ApiError
 from kshitij.practice import gap_store, store
-from kshitij.practice.api import Student, content, pinned, student_id
+from kshitij.practice.api import Student, content, live_chapters, student_id
 from kshitij.practice.content import Question
 from kshitij.practice.models import (
     AnswerOut,
@@ -32,16 +32,21 @@ router = APIRouter(prefix="/v1/chapter-tests", tags=["practice"])
 DRAW = random.SystemRandom()
 
 
-async def _create(request: Request, sid: UUID, version: str, body: ChapterTestIn) -> str:
+async def _create(
+    request: Request, sid: UUID, versions: tuple[str, ...], body: ChapterTestIn
+) -> str:
     async with runtime_transaction(request.app.state.pool, sid) as conn:
-        questions = await content(request).covered(conn, version, body.chapter_id)
+        questions = await content(request).covered_in(conn, versions, body.chapter_id)
         if questions is None:
             raise ApiError(404, "not_found", f"No concept {body.chapter_id}.")
         if not questions:
             raise ApiError(422, "no_questions", f"No covered questions under {body.chapter_id}.")
+        version = questions[0][0]
+        if any(v != version for v, _ in questions):  # a subject: a test holds one version (B48)
+            raise ApiError(422, "several_chapters", f"{body.chapter_id} is more than one chapter.")
         drawn = DRAW.sample(questions, min(body.size, len(questions)))
         test_id = await store.create_test(
-            conn, sid, body.chapter_id, version, [q.question_id for q in drawn]
+            conn, sid, body.chapter_id, version, [q.question_id for _, q in drawn]
         )
     return str(test_id)
 
@@ -107,10 +112,13 @@ async def start_test(
 ) -> ChapterTestOut:
     """Start a chapter test. Only covered questions are drawn, so every wrong answer has a
     card; a chapter with fewer covered questions than `size` gives a shorter test."""
-    sid, version = student_id(principal), pinned(request)
+    sid, live = student_id(principal), await live_chapters(request)
+    # The chapter's own version, where the id is a live chapter; else every live one.
+    own = live.by_chapter.get(body.chapter_id)
+    versions = (own,) if own else live.versions
 
     async def run() -> str:
-        return await _create(request, sid, version, body)
+        return await _create(request, sid, versions, body)
 
     if idempotency_key is None:
         test_id = await run()

@@ -69,6 +69,7 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/content/key-checks",
         "/v1/content/chapters",
         "/v1/content/chapters/{chapter_id}",
+        "/v1/content/chapters/{chapter_id}/live",
         "/v1/eval/legacy-bank/import",
         "/v1/dedupe/run",
         "/v1/dedupe/calibrate",
@@ -95,4 +96,4 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/demo/seed",
         "/v1/demo/reset",
     }
-    assert app.state.schema_head == schema_head() == "0028"
+    assert app.state.schema_head == schema_head() == "0029"

@@ -73,6 +73,9 @@ export function ChaptersView() {
                       <>
                         <ReleaseState release={c.release} />{" "}
                         <span className="text-xs text-muted-fg">{c.release.version_id}</span>
+                        {c.live_version && !c.release.served && (
+                          <span className="block text-xs text-muted-fg">Students have {c.live_version}</span>
+                        )}
                       </>
                     ) : (
                       <span className="text-muted-fg">None</span>

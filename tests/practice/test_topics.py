@@ -35,7 +35,7 @@ def test_a_student_sees_chapters_and_topics_with_covered_counts(world: World) ->
     assert reply.status_code == 200
     assert reply.headers["x-content-version"] == VERSION
     body = reply.json()
-    assert body["content_version"] == VERSION
+    assert body["content_versions"] == [VERSION]
     assert [(t["concept_id"], t["level"], t["questions"]) for t in body["topics"]] == [
         ("FIX.MAT", 1, 10),
         ("FIX.MAT.FUNC", 2, 10),

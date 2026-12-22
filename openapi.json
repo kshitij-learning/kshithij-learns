@@ -1673,6 +1673,26 @@
             "title": "Concepts",
             "type": "array"
           },
+          "live_history": {
+            "description": "the latest changes, newest first",
+            "items": {
+              "$ref": "#/components/schemas/LiveChangeOut"
+            },
+            "title": "Live History",
+            "type": "array"
+          },
+          "live_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the release students are served now",
+            "title": "Live Version"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -1722,6 +1742,8 @@
           "vocabulary",
           "questions",
           "releases",
+          "live_version",
+          "live_history",
           "next_version",
           "spent"
         ],
@@ -1750,6 +1772,18 @@
           "layers_total": {
             "title": "Layers Total",
             "type": "integer"
+          },
+          "live_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the release students are served now",
+            "title": "Live Version"
           },
           "name": {
             "title": "Name",
@@ -1785,7 +1819,8 @@
           "awaiting_key",
           "layers_approved",
           "layers_total",
-          "release"
+          "release",
+          "live_version"
         ],
         "title": "ChapterOut",
         "type": "object"
@@ -4801,6 +4836,119 @@
         "title": "LegacyImportOut",
         "type": "object"
       },
+      "LiveChangeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "changed_at": {
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by": {
+            "title": "Changed By",
+            "type": "string"
+          },
+          "previous_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: nothing was live",
+            "title": "Previous Id"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: taken offline",
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "version_id",
+          "previous_id",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "LiveChangeOut",
+        "type": "object"
+      },
+      "LiveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "version_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9._-]{2,80}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "a published release of this chapter; null takes the chapter offline",
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "version_id"
+        ],
+        "title": "LiveIn",
+        "type": "object"
+      },
+      "LiveOut": {
+        "additionalProperties": false,
+        "properties": {
+          "changed": {
+            "description": "false when it was already so; nothing is logged then",
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "previous_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Id"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "chapter_id",
+          "version_id",
+          "previous_id",
+          "changed"
+        ],
+        "title": "LiveOut",
+        "type": "object"
+      },
       "LockIn": {
         "additionalProperties": false,
         "properties": {
@@ -6429,16 +6577,12 @@
       "Ready": {
         "additionalProperties": false,
         "properties": {
-          "content_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Content Version"
+          "content_versions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Content Versions",
+            "type": "array"
           },
           "schema_version": {
             "title": "Schema Version",
@@ -6452,7 +6596,8 @@
         },
         "required": [
           "status",
-          "schema_version"
+          "schema_version",
+          "content_versions"
         ],
         "title": "Ready",
         "type": "object"
@@ -7273,6 +7418,18 @@
       "TopMisconception": {
         "additionalProperties": false,
         "properties": {
+          "correct_idea": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct Idea"
+          },
           "misconception_id": {
             "pattern": "^[A-Z][A-Z0-9_.]{2,80}$",
             "title": "Misconception Id",
@@ -7335,9 +7492,13 @@
       "TopicsOut": {
         "additionalProperties": false,
         "properties": {
-          "content_version": {
-            "title": "Content Version",
-            "type": "string"
+          "content_versions": {
+            "description": "the live version of each chapter",
+            "items": {
+              "type": "string"
+            },
+            "title": "Content Versions",
+            "type": "array"
           },
           "topics": {
             "items": {
@@ -7348,7 +7509,7 @@
           }
         },
         "required": [
-          "content_version",
+          "content_versions",
           "topics"
         ],
         "title": "TopicsOut",
@@ -8528,6 +8689,64 @@
           }
         ],
         "summary": "Chapter",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/v1/content/chapters/{chapter_id}/live": {
+      "put": {
+        "description": "Serve one of the chapter's published releases to students, go back to an earlier one, or\ntake the chapter offline. Other chapters are untouched; answers already given and tests\nalready started keep their version. Every instance serves the change within seconds.",
+        "operationId": "go_live_v1_content_chapters__chapter_id__live_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Go Live",
         "tags": [
           "content"
         ]
@@ -12793,7 +13012,7 @@
     },
     "/v1/topics": {
       "get": {
-        "description": "Subjects, chapters and topics with covered questions in the pinned version, with how\nmany each holds (its own and everything below it).",
+        "description": "Subjects, chapters and topics with covered questions in the live versions, with\nhow many each holds (its own and everything below it).",
         "operationId": "topics_v1_topics_get",
         "responses": {
           "200": {

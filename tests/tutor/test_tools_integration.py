@@ -32,7 +32,7 @@ class OwnPool:
 async def run(chat: Chat, uid: str, name: str, **args: Any) -> dict[str, Any]:
     pool: Any = OwnPool(chat.url)
     async with runtime_transaction(pool, chat.students[uid]) as conn:
-        ctx = tools.Context(conn, chat.students[uid], VERSION, ContentCache())
+        ctx = tools.Context(conn, chat.students[uid], (VERSION,), ContentCache())
         return await tools.call(ctx, name, args)
 
 

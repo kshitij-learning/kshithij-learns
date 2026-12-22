@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { FixtureBanner } from "@/components/FixtureBanner";
+import { FixtureBanner, isFixture } from "@/components/FixtureBanner";
 import { Guarded } from "@/components/Guarded";
 import { Shell } from "@/components/Shell";
 import { useApi } from "@/lib/api";
@@ -76,7 +76,7 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <TutorProvider>
       <OfflineBanner />
-      <FixtureBanner version={topics.data?.content_version} />
+      <FixtureBanner version={topics.data?.content_versions.find(isFixture)} />
       <Shell title="Practice">
         <Nav />
         {children}

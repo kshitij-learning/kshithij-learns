@@ -13,6 +13,7 @@ from kshitij.build.contract import Contract
 from kshitij.build.loop import BuildLoop
 from kshitij.content import api as content_api
 from kshitij.content.chapters import Chapters
+from kshitij.content.live import LiveVersions
 from kshitij.content.matching import MATCH_KINDS, Matcher
 from kshitij.content.release import RELEASE_KINDS, Releases
 from kshitij.db.migrate import schema_head
@@ -132,8 +133,9 @@ def create_app(
         pool, app.state.gateway, app.state.review, app.state.embedder, app.state.layers.scope
     )
     app.state.matcher = Matcher(pool, app.state.gateway, app.state.review, app.state.layers.scope)
+    app.state.live = LiveVersions(pool, settings.content_version)
     app.state.releases = Releases(pool, app.state.review, app.state.layers.scope)
-    app.state.chapters = Chapters(pool, app.state.layers.scope, settings.content_version)
+    app.state.chapters = Chapters(pool, app.state.layers.scope, app.state.live)
     app.state.content = ContentCache()
     app.state.intake = Intake(pool, _paper_store(settings))
     app.state.answer_keys = AnswerKeys(pool, app.state.intake)

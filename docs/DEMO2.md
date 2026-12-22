@@ -48,7 +48,7 @@ What the demo shows (baseline §3, "the MVP demo is passed when"):
 | 1 | Sign in as **Asha** (`demo-student-asha`'s number and code) | Students sign in by phone. This is a test number, so nothing is sent. |
 | 2 | **Topics** | These are real JEE Main questions on Conic Sections, published only after faculty approved every card. |
 | 3 | **Progress** | Asha has practised a little. Her gap in *Standard Equations of a Parabola* is **confirmed**: more than one sign of it. Each line says what moved it. |
-| 4 | **Practise** the parabola topic; on a question with a misconception option, pick it | Every wrong answer gets a card. This one shows what she calculated, why it felt right, the belief behind it, how to fix it and what to revise first. |
+| 4 | **Practise** the parabola topic; on a question with a misconception option, pick it | Every wrong answer gets a card. This one shows what she calculated, why this mistake happens, the belief behind it, how to fix it and what to revise first. |
 | 5 | Open **Why am I seeing this?** | The content version, the misconception's id and the faculty member who checked it. |
 | 6 | Answer the **quick check** wrongly | A 30-second probe separates a slip from a real gap. A wrong probe answer is a second sign: the gap moves and stays confirmed. |
 | 7 | **Ask the tutor**: "Why was my last answer wrong?" | The tutor explains Asha's own work only, citing her report card. |

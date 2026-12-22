@@ -44,7 +44,7 @@ class Exchange:
     student_id: UUID
     student_ref: str
     conversation_id: UUID
-    version: str
+    versions: tuple[str, ...]
     emit: Emit
     cost: Decimal = Decimal(0)
     model_calls: int = 0
@@ -138,7 +138,7 @@ def build(gateway: Gateway, pool: Any, cache: ContentCache, saver: Checkpointer)
         ids: list[str] = []
         step = state["steps"] + 1
         async with runtime_transaction(pool, ex.student_id) as conn:
-            ctx = tools.Context(conn, ex.student_id, ex.version, cache)
+            ctx = tools.Context(conn, ex.student_id, ex.versions, cache)
             for c in last["calls"]:
                 await ex.emit(
                     "progress", {"tool": c["name"], "label": LABELS.get(c["name"], c["name"])}

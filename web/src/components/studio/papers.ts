@@ -8,6 +8,11 @@ import { useApi, useMe } from "@/lib/api";
 import { ApiFailure, unwrap } from "@/lib/errors";
 import { CAP_USD, DEDUPE_THRESHOLD, type Subject, transcribeUntilDone } from "@/lib/papers";
 
+/** Only an admin decides what students are served (B48). */
+export function useIsAdmin(): boolean {
+  return (useMe().data?.roles ?? []).includes("admin");
+}
+
 /** Uploading papers and running steps is ops and admin work (B11); faculty read. */
 export function useCanRun(): boolean {
   const roles = useMe().data?.roles ?? [];

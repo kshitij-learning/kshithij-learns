@@ -1,9 +1,9 @@
 """Practice, answers and report cards over HTTP (baseline §4.2, §12; B30).
 
 GET /v1/practice/next, POST /v1/answers and GET /v1/reports/{answer_id}: students only, and
-only their own rows (row-level security, decision 1). Content comes from the version pinned
-by KSHITIJ_CONTENT_VERSION and is named in X-Content-Version on every response. No model is
-called on this path (§4.1).
+only their own rows (row-level security, decision 1). Content comes from the live version of
+each chapter (B48) and is named in X-Content-Version on every response. No model is called on
+this path (§4.1).
 """
 
 from typing import Annotated, Any
@@ -13,6 +13,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from opentelemetry import trace
 
+from kshitij.content.live import Live, LiveVersions
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.db import runtime_transaction
 from kshitij.kernel.errors import ApiError
@@ -34,11 +35,17 @@ def student_id(principal: Principal) -> UUID:
     return principal.student_id
 
 
-def pinned(request: Request) -> str:
-    version: str | None = request.app.state.settings.content_version
-    if version is None:
-        raise ApiError(503, "no_content", "No content version is pinned on this service.")
-    return version
+async def live_chapters(request: Request) -> Live:
+    """The live version of every chapter that has one (B48)."""
+    held: LiveVersions = request.app.state.live
+    found = await held.current()
+    if not found.by_chapter:
+        raise ApiError(503, "no_content", "No chapter is live on this service.")
+    return found
+
+
+async def live(request: Request) -> tuple[str, ...]:
+    return (await live_chapters(request)).versions
 
 
 def content(request: Request) -> ContentCache:
@@ -55,8 +62,9 @@ def note(card: StoredCard | None = None, cache_hit: bool | None = None) -> None:
         span.set_attribute("kshitij.content_cache_hit", cache_hit)
 
 
-def not_served(question_id: str, version: str) -> ApiError:
-    return ApiError(404, "not_found", f"Question {question_id} is not served in {version}.")
+def not_served(question_id: str, *versions: str) -> ApiError:
+    where = ", ".join(versions)
+    return ApiError(404, "not_found", f"Question {question_id} is not served in {where}.")
 
 
 @router.get("/practice/next", response_model=NextOut)
@@ -65,16 +73,18 @@ async def next_question(
 ) -> NextOut:
     """The next question under a topic: one the student has not practised yet, else the one
     practised longest ago. Only covered questions are served (decision 4)."""
-    sid, version = student_id(principal), pinned(request)
+    sid, versions = student_id(principal), await live(request)
     async with runtime_transaction(request.app.state.pool, sid) as conn:
-        questions = await content(request).covered(conn, version, concept_id)
+        questions = await content(request).covered_in(conn, versions, concept_id)
         if questions is None:
             raise ApiError(404, "not_found", f"No concept {concept_id}.")
         if not questions:
             raise ApiError(404, "no_questions", f"No questions to practise under {concept_id}.")
-        seen = await store.last_practised(conn, sid, [q.question_id for q in questions])
-    unseen = [q for q in questions if q.question_id not in seen]
-    pick = unseen[0] if unseen else min(questions, key=lambda q: seen[q.question_id])
+        seen = await store.last_practised(conn, sid, [q.question_id for _, q in questions])
+    unseen = [found for found in questions if found[1].question_id not in seen]
+    version, pick = (
+        unseen[0] if unseen else min(questions, key=lambda found: seen[found[1].question_id])
+    )
     response.headers["X-Content-Version"] = version
     return NextOut(
         question=QuestionOut.of(pick),
@@ -83,7 +93,9 @@ async def next_question(
     )
 
 
-async def _submit(request: Request, sid: UUID, version: str, body: AnswerIn) -> AnswerOut:
+async def _submit(
+    request: Request, sid: UUID, versions: tuple[str, ...], body: AnswerIn
+) -> AnswerOut:
     async with runtime_transaction(request.app.state.pool, sid) as conn:
         if body.chapter_test_id is not None:
             test = await store.get_test(conn, body.chapter_test_id)
@@ -93,10 +105,11 @@ async def _submit(request: Request, sid: UUID, version: str, body: AnswerIn) -> 
                 raise ApiError(409, "test_finished", "This chapter test is finished.")
             if body.question_id not in test.question_ids:
                 raise ApiError(422, "not_in_test", f"{body.question_id} is not in this test.")
-            version = test.content_version  # a test is answered against its own version
-        question, hit = await content(request).question(conn, version, body.question_id)
-        if question is None or not question.covered:
-            raise not_served(body.question_id, version)
+            versions = (test.content_version,)  # a test is answered against its own version
+        found = await content(request).find(conn, versions, body.question_id)
+        if found is None:
+            raise not_served(body.question_id, *versions)
+        version, question, hit = found
         try:
             marked = mark(question, body.option_label, body.numeric_answer)
         except AnswerShapeError as exc:
@@ -129,10 +142,10 @@ async def submit_answer(
     execution slip or concept fallback), a right one none. The student's gap profile is
     updated in the same transaction. In a chapter test the mark and the card are withheld,
     and the gap profile left alone, until the test is finished."""
-    sid, version = student_id(principal), pinned(request)
+    sid, versions = student_id(principal), await live(request)
 
     async def run() -> dict[str, Any]:
-        return (await _submit(request, sid, version, body)).model_dump(mode="json")
+        return (await _submit(request, sid, versions, body)).model_dump(mode="json")
 
     idempotency: Idempotency = request.app.state.idempotency
     try:

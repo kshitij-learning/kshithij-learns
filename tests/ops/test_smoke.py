@@ -84,7 +84,7 @@ def test_smoke_fails_without_the_roles_or_with_a_bad_reply(
 def test_the_demo_reports_a_run_that_does_not_succeed() -> None:
     replies = iter(
         [
-            Reply(200, {"status": "ready"}, {}),
+            Reply(200, {"status": "ready", "content_versions": []}, {}),
             Reply(200, {"roles": ["ops", "admin"]}, {}),
             Reply(200, {"nodes": 3}, {}),
             Reply(201, {"run_id": "r1", "state": "running"}, {}),
@@ -154,7 +154,7 @@ def test_where_content_is_pinned_the_smoke_test_plays_the_practice_loop(
 def practice_replies(answers: list[dict[str, Any]], report: dict[str, Any], *more: Reply) -> Any:
     replies = iter(
         [
-            Reply(200, {"status": "ready", "content_version": "v1"}, {}),
+            Reply(200, {"status": "ready", "content_versions": ["v1"]}, {}),
             Reply(200, {"roles": ["ops", "admin", "student"]}, {}),
             Reply(
                 200,

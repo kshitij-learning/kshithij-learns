@@ -140,11 +140,28 @@ def test_cards_are_built_checked_reviewed_compiled_and_released(
     summary = compiled.json()["summary"]
     assert summary["by_type"] == {"misconception": 1, "execution_slip": 1, "concept_fallback": 2}
     assert summary["left_out_unmatched"] == []
+    ideas = rows(database_url, "SELECT correct_conception FROM misconceptions")
+    probe_keys = rows(
+        database_url, "SELECT probe_id, options, correct_label FROM diagnostic_probes"
+    )
+    keyed_probes = {r[0]: r[1:] for r in probe_keys}
     for (card,) in rows(database_url, "SELECT card FROM diagnostic_cards WHERE "
                         "content_version = %s", VERSION):  # fmt: skip
         parse_card(card)
         # every card says when its source was approved; a fallback, when L1 was (v0.49)
         assert card["provenance"]["approved_at"], card["card_type"]
+        # B48: students read the approved correct idea, never the advice to a teacher, and a
+        # probe's key still names the option faculty approved as right
+        for m in card.get("top_misconceptions", []):
+            assert (m["correct_idea"],) in ideas
+        if card["card_type"] == "misconception":
+            assert (card["how_to_fix"],) in ideas
+        if card.get("probe"):
+            given, key = keyed_probes[card["probe"]["probe_id"]]
+            right = {o["label"]: o["text"] for o in card["probe"]["options"]}
+            assert right[card["probe"]["correct_label"]] == next(
+                o["text"] for o in given if o["label"] == key
+            )
     assert released.status_code == 200, released.text
     assert rows(database_url, "SELECT state FROM content_versions WHERE version_id = %s",
                 VERSION) == [("published",)]  # fmt: skip
