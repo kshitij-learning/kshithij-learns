@@ -16,6 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from kshitij.kernel.db import WAIT_SECONDS
 from kshitij.layers.base import LayerError
 from kshitij.llm.ledger import Pool
 from kshitij.review.model import Conn
@@ -72,7 +73,7 @@ class LiveVersions:
         """What is live, at most `seconds` old."""
         now = self.clock()
         if self._held is None or now - self._held[0] >= self.seconds:
-            async with self.pool.connection() as conn:
+            async with self.pool.connection(timeout=WAIT_SECONDS) as conn:
                 self._held = (now, await read(conn, self.pinned))
         return self._held[1]
 

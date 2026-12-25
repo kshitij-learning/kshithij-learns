@@ -23,6 +23,7 @@ from kshitij.graph.builder import GRAPH_KINDS, GraphBuilder
 from kshitij.kernel import auth, errors, health, telemetry
 from kshitij.kernel.config import Settings
 from kshitij.kernel.db import create_pool
+from kshitij.kernel.limits import BodyLimit
 from kshitij.kernel.logs import configure_logging
 from kshitij.kernel.timing import ServerTiming
 from kshitij.layers import api as layers_api
@@ -62,6 +63,7 @@ from kshitij.practice import api as practice_api
 from kshitij.practice import chapter_tests, gap_api, topics
 from kshitij.practice.content import ContentCache
 from kshitij.resilience.idempotency import Idempotency
+from kshitij.resilience.ratelimit import RateLimiter
 from kshitij.review import api as review_api
 from kshitij.review.model import DUMMY_KINDS
 from kshitij.review.queue import ReviewQueue
@@ -93,12 +95,17 @@ def create_app(
         await pool.close()
         provider.force_flush()  # Cloud Run sends SIGTERM before an instance goes away
 
-    app = FastAPI(title="Kshitij API", version="0.0.0", lifespan=lifespan)
+    # Production does not publish its own API description.
+    docs = {"openapi_url": None} if settings.environment == "prod" else {}
+    app = FastAPI(title="Kshitij API", version="0.0.0", lifespan=lifespan, **docs)  # type: ignore[arg-type]
     app.state.settings = settings
     app.state.pool = pool
     app.state.schema_head = schema_head()
     app.state.verifier = auth.TokenVerifier.from_settings(settings)
     app.state.principals = auth.PostgresPrincipalStore(pool)
+    app.state.requests = RateLimiter(
+        "requests", settings.requests_per_second, settings.requests_burst
+    )
     app.state.gateway = Gateway(
         _provider(settings),
         Ledger(pool),
@@ -184,6 +191,7 @@ def create_app(
         from kshitij.tutor import wiring
 
         wiring.install(app, settings)
+    app.add_middleware(BodyLimit)
     app.add_middleware(ServerTiming)  # outermost: times everything inside
     return app
 

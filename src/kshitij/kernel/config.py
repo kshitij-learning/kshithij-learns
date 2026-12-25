@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     # environments; locally a folder (default: a `kshitij-papers` folder in the temp dir).
     papers_bucket: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9._-]{1,220}$")
     papers_dir: Path | None = None
+    # B52: requests one signed-in person may make, per instance: a steady rate with room for a
+    # burst. Far above what the app sends; it stops a script, not a student.
+    requests_per_second: float = Field(default=20, gt=0)
+    requests_burst: int = Field(default=60, ge=1)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     trace_exporter: Literal["none", "console", "cloud_trace"] = "none"
 
