@@ -1,5 +1,5 @@
-# Baseline §14 (B09): the dev environment. Staging and prod reuse these files with their own
-# variables at B50. Applied by hand after a reviewed plan; CI only deploys new images.
+# Baseline §14 (B09, B50): every environment, one at a time (environments.tf). Applied by hand
+# through `infra/tf` after a reviewed plan; CI only deploys new images.
 terraform {
   required_version = ">= 1.9"
   required_providers {
@@ -7,23 +7,31 @@ terraform {
       source  = "hashicorp/google"
       version = ">= 6.0, < 8.0"
     }
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = ">= 6.0, < 8.0"
+    }
     random = {
       source  = "hashicorp/random"
       version = ">= 3.6, < 4.0"
     }
   }
-  backend "gcs" {
-    bucket = "kshitij-dev-tfstate"
-    prefix = "dev"
-  }
+  backend "gcs" {} # bucket and prefix come from infra/tf
 }
 
 provider "google" {
-  project = var.project
+  project = local.project
   region  = var.region
   # Some APIs (billing budgets) need a quota project when called with a person's credentials.
   user_project_override = true
-  billing_project       = var.project
+  billing_project       = local.project
+}
+
+provider "google-beta" {
+  project               = local.project
+  region                = var.region
+  user_project_override = true
+  billing_project       = local.project
 }
 
 locals {
@@ -46,9 +54,10 @@ locals {
   ]
   # Cloud Run service URLs are fixed by name, project number and region, so each service can
   # be told its own and the worker's URL before either exists.
-  api_url    = "https://kshitij-api-${var.project_number}.${var.region}.run.app"
-  worker_url = "https://kshitij-worker-${var.project_number}.${var.region}.run.app"
-  image      = "${var.region}-docker.pkg.dev/${var.project}/kshitij/api:${var.image_tag}"
+  name       = "kshitij-${var.environment}"
+  api_url    = "https://kshitij-api-${local.project_number}.${var.region}.run.app"
+  worker_url = "https://kshitij-worker-${local.project_number}.${var.region}.run.app"
+  image      = "${var.region}-docker.pkg.dev/${local.project}/kshitij/api:${var.image_tag}"
 }
 
 resource "google_project_service" "apis" {

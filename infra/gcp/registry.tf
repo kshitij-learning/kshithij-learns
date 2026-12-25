@@ -22,6 +22,18 @@ resource "google_artifact_registry_repository" "images" {
   depends_on = [google_project_service.apis]
 }
 
+# Images are built once, on main, into dev's registry. A release copies that same image, so
+# the deployers of the other environments may read it here.
+resource "google_artifact_registry_repository_iam_member" "releases" {
+  for_each = local.is_dev ? {
+    for name, e in local.environments : name => e.project if name != "dev" && e.project != null
+  } : {}
+  repository = google_artifact_registry_repository.images.name
+  location   = var.region
+  role       = "roles/artifactregistry.reader"
+  member     = "serviceAccount:kshitij-deployer@${each.value}.iam.gserviceaccount.com"
+}
+
 resource "google_artifact_registry_repository_iam_member" "deployer" {
   repository = google_artifact_registry_repository.images.name
   location   = var.region

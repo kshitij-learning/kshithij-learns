@@ -2,10 +2,10 @@
 # CI deploys new images; Terraform owns everything else about them.
 locals {
   common_env = {
-    KSHITIJ_ENVIRONMENT           = "dev"
-    KSHITIJ_GCP_PROJECT           = var.project
+    KSHITIJ_ENVIRONMENT           = var.environment
+    KSHITIJ_GCP_PROJECT           = local.project
     KSHITIJ_LLM_PROVIDER          = "vertex"
-    KSHITIJ_LLM_BATCH_BUCKET      = var.llm_batch_bucket
+    KSHITIJ_LLM_BATCH_BUCKET      = "${local.name}-llm-batch"
     KSHITIJ_PAPERS_BUCKET         = google_storage_bucket.papers.name
     KSHITIJ_QUEUE_PROVIDER        = "cloud_tasks"
     KSHITIJ_TASKS_LOCATION        = var.region
@@ -14,30 +14,31 @@ locals {
     KSHITIJ_SERVICE_ACCOUNTS = jsonencode([
       google_service_account.tasks.email, google_service_account.smoke.email
     ])
-    KSHITIJ_TRACE_EXPORTER = "cloud_trace"
-    # db-f1-micro allows about 25 connections: two services of at most 4 each, plus jobs.
-    KSHITIJ_DB_POOL_MAX_SIZE = "4"
+    KSHITIJ_TRACE_EXPORTER   = "cloud_trace"
+    KSHITIJ_DB_POOL_MAX_SIZE = tostring(local.env.pool)
   }
   services = {
     "kshitij-api"    = { url = local.api_url, public = true }
     "kshitij-worker" = { url = local.worker_url, public = false }
     "kshitij-chat"   = { url = local.chat_url, public = true } # B32: the chat bulkhead
   }
-  # Only the chat service runs the tutor (B32 decision 3); dev caps chat at $5 a day and 30
+  # Only the chat service runs the tutor (B32 decision 3); dev caps chat at $5 a day, prod $20 (D10), and 30
   # messages per student (decision 5). The flag is also the tutor's kill switch.
   chat_env = {
     KSHITIJ_TUTOR_ENABLED        = "true"
     KSHITIJ_TUTOR_DAILY_MESSAGES = "30"
-    KSHITIJ_LLM_DAILY_CAP_USD    = "5"
+    KSHITIJ_LLM_DAILY_CAP_USD    = local.env.chat_daily_cap_usd
     KSHITIJ_MODEL_ARMOR_TEMPLATE = google_model_armor_template.tutor.id
   }
 }
 
 resource "google_cloud_run_v2_service" "app" {
-  for_each            = local.services
-  name                = each.key
-  location            = var.region
-  ingress             = "INGRESS_TRAFFIC_ALL"
+  for_each = local.services
+  name     = each.key
+  location = var.region
+  # Behind the load balancer (edge.tf) the services answer only inside the project's network;
+  # Cloud Tasks counts as inside.
+  ingress             = local.behind_lb ? "INGRESS_TRAFFIC_INTERNAL_ONLY" : "INGRESS_TRAFFIC_ALL"
   deletion_protection = false
   # The organization's domain policy refuses `allUsers`, so the API is made public with Cloud
   # Run's own switch instead (owner, 29 Nov 2026); the app still checks every sign-in. The
@@ -45,10 +46,10 @@ resource "google_cloud_run_v2_service" "app" {
   invoker_iam_disabled = each.value.public
 
   template {
-    service_account = data.google_service_account.runtime.email
+    service_account = local.runtime_account.email
     scaling {
-      min_instance_count = 0
-      max_instance_count = 1
+      min_instance_count = each.key == "kshitij-worker" ? 0 : local.env.min_instances
+      max_instance_count = local.env.max_instances
     }
     vpc_access {
       network_interfaces {
@@ -100,7 +101,8 @@ resource "google_cloud_run_v2_service" "app" {
   }
 
   lifecycle {
-    ignore_changes = [template[0].containers[0].image, client, client_version]
+    # The canary (tools/canary.py) owns the image, the revision's name and the traffic split.
+    ignore_changes = [template[0].containers[0].image, template[0].revision, traffic, client, client_version]
   }
   depends_on = [
     google_secret_manager_secret_iam_member.runtime_db,
@@ -142,7 +144,7 @@ resource "google_cloud_run_v2_job" "db" {
         args    = each.value
         env {
           name  = "DEPLOY_ENVIRONMENT"
-          value = "dev"
+          value = var.environment
         }
         env {
           name = "DATABASE_URL"
@@ -189,6 +191,17 @@ resource "google_cloud_run_v2_job" "smoke" {
       service_account = google_service_account.smoke.email
       max_retries     = 0
       timeout         = "600s"
+      # Behind the load balancer the API is reachable only from inside the network.
+      dynamic "vpc_access" {
+        for_each = local.behind_lb ? [1] : []
+        content {
+          network_interfaces {
+            network    = google_compute_network.main.id
+            subnetwork = google_compute_subnetwork.run.id
+          }
+          egress = "ALL_TRAFFIC"
+        }
+      }
       containers {
         image   = local.image
         command = ["python", "-m", "kshitij.ops.smoke"]

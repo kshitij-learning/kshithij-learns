@@ -1,17 +1,17 @@
-# The least expensive dev instance (owner, 26 Nov 2026): shared-core db-f1-micro on HDD,
+# Dev has the least expensive instance (owner, 26 Nov 2026): shared-core db-f1-micro on HDD,
 # about $9.20 + $1.10 a month at Mumbai list prices. Shared core has no SLA and about 0.6 GB
 # of memory, so each service keeps a small pool. PostgreSQL 16, as in local Docker and CI.
 resource "google_sql_database_instance" "main" {
-  name                = "kshitij-dev-pg16"
+  name                = "${local.name}-pg16"
   database_version    = "POSTGRES_16"
   region              = var.region
   deletion_protection = true
 
   settings {
     edition                     = "ENTERPRISE"
-    tier                        = "db-f1-micro"
-    availability_type           = "ZONAL"
-    disk_type                   = "PD_HDD"
+    tier                        = local.env.db.tier
+    availability_type           = local.env.db.availability
+    disk_type                   = local.env.db.disk
     disk_size                   = 10
     disk_autoresize             = true
     deletion_protection_enabled = true
@@ -25,8 +25,10 @@ resource "google_sql_database_instance" "main" {
     backup_configuration {
       enabled    = true
       start_time = "20:30" # 02:00 IST
+      # Null, not false, where it is off: dev's instance was made without the setting.
+      point_in_time_recovery_enabled = local.env.db.point_in_time ? true : null
       backup_retention_settings {
-        retained_backups = 7
+        retained_backups = local.env.db.backups
       }
     }
 

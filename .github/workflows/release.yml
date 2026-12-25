@@ -1,0 +1,37 @@
+# B50, baseline §14: a version tag (v1.2.0) on main goes to staging, then, once a reviewer
+# approves the `prod` GitHub environment, to production. Each step moves the image that main
+# already built, tested and ran in dev; nothing is rebuilt.
+#
+# An environment is skipped until its repository variables exist (docs/ENVIRONMENTS.md).
+# None did when this was written (25 Dec 2026).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation: no key files (§14)
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    if: vars.STAGING_PROJECT != ''
+    uses: ./.github/workflows/release-to.yml
+    with:
+      environment: staging
+      project: ${{ vars.STAGING_PROJECT }}
+      project_number: ${{ vars.STAGING_PROJECT_NUMBER }}
+
+  prod:
+    if: vars.PROD_PROJECT != ''
+    needs: staging # production never goes ahead of staging
+    uses: ./.github/workflows/release-to.yml
+    with:
+      environment: prod
+      project: ${{ vars.PROD_PROJECT }}
+      project_number: ${{ vars.PROD_PROJECT_NUMBER }}

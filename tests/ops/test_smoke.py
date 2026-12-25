@@ -23,6 +23,7 @@ from kshitij.ops.smoke import (
     smoke,
     transcribe,
     tutor,
+    web,
 )
 from tests.kernel.conftest import make_settings
 from tools import dev_token
@@ -795,3 +796,15 @@ def test_read_prints_the_record_and_revise_stages_it(capsys: pytest.CaptureFixtu
 
     with pytest.raises(SmokeFailed, match="409"):
         record(refused, {}, "revise", "L5", "MAT.X")
+
+
+def test_the_web_check_wants_sign_in_and_a_working_proxy() -> None:
+    answers = {"/api/health": 200, "/sign-in": 200, "/api/v1/me": 401}
+
+    def call(method: str, path: str, body: dict[str, Any] | None, headers: dict[str, str]) -> Reply:
+        return Reply(answers[path], "", {})
+
+    web(call)
+    answers["/api/v1/me"] = 502  # the app is up but cannot reach the API
+    with pytest.raises(SmokeFailed, match="/api/v1/me"):
+        web(call)

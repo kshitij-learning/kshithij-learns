@@ -1,0 +1,61 @@
+# One environment's release (B50); called by release.yml.
+name: release-to
+
+on:
+  workflow_call:
+    inputs:
+      environment: { required: true, type: string }
+      project: { required: true, type: string }
+      project_number: { required: true, type: string }
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGION: asia-south1
+  PROJECT: ${{ inputs.project }}
+  SOURCE: asia-south1-docker.pkg.dev/project-a1336d01-6a53-4475-bb5/kshitij
+  TARGET: asia-south1-docker.pkg.dev/${{ inputs.project }}/kshitij
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 120 # two gradual releases of about 25 minutes each
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The tag must be on main, where the image was built and tested
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv sync --frozen
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/${{ inputs.project_number }}/locations/global/workloadIdentityPools/github/providers/kshithij-learns
+          service_account: kshitij-deployer@${{ inputs.project }}.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Copy the images from dev's registry, byte for byte
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          for name in api web; do
+            docker buildx imagetools create --tag "$TARGET/$name:$GITHUB_SHA" "$SOURCE/$name:$GITHUB_SHA"
+          done
+      - name: Migrate (additive only, so the revision still serving keeps working)
+        run: |
+          for job in kshitij-migrate kshitij-db-admin kshitij-smoke; do
+            gcloud run jobs update "$job" --image "$TARGET/api:$GITHUB_SHA" --region "$REGION" --project "$PROJECT" --quiet
+          done
+          gcloud run jobs execute kshitij-migrate --region "$REGION" --project "$PROJECT" --wait
+      - name: Release the API, worker and chat services gradually
+        run: |
+          uv run python -m tools.canary --project "$PROJECT" --region "$REGION" --image "$TARGET/api:$GITHUB_SHA" \
+            --smoke-env API_TARGET=kshitij-api --smoke-env CHAT_TARGET=kshitij-chat \
+            kshitij-api kshitij-worker kshitij-chat
+      - name: Release the web app gradually
+        run: |
+          uv run python -m tools.canary --project "$PROJECT" --region "$REGION" --image "$TARGET/web:$GITHUB_SHA" \
+            --smoke-env WEB_TARGET=kshitij-web kshitij-web

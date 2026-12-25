@@ -3,7 +3,7 @@
 # million). The tutor runs in its own service, the chat bulkhead (§4.1), from the API image.
 
 locals {
-  chat_url = "https://kshitij-chat-${var.project_number}.${var.region}.run.app"
+  chat_url = "https://kshitij-chat-${local.project_number}.${var.region}.run.app"
 }
 
 resource "google_project_service" "model_armor" {
@@ -44,7 +44,7 @@ resource "google_model_armor_template" "tutor" {
 }
 
 resource "google_project_iam_member" "runtime_model_armor" {
-  project = var.project
+  project = local.project
   role    = "roles/modelarmor.user"
   member  = local.runtime
 }

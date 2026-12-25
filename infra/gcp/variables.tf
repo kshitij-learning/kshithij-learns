@@ -1,11 +1,26 @@
+variable "environment" {
+  description = "Which row of environments.tf to build."
+  type        = string
+  validation {
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "One of dev, staging, prod."
+  }
+}
+
+# The tests set these; an environment's own values live in environments.tf.
 variable "project" {
   type    = string
-  default = "project-a1336d01-6a53-4475-bb5"
+  default = null
 }
 
 variable "project_number" {
   type    = string
-  default = "548372255010"
+  default = null
+}
+
+variable "domain" {
+  type    = string
+  default = null
 }
 
 variable "region" {
@@ -14,7 +29,7 @@ variable "region" {
 }
 
 variable "github_repository" {
-  description = "The only repository whose main-branch workflows may deploy."
+  description = "The only repository whose workflows may deploy."
   type        = string
   default     = "kshitij-learning/kshithij-learns"
 }
@@ -28,24 +43,6 @@ variable "image_tag" {
 variable "billing_account" {
   type    = string
   default = "01287D-5B1B43-7BFF36"
-}
-
-variable "monthly_budget_inr" {
-  description = "Budget alert for the dev project (the billing account is in INR); about $100."
-  type        = number
-  default     = 8500
-}
-
-variable "llm_batch_bucket" {
-  description = "Created at B04b, outside Terraform."
-  type        = string
-  default     = "kshitij-dev-llm-batch"
-}
-
-variable "papers_bucket" {
-  description = "Uploaded NTA papers (B11); created by this configuration."
-  type        = string
-  default     = "kshitij-dev-papers"
 }
 
 variable "web_image" {
