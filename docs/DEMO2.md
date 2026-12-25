@@ -6,7 +6,7 @@ faculty-approved cards for the pilot chapter, **Conic Sections**: 16 past-paper 
 3 numeric. v2 adds `JEE_APR26_6S2_Q011` and rewrites the L5 "how to fix" lines to speak to the
 student; the recording in `evidence/B25-demo2/` was made on `mat-conics-v1`.
 There is no fixture banner. The recorded script is `web/e2e/demo1.spec.ts`
-(it reads the pinned version's key sheet, `web/e2e/content/mat-conics-v2.json`). The live
+(it reads the live release's key sheet, `web/e2e/content/mat-conics-v4.json`). The live
 recording is `evidence/B25-demo2/`.
 
 What the demo shows (baseline §3, "the MVP demo is passed when"):
@@ -57,7 +57,7 @@ What the demo shows (baseline §3, "the MVP demo is passed when"):
 | 10 | **Practise** parabola again until the **numeric** question; enter a wrong number | **Numeric answers get a concept-level card (C3):** a wrong number can't be traced to one belief, so the card walks through how to solve this kind of question and lists the common mistakes. |
 | 11 | **Topics → Chapter test** (5 questions), answer, **Finish** | No marks until the end; then the score and a card for every wrong answer. |
 | 12 | Sign out; sign in as the **fresh student** | A first visit: no history, nothing to show yet in Progress. |
-| 13 | Sign out; sign in as **demo admin** | Faculty land in the **Studio's review queue**. These eight drafts are drawn from the pinned version's misconception cards: a real wrong option beside the misconception it was matched to. |
+| 13 | Sign out; sign in as **demo admin** | Faculty land in the **Studio's review queue**. These eight drafts are drawn from the live release's misconception cards: a real wrong option beside the misconception it was matched to. |
 | 14 | Open **JEE_APR26_6S1_Q003:B** (flagged); press **a** | The source question sits beside the draft, with the option under review marked. The draft has no *why_held*, so approving it as it stands is refused, with the reason. |
 | 15 | Press **e**, write a *why_held*, **Save and approve** | An edit approves with the change; the audit keeps exactly what was changed. |
 | 16 | Press **n**, then **r**: code *Duplicate*, a reason, **Reject** | Every rejection carries one of eight codes and a reason. |

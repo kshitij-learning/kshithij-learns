@@ -73,10 +73,6 @@ resource "google_cloud_run_v2_service" "app" {
             KSHITIJ_SERVICE_NAME     = each.key
             KSHITIJ_SERVICE_AUDIENCE = each.value.url
           },
-          # The API and the chat service serve content (B30, B32); the worker never does.
-          each.value.public && var.content_version != "" ? {
-            KSHITIJ_CONTENT_VERSION = var.content_version
-          } : {},
           each.key == "kshitij-chat" ? local.chat_env : {},
         )
         content {

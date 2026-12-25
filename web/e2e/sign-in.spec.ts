@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { CHAPTER, CHAPTER_VERSION, FOCUS, HAS_NUMERIC, MISCONCEPTION, RIGHT, WRONG, named, startsWith } from "./content";
 
 // B40 and B42 exits against dev: sign in with the test number, then play the student loop
-// on the pinned content (mat-conics-v2 since 15 Dec 2026). The number and its code
+// on the live content (mat-conics-v4 since 25 Dec 2026). The number and its code
 // come from Secret Manager (kshitij-dev-test-phone) through the environment, never git. The
 // account keeps its history in dev, so nothing here depends on which question comes first:
 // each question is read and answered on purpose, from the key sheet (./content).
@@ -50,7 +50,7 @@ test("a signed-out visitor is sent to sign in", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
-test("the student loop on the pinned content", async ({ page }) => {
+test("the student loop on the live content", async ({ page }) => {
   test.setTimeout(240_000);
   await signIn(page);
 

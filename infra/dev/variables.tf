@@ -48,15 +48,6 @@ variable "papers_bucket" {
   default     = "kshitij-dev-papers"
 }
 
-variable "content_version" {
-  description = <<-EOT
-    The published content version the API serves (KSHITIJ_CONTENT_VERSION; B29, B30). Empty
-    means none is pinned. Load the version before pinning it, or /readyz fails.
-  EOT
-  type        = string
-  default     = "mat-conics-v2"
-}
-
 variable "web_image" {
   description = <<-EOT
     Image kshitij-web is created from (B40). Google's public placeholder, because the web

@@ -4,9 +4,10 @@ Baseline §3, Milestone 3. Everything runs on **fixture content**: ten hand-writ
 on Functions → Domain of a function, labelled as fixture on every screen. Real past-paper
 content replaces it at B25 without any change to what is shown here.
 
-> **Since v0.46 (13 Dec 2026) dev serves real content (Conic Sections; `mat-conics-v2` since v0.51).** The
+> **Since v0.46 (13 Dec 2026) dev serves real content (Conic Sections, `mat-conics-v4` since v0.59, and
+> Sequence and Series).** The
 > steps below are unchanged, but the topic, Asha's confirmed gap and the flagged Studio draft
-> are drawn from the pinned version (baseline v0.46): read *Domain of a function* as the
+> are drawn from the live Conic Sections release (baseline v0.46): read *Domain of a function* as the
 > Conic Sections concept the demo seed picks, and **FIX_Q08:B** as the last of the eight
 > staged drafts. There is no fixture banner. The recorded script is `web/e2e/demo1.spec.ts`.
 > **For the MVP demo on real content, use [DEMO2.md](DEMO2.md)** (baseline v0.47).

@@ -45,7 +45,7 @@ async function pause(page: Page) {
 test("Demo 1", async ({ page }) => {
   test.setTimeout(300_000);
 
-  // 1–2. Asha signs in: the topics of the pinned (real) content, no fixture banner.
+  // 1–2. Asha signs in: the topics of the live (real) content, no fixture banner.
   await signIn(page, "demo-student-asha", /\/app$/);
   await expect(page.getByRole("heading", { name: "Choose a topic" })).toBeVisible({ timeout: SETTLE });
   await expect(page.getByRole("status").filter({ hasText: "Practice content (fixture)" })).toHaveCount(0);
