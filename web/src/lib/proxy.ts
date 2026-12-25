@@ -12,8 +12,10 @@ const RESPONSE_HEADERS = [
   "retry-after",
 ];
 
-export function targetUrl(api: string, path: readonly string[], search: string): string {
+/** null for a path that would climb out of /v1: fetch resolves "." and ".." segments. */
+export function targetUrl(api: string, path: readonly string[], search: string): string | null {
   const safe = path.map((p) => encodeURIComponent(decodeURIComponent(p)));
+  if (safe.some((p) => p === "." || p === "..")) return null;
   return `${api}/v1/${safe.join("/")}${search}`;
 }
 
@@ -33,10 +35,12 @@ export async function forward(
   send: typeof fetch = fetch,
 ): Promise<Response> {
   const url = new URL(request.url);
+  const target = targetUrl(api, path, url.search);
+  if (target === null) return Response.json({ code: "not_found" }, { status: 404 });
   const hasBody = !["GET", "HEAD"].includes(request.method);
   let upstream: Response;
   try {
-    upstream = await send(targetUrl(api, path, url.search), {
+    upstream = await send(target, {
       method: request.method,
       headers: pick(request.headers, REQUEST_HEADERS),
       body: hasBody ? await request.arrayBuffer() : undefined,

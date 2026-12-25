@@ -24,6 +24,7 @@ from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
 
 from kshitij.kernel.config import GOOGLE_OIDC_JWKS_URL, Settings
+from kshitij.kernel.db import WAIT_SECONDS
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel
 
@@ -154,7 +155,7 @@ class PostgresPrincipalStore:
         self.pool = pool
 
     async def load(self, user_id: str) -> Principal:
-        async with self.pool.connection() as conn:
+        async with self.pool.connection(timeout=WAIT_SECONDS) as conn:
             roles = await conn.execute(
                 "SELECT role FROM user_roles WHERE auth_uid = %s AND revoked_at IS NULL",
                 (user_id,),
@@ -183,6 +184,10 @@ async def principal_of(app: FastAPI, token: str) -> Principal:
     verifier: TokenVerifier = app.state.verifier
     # PyJWKClient fetches keys with blocking I/O on a cache miss.
     user_id = await asyncio.to_thread(verifier.verify, token)
+    # Per person, before any query (§8). Service accounts are ours: Cloud Tasks sends every
+    # pipeline step as one of them.
+    if user_id not in app.state.settings.service_accounts:
+        app.state.requests.acquire(user_id)
     store: PrincipalStore = app.state.principals
     return await store.load(user_id)
 

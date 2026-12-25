@@ -9,6 +9,11 @@ from psycopg_pool import AsyncConnectionPool
 
 from kshitij.kernel.config import Settings
 
+# How long a person's request waits for a free connection before it is told to come back
+# (§7.1: exhaustion sheds load). Pipeline steps and model bookkeeping keep the pool's own 30 s:
+# giving up there would lose the record of a call already paid for.
+WAIT_SECONDS = 2.0
+
 
 def create_pool(settings: Settings) -> AsyncConnectionPool[AsyncConnection[tuple[object, ...]]]:
     """A closed pool; the app opens it at startup without waiting, so /healthz works even
@@ -31,7 +36,7 @@ async def student_transaction(
     set_config(..., true) is SET LOCAL with a bind parameter: it ends with the transaction,
     so the next request on the same pooled connection cannot inherit it (M5).
     """
-    async with pool.connection() as conn, conn.transaction():
+    async with pool.connection(timeout=WAIT_SECONDS) as conn, conn.transaction():
         await conn.execute(
             "SELECT set_config('app.current_student_id', %s, true)", (str(student_id),)
         )

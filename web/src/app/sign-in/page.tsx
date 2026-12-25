@@ -29,7 +29,8 @@ function SignIn() {
     if (decision.kind === "redirect") router.replace(next ?? decision.to);
   }, [status, roles, next, router]);
 
-  if (!auth) {
+  // From the config, not `auth`: the server never has an `auth`, and both must render alike.
+  if (!config.firebaseApiKey || !config.firebaseProject) {
     return <p className="text-danger">Sign-in is not configured for this environment.</p>;
   }
 

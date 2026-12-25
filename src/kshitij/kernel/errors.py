@@ -3,15 +3,20 @@
 import logging
 from collections.abc import Mapping
 from http import HTTPStatus
+from math import ceil
 from typing import Any, cast
 
+import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from opentelemetry import trace
+from psycopg_pool import PoolTimeout
+from starlette.background import BackgroundTask
 from starlette.exceptions import HTTPException
 
 from kshitij.kernel.models import StrictModel
+from kshitij.resilience import RateLimited
 
 log = logging.getLogger(__name__)
 
@@ -86,6 +91,22 @@ async def _invalid_request(_: Request, exc: Exception) -> JSONResponse:
     return problem(422, "invalid_request", "The request does not match the schema.", None, errors)
 
 
+async def _database(request: Request, exc: Exception) -> JSONResponse:
+    """§7.1: a database that is full, slow or away sheds load; the client may try again."""
+    log.error("database unavailable: %s", type(exc).__name__)
+    response = problem(503, "database_busy", "Try again in a moment.", {"Retry-After": "2"})
+    if not isinstance(exc, PoolTimeout | psycopg.errors.QueryCanceled):
+        # A connection was lost, so its idle neighbours probably are too (a database restart).
+        # Replace them now, rather than failing one request for each.
+        response.background = BackgroundTask(request.app.state.pool.check)
+    return response
+
+
+async def _rate_limited(_: Request, exc: Exception) -> JSONResponse:
+    wait = str(ceil(cast(RateLimited, exc).retry_after))
+    return problem(429, "rate_limited", "Too many requests.", {"Retry-After": wait})
+
+
 async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
     log.exception("unhandled error", exc_info=exc)
     return problem(500, "internal", "Unexpected error; quote the trace_id when reporting it.")
@@ -95,4 +116,8 @@ def install(app: FastAPI) -> None:
     app.add_exception_handler(ApiError, _api_error)
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(RequestValidationError, _invalid_request)
+    app.add_exception_handler(RateLimited, _rate_limited)
+    # A connection lost or refused, no free connection, a statement over its time limit.
+    for lost in (psycopg.OperationalError, PoolTimeout):
+        app.add_exception_handler(lost, _database)
     app.add_exception_handler(Exception, _unexpected)

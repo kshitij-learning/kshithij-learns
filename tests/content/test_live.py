@@ -271,7 +271,7 @@ class OwnPool:
         self.url = url
 
     @asynccontextmanager
-    async def connection(self) -> Any:
+    async def connection(self, timeout: float | None = None) -> Any:
         async with await psycopg.AsyncConnection.connect(self.url) as conn:
             yield conn
 

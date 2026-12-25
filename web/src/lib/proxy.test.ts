@@ -9,6 +9,15 @@ describe("targetUrl", () => {
   });
 });
 
+describe("a path that climbs out of /v1", () => {
+  it.each([[["..", "mcp"]], [["%2e%2e", "readyz"]], [["runs", "."]]])("is not forwarded: %j", async (path) => {
+    const send = vi.fn();
+    const answer = await forward(new Request("https://web/api/v1/x"), "https://api", path, send);
+    expect(answer.status).toBe(404);
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
 describe("pick", () => {
   it("copies only the named headers", () => {
     const out = pick(new Headers({ authorization: "Bearer t", cookie: "s=1" }), ["authorization"]);
