@@ -1,15 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { CHAPTER, FLAGGED_DRAFT, FOCUS, HAS_NUMERIC, MISCONCEPTION, RIGHT, named, startsWith } from "./content";
+import { CHAPTER, cardFor, FLAGGED_DRAFT, FOCUS, HAS_NUMERIC, MISCONCEPTION, RIGHT, named, startsWith } from "./content";
+import { accounts, hideSignIn, operatorTour, pause, SETTLE, shot, signIn } from "./demo";
 
-// Demo 1 (B45), recorded: the scripted walkthrough of docs/DEMO1.md as Asha, then the fresh
-// student and the demo admin. Run after `demo-reset`. The accounts' numbers and codes come
-// from Secret Manager (kshitij-dev-demo-accounts) through KSHITIJ_DEMO_ACCOUNTS, never git.
-const accounts = JSON.parse(process.env.KSHITIJ_DEMO_ACCOUNTS ?? "{}") as Record<
-  string,
-  { phone: string; code: string }
->;
-const SETTLE = 25_000;
+// The MVP demo, recorded: the scripted walkthrough of docs/DEMO2.md as Asha, then the fresh
+// student and the demo admin. Run after `demo-reset`.
 // A valid one-page PDF with no text: the API reads it and refuses it as not a JEE Main paper.
 const BLANK_PDF =
   "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
@@ -18,37 +13,22 @@ const BLANK_PDF =
 test.skip(!accounts["demo-student-asha"], "KSHITIJ_DEMO_ACCOUNTS is not set");
 test.use({ video: "on", viewport: { width: 1280, height: 800 } });
 
-async function signIn(page: Page, uid: string, lands: RegExp) {
-  const { phone, code } = accounts[uid] as { phone: string; code: string };
-  await page.goto("/sign-in");
-  await page.getByLabel("Phone number").fill(phone);
-  await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel(/Code sent to/).fill(code);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(lands, { timeout: SETTLE });
-}
-
 async function signOut(page: Page) {
   // Signing out is asynchronous: wait until the app is back on the sign-in page.
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in/, { timeout: SETTLE });
 }
 
-async function shot(page: Page, name: string) {
-  await page.screenshot({ path: `test-results/screens/${name}.png` }); // for the evidence pack
-}
-
-async function pause(page: Page) {
-  await page.waitForTimeout(1200); // so the recording can be followed
-}
-
-test("Demo 1", async ({ page }) => {
+test("The MVP demo", async ({ page }) => {
   test.setTimeout(300_000);
+  await hideSignIn(page);
 
   // 1–2. Asha signs in: the topics of the live (real) content, no fixture banner.
   await signIn(page, "demo-student-asha", /\/app$/);
   await expect(page.getByRole("heading", { name: "Choose a topic" })).toBeVisible({ timeout: SETTLE });
   await expect(page.getByRole("status").filter({ hasText: "Practice content (fixture)" })).toHaveCount(0);
+  await expect(page.getByRole("listitem").filter({ hasText: /^Sequences? and Series/ }).first()).toBeVisible(); // v0.59
+  await shot(page, "02-topics");
   await pause(page);
 
   // 3. Her confirmed gap, with the evidence behind it.
@@ -258,16 +238,6 @@ test("Demo 1", async ({ page }) => {
   await shot(page, "19-paper");
   await pause(page);
 
-  // 19. Chapters (B47), read only: the served chapter is fully approved and live.
-  await page.getByRole("link", { name: "Chapters", exact: true }).click();
-  const conics = page.getByTestId("chapter-row").filter({ hasText: "Conic Sections" });
-  await expect(conics).toContainText("Live for students", { timeout: SETTLE });
-  await shot(page, "20-chapters");
-  await conics.getByRole("link").click();
-  await expect(page.getByRole("region", { name: "6. Release" })).toContainText("Live for students", { timeout: SETTLE });
-  await shot(page, "21-chapter");
-  await pause(page);
-  await page.goto("/ops");
-  await expect(page.getByRole("heading", { name: "Model budget today (UTC)" })).toBeVisible({ timeout: SETTLE });
-  await pause(page);
+  // 19–23. Chapters, going live, and the Ops Console.
+  await operatorTour(page, cardFor(id));
 });

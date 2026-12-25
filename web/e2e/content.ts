@@ -36,6 +36,11 @@ const optionWith = (type: (o: Option) => boolean) =>
     }),
   );
 export const MISCONCEPTION = optionWith((o) => o.diagnosis?.type === "misconception");
+/** The report card a question's misconception option shows. */
+export function cardFor(questionId: string): string {
+  const options = sheet.questions.find((q) => q.question_id === questionId)?.options ?? [];
+  return options.find((o) => o.label === MISCONCEPTION.get(questionId))?.card_id ?? "";
+}
 export const WRONG = optionWith((o) => !o.is_correct && o.diagnosis !== undefined);
 export const HAS_NUMERIC = sheet.questions.some((q) => q.type === "numeric");
 

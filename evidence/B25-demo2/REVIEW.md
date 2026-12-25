@@ -13,9 +13,12 @@ is decided at Milestone 6.
 `https://kshitij-web-548372255010.asia-south1.run.app` in **53 seconds** on
 14 Dec 2026, with the live tutor, on `mat-conics-v1`. Log: `demo2-dev.txt`. Screens: `screens/`.
 
-**Video (16 Dec 2026): `demo-dev-v053.webm`.** The same walkthrough re-recorded on dev after the
-v0.53 restyle (violet, lime and coral; `c0d43fd`), on `mat-conics-v2`; it passed in 1.2 minutes.
-It replaces the 14 Dec recording, which showed the earlier look.
+**Video (25 Dec 2026): `demo-dev-v065.webm`** (93 seconds). The walkthrough of `docs/DEMO2.md`
+recorded on dev at v0.65 (`b2ee87b`), on `mat-conics-v4`, with the live tutor. It adds the Papers
+and Chapters tabs, the message before a release goes live (cancelled), and the Ops Console's
+status, cost and decisions. The test numbers and codes are hidden, because this repository is
+public. It replaces the 16 Dec recording (v0.53), and `screens/` is from the new one. The table
+below is the 14 Dec result, so its version and percentages can differ from the new screens.
 
 | §3 criterion | Seen in the recording | Screen |
 |---|---|---|
