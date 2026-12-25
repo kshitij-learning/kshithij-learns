@@ -1,0 +1,556 @@
+{
+  "questions": [
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL",
+      "concept_name": "Standard and General Forms of the Equation of a Circle, its Centre and Radius",
+      "correct_answer": "C",
+      "options": [
+        {
+          "card_id": "1139cf48-1ca3-4739-a9d3-473b7867ccb4",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "card_id": "9f8ffe33-9c4a-4f73-900a-63ca298dfe5a",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "is_correct": true,
+          "label": "C"
+        },
+        {
+          "card_id": "4e9ab762-f1a5-45b1-b292-eebaa240724e",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL.03",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_4S2_Q006",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Hyperbola and its Elements (Eccentricity, Foci, Directrices, Transverse and Conjugate Axes, and Latus Rectum)",
+      "correct_answer": "B",
+      "options": [
+        {
+          "card_id": "5d749500-a7c8-4013-b088-43109cd0a63e",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "is_correct": true,
+          "label": "B"
+        },
+        {
+          "card_id": "b0d37f28-533e-4060-99a5-70b9f04941a1",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.02",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "C"
+        },
+        {
+          "card_id": "0eedb999-63f4-4d39-bd5c-d921d09a047a",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_4S2_Q011",
+      "type": "MCQ"
+    },
+    {
+      "card_id": "b2ec06db-24d0-4e18-8694-be68fc9331ab",
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Parabola and its Elements (Focus, Directrix, Vertex, Axis, and Latus Rectum)",
+      "correct_answer": "16",
+      "options": [],
+      "question_id": "JEE_APR26_4S2_Q024",
+      "type": "numeric"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.ELLIPSE.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of an Ellipse and its Elements (Eccentricity, Foci, Directrices, Axes, and Latus Rectum)",
+      "correct_answer": "C",
+      "options": [
+        {
+          "card_id": "182606f7-fd41-4d39-affe-e845be8966b9",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "card_id": "aef8c189-0e01-461b-a079-ff013e812d1f",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "is_correct": true,
+          "label": "C"
+        },
+        {
+          "card_id": "20505662-d5ab-4c08-9f16-91633158ddc4",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.ELLIPSE.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.01",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_5S1_Q009",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL",
+      "concept_name": "Standard and General Forms of the Equation of a Circle, its Centre and Radius",
+      "correct_answer": "C",
+      "options": [
+        {
+          "card_id": "148077b9-332f-4b02-8bd3-b9e3148cf49c",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL.02",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "card_id": "ed511634-79ad-41ec-9ef4-6d8bf5736ac8",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL.01",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "is_correct": true,
+          "label": "C"
+        },
+        {
+          "card_id": "fb83badd-717e-4598-ac43-551be14b493b",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_5S1_Q010",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Parabola and its Elements (Focus, Directrix, Vertex, Axis, and Latus Rectum)",
+      "correct_answer": "B",
+      "options": [
+        {
+          "card_id": "c55555c0-418d-472d-bf37-b48f7776168d",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "is_correct": true,
+          "label": "B"
+        },
+        {
+          "card_id": "699d48c1-3de2-43e1-b30a-05cb5bca222a",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "C"
+        },
+        {
+          "card_id": "5b8fe080-cb68-4e26-97a7-88c0edf29943",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.03",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_5S2_Q011",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Parabola and its Elements (Focus, Directrix, Vertex, Axis, and Latus Rectum)",
+      "correct_answer": "B",
+      "options": [
+        {
+          "card_id": "f17e8322-f71b-4bd7-b0d5-d180f6eae157",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.02",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "is_correct": true,
+          "label": "B"
+        },
+        {
+          "card_id": "c3c13b84-c4ae-4b93-a66d-65c852ec139a",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "C"
+        },
+        {
+          "card_id": "dbf19336-cc01-426f-abc7-648f7a892ae3",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_5S2_Q012",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Hyperbola and its Elements (Eccentricity, Foci, Directrices, Transverse and Conjugate Axes, and Latus Rectum)",
+      "correct_answer": "C",
+      "options": [
+        {
+          "card_id": "690d787a-adb8-43ad-92f4-6cb7fd69923e",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "card_id": "a08b04a0-a556-4086-844e-059c0fdee9e5",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "is_correct": true,
+          "label": "C"
+        },
+        {
+          "card_id": "f1b11a36-a6d9-4176-b37b-a212e6a210b4",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_5S2_Q013",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Hyperbola and its Elements (Eccentricity, Foci, Directrices, Transverse and Conjugate Axes, and Latus Rectum)",
+      "correct_answer": "C",
+      "options": [
+        {
+          "card_id": "2b0a092f-39bb-401c-a820-8a094f327a5a",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "card_id": "d9b4d461-dcca-4b57-8926-f60492f7bab1",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.01",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "is_correct": true,
+          "label": "C"
+        },
+        {
+          "card_id": "543666e6-f758-4a6f-bcf8-ddf629bcf030",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.05",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_6S1_Q003",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Hyperbola and its Elements (Eccentricity, Foci, Directrices, Transverse and Conjugate Axes, and Latus Rectum)",
+      "correct_answer": "A",
+      "options": [
+        {
+          "is_correct": true,
+          "label": "A"
+        },
+        {
+          "card_id": "2fd7a0d1-be0e-4ebd-b2a7-8b9d76c86d3d",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "card_id": "149f4353-49c7-44db-bf61-7746abbadadd",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "C"
+        },
+        {
+          "card_id": "7061b41a-a6b3-497b-806d-9590fb758b15",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_6S1_Q011",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Parabola and its Elements (Focus, Directrix, Vertex, Axis, and Latus Rectum)",
+      "correct_answer": "A",
+      "options": [
+        {
+          "is_correct": true,
+          "label": "A"
+        },
+        {
+          "card_id": "10cceb04-5e7e-4ea2-a90d-890ca48c569c",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.PARABOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.01",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "card_id": "dc029fa6-a578-45a1-89d5-48a6cd3cd69a",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "C"
+        },
+        {
+          "card_id": "0ad1c8e6-d7e6-472b-9336-d4dd97f9a3fe",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_6S1_Q012",
+      "type": "MCQ"
+    },
+    {
+      "card_id": "baa57d52-b861-4ead-9ea1-d11dad5ecc96",
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL",
+      "concept_name": "Standard and General Forms of the Equation of a Circle, its Centre and Radius",
+      "correct_answer": "80",
+      "options": [],
+      "question_id": "JEE_APR26_6S1_Q022",
+      "type": "numeric"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.CIRCLE.EQUATIONS.STANDARD_AND_GENERAL",
+      "concept_name": "Standard and General Forms of the Equation of a Circle, its Centre and Radius",
+      "correct_answer": "C",
+      "options": [
+        {
+          "card_id": "40f459e0-83ae-41f2-bf10-69d23aef7b08",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "card_id": "85b76ae2-386c-4f7b-88f8-98ab451543e1",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "is_correct": true,
+          "label": "C"
+        },
+        {
+          "card_id": "0a8d1f90-55b8-45c6-8196-8630eb1e4fa4",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_6S2_Q010",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.HYPERBOLA.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of a Hyperbola and its Elements (Eccentricity, Foci, Directrices, Transverse and Conjugate Axes, and Latus Rectum)",
+      "correct_answer": "D",
+      "options": [
+        {
+          "card_id": "3372be09-9794-4706-9978-ca534b00a3b3",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "A"
+        },
+        {
+          "card_id": "b39fcab8-d67c-4daa-87c3-c07d75f6f58f",
+          "diagnosis": {
+            "type": "execution_slip"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "card_id": "6d42a222-f003-483b-ac4b-d5629cf398c7",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "C"
+        },
+        {
+          "is_correct": true,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_6S2_Q011",
+      "type": "MCQ"
+    },
+    {
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.ELLIPSE.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES",
+      "concept_name": "Standard Equations of an Ellipse and its Elements (Eccentricity, Foci, Directrices, Axes, and Latus Rectum)",
+      "correct_answer": "A",
+      "options": [
+        {
+          "is_correct": true,
+          "label": "A"
+        },
+        {
+          "card_id": "7317e14b-aa8c-46f4-9c1f-62ed26b2c567",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "B"
+        },
+        {
+          "card_id": "858a5833-fc42-4542-8baa-0dc44009240e",
+          "diagnosis": {
+            "misconception_id": "MIS.MAT.CONICS.ELLIPSE.STANDARD_FORMS.EQUATIONS_AND_PROPERTIES.03",
+            "type": "misconception"
+          },
+          "is_correct": false,
+          "label": "C"
+        },
+        {
+          "card_id": "19bad9fe-b939-4f01-bace-42e7fd2218cf",
+          "diagnosis": {
+            "type": "unmapped"
+          },
+          "is_correct": false,
+          "label": "D"
+        }
+      ],
+      "question_id": "JEE_APR26_6S2_Q012",
+      "type": "MCQ"
+    },
+    {
+      "card_id": "46d8fb15-77f3-4bbe-b1f5-01ee5aa5bc43",
+      "chapter_id": "MAT.CONICS",
+      "chapter_name": "Conic Sections",
+      "concept_id": "MAT.CONICS.CIRCLE.LINE_INTERSECTION.CENTRE_AT_ORIGIN",
+      "concept_name": "Points of Intersection of a Straight Line and a Circle Centred at the Origin",
+      "correct_answer": "18",
+      "options": [],
+      "question_id": "JEE_APR26_6S2_Q023",
+      "type": "numeric"
+    }
+  ],
+  "version": "mat-conics-v4"
+}
