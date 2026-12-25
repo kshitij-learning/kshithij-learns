@@ -48,7 +48,7 @@ content replaces it at B25 without any change to what is shown here.
 | 14 | Press **e**, write a *why_held*, **Save and approve** | An edit approves with the change; the audit keeps exactly what was changed. |
 | 15 | Press **n**, then **r**: code *Duplicate*, a reason, **Reject** | Every rejection carries one of eight codes and a reason, so the pipeline learns what went wrong. |
 | 16 | Press **u** for the queue; **x**, **j**, **x**; **Approve selected** | Keyboard-first and bulk actions: review throughput sets the project's pace. Press **?** for every shortcut. |
-| 17 | **Stats**, then **Manifest**, then `/ops` | Review stats per kind and per reviewer. The manifest board fills when the concept graph (B10) is approved. The Ops Console arrives with B44. |
+| 17 | **Stats**, then **Manifest**, then `/ops` | Review stats per kind and per reviewer. The manifest board fills when the concept graph (B10) is approved. The Ops Console shows the model budget, connections, review queue and runs, with cost, decisions and runs in their own tabs (B44). |
 
 ## After the demo
 

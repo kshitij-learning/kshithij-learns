@@ -268,6 +268,6 @@ test("Demo 1", async ({ page }) => {
   await shot(page, "21-chapter");
   await pause(page);
   await page.goto("/ops");
-  await expect(page.getByText(/arrive in B44/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Model budget today (UTC)" })).toBeVisible({ timeout: SETTLE });
   await pause(page);
 });
