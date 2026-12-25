@@ -416,3 +416,62 @@ def test_an_approved_l5_is_revised_in_place_without_a_model_call(
     used = rows(database_url, "SELECT count(*) FROM distractor_templates d JOIN misconceptions "
                 "m USING (misconception_id) WHERE NOT m.fixture")  # fmt: skip
     assert used[0][0] > 0  # L6+7 still points at the revised misconceptions
+
+
+def test_an_approved_match_is_corrected_without_a_model_call(
+    api: TestClient, database_url: str
+) -> None:
+    """A match approved with broken math (before the check) stops a compile, goes back to review
+    as it is, cannot be approved unchanged, and compiles once its text is corrected."""
+    setup(database_url)
+    keyed(database_url)
+    more_questions(database_url)
+    path = "/v1/content/match/Q1/revise"
+    release = {"scope_id": "MAT.C", "version_id": VERSION}
+    with api:
+        requests = script(api, canned)
+        ops = as_user(api, "ops-1")
+        through_l5(api)
+        for layer in ("L6", "L8"):
+            approve_all(api, generate(api, layer))
+        nothing = api.post(path, headers=ops)
+        first = matched_q1(api).json()["questions"][0]
+        assert act(api, str(first["item_id"]), "approve").status_code == 200
+        with psycopg.connect(database_url, autocommit=True) as conn:
+            conn.execute("UPDATE option_diagnoses SET correct_step = %s WHERE kind = "
+                         "'execution_slip'", ("$2 \times 3$",))  # fmt: skip
+            conn.execute("UPDATE review_items SET final = jsonb_set(final, "
+                         "'{options,1,correct_step}', to_jsonb(%s::text)) WHERE item_id = %s",
+                         ("$2 \times 3$", first["item_id"]))  # fmt: skip
+        refused = post(api, "/v1/content/compile", release)
+        calls = len(requests)
+        revised = api.post(path, headers=ops)
+        twice = api.post(path, headers=ops)
+        unknown = api.post("/v1/content/match/NOPE/revise", headers=ops)
+        not_ops = api.post(path, headers=as_user(api, "faculty-1"))
+        staged = str(revised.json()["item_id"])
+        draft = item(api, staged)["draft"]
+        unchanged = act(api, staged, "approve")
+        options = [dict(o) for o in draft["options"]]
+        options[1]["correct_step"] = r"$2 \times 3$"
+        edited = act(api, staged, "edit", payload={**draft, "options": options})
+        after = len(requests)
+        compiled = post(api, "/v1/content/compile", release)
+
+    assert (nothing.status_code, nothing.json()["code"]) == (409, "not_approved")
+    assert (refused.status_code, refused.json()["code"]) == (422, "cards_invalid")
+    assert "correct_step holds a broken math command" in refused.text
+    assert revised.status_code == 200, revised.text
+    assert (revised.json()["status"], revised.json()["cost_usd"]) == ("staged", "0")
+    assert after == calls  # no model call
+    assert draft["options"][1]["correct_step"] == "$2 \times 3$"
+    assert (twice.status_code, twice.json()["code"]) == (409, "pending")
+    assert unknown.status_code == 404
+    assert not_ops.status_code == 403
+    assert unchanged.status_code >= 400
+    assert edited.status_code == 200, edited.text
+    assert compiled.status_code == 200, compiled.text
+    kept = rows(database_url, "SELECT kind, correct_step FROM option_diagnoses JOIN "
+                "question_options USING (option_id) ORDER BY option_label")  # fmt: skip
+    assert kept == [("misconception", None), ("execution_slip", r"$2 \times 3$"),
+                    ("unmapped", None)]  # fmt: skip

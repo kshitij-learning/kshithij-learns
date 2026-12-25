@@ -8898,6 +8898,54 @@
         ]
       }
     },
+    "/v1/content/match/{question_id}/revise": {
+      "post": {
+        "description": "Stage a question's approved match again, unchanged and with no model call, for faculty\nto correct. 409 `not_approved` with nothing to revise, `pending` while an item waits.",
+        "operationId": "revise_match_v1_content_match__question_id__revise_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revise Match",
+        "tags": [
+          "content"
+        ]
+      }
+    },
     "/v1/cost/by/{dimension}": {
       "get": {
         "description": "The same totals per group, largest spend first.",

@@ -65,6 +65,7 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/l5/bakeoff/{run_id}/recall",
         "/v1/l5/bakeoff/{run_id}/void",
         "/v1/content/match",
+        "/v1/content/match/{question_id}/revise",
         "/v1/content/compile",
         "/v1/content/key-checks",
         "/v1/content/chapters",

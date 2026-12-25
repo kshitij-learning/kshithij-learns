@@ -28,12 +28,12 @@ from pydantic import Field
 
 from kshitij.build.contract import Context, Contract, Target, Violation
 from kshitij.build.loop import BuildLoop
-from kshitij.content.cards import balanced_latex
+from kshitij.content.cards import balanced_latex, garbled
 from kshitij.kernel.models import StrictModel
-from kshitij.layers.base import LayerError
+from kshitij.layers.base import LayerError, flag
 from kshitij.llm.gateway import Gateway
 from kshitij.llm.ledger import Pool
-from kshitij.review.model import Conn, Item, ReviewError, ReviewKind
+from kshitij.review.model import Conn, Draft, Item, ReviewError, ReviewKind
 from kshitij.review.queue import ReviewQueue
 
 KIND = "option_match"
@@ -131,6 +131,9 @@ def outcome(data: dict[str, Any]) -> list[Violation]:
                     balanced_latex(d[key])
                 except ValueError as exc:
                     found += _v("latex", f"{field}.{key}", str(exc))
+        for name in garbled(d, field):
+            found += _v("garbled", name, "a LaTeX command lost its backslash; in JSON "
+                        "write it with two, such as \\\\times, \\\\frac or \\\\sqrt")  # fmt: skip
     return found
 
 
@@ -449,3 +452,32 @@ class Matcher:
                 first = first.exceptions[0]
             raise first from failed
         return run_id, [t.result() for t in tasks]
+
+    async def revise(self, question_id: str, by: str) -> QuestionRun:
+        """Stage the question's approved match again, as it is and with no model call, so
+        faculty can correct its text (as L5 `revise`, v0.50). Approval replaces the match;
+        published cards stay as they are, so students get it with the next release."""
+        async with self.pool.connection() as conn:
+            row = await (
+                await conn.execute(
+                    "SELECT q.subject, q.primary_concept_id, r.final FROM questions q "
+                    "LEFT JOIN option_diagnoses d USING (question_id) "
+                    "LEFT JOIN review_items r USING (item_id) WHERE q.question_id = %s "
+                    "AND NOT q.fixture LIMIT 1",
+                    (question_id,),
+                )
+            ).fetchone()
+            if row is None:
+                raise LayerError(404, "not_found", f"no question {question_id}")
+            if row[2] is None:
+                raise LayerError(409, "not_approved", f"{question_id} has no approved match")
+            subject, concept_id, approved = str(row[0]), str(row[1]), row[2]
+            context = await context_for(conn, question_id, concept_id)
+        if await self.queue.pending(KIND, ENTITY, question_id):
+            raise LayerError(409, "pending", f"{question_id} already has a match to review")
+        note = flag("revise", f"the approved match, staged unchanged by {by} to correct")
+        item_id = await self.queue.submit(
+            Draft(KIND, subject, ENTITY, question_id, approved, by, concept_id=concept_id,
+                  source_ref=context.source_ref, flags=(note,))
+        )  # fmt: skip
+        return QuestionRun(question_id, concept_id, "staged", "", item_id, Decimal(0))
