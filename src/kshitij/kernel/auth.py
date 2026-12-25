@@ -18,7 +18,7 @@ from typing import Annotated, Literal, Protocol, get_args
 from uuid import UUID
 
 import jwt
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
@@ -176,10 +176,14 @@ async def current_principal(
 ) -> Principal:
     if credentials is None:
         raise ApiError(401, "unauthenticated", "A bearer token is required.", CHALLENGE)
-    verifier: TokenVerifier = request.app.state.verifier
+    return await principal_of(request.app, credentials.credentials)
+
+
+async def principal_of(app: FastAPI, token: str) -> Principal:
+    verifier: TokenVerifier = app.state.verifier
     # PyJWKClient fetches keys with blocking I/O on a cache miss.
-    user_id = await asyncio.to_thread(verifier.verify, credentials.credentials)
-    store: PrincipalStore = request.app.state.principals
+    user_id = await asyncio.to_thread(verifier.verify, token)
+    store: PrincipalStore = app.state.principals
     return await store.load(user_id)
 
 
