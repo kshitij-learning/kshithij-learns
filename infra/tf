@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Terraform for one environment: infra/tf <dev|staging|prod> <terraform arguments...>
+#   infra/tf dev plan
+# Each environment has its own state and its own working folder, so a plan made for one can
+# never be applied to another. Runs as the signed-in gcloud account.
+set -euo pipefail
+cd "$(dirname "$0")/gcp"
+case "${1:-}" in
+  dev | staging | prod) environment=$1 ;;
+  *) echo "usage: infra/tf <dev|staging|prod> <terraform arguments>" >&2; exit 2 ;;
+esac
+shift
+export TF_DATA_DIR=".terraform/$environment" TF_VAR_environment=$environment
+export GOOGLE_OAUTH_ACCESS_TOKEN=${GOOGLE_OAUTH_ACCESS_TOKEN:-$(gcloud auth print-access-token)}
+terraform init -input=false -backend-config="bucket=kshitij-$environment-tfstate" \
+  -backend-config="prefix=$environment" >/dev/null
+exec terraform "$@"

@@ -50,16 +50,16 @@ A dev token for local calls, after `make up`:
 uv run python -m tools.dev_token mint .dev-auth --uid demo-student --project local-dev
 ```
 
-## Cloud (dev)
+## Cloud
 
-`infra/dev` is the Terraform for the dev project (baseline §14, B09). It is planned and applied
+`infra/gcp` is the Terraform for every environment (baseline §14, B09, B50); only dev exists so
+far. [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md) covers creating, releasing, rolling back and
+restoring. It is planned and applied
 by hand, after review, as the signed-in owner account (this machine's application-default
 credentials impersonate the app's service account, which cannot create infrastructure):
 
 ```bash
-cd infra/dev
-export GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)  # valid for one hour
-terraform init && terraform plan -out=dev.tfplan
+infra/tf dev plan -out=dev.tfplan  # uses the signed-in gcloud account
 ```
 
 A merge to `main` deploys to dev from GitHub Actions: the image, then the `kshitij-migrate`

@@ -51,8 +51,9 @@ organization's domain policy forbids that; baseline v0.14).
 
 API_URL names the API; CHAT_URL, where set, the chat service, which then gets one tutor
 question (B32); SMOKE_CONCEPT the topic the practice check uses (default Conic
-Sections, MAT.CONICS, since the B25 switch-over). Each line printed is JSON, so the job's
-log reads as a transcript.
+Sections, MAT.CONICS, since the B25 switch-over). A release (tools/canary.py) sets API_TARGET,
+CHAT_TARGET and WEB_TARGET to send `smoke` to the new revisions' own addresses. Each line
+printed is JSON, so the job's log reads as a transcript.
 """
 
 import argparse
@@ -100,6 +101,15 @@ def smoke(call: Call, auth: dict[str, str], concept: str = "MAT.CONICS") -> None
         raise SmokeFailed(f"the smoke account lacks ops and admin: {me['roles']}")
     if ready.get("content_versions"):
         practice(call, auth, concept)
+
+
+def web(call: Call) -> None:
+    """B50: the web app answers, serves sign-in, and reaches the API through its proxy."""
+    for path, status in (("/api/health", 200), ("/sign-in", 200), ("/api/v1/me", 401)):
+        found = call("GET", path, None, {}).status
+        say("web", path=path, status=found)
+        if found != status:
+            raise SmokeFailed(f"web {path}: expected {status}, got {found}")
 
 
 def practice(call: Call, auth: dict[str, str], concept: str) -> None:
@@ -680,9 +690,13 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - the job's 
     auth = {"Authorization": f"Bearer {id_token(base)}"}
     try:
         if args.command == "smoke":
-            smoke(http(base), auth, os.environ.get("SMOKE_CONCEPT", "MAT.CONICS"))
+            target = os.environ.get("API_TARGET", base)
+            smoke(http(target), auth, os.environ.get("SMOKE_CONCEPT", "MAT.CONICS"))
             if chat := os.environ.get("CHAT_URL", "").rstrip("/"):
-                tutor(http(chat), {"Authorization": f"Bearer {id_token(chat)}"})
+                target = os.environ.get("CHAT_TARGET", chat)
+                tutor(http(target), {"Authorization": f"Bearer {id_token(chat)}"})
+            if site := os.environ.get("WEB_TARGET"):
+                web(http(site))
         elif args.command == "demo-reset":
             demo_reset(http(base), auth)
         elif args.command == "graph":

@@ -145,8 +145,10 @@ jobs:
         with:
           terraform_version: "1.17.2"
       - run: terraform fmt -check -recursive infra
-      - run: terraform -chdir=infra/dev init -backend=false -input=false
-      - run: terraform -chdir=infra/dev validate
+      - run: terraform -chdir=infra/gcp init -backend=false -input=false
+      - run: terraform -chdir=infra/gcp validate
+      # B50: plans of dev, staging and prod with stand-in providers; nothing is created.
+      - run: terraform -chdir=infra/gcp test
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

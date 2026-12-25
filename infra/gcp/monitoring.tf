@@ -21,7 +21,7 @@ locals {
 resource "google_monitoring_dashboard" "dev" {
   for_each = local.tiles
   dashboard_json = jsonencode({
-    displayName = "kshitij dev: ${each.key}"
+    displayName = "kshitij ${var.environment}: ${each.key}"
     mosaicLayout = {
       columns = 12
       tiles = [

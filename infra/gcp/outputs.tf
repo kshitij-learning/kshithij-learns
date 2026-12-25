@@ -7,7 +7,7 @@ output "worker_url" {
 }
 
 output "image_repository" {
-  value = "${var.region}-docker.pkg.dev/${var.project}/kshitij"
+  value = "${var.region}-docker.pkg.dev/${local.project}/kshitij"
 }
 
 output "workload_identity_provider" {
@@ -35,8 +35,8 @@ output "web_url" {
 }
 
 output "test_phone_secret" {
-  description = "gcloud secrets versions access latest --secret <this>: the dev test number and code."
-  value       = google_secret_manager_secret.test_phone.secret_id
+  description = "gcloud secrets versions access latest --secret <this>: the test number and code."
+  value       = one(google_secret_manager_secret.test_phone[*].secret_id)
 }
 
 output "chat_url" {

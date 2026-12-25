@@ -2,15 +2,15 @@
 # budget for this project. The account bills in INR.
 resource "google_billing_budget" "dev" {
   billing_account = var.billing_account
-  display_name    = "kshitij dev monthly"
+  display_name    = "kshitij ${var.environment} monthly"
 
   budget_filter {
-    projects = ["projects/${var.project_number}"]
+    projects = ["projects/${local.project_number}"]
   }
   amount {
     specified_amount {
       currency_code = "INR"
-      units         = tostring(var.monthly_budget_inr)
+      units         = tostring(local.env.monthly_budget_inr)
     }
   }
   threshold_rules {
