@@ -70,6 +70,39 @@ WHERE c.created_at >= %(start)s AND c.created_at < %(end)s
   AND (%(service)s::text IS NULL OR c.service = %(service)s)
 """
 
+# Estimate -> (its calls, how many of its units they produced), in the names the bricks really
+# use (B44). The estimates were written before those bricks, so `cost_estimates.entity_type`
+# and `task_prefix` guess at names that never came to be, and are not read. A repair call
+# (`build_repair`) belongs to the step whose record it repairs.
+REPAIR = "c.task = 'build_repair' AND c.entity_type"
+MEASURES: dict[str, tuple[str, str]] = {
+    # Chapters and concept batches are named after the subject: MAT.CONIC, MAT.CONIC#1.
+    "concept_graph": (
+        f"starts_with(c.task, 'graph_') OR ({REPAIR} IN ('chapter', 'concept_batch'))",
+        "count(DISTINCT split_part(c.entity_id, '.', 1))",
+    ),
+    # Every concept starts at L1; later layers may be billed to a topic or a probe. The repairs
+    # are those of no other step.
+    "layer_metadata": (
+        f"starts_with(c.task, 'layer_') OR c.task = 'vocabulary' OR ({REPAIR} NOT IN "
+        "('chapter', 'concept_batch', 'paper_chunk', 'question', 'questions', 'dummy'))",
+        "count(DISTINCT c.entity_id) FILTER (WHERE c.task = 'layer_l1')",
+    ),
+    "paper_extraction": (  # chunks: PAPER:SUBJECT:pages
+        f"c.task = 'paper_transcribe' OR ({REPAIR} = 'paper_chunk')",
+        "count(DISTINCT split_part(c.entity_id, ':', 1))",
+    ),
+    # Most questions are mapped without a model call; the estimate averages over all of them.
+    "concept_mapping": (
+        f"c.task IN ('concept_pick', 'concept_support') OR ({REPAIR} = 'question')",
+        "(SELECT count(DISTINCT question_id) FROM concept_mappings)",
+    ),
+    "tutor_exchange": (  # one request, one trace, several calls
+        "c.task IN ('tutor', 'tutor_cite')",
+        "count(DISTINCT coalesce(c.trace_id, c.call_id::text))",
+    ),
+}
+
 
 @dataclass(frozen=True)
 class Totals:
@@ -229,38 +262,36 @@ class Costs:
         return lines, _totals(total), next_cursor
 
     async def estimates(self) -> list[EstimateLine]:
-        """§9.1 estimate versus actual, over all time: cost per distinct entity of the
-        estimate's type, counting calls whose task carries the estimate's prefix."""
+        """§9.1 estimate versus actual, over all time: what the estimate's calls cost, per
+        unit it is stated in (MEASURES)."""
+        lines = []
         async with self.pool.connection() as conn:
             rows = await (
                 await conn.execute(
-                    "SELECT e.estimate_id, e.description, e.unit, e.estimate_usd, e.source, "
-                    "e.brick, count(DISTINCT c.entity_id), coalesce(sum(c.cost_usd), 0) "
-                    "FROM cost_estimates e LEFT JOIN llm_calls c "
-                    "  ON c.entity_type = e.entity_type AND c.entity_id IS NOT NULL "
-                    "  AND starts_with(c.task, e.task_prefix) "
-                    "GROUP BY e.estimate_id ORDER BY e.estimate_id"
+                    "SELECT estimate_id, description, unit, estimate_usd, source, brick "
+                    "FROM cost_estimates ORDER BY estimate_id"
                 )
             ).fetchall()
-        lines = []
-        for estimate_id, description, unit, estimate, source, brick, units, spent in rows:
-            actual = (Decimal(spent) / units).quantize(Decimal("0.00000001")) if units else None
-            ratio = (
-                (actual / Decimal(estimate)).quantize(Decimal("0.001"))
-                if actual is not None and estimate
-                else None
-            )
-            lines.append(
-                EstimateLine(
-                    estimate_id,
-                    description,
-                    unit,
-                    Decimal(estimate),
-                    source,
-                    brick,
-                    int(units),
-                    actual,
-                    ratio,
+            for estimate_id, description, unit, planned, source, brick in rows:
+                calls, units_sql = MEASURES[estimate_id]
+                row = await (
+                    await conn.execute(
+                        f"SELECT coalesce(sum(c.cost_usd), 0), {units_sql} "  # noqa: S608 - fixed text
+                        f"FROM llm_calls c WHERE {calls}"
+                    )
+                ).fetchone()
+                spent, units = row if row is not None else (0, 0)
+                estimate = Decimal(planned)
+                actual = (Decimal(spent) / units).quantize(Decimal("0.00000001")) if units else None
+                ratio = (
+                    (actual / estimate).quantize(Decimal("0.001"))
+                    if actual is not None and estimate
+                    else None
                 )
-            )
+                lines.append(
+                    EstimateLine(
+                        estimate_id, description, unit, estimate, source, brick, int(units), actual,
+                        ratio,
+                    )
+                )  # fmt: skip
         return lines

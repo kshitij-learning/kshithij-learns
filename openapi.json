@@ -1133,6 +1133,25 @@
         "title": "BatchResponse",
         "type": "object"
       },
+      "BreakerOut": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "state"
+        ],
+        "title": "BreakerOut",
+        "type": "object"
+      },
       "BuildRunIn": {
         "additionalProperties": false,
         "properties": {
@@ -6939,6 +6958,103 @@
         "title": "RunIn",
         "type": "object"
       },
+      "RunLine": {
+        "additionalProperties": false,
+        "properties": {
+          "chapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "pipeline": {
+            "title": "Pipeline",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "run_cap_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Cap Usd"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "spent_usd": {
+            "title": "Spent Usd",
+            "type": "string"
+          },
+          "started_by": {
+            "title": "Started By",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "blocked",
+              "paused",
+              "budget_hold",
+              "failed",
+              "succeeded",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "pipeline",
+          "subject",
+          "chapter",
+          "state",
+          "reason",
+          "run_cap_usd",
+          "spent_usd",
+          "started_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RunLine",
+        "type": "object"
+      },
       "RunOut": {
         "additionalProperties": false,
         "properties": {
@@ -7038,6 +7154,35 @@
         "title": "RunOut",
         "type": "object"
       },
+      "RunsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunLine"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "runs",
+          "next_cursor"
+        ],
+        "title": "RunsOut",
+        "type": "object"
+      },
       "SeedOut": {
         "additionalProperties": false,
         "properties": {
@@ -7063,6 +7208,25 @@
           "review_items_staged"
         ],
         "title": "SeedOut",
+        "type": "object"
+      },
+      "ServiceSpendOut": {
+        "additionalProperties": false,
+        "properties": {
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "spent_usd": {
+            "title": "Spent Usd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "spent_usd"
+        ],
+        "title": "ServiceSpendOut",
         "type": "object"
       },
       "SlipPattern": {
@@ -7121,6 +7285,94 @@
           "reviewers"
         ],
         "title": "StatsOut",
+        "type": "object"
+      },
+      "StatusOut": {
+        "additionalProperties": false,
+        "properties": {
+          "breakers": {
+            "items": {
+              "$ref": "#/components/schemas/BreakerOut"
+            },
+            "title": "Breakers",
+            "type": "array"
+          },
+          "content_versions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Content Versions",
+            "type": "array"
+          },
+          "daily_cap_usd": {
+            "title": "Daily Cap Usd",
+            "type": "string"
+          },
+          "dashboards_url": {
+            "title": "Dashboards Url",
+            "type": "string"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "review_oldest_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Oldest Seconds"
+          },
+          "review_pending": {
+            "title": "Review Pending",
+            "type": "integer"
+          },
+          "runs": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Runs",
+            "type": "object"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "spent_today_usd": {
+            "title": "Spent Today Usd",
+            "type": "string"
+          },
+          "today_by_service": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceSpendOut"
+            },
+            "title": "Today By Service",
+            "type": "array"
+          }
+        },
+        "required": [
+          "environment",
+          "service",
+          "schema_version",
+          "content_versions",
+          "breakers",
+          "daily_cap_usd",
+          "spent_today_usd",
+          "today_by_service",
+          "runs",
+          "review_pending",
+          "review_oldest_seconds",
+          "dashboards_url"
+        ],
+        "title": "StatusOut",
         "type": "object"
       },
       "StepNote": {
@@ -11355,6 +11607,33 @@
         ]
       }
     },
+    "/v1/ops/status": {
+      "get": {
+        "description": "Breakers, budget, runs and review queue at a glance. Breakers live in memory, so they\nare those of the instance that answers; the chat service keeps its own. The cap is this\nservice's; spend counts what open batches hold in reserve, as the budget guard does.",
+        "operationId": "ops_status_v1_ops_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ops Status",
+        "tags": [
+          "explain"
+        ]
+      }
+    },
     "/v1/papers": {
       "get": {
         "operationId": "papers_v1_papers_get",
@@ -12687,6 +12966,96 @@
       }
     },
     "/v1/runs": {
+      "get": {
+        "description": "Pipeline runs, newest first, each with what its model calls have cost (B44).",
+        "operationId": "list_runs_v1_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "running",
+                    "blocked",
+                    "paused",
+                    "budget_hold",
+                    "failed",
+                    "succeeded",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Runs",
+        "tags": [
+          "orchestrator"
+        ]
+      },
       "post": {
         "description": "Start a pipeline run over a locked manifest. A repeated Idempotency-Key returns the\nfirst run instead of starting another.",
         "operationId": "create_run_v1_runs_post",

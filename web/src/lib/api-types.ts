@@ -1162,6 +1162,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ops/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ops Status
+         * @description Breakers, budget, runs and review queue at a glance. Breakers live in memory, so they
+         *     are those of the instance that answers; the chat service keeps its own. The cap is this
+         *     service's; spend counts what open batches hold in reserve, as the budget guard does.
+         */
+        get: operations["ops_status_v1_ops_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/papers": {
         parameters: {
             query?: never;
@@ -1559,7 +1581,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Runs
+         * @description Pipeline runs, newest first, each with what its model calls have cost (B44).
+         */
+        get: operations["list_runs_v1_runs_get"];
         put?: never;
         /**
          * Create Run
@@ -2171,6 +2197,13 @@ export interface components {
             task: string;
             /** Tier */
             tier: string;
+        };
+        /** BreakerOut */
+        BreakerOut: {
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
         };
         /** BuildRunIn */
         BuildRunIn: {
@@ -4154,6 +4187,43 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** RunLine */
+        RunLine: {
+            /** Chapter */
+            chapter: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Pipeline */
+            pipeline: string;
+            /** Reason */
+            reason: string | null;
+            /** Run Cap Usd */
+            run_cap_usd: string | null;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Spent Usd */
+            spent_usd: string;
+            /** Started By */
+            started_by: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "running" | "blocked" | "paused" | "budget_hold" | "failed" | "succeeded" | "cancelled";
+            /** Subject */
+            subject: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** RunOut */
         RunOut: {
             /** Attention */
@@ -4192,6 +4262,13 @@ export interface components {
              */
             updated_at: string;
         };
+        /** RunsOut */
+        RunsOut: {
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Runs */
+            runs: components["schemas"]["RunLine"][];
+        };
         /** SeedOut */
         SeedOut: {
             /** Accounts */
@@ -4200,6 +4277,13 @@ export interface components {
             content_version: string;
             /** Review Items Staged */
             review_items_staged: number;
+        };
+        /** ServiceSpendOut */
+        ServiceSpendOut: {
+            /** Service */
+            service: string;
+            /** Spent Usd */
+            spent_usd: string;
         };
         /** SlipPattern */
         SlipPattern: {
@@ -4224,6 +4308,35 @@ export interface components {
              * Format: date
              */
             window_to: string;
+        };
+        /** StatusOut */
+        StatusOut: {
+            /** Breakers */
+            breakers: components["schemas"]["BreakerOut"][];
+            /** Content Versions */
+            content_versions: string[];
+            /** Daily Cap Usd */
+            daily_cap_usd: string;
+            /** Dashboards Url */
+            dashboards_url: string;
+            /** Environment */
+            environment: string;
+            /** Review Oldest Seconds */
+            review_oldest_seconds: number | null;
+            /** Review Pending */
+            review_pending: number;
+            /** Runs */
+            runs: {
+                [key: string]: number;
+            };
+            /** Schema Version */
+            schema_version: string;
+            /** Service */
+            service: string;
+            /** Spent Today Usd */
+            spent_today_usd: string;
+            /** Today By Service */
+            today_by_service: components["schemas"]["ServiceSpendOut"][];
         };
         /** StepNote */
         StepNote: {
@@ -6390,6 +6503,26 @@ export interface operations {
             };
         };
     };
+    ops_status_v1_ops_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+        };
+    };
     papers_v1_papers_get: {
         parameters: {
             query?: {
@@ -7087,6 +7220,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_v1_runs_get: {
+        parameters: {
+            query?: {
+                state?: ("running" | "blocked" | "paused" | "budget_hold" | "failed" | "succeeded" | "cancelled") | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunsOut"];
                 };
             };
             /** @description Validation Error */

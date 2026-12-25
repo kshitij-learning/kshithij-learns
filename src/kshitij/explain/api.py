@@ -3,6 +3,7 @@
 GET /v1/cost/summary, /v1/cost/by/{dimension}, /v1/cost/entity/{type}/{id},
 /v1/cost/estimates: ops and admin; grouping by student is admin only.
 GET /v1/decisions, /v1/decisions/explain: ops, admin and faculty (the Studio's "why").
+GET /v1/ops/status (B44): this instance's breakers, today's spend, runs and review queue.
 Dates are UTC calendar days; the default window is the last 30 days, the longest 366.
 """
 
@@ -15,6 +16,7 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from kshitij.explain.costs import CallLine, Costs, Dimension, Totals
 from kshitij.explain.decisions import MAX_DEPTH, DecisionRow, Decisions
+from kshitij.explain.status import Status, read_status
 from kshitij.explain.window import BadQuery, Window, entity_ref
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
@@ -294,4 +296,53 @@ async def explain(
         decisions=[ChainDecisionOut(depth=d, decision=_decision(r)) for d, r in found.decisions],
         entities=[ChainEntityOut(**e.__dict__) for e in found.entities],
         unreadable_refs=found.unreadable_refs,
+    )
+
+
+class BreakerOut(StrictModel):
+    name: str
+    state: str
+
+
+class ServiceSpendOut(StrictModel):
+    service: str
+    spent_usd: Usd
+
+
+class StatusOut(StrictModel):
+    environment: str
+    service: str
+    schema_version: str
+    content_versions: list[str]
+    breakers: list[BreakerOut]
+    daily_cap_usd: Usd
+    spent_today_usd: Usd
+    today_by_service: list[ServiceSpendOut]
+    runs: dict[str, int]
+    review_pending: int
+    review_oldest_seconds: int | None
+    dashboards_url: str
+
+
+@router.get("/ops/status", response_model=StatusOut)
+async def ops_status(request: Request, _: Ops) -> StatusOut:
+    """Breakers, budget, runs and review queue at a glance. Breakers live in memory, so they
+    are those of the instance that answers; the chat service keeps its own. The cap is this
+    service's; spend counts what open batches hold in reserve, as the budget guard does."""
+    state = request.app.state
+    found: Status = await read_status(state.pool, state.gateway)
+    return StatusOut(
+        environment=state.settings.environment,
+        service=state.gateway.service,
+        schema_version=state.schema_head,
+        content_versions=list((await state.live.current()).versions),
+        breakers=[BreakerOut(name=n, state=s) for n, s in found.breakers],
+        daily_cap_usd=state.gateway.daily_cap_usd,
+        spent_today_usd=found.spent_today,
+        today_by_service=[ServiceSpendOut(service=s, spent_usd=v) for s, v in found.by_service],
+        runs=found.runs,
+        review_pending=found.review_pending,
+        review_oldest_seconds=found.review_oldest_seconds,
+        dashboards_url="https://console.cloud.google.com/monitoring/dashboards?project="
+        + state.settings.gcp_project,
     )

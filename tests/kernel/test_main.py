@@ -26,6 +26,7 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/cost/estimates",
         "/v1/decisions",
         "/v1/decisions/explain",
+        "/v1/ops/status",
         "/v1/runs",
         "/v1/runs/{run_id}",
         "/v1/runs/{run_id}/pause",

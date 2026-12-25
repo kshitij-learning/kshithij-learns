@@ -1,49 +1,25 @@
 "use client";
 
-import { BarChart3, BookOpen, FileText, Inbox, Keyboard, Network } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Activity, BarChart3, BookOpen, FileText, Inbox, Keyboard, Network } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { Guarded } from "@/components/Guarded";
+import { type NavItem, NavTabs } from "@/components/NavTabs";
 import { Shell } from "@/components/Shell";
 import { OfflineBanner } from "@/components/student/States";
-import { cn } from "@/lib/cn";
+import { useMe } from "@/lib/api";
 import { SHORTCUTS } from "@/lib/studio";
 
 import { useCanAct, useShortcuts } from "./hooks";
 
-const NAV = [
-  { href: "/studio", label: "Review queue", icon: Inbox },
+const NAV: readonly NavItem[] = [
+  { href: "/studio", label: "Review queue", icon: Inbox, also: "/studio/items" },
   { href: "/studio/manifest", label: "Manifest", icon: Network },
   { href: "/studio/stats", label: "Stats", icon: BarChart3 },
   { href: "/studio/papers", label: "Papers", icon: FileText },
   { href: "/studio/chapters", label: "Chapters", icon: BookOpen },
 ];
-
-function Nav() {
-  const path = usePathname();
-  const current = (href: string) =>
-    href === "/studio" ? path === "/studio" || path.startsWith("/studio/items") : path.startsWith(href);
-  return (
-    <nav aria-label="Studio" className="mb-6 inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 shadow-card ring-1 ring-border">
-      {NAV.map((i) => (
-        <Link
-          key={i.href}
-          href={i.href}
-          aria-current={current(i.href) ? "page" : undefined}
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold text-muted-fg transition hover:text-fg",
-            current(i.href) && "bg-primary text-primary-fg hover:text-primary-fg",
-          )}
-        >
-          <i.icon aria-hidden="true" className="size-4" />
-          {i.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
+const OPS: NavItem = { href: "/ops", label: "Ops Console", icon: Activity };
 
 export function ShortcutHelp({ onClose }: { onClose: () => void }) {
   return (
@@ -75,6 +51,8 @@ export function ShortcutHelp({ onClose }: { onClose: () => void }) {
 function Frame({ children }: { children: ReactNode }) {
   const [help, setHelp] = useState(false);
   const canAct = useCanAct();
+  const roles = useMe().data?.roles ?? [];
+  const operator = roles.includes("ops") || roles.includes("admin");
   const keys = useMemo(() => ({ "?": () => setHelp((h) => !h), Escape: () => setHelp(false) }), []);
   useShortcuts(keys);
   return (
@@ -82,7 +60,7 @@ function Frame({ children }: { children: ReactNode }) {
       <OfflineBanner />
       <Shell title="Faculty Studio" wide>
         <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0"><Nav /></div>
+          <div className="min-w-0"><NavTabs label="Studio" items={operator ? [...NAV, OPS] : NAV} /></div>
           <button
             type="button"
             onClick={() => setHelp(true)}

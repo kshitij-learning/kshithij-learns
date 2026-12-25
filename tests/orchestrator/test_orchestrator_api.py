@@ -140,6 +140,45 @@ def test_a_paused_run_is_resumed_over_http(api: TestClient, database_url: str) -
     assert (resumed.status_code, resumed.json()["state"]) == (200, "succeeded")  # no steps
 
 
+def test_runs_are_listed_newest_first_with_their_spend(api: TestClient, database_url: str) -> None:
+    ids = [f"00000000-0000-0000-0000-0000000000a{n}" for n in range(3)]
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        for n, (run_id, state) in enumerate(zip(ids, ("failed", "paused", "failed"), strict=True)):
+            conn.execute(
+                "INSERT INTO pipeline_runs (run_id, pipeline, subject, state, started_by, "
+                "created_at) VALUES (%s, 'dummy', 'Mathematics', %s, 'ops-1', "
+                "now() - make_interval(hours => %s))",
+                (run_id, state, n),
+            )
+        conn.execute(
+            "INSERT INTO prompt_versions (task, version, sha256) VALUES ('t', 'v', %s)", ("x" * 64,)
+        )
+        for cost in ("0.25", "0.5"):
+            conn.execute(
+                "INSERT INTO llm_calls (service, task, prompt_version, tier, model, location, "
+                "mode, run_id, attempt, status, cost_usd) VALUES "
+                "('s', 't', 'v', 'fill', 'm', 'global', 'live', %s, 1, 'ok', %s)",
+                (ids[1], cost),
+            )
+    with api:
+        ops = as_user(api, "ops-1")
+        first = api.get("/v1/runs?limit=2", headers=ops).json()
+        rest = api.get(f"/v1/runs?limit=2&cursor={first['next_cursor']}", headers=ops).json()
+        failed = api.get("/v1/runs?state=failed", headers=ops).json()
+        bad = [
+            api.get(f"/v1/runs?{q}", headers=ops)
+            for q in ("cursor=garbage!", "cursor=e30=", "cursor=eyJhdCI6MX0=", "state=odd")
+        ]
+        by_faculty = api.get("/v1/runs", headers=as_user(api, "faculty-1"))
+
+    assert [r["run_id"] for r in first["runs"]] == ids[:2]
+    assert [float(r["spent_usd"]) for r in first["runs"]] == [0, 0.75]
+    assert ([r["run_id"] for r in rest["runs"]], rest["next_cursor"]) == ([ids[2]], None)
+    assert [r["run_id"] for r in failed["runs"]] == [ids[0], ids[2]]
+    assert [b.status_code for b in bad] == [422, 200, 422, 422]  # {} is the first page
+    assert by_faculty.status_code == 403
+
+
 def test_manifest_access_and_errors(api: TestClient) -> None:
     with api:
         ops, faculty = as_user(api, "ops-1"), as_user(api, "faculty-1")

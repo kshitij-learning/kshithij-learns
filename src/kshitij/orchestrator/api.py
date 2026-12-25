@@ -1,19 +1,20 @@
 """Runs, the worker endpoint and the manifest over HTTP (baseline §12; B07).
 
-POST /v1/runs (with Idempotency-Key), GET /v1/runs/{id}, POST /v1/runs/{id}/pause|resume:
-ops and admin. POST /v1/steps/{id}/execute: the worker role. GET /v1/manifest and
-/v1/manifest/{concept_id}/layers: ops, admin and faculty. POST /v1/manifest/lock: admin.
+POST /v1/runs (with Idempotency-Key), GET /v1/runs, GET /v1/runs/{id},
+POST /v1/runs/{id}/pause|resume: ops and admin. POST /v1/steps/{id}/execute: the worker role.
+GET /v1/manifest and /v1/manifest/{concept_id}/layers: ops, admin and faculty.
+POST /v1/manifest/lock: admin.
 """
 
 import datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from pydantic import Field
 
-from kshitij.explain.window import BadQuery
+from kshitij.explain.window import BadQuery, decode_cursor, encode_cursor
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel, Usd
@@ -164,6 +165,66 @@ async def create_run(
     except (RunInvalid, IdempotencyConflict) as exc:
         raise _error(exc) from exc
     return await run_view(request, UUID(run_id))
+
+
+RunState = Literal[
+    "running", "blocked", "paused", "budget_hold", "failed", "succeeded", "cancelled"
+]
+
+
+class RunLine(StrictModel):
+    run_id: UUID
+    pipeline: str
+    subject: str
+    chapter: str | None
+    state: RunState
+    reason: str | None
+    run_cap_usd: Usd | None
+    spent_usd: Usd
+    started_by: str
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+
+
+class RunsOut(StrictModel):
+    runs: list[RunLine]
+    next_cursor: str | None
+
+
+@router.get("/runs", response_model=RunsOut)
+async def list_runs(
+    request: Request,
+    _: Ops,
+    state: RunState | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    cursor: str | None = None,
+) -> RunsOut:
+    """Pipeline runs, newest first, each with what its model calls have cost (B44)."""
+    try:
+        after = decode_cursor(cursor) or {}
+        at = datetime.datetime.fromisoformat(after["at"]) if after else None
+        last = UUID(after["id"]) if after else None
+    except (BadQuery, KeyError, TypeError, ValueError) as exc:
+        raise ApiError(422, "invalid_query", "invalid cursor") from exc
+    async with request.app.state.pool.connection() as conn:
+        rows = await (
+            await conn.execute(
+                "SELECT r.run_id, r.pipeline, r.subject, r.chapter, r.state, r.reason, "
+                "r.run_cap_usd, (SELECT coalesce(sum(c.cost_usd), 0) FROM llm_calls c "
+                "  WHERE c.run_id = r.run_id::text), r.started_by, r.created_at, r.updated_at "
+                "FROM pipeline_runs r "
+                "WHERE (%(state)s::text IS NULL OR r.state = %(state)s) "
+                "AND (%(at)s::timestamptz IS NULL "
+                "     OR (r.created_at, r.run_id) < (%(at)s, %(last)s::uuid)) "
+                "ORDER BY r.created_at DESC, r.run_id DESC LIMIT %(limit)s",
+                {"state": state, "at": at, "last": last, "limit": limit + 1},
+            )
+        ).fetchall()
+    names = list(RunLine.model_fields)
+    runs = [RunLine(**dict(zip(names, row, strict=True))) for row in rows[:limit]]
+    more = len(rows) > limit
+    end = {"at": runs[-1].created_at.isoformat(), "id": str(runs[-1].run_id)} if more else None
+    return RunsOut(runs=runs, next_cursor=encode_cursor(end) if end else None)
 
 
 @router.get("/runs/{run_id}", response_model=RunOut)

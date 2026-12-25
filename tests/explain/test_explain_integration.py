@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from psycopg_pool import AsyncConnectionPool
 
 from kshitij.db import migrate
-from kshitij.explain.costs import FAILED, Costs
+from kshitij.explain.costs import FAILED, MEASURES, Costs
 from kshitij.explain.decisions import MAX_DEPTH, Decisions
 from kshitij.explain.window import BadQuery, Window
 from kshitij.llm.embeddings import Embedder, EmbedText
@@ -229,6 +229,31 @@ async def test_estimates_compare_cost_per_unit_with_the_plan(pool: Pool) -> None
                     price=price,
                 )
             )
+    for entity_type, entity_id, task in (
+        ("paper_chunk", "JEE_A:Mathematics:p1-3", "paper_transcribe"),
+        ("paper_chunk", "JEE_A:Physics:p4-6", "build_repair"),
+        ("misconceptions", "K1", "build_repair"),
+        ("questions", "Q1", "build_repair"),  # option matching has no estimate
+        ("chapter", "MAT.CONIC", "graph_hierarchy"),
+        ("concept_batch", "MAT.CONIC#1", "graph_properties"),
+        ("tutor_conversation", "c-1", "tutor"),
+    ):
+        await ledger.record(
+            CallRecord(
+                "build",
+                task,
+                None,
+                "reason",
+                "gemini-3.8-flash",
+                "global",
+                1,
+                "ok",
+                entity_type=entity_type,
+                entity_id=entity_id,
+                response=spend,
+                price=price,
+            )
+        )
     # an embedding of the same concepts must not count towards the nine-layer estimate
     await ledger.record(
         CallRecord(
@@ -251,9 +276,19 @@ async def test_estimates_compare_cost_per_unit_with_the_plan(pool: Pool) -> None
 
     layer = lines["layer_metadata"]
     assert (layer.units_seen, layer.estimate_usd) == (3, D("0.21"))
-    assert layer.actual_usd == (5 * D("0.1125") / 3).quantize(D("0.00000001"))
+    assert layer.actual_usd == (6 * D("0.1125") / 3).quantize(D("0.00000001"))
     assert layer.ratio == (layer.actual_usd / D("0.21")).quantize(D("0.001"))
-    assert (lines["tutor_exchange"].units_seen, lines["tutor_exchange"].actual_usd) == (0, None)
+    # two chunks of one sitting, two passes over one subject, one exchange
+    assert (lines["paper_extraction"].units_seen, lines["paper_extraction"].actual_usd) == (
+        1,
+        D("0.225"),
+    )
+    assert (lines["concept_graph"].units_seen, lines["concept_graph"].actual_usd) == (1, D("0.225"))
+    assert (lines["tutor_exchange"].units_seen, lines["tutor_exchange"].actual_usd) == (
+        1,
+        D("0.1125"),
+    )
+    assert (lines["concept_mapping"].units_seen, lines["concept_mapping"].actual_usd) == (0, None)
     assert set(lines) == {
         "concept_graph",
         "layer_metadata",
@@ -426,6 +461,54 @@ def test_the_cost_endpoints_explain_the_smoke_calls(api: TestClient, database_ur
     assert sum(D(g["totals"]["cost_usd"]) for g in by_task["groups"]) == cost
     assert [c["status"] for c in entity["calls"]] == ["ok", "cache_hit"]
     assert {e["status"] for e in estimates["estimates"]} == {"no data yet"}
+
+
+def test_every_estimate_has_a_measure(database_url: str) -> None:
+    migrate.main(["upgrade", "head"])
+    ids = {str(r[0]) for r in raw(database_url, "SELECT estimate_id FROM cost_estimates")}
+    assert ids == set(MEASURES)
+
+
+def test_the_status_page_at_a_glance(api: TestClient, database_url: str) -> None:
+    with api:
+        ops = as_user(api, "ops-1")
+        before = api.get("/v1/ops/status", headers=ops).json()
+        api.post(
+            "/v1/llm/generate",
+            json={
+                "task": "smoke",
+                "prompt_version": "v1",
+                "tier": "fill",
+                "variables": {"a": "2", "b": "3"},
+            },
+            headers=ops,
+        )
+        with psycopg.connect(database_url, autocommit=True) as conn:
+            conn.execute(
+                "INSERT INTO pipeline_runs (pipeline, subject, state, started_by) VALUES "
+                "('dummy', 'Mathematics', 'paused', 'ops-1')"
+            )
+            conn.execute(
+                "INSERT INTO review_items (kind, subject, entity_type, entity_id, draft, "
+                "submitted_by, created_at) VALUES ('dummy', 'Mathematics', 'x', 'x', '{}', 't', "
+                "now() - interval '2 hours')"
+            )
+        after = api.get("/v1/ops/status", headers=ops).json()
+        by_faculty = api.get("/v1/ops/status", headers=as_user(api, "faculty-1"))
+
+    assert (before["breakers"], before["runs"], before["review_pending"]) == ([], {}, 0)
+    assert before["review_oldest_seconds"] is None
+    assert [b["state"] for b in after["breakers"]] == ["closed"]
+    ((spent,),) = raw(database_url, "SELECT sum(cost_usd) FROM llm_calls")
+    assert D(after["spent_today_usd"]) == spent
+    assert D(after["spent_today_usd"]) > 0
+    assert [(s["service"], D(s["spent_usd"])) for s in after["today_by_service"]] == [
+        (after["service"], spent)
+    ]
+    assert D(after["daily_cap_usd"]) == 25
+    assert (after["runs"], after["review_pending"]) == ({"paused": 1}, 1)
+    assert 7190 < after["review_oldest_seconds"] < 7300
+    assert by_faculty.status_code == 403
 
 
 def test_who_may_read_what(api: TestClient) -> None:
