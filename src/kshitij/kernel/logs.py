@@ -7,6 +7,7 @@ import datetime
 import json
 import logging
 import sys
+from typing import Any
 
 from opentelemetry import trace
 
@@ -20,7 +21,7 @@ class CloudJsonFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         created = datetime.datetime.fromtimestamp(record.created, datetime.UTC)
-        entry: dict[str, str] = {
+        entry: dict[str, Any] = {
             "severity": record.levelname,
             "message": record.getMessage(),
             "logger": record.name,
@@ -32,6 +33,8 @@ class CloudJsonFormatter(logging.Formatter):
             entry["trace_id"] = trace_id
             entry["logging.googleapis.com/trace"] = f"projects/{self.project}/traces/{trace_id}"
             entry["logging.googleapis.com/spanId"] = format(context.span_id, "016x")
+        if (event := getattr(record, "event", None)) is not None:  # kernel/events.py
+            entry["event"] = event
         if record.exc_info:
             entry["exception"] = self.formatException(record.exc_info)
         return json.dumps(entry, ensure_ascii=False)

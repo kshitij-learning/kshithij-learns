@@ -4,6 +4,7 @@ GET /v1/cost/summary, /v1/cost/by/{dimension}, /v1/cost/entity/{type}/{id},
 /v1/cost/estimates: ops and admin; grouping by student is admin only.
 GET /v1/decisions, /v1/decisions/explain: ops, admin and faculty (the Studio's "why").
 GET /v1/ops/status (B44): this instance's breakers, today's spend, runs and review queue.
+POST /v1/ops/review-digest (B51): the worker role; Cloud Scheduler calls it once a day.
 Dates are UTC calendar days; the default window is the last 30 days, the longest 366.
 """
 
@@ -20,10 +21,12 @@ from kshitij.explain.status import Status, read_status
 from kshitij.explain.window import BadQuery, Window, entity_ref
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
+from kshitij.kernel.events import emit
 from kshitij.kernel.models import StrictModel, Usd
 
 router = APIRouter(prefix="/v1", tags=["explain"])
 Ops = Annotated[Principal, Depends(require_roles("ops", "admin"))]
+Worker = Annotated[Principal, Depends(require_roles("worker"))]
 Readers = Annotated[Principal, Depends(require_roles("ops", "admin", "faculty"))]
 Since = Annotated[datetime.date | None, Query(alias="from")]
 Until = Annotated[datetime.date | None, Query(alias="to")]
@@ -346,3 +349,18 @@ async def ops_status(request: Request, _: Ops) -> StatusOut:
         dashboards_url="https://console.cloud.google.com/monitoring/dashboards?project="
         + state.settings.gcp_project,
     )
+
+
+class DigestOut(StrictModel):
+    pending: int
+    oldest_days: float
+
+
+@router.post("/ops/review-digest", response_model=DigestOut)
+async def review_digest(request: Request, _: Worker) -> DigestOut:
+    """What waits for faculty, once a day (§10). It only logs the numbers: an alert policy
+    decides whether the oldest item has waited too long, and emails."""
+    found = await read_status(request.app.state.pool, request.app.state.gateway)
+    days = round((found.review_oldest_seconds or 0) / 86400, 1)
+    emit("review_digest", pending=found.review_pending, oldest_days=days)
+    return DigestOut(pending=found.review_pending, oldest_days=days)

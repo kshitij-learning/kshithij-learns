@@ -40,6 +40,15 @@ variable "image_tag" {
   default     = "bootstrap"
 }
 
+variable "alert_email" {
+  description = <<-EOT
+    Who the alerts email (B51). Not in the repository, which is public: put it in
+    infra/gcp/terraform.tfvars, which git ignores.
+  EOT
+  type        = string
+  sensitive   = true
+}
+
 variable "billing_account" {
   type    = string
   default = "01287D-5B1B43-7BFF36"

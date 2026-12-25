@@ -118,7 +118,7 @@ def test_the_service_can_delete_only_demo_students_rows(world: World, answer: An
 
 
 def test_only_an_admin_may_seed_or_reset(world: World) -> None:
-    for path in ("/v1/demo/seed", "/v1/demo/reset"):
+    for path in ("/v1/demo/seed", "/v1/demo/reset", "/v1/demo/alert-drill/budget"):
         assert world.client.post(path, headers=world.auth("student-a")).status_code == 403
         assert world.client.post(path).status_code == 401
 
@@ -279,3 +279,11 @@ def test_prod_registers_no_demo_review_kind() -> None:
     )
     assert "demo_review" not in create_app(prod).state.review.kinds
     assert "demo_review" in create_app(dev).state.review.kinds
+
+
+def test_an_admin_can_set_off_an_alert_drill(world: World) -> None:
+    auth = admin(world)
+    drill = "/v1/demo/alert-drill"
+    done = world.client.post(f"{drill}/breaker-open", headers=auth)
+    assert done.json() == {"alert": "breaker-open", "events": 5}
+    assert world.client.post(f"{drill}/nonsense", headers=auth).status_code == 422

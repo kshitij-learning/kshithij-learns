@@ -5,6 +5,7 @@ isolation."""
 from typing import Any
 
 import psycopg
+import pytest
 
 from kshitij.llm.types import ConverseRequest, ConverseResponse, ProviderError
 from kshitij.resilience import TimedOut
@@ -19,7 +20,9 @@ def cite_first(request: ConverseRequest) -> ConverseResponse:
     return say(f"You chose an option that shows a common belief about logs. [[{first}]]")
 
 
-def test_an_answer_cites_what_its_tools_returned(chat: Chat) -> None:
+def test_an_answer_cites_what_its_tools_returned(
+    chat: Chat, caplog: pytest.LogCaptureFixture
+) -> None:
     answer_id = chat.answer("student-a", "FIX_Q01", option("FIX_Q01", "misconception", MIS))
     chat.script(use("get_my_recent_reports"), cite_first)
 
@@ -38,6 +41,9 @@ def test_an_answer_cites_what_its_tools_returned(chat: Chat) -> None:
         < kinds.index("done")
     )
     assert chat.answer_of(events) == "You chose an option that shows a common belief about logs."
+    (told,) = [r.event for r in caplog.records if r.message == "tutor_reply"]  # type: ignore[attr-defined]
+    assert (told["outcome"], told["tool_steps"]) == ("answered", 1)
+    assert 0 < told["first_text_ms"] <= told["ms"]
     assert dict(events)["citations"] == {"ids": [f"answer:{answer_id}"]}
     assert chat.done(events)["outcome"] == "answered"
     assert float(chat.done(events)["cost_usd"]) > 0

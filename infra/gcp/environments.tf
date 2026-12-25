@@ -24,6 +24,8 @@ locals {
       # Phone sign-in with test numbers only, and the demo accounts (D8): dev and staging.
       test_sign_in       = true
       monthly_budget_inr = 8500
+      tutor_alert_ms     = 10000
+      review_alert_days  = 3
       release_ref        = "refs/heads/main"
     }
     staging = {
@@ -39,6 +41,8 @@ locals {
       chat_daily_cap_usd     = "5"
       test_sign_in           = true
       monthly_budget_inr     = 8500
+      tutor_alert_ms         = 10000
+      review_alert_days      = 3
       release_ref            = "refs/tags/v"
     }
     prod = {
@@ -55,6 +59,8 @@ locals {
       chat_daily_cap_usd = "20" # D10
       test_sign_in       = false
       monthly_budget_inr = 25000
+      tutor_alert_ms     = 10000
+      review_alert_days  = 3
       release_ref        = "refs/tags/v"
     }
   }

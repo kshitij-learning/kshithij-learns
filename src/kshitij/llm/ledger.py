@@ -11,6 +11,7 @@ from uuid import UUID
 from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
 
+from kshitij.kernel.events import emit
 from kshitij.llm.prompts import Prompt
 from kshitij.llm.types import PriceMissing, PromptError, ProviderResponse
 
@@ -198,6 +199,16 @@ class Ledger:
 
     async def record(self, call: CallRecord) -> UUID:
         r = call.response
+        emit(
+            "model_call",
+            service=call.service,
+            task=call.task,
+            tier=call.tier,
+            model=call.model,
+            status=call.status,
+            ms=call.latency_ms,
+            cost_usd=float(call.cost),
+        )
         async with self.pool.connection() as conn:
             row = await (
                 await conn.execute(

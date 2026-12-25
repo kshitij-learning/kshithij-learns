@@ -21,6 +21,7 @@ variables {
   project        = "kshitij-test"
   project_number = "123456789"
   domain         = "learn.example.com"
+  alert_email    = "alerts@example.com"
 }
 
 run "dev_stays_as_it_is" {

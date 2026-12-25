@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from kshitij.content.cards import balanced_latex
+from kshitij.kernel.events import breaker_moved
 from kshitij.resilience import BreakerPolicy, CircuitBreaker, with_timeout
 
 CITATION = re.compile(r"\s*\[\[([a-z]+:[A-Za-z0-9_.:-]+|none)\]\]")
@@ -92,7 +93,7 @@ class ModelArmor:
         location = template.split("/")[3]
         self.base = f"https://modelarmor.{location}.rep.googleapis.com/v1/{template}"
         self.timeout = timeout
-        self.breaker = CircuitBreaker("model-armor", BreakerPolicy())
+        self.breaker = CircuitBreaker("model-armor", BreakerPolicy(), on_transition=breaker_moved)
         self._session: Any = None
 
     def _post(self, verb: str, body: dict[str, Any]) -> dict[str, Any]:  # pragma: no cover

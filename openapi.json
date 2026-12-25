@@ -2627,6 +2627,25 @@
         "title": "DedupeRunOut",
         "type": "object"
       },
+      "DigestOut": {
+        "additionalProperties": false,
+        "properties": {
+          "oldest_days": {
+            "title": "Oldest Days",
+            "type": "number"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pending",
+          "oldest_days"
+        ],
+        "title": "DigestOut",
+        "type": "object"
+      },
       "DisagreementOut": {
         "additionalProperties": false,
         "properties": {
@@ -2668,6 +2687,34 @@
           "signal"
         ],
         "title": "DisagreementOut",
+        "type": "object"
+      },
+      "DrillOut": {
+        "additionalProperties": false,
+        "properties": {
+          "alert": {
+            "enum": [
+              "availability",
+              "report-latency",
+              "tutor-latency",
+              "schema-valid",
+              "budget",
+              "breaker-open",
+              "review-queue"
+            ],
+            "title": "Alert",
+            "type": "string"
+          },
+          "events": {
+            "title": "Events",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alert",
+          "events"
+        ],
+        "title": "DrillOut",
         "type": "object"
       },
       "EditIn": {
@@ -9898,6 +9945,63 @@
         ]
       }
     },
+    "/v1/demo/alert-drill/{alert}": {
+      "post": {
+        "description": "Log what a real breach would log, so the alert, its email and its runbook can be tried\n(docs/RUNBOOKS.md). `availability` answers 500 instead: that alert counts real failures.",
+        "operationId": "alert_drill_v1_demo_alert_drill__alert__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alert",
+            "required": true,
+            "schema": {
+              "enum": [
+                "availability",
+                "report-latency",
+                "tutor-latency",
+                "schema-valid",
+                "budget",
+                "breaker-open",
+                "review-queue"
+              ],
+              "title": "Alert",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Alert Drill",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
     "/v1/demo/reset": {
       "post": {
         "description": "Back to the start state: the demo students' answers, probes, tests, gaps and tutor\nconversations are removed, then seeded again, and every decided Studio draft is staged\nagain (decisions stay in the audit trail). No other student's rows can be touched.",
@@ -11604,6 +11708,33 @@
         "summary": "My Gaps",
         "tags": [
           "gaps"
+        ]
+      }
+    },
+    "/v1/ops/review-digest": {
+      "post": {
+        "description": "What waits for faculty, once a day (\u00a710). It only logs the numbers: an alert policy\ndecides whether the oldest item has waited too long, and emails.",
+        "operationId": "review_digest_v1_ops_review_digest_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DigestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Digest",
+        "tags": [
+          "explain"
         ]
       }
     },

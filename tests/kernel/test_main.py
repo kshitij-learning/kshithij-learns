@@ -26,6 +26,7 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/cost/estimates",
         "/v1/decisions",
         "/v1/decisions/explain",
+        "/v1/ops/review-digest",
         "/v1/ops/status",
         "/v1/runs",
         "/v1/runs/{run_id}",
@@ -96,6 +97,7 @@ def test_app_serves_the_kernel_routes(keys: Path) -> None:
         "/v1/me/gaps",
         "/v1/topics",
         "/v1/demo/seed",
+        "/v1/demo/alert-drill/{alert}",
         "/v1/demo/reset",
     }
     assert app.state.schema_head == schema_head() == "0029"

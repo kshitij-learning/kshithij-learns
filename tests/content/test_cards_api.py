@@ -107,7 +107,12 @@ def test_cards_are_built_checked_reviewed_compiled_and_released(
     assert any(s[0]["distractor_templates"] for s in sources)
     # L8: one probe per misconception, both keys solved before staging, with code execution
     verify = [r for r in requests if "[[layer_l8_verify]]" in r.prompt]
-    assert len(verify) == 2 * len(l8_draft["probes"])  # A and B: one call solves both parts
+    # A and B, one solve for both parts of each probe. The scripted probes are all alike, so a
+    # solve that starts after another has finished reuses its answer: count solves, not calls.
+    solved = rows(database_url, "SELECT count(*) FROM llm_calls WHERE task = 'layer_l8_verify' "
+                  "AND status IN ('ok', 'cache_hit')")  # fmt: skip
+    assert solved == [(2 * len(l8_draft["probes"]),)]
+    assert verify
     assert all(r.builtin_tools == ("code_execution",) for r in verify)
     assert "compare it with this stated answer: 3" in verify[0].prompt
     checks = rows(database_url, "SELECT part, agrees FROM probe_key_checks ORDER BY position, part")
