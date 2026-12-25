@@ -1,10 +1,13 @@
 """Server-Timing on every response (B30): the time from request to response start inside
 the app, so a load test can report server time apart from the network (§4.2 budgets are
-server p95)."""
+server p95). Each /v1 and /mcp request is also logged as an event, under its route's
+template, for the latency alerts (B51)."""
 
 import time
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from kshitij.kernel.events import emit
 
 
 class ServerTiming:
@@ -27,6 +30,11 @@ class ServerTiming:
                     (b"server-timing", f"app;dur={elapsed:.1f}".encode()),
                 ]
                 message = {**message, "headers": headers}
+                # The router leaves the matched route here; an unknown path has none, so a
+                # scanner's made-up addresses never become labels.
+                route = getattr(scope.get("route"), "path", None)
+                if route is not None and route.startswith(("/v1/", "/mcp")):
+                    emit("request", route=route, status=message["status"], ms=round(elapsed, 1))
             await send(message)
 
         await self.app(scope, receive, timed)

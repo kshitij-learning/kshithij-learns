@@ -31,6 +31,7 @@ from pydantic import Field
 
 from kshitij.kernel.db import runtime_transaction
 from kshitij.kernel.errors import ApiError
+from kshitij.kernel.events import emit as emit_event
 from kshitij.kernel.models import StrictModel
 from kshitij.llm.types import BudgetExceeded, LlmError
 from kshitij.practice.api import Student, live, student_id
@@ -119,6 +120,7 @@ async def _run(
     else:
         reply, outcome, citations = await _answer(request, sid, exchange, body.text)
 
+    first_text = round((time.perf_counter() - started) * 1000)
     for piece in pieces(reply):
         await emit("answer", {"text": piece})
     await emit("citations", {"ids": list(citations)})
@@ -137,6 +139,14 @@ async def _run(
         )
         if exchange.steps:
             await store.add_steps(conn, sid, message_id, exchange.steps)
+    emit_event(
+        "tutor_reply",
+        outcome=outcome,
+        first_text_ms=first_text,
+        ms=latency,
+        tool_steps=len(exchange.steps),
+        model_calls=exchange.model_calls,
+    )
     span = trace.get_current_span()
     span.set_attribute("kshitij.tutor.outcome", outcome)
     span.set_attribute("kshitij.tutor.tool_steps", len(exchange.steps))

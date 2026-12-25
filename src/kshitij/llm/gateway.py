@@ -16,6 +16,7 @@ from typing import Any
 from opentelemetry import trace
 from pydantic import BaseModel, ValidationError
 
+from kshitij.kernel.events import breaker_moved, emit
 from kshitij.llm.ledger import CallRecord, ContextCache, Decision, LedgerStore
 from kshitij.llm.prompts import Prompt, load_prompt
 from kshitij.llm.routing import Route, ThinkingLevel, Tier
@@ -94,6 +95,9 @@ class Call:
     fresh: bool = False
 
 
+BUDGET_LEVELS = (50, 80, 100)
+
+
 @dataclass(frozen=True)
 class Result:
     call_id: Any
@@ -166,11 +170,14 @@ class Gateway:
         self.today = today
         self.bulkheads = {tier: Bulkhead(tier, r.max_concurrent) for tier, r in routes.items()}
         self.breakers: dict[str, CircuitBreaker] = {}
+        self._budget_told: tuple[datetime.date, int] | None = None
 
     def breaker(self, model: str, location: str) -> CircuitBreaker:
         name = f"{model}@{location}"
         if name not in self.breakers:
-            self.breakers[name] = CircuitBreaker(name, self.breaker_policy, is_failure=retryable)
+            self.breakers[name] = CircuitBreaker(
+                name, self.breaker_policy, is_failure=retryable, on_transition=breaker_moved
+            )
         return self.breakers[name]
 
     async def generate(self, call: Call) -> Result:
@@ -324,6 +331,8 @@ class Gateway:
         midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
         day, run = await self.ledger.spent(self.service, run_id, midnight)
 
+        self._tell_budget(now.date(), day)
+
         def over(spent: Decimal, cap: Decimal) -> bool:
             return spent >= cap or (estimate > 0 and spent + estimate > cap)
 
@@ -353,6 +362,16 @@ class Gateway:
                 )
             )
             raise breach
+
+    def _tell_budget(self, day: datetime.date, spent: Decimal) -> None:
+        """§7.3's 50%, 80% and 100% warnings: each once a day from each instance."""
+        cap = self.daily_cap_usd  # may be zero: nothing may be spent
+        reached = max((level for level in BUDGET_LEVELS if spent * 100 >= cap * level), default=0)
+        told = self._budget_told[1] if self._budget_told and self._budget_told[0] == day else 0
+        if reached > told:
+            self._budget_told = (day, reached)
+            emit("budget", service=self.service, percent=reached,
+                 spent_usd=float(spent), cap_usd=float(cap))  # fmt: skip
 
     async def _route_decision(self, call: Call, route: Route, exc: CircuitOpen) -> None:
         """§9.2 model_route: written only when routing departs from the plan (decision 2)."""

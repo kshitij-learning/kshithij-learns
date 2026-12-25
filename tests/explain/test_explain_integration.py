@@ -3,6 +3,7 @@
 chain, pagination, and the HTTP endpoints."""
 
 import datetime
+import logging
 from collections.abc import AsyncIterator
 from decimal import Decimal
 from pathlib import Path
@@ -509,6 +510,36 @@ def test_the_status_page_at_a_glance(api: TestClient, database_url: str) -> None
     assert (after["runs"], after["review_pending"]) == ({"paused": 1}, 1)
     assert 7190 < after["review_oldest_seconds"] < 7300
     assert by_faculty.status_code == 403
+
+
+def test_the_daily_digest_logs_how_long_drafts_have_waited(
+    api: TestClient, database_url: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    with api:
+        with psycopg.connect(database_url, autocommit=True) as conn:
+            conn.execute(
+                "INSERT INTO user_roles (auth_uid, role, granted_by) VALUES ('w', 'worker', 't')"
+            )
+            worker = as_user(api, "w")
+            empty = api.post("/v1/ops/review-digest", headers=worker).json()
+            conn.execute(
+                "INSERT INTO review_items (kind, subject, entity_type, entity_id, draft, "
+                "submitted_by, created_at) VALUES ('dummy', 'Mathematics', 'x', 'x', '{}', 't', "
+                "now() - interval '5 days')"
+            )
+        with caplog.at_level(logging.INFO, "kshitij.events"):
+            found = api.post("/v1/ops/review-digest", headers=worker).json()
+        by_ops = api.post("/v1/ops/review-digest", headers=as_user(api, "ops-1")).status_code
+
+    assert empty == {"pending": 0, "oldest_days": 0.0}
+    assert found == {"pending": 1, "oldest_days": 5.0}
+    events = [r.event for r in caplog.records if hasattr(r, "event")]
+    assert {"name": "review_digest", **found} in events
+    # The route's template and server time, for the latency metrics.
+    timed = next(e for e in events if e["name"] == "request")
+    assert (timed["route"], timed["status"]) == ("/v1/ops/review-digest", 200)
+    assert timed["ms"] > 0
+    assert by_ops == 403
 
 
 def test_who_may_read_what(api: TestClient) -> None:

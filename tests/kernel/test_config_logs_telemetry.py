@@ -116,6 +116,13 @@ def test_log_lines_are_cloud_logging_json() -> None:
     assert "trace_id" not in entry
 
 
+def test_an_event_keeps_its_fields_as_numbers() -> None:
+    record = log_record("budget")
+    record.event = {"name": "budget", "percent": 80}
+    entry = json.loads(CloudJsonFormatter("proj").format(record))
+    assert entry["event"] == {"name": "budget", "percent": 80}
+
+
 def test_log_lines_inside_a_span_carry_the_trace(provider: TracerProvider) -> None:
     with provider.get_tracer("test").start_as_current_span("work") as span:
         entry = json.loads(CloudJsonFormatter("proj").format(log_record(exc=True)))

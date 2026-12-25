@@ -528,6 +528,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/demo/alert-drill/{alert}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Alert Drill
+         * @description Log what a real breach would log, so the alert, its email and its runbook can be tried
+         *     (docs/RUNBOOKS.md). `availability` answers 500 instead: that alert counts real failures.
+         */
+        post: operations["alert_drill_v1_demo_alert_drill__alert__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/demo/reset": {
         parameters: {
             query?: never;
@@ -1156,6 +1177,27 @@ export interface paths {
         get: operations["my_gaps_v1_me_gaps_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ops/review-digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Digest
+         * @description What waits for faculty, once a day (§10). It only logs the numbers: an alert policy
+         *     decides whether the oldest item has waited too long, and emails.
+         */
+        post: operations["review_digest_v1_ops_review_digest_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2714,6 +2756,13 @@ export interface components {
             /** Threshold */
             threshold: number;
         };
+        /** DigestOut */
+        DigestOut: {
+            /** Oldest Days */
+            oldest_days: number;
+            /** Pending */
+            pending: number;
+        };
         /** DisagreementOut */
         DisagreementOut: {
             /** Mapped */
@@ -2724,6 +2773,16 @@ export interface components {
             signal: string | null;
             /** Tagged */
             tagged: string;
+        };
+        /** DrillOut */
+        DrillOut: {
+            /**
+             * Alert
+             * @enum {string}
+             */
+            alert: "availability" | "report-latency" | "tutor-latency" | "schema-valid" | "budget" | "breaker-open" | "review-queue";
+            /** Events */
+            events: number;
         };
         /** EditIn */
         EditIn: {
@@ -5490,6 +5549,37 @@ export interface operations {
             };
         };
     };
+    alert_drill_v1_demo_alert_drill__alert__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert: "availability" | "report-latency" | "tutor-latency" | "schema-valid" | "budget" | "breaker-open" | "review-queue";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     demo_reset_v1_demo_reset_post: {
         parameters: {
             query?: never;
@@ -6499,6 +6589,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_digest_v1_ops_review_digest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DigestOut"];
                 };
             };
         };

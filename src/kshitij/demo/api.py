@@ -1,12 +1,13 @@
 """Demo seed and reset over HTTP (baseline §12; B45 decision 3). Mounted only in dev and
 staging, admin only. Reset removes the demo students' own rows and seeds again; both stage
-the Studio's demo drafts that are not pending (B41)."""
+the Studio's demo drafts that are not pending (B41). The alert drill (B51) is here because
+it too must never exist in prod."""
 
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
 
-from kshitij.demo import review, seed
+from kshitij.demo import drill, review, seed
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.models import StrictModel
 from kshitij.practice.api import content, live_chapters
@@ -69,3 +70,15 @@ async def demo_reset(request: Request, _: Admin) -> ResetOut:
         removed=result["removed"],
         review_items_staged=await review.stage(request.app.state.review, version),
     )
+
+
+class DrillOut(StrictModel):
+    alert: drill.Alert
+    events: int
+
+
+@router.post("/alert-drill/{alert}", response_model=DrillOut)
+async def alert_drill(alert: drill.Alert, _: Admin) -> DrillOut:
+    """Log what a real breach would log, so the alert, its email and its runbook can be tried
+    (docs/RUNBOOKS.md). `availability` answers 500 instead: that alert counts real failures."""
+    return DrillOut(alert=alert, events=drill.breach(alert))

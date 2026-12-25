@@ -4,6 +4,7 @@ fallback, finish-reason handling and the result cache (the B04a unit-test list).
 import asyncio
 import dataclasses
 import datetime
+import logging
 from decimal import Decimal
 
 import pytest
@@ -148,6 +149,34 @@ async def test_the_daily_cap_stops_the_call_before_it_is_made(
     assert ledger.statuses()[-1] == ("budget_stop", "us-central1")
 
 
+def events(caplog: pytest.LogCaptureFixture, name: str) -> list[dict[str, object]]:
+    found = [r.event for r in caplog.records if hasattr(r, "event")]
+    return [e for e in found if e["name"] == name]
+
+
+async def test_each_budget_level_is_told_once_a_day(
+    make_gateway: GatewayFactory, ledger: MemoryLedger, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Each call costs $0.825; the cap makes that 41%, 82% and then 123% of the day's budget.
+    gateway, _ = make_gateway(json_response({"answer": 5}, input_tokens=1_000_000), daily_cap="2")
+
+    async def ask(n: int) -> None:
+        await gateway.generate(Call("smoke", "v1", "reason", {"a": str(n), "b": "1"}, schema=Sum))
+
+    with caplog.at_level(logging.INFO, "kshitij.events"):
+        for n in range(3):
+            await ask(n)
+        for _ in range(2):
+            with pytest.raises(BudgetExceeded):
+                await ask(9)
+        assert [e["percent"] for e in events(caplog, "budget")] == [80, 100]
+        ledger.now += datetime.timedelta(days=1)
+        for n in range(10, 13):
+            await ask(n)
+    assert [e["percent"] for e in events(caplog, "budget")] == [80, 100, 80]
+    assert events(caplog, "budget")[0]["cap_usd"] == 2.0
+
+
 async def test_the_run_cap_stops_only_that_run(
     make_gateway: GatewayFactory, ledger: MemoryLedger
 ) -> None:
@@ -214,7 +243,7 @@ async def test_timeouts_are_retried_then_raised(
 
 
 async def test_repeated_timeouts_open_the_breaker(
-    make_gateway: GatewayFactory, ledger: MemoryLedger
+    make_gateway: GatewayFactory, ledger: MemoryLedger, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Timeouts count as failures: after enough in a row the model is refused at once
     (moved here from the transcription test, where it raced with sibling chunks; v0.49)."""
@@ -231,6 +260,7 @@ async def test_repeated_timeouts_open_the_breaker(
             await gateway.generate(smoke())
     with pytest.raises(CircuitOpen):
         await gateway.generate(smoke())
+    assert [e["state"] for e in events(caplog, "breaker")] == ["open"]
 
 
 async def test_a_call_may_wait_longer_than_the_default(
