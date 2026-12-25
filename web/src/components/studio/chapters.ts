@@ -1,7 +1,7 @@
 "use client";
 
 // Data for the Chapters tab (B47): the two reads, and one runner for every step.
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useApi } from "@/lib/api";
@@ -23,6 +23,27 @@ export function useChapter(id: string) {
     queryKey: ["chapter", id],
     queryFn: async () =>
       (await unwrap(api.GET("/v1/content/chapters/{chapter_id}", { params: { path: { chapter_id: id } } }))).data,
+  });
+}
+
+/** Puts a release live for students, or takes the chapter offline (null). Admins only (B48). */
+export function useGoLive(id: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (version: string | null) =>
+      (
+        await unwrap(
+          api.PUT("/v1/content/chapters/{chapter_id}/live", {
+            params: { path: { chapter_id: id } },
+            body: { version_id: version },
+          }),
+        )
+      ).data,
+    onSettled: async () => {
+      await client.invalidateQueries({ queryKey: ["chapter", id] });
+      void client.invalidateQueries({ queryKey: ["chapters"] });
+    },
   });
 }
 

@@ -2,7 +2,7 @@
 
 import { ArrowLeft, BookOpen, Package, Play, Puzzle, Split } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { ErrorNote, Skeleton } from "@/components/student/States";
 import { Button } from "@/components/ui/button";
@@ -18,15 +18,16 @@ import {
   matchTargets,
   MISCONCEPTIONS,
   outcome,
+  type Release,
   type Tally,
   tally,
   totalSpent,
 } from "@/lib/chapters";
 import { CAP_USD, failureText, usd } from "@/lib/papers";
 
-import { type Run, useChapter, useRunner } from "./chapters";
+import { type Run, useChapter, useGoLive, useRunner } from "./chapters";
 import { ReleaseState } from "./ChaptersView";
-import { useCanRun } from "./papers";
+import { useCanRun, useIsAdmin } from "./papers";
 
 type Runner = ReturnType<typeof useRunner>;
 type StepProps = { build: ChapterBuild; runner: Runner; canRun: boolean };
@@ -224,13 +225,49 @@ function Matching({ build, runner, canRun }: StepProps) {
   );
 }
 
+/** What the change does to students, before it is made. */
+function Confirm({
+  release,
+  current,
+  busy,
+  onYes,
+  onCancel,
+}: {
+  release: Release;
+  current: string | null;
+  busy: boolean;
+  onYes: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div role="group" aria-label="Confirm" className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-warning-bg p-3 text-warning-fg">
+      <p className="grow">
+        {release.served
+          ? "Students will no longer see this chapter."
+          : current
+            ? `Students will get ${release.version_id} instead of ${current}.`
+            : `Students will see this chapter for the first time, with ${release.version_id}.`}
+      </p>
+      <Button onClick={onYes} disabled={busy}>
+        {release.served ? "Yes, take it offline" : "Yes, go live"}
+      </Button>
+      <Button variant="ghost" onClick={onCancel} disabled={busy}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+
 function Compile({ build, runner, canRun }: StepProps) {
+  const isAdmin = useIsAdmin();
+  const live = useGoLive(build.chapter_id);
+  const [asked, setAsked] = useState<Release | null>(null);
   const ready = layersDone(build);
   const unmatched = build.questions.filter((q) => q.state !== "approved");
   return (
     <Box
       title="6. Release"
-      about="Cards are put together from approved content, with no model call. Faculty approval publishes them; students see them once an admin makes the release live (a later step, not built yet)."
+      about="Cards are put together from approved content, with no model call. Faculty approval publishes them; an admin then makes a release live for students."
     >
       {ready && unmatched.length > 0 && (
         <p className="text-sm">
@@ -264,9 +301,51 @@ function Compile({ build, runner, canRun }: StepProps) {
                   Open review
                 </Link>
               )}
+              {isAdmin && r.state === "published" && !asked && (
+                <Button
+                  variant={r.served ? "ghost" : "soft"}
+                  className="ml-auto"
+                  onClick={() => {
+                    live.reset();
+                    setAsked(r);
+                  }}
+                >
+                  {r.served ? "Take offline" : "Go live"}
+                </Button>
+              )}
+              {asked?.version_id === r.version_id && (
+                <Confirm
+                  release={r}
+                  current={build.live_version}
+                  busy={live.isPending}
+                  onCancel={() => setAsked(null)}
+                  onYes={() => live.mutate(r.served ? null : r.version_id, { onSettled: () => setAsked(null) })}
+                />
+              )}
             </li>
           ))}
         </ul>
+      )}
+      {live.isError && <ErrorNote error={live.error} />}
+      {live.data && (
+        <p role="status" className="text-sm">
+          {live.data.version_id
+            ? `${live.data.version_id} is live. Students get it within a few seconds.`
+            : "The chapter is offline. Students stop seeing it within a few seconds."}
+        </p>
+      )}
+      {build.live_history.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer font-semibold">What was live, and when</summary>
+          <ul className="mt-2 space-y-1 text-muted-fg">
+            {build.live_history.map((h) => (
+              <li key={h.changed_at}>
+                {new Date(h.changed_at).toLocaleString()}: {h.version_id ? `${h.version_id} live` : "taken offline"} by{" "}
+                {h.changed_by}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </Box>
   );

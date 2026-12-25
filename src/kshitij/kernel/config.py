@@ -53,7 +53,8 @@ class Settings(BaseSettings):
     # keyed by the account's email.
     service_accounts: list[str] = Field(default_factory=list)
     service_audience: str | None = Field(default=None, pattern=r"^https://")
-    # B29: the published content version the runtime serves. /readyz refuses a version that
+    # B29, B48: a published content version served for its chapter until an admin changes what
+    # is live there (content.live); a fixture is served only this way. /readyz refuses one that
     # does not exist or is not published, and in prod one marked fixture (baseline §8).
     content_version: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9._-]{2,80}$")
     # B32: the tutor. Off unless this service is the chat bulkhead (kshitij-chat); the kill

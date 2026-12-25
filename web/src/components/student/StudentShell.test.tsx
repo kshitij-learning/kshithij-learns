@@ -21,7 +21,7 @@ vi.mock("@/lib/api", () => ({ useApi: () => ({ GET }) }));
 describe("StudentShell", () => {
   it("shows the nav, marks the current page, and the fixture banner from /v1/topics", async () => {
     GET.mockResolvedValue({
-      data: { content_version: "fixture-functions-domain-v2", topics: [] },
+      data: { content_versions: ["mat-c-v1", "fixture-functions-domain-v2"], topics: [] },
       response: new Response(null, { status: 200 }),
     });
     const client = new QueryClient();

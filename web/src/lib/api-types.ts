@@ -246,6 +246,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/content/chapters/{chapter_id}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Go Live
+         * @description Serve one of the chapter's published releases to students, go back to an earlier one, or
+         *     take the chapter offline. Other chapters are untouched; answers already given and tests
+         *     already started keep their version. Every instance serves the change within seconds.
+         */
+        put: operations["go_live_v1_content_chapters__chapter_id__live_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/content/compile": {
         parameters: {
             query?: never;
@@ -1658,8 +1680,8 @@ export interface paths {
         };
         /**
          * Topics
-         * @description Subjects, chapters and topics with covered questions in the pinned version, with how
-         *     many each holds (its own and everything below it).
+         * @description Subjects, chapters and topics with covered questions in the live versions, with
+         *     how many each holds (its own and everything below it).
          */
         get: operations["topics_v1_topics_get"];
         put?: never;
@@ -2305,6 +2327,16 @@ export interface components {
             chapter_id: string;
             /** Concepts */
             concepts: components["schemas"]["ConceptBuildOut"][];
+            /**
+             * Live History
+             * @description the latest changes, newest first
+             */
+            live_history: components["schemas"]["LiveChangeOut"][];
+            /**
+             * Live Version
+             * @description the release students are served now
+             */
+            live_version: string | null;
             /** Name */
             name: string;
             /**
@@ -2345,6 +2377,11 @@ export interface components {
             layers_approved: number;
             /** Layers Total */
             layers_total: number;
+            /**
+             * Live Version
+             * @description the release students are served now
+             */
+            live_version: string | null;
             /** Name */
             name: string;
             /**
@@ -3379,6 +3416,48 @@ export interface components {
             /** Scope Id */
             scope_id: string;
         };
+        /** LiveChangeOut */
+        LiveChangeOut: {
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /** Changed By */
+            changed_by: string;
+            /**
+             * Previous Id
+             * @description null: nothing was live
+             */
+            previous_id: string | null;
+            /**
+             * Version Id
+             * @description null: taken offline
+             */
+            version_id: string | null;
+        };
+        /** LiveIn */
+        LiveIn: {
+            /**
+             * Version Id
+             * @description a published release of this chapter; null takes the chapter offline
+             */
+            version_id: string | null;
+        };
+        /** LiveOut */
+        LiveOut: {
+            /**
+             * Changed
+             * @description false when it was already so; nothing is logged then
+             */
+            changed: boolean;
+            /** Chapter Id */
+            chapter_id: string;
+            /** Previous Id */
+            previous_id: string | null;
+            /** Version Id */
+            version_id: string | null;
+        };
         /** LockIn */
         LockIn: {
             /** Subject */
@@ -3928,8 +4007,8 @@ export interface components {
         };
         /** Ready */
         Ready: {
-            /** Content Version */
-            content_version?: string | null;
+            /** Content Versions */
+            content_versions: string[];
             /** Schema Version */
             schema_version: string;
             /**
@@ -4230,6 +4309,8 @@ export interface components {
         };
         /** TopMisconception */
         TopMisconception: {
+            /** Correct Idea */
+            correct_idea?: string | null;
             /** Misconception Id */
             misconception_id: string;
             /** Statement */
@@ -4250,8 +4331,11 @@ export interface components {
         };
         /** TopicsOut */
         TopicsOut: {
-            /** Content Version */
-            content_version: string;
+            /**
+             * Content Versions
+             * @description the live version of each chapter
+             */
+            content_versions: string[];
             /** Topics */
             topics: components["schemas"]["TopicOut"][];
         };
@@ -4800,6 +4884,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChapterBuildOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    go_live_v1_content_chapters__chapter_id__live_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chapter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveOut"];
                 };
             };
             /** @description Validation Error */

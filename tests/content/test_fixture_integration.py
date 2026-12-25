@@ -216,7 +216,7 @@ def test_readiness_refuses_unservable_content(
     if detail:
         assert detail in response.json()["detail"]
     else:
-        assert response.json()["content_version"] == version
+        assert response.json()["content_versions"] == [version]
 
 
 def test_the_key_sheet_reads_back_what_the_fixture_file_says(db: str) -> None:

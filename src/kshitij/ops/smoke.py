@@ -98,7 +98,7 @@ def smoke(call: Call, auth: dict[str, str], concept: str = "MAT.CONICS") -> None
     me = expect(call("GET", "/v1/me", None, auth), 200, "me")
     if not {"ops", "admin"} <= set(me["roles"]):
         raise SmokeFailed(f"the smoke account lacks ops and admin: {me['roles']}")
-    if ready.get("content_version"):
+    if ready.get("content_versions"):
         practice(call, auth, concept)
 
 

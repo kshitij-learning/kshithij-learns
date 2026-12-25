@@ -1,7 +1,7 @@
 """Staged items for the Studio demo (B41 decision 3), dev and staging only.
 
 Eight drafts of the option-match kind: a wrong option beside the misconception it is matched
-to, taken from the pinned content version's misconception cards (the first eight options by
+to, taken from the live content version's misconception cards (the first eight options by
 question id and label, so the same every time for a version; the fixture once, real content
 since the B25 switch-over). Seven are complete; the last has no `why_held`, so it cannot be
 approved as it stands and faculty must edit it (the validator at work). The kind is

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { CHAPTER, FOCUS, HAS_NUMERIC, MISCONCEPTION, RIGHT, WRONG, named, sheet, startsWith } from "./content";
+import { CHAPTER, CHAPTER_VERSION, FOCUS, HAS_NUMERIC, MISCONCEPTION, RIGHT, WRONG, named, startsWith } from "./content";
 
 // B40 and B42 exits against dev: sign in with the test number, then play the student loop
 // on the pinned content (mat-conics-v2 since 15 Dec 2026). The number and its code
@@ -78,7 +78,7 @@ test("the student loop on the pinned content", async ({ page }) => {
   await expect(card.getByText("The belief behind it")).toBeVisible();
   await expect(card.locator(".katex").first()).toBeVisible();
   await card.getByText("Why am I seeing this?").click();
-  await expect(card.getByText(sheet.version)).toBeVisible();
+  await expect(card.getByText(CHAPTER_VERSION)).toBeVisible();
   await expect(card.getByText(/practice fixture/)).toHaveCount(0);
   await snap(page, "misconception-card");
   const probe = page.getByLabel("Probe");

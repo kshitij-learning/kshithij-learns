@@ -43,7 +43,7 @@ ACCOUNTS = (
 CHAPTER_LEVEL = 2  # concept_nodes.level: 1 subject, 2 chapter
 
 # Asha's practice and her finished chapter test are not hard-coded to question ids: the demo
-# runs on whatever content version is pinned (the fixture once, `mat-conics-v2` now), so the
+# runs on whatever version of its chapter is live (the fixture in tests), so the
 # script is drawn from that version's cards, the same way every time for the same version.
 # A pick is "right", "slip", "misconception:<id>" or a numeric value; "probe" answers the last
 # card's probe wrongly.

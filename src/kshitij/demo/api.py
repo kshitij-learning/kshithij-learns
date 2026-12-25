@@ -9,10 +9,19 @@ from fastapi import APIRouter, Depends, Request
 from kshitij.demo import review, seed
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.models import StrictModel
-from kshitij.practice.api import content, pinned
+from kshitij.practice.api import content, live_chapters
 
 router = APIRouter(prefix="/v1/demo", tags=["demo"])
 Admin = Annotated[Principal, Depends(require_roles("admin"))]
+
+
+CHAPTER = "MAT.CONICS"  # Asha's story and the staged drafts are on this chapter
+
+
+async def demo_version(request: Request) -> str:
+    """The demo chapter's live version, else (tests and local runs) the first one live."""
+    found = await live_chapters(request)
+    return found.by_chapter.get(CHAPTER, found.versions[0])
 
 
 class AccountOut(StrictModel):
@@ -36,7 +45,7 @@ class ResetOut(SeedOut):
 async def demo_seed(request: Request, _: Admin) -> SeedOut:
     """Create whatever is missing of the demo accounts, Asha's history and the Studio's staged
     items. Running it again changes nothing."""
-    version = pinned(request)
+    version = await demo_version(request)
     accounts: list[dict[str, Any]] = await seed.seed(
         request.app.state.pool, content(request), version
     )
@@ -52,7 +61,7 @@ async def demo_reset(request: Request, _: Admin) -> ResetOut:
     """Back to the start state: the demo students' answers, probes, tests, gaps and tutor
     conversations are removed, then seeded again, and every decided Studio draft is staged
     again (decisions stay in the audit trail). No other student's rows can be touched."""
-    version = pinned(request)
+    version = await demo_version(request)
     result = await seed.reset(request.app.state.pool, content(request), version)
     return ResetOut(
         content_version=version,

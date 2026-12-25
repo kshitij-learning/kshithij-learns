@@ -11,10 +11,16 @@ Decided with the owner on 11 Dec 2026 (baseline v0.40):
 - **A draft version** (`content_versions`) holds the cards; compiling again rebuilds the draft.
   One `content_release` review item shows what it holds. Approving it publishes the version,
   its questions and the concepts above them (students see only published rows, §8); the
-  runtime serves it once `KSHITIJ_CONTENT_VERSION` names it (the switch-over).
+  runtime serves it once an admin makes it live (B48, `content.live`).
+- **What students read is written for them** (B48): "How to fix it" is the misconception's
+  `remediation`, which faculty reword for the student through L5 `revise` before a release; a
+  fallback card also carries the approved correct idea of each top misconception.
+- **Probe options are shuffled** (B48), as the drafts put most right answers at B.
 """
 
 import json
+import random
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
@@ -41,6 +47,30 @@ PUBLISH_CONCEPTS = (
     "JOIN up ON c.concept_id = up.parent_id) "
     "UPDATE concept_nodes SET status = 'published' WHERE concept_id IN (SELECT concept_id FROM up)"
 )
+
+
+# A probe whose wording depends on the order of its options keeps it.
+ORDERED = re.compile(
+    r"\b(?:(?:all|none|both|neither) of (?:the )?(?:above|these)"
+    r"|(?:options?|both|neither) \(?(?-i:[A-D])\b)",
+    re.IGNORECASE,
+)
+
+
+def shuffled(
+    probe_id: int, prompt: str, options: list[dict[str, Any]], correct: str
+) -> tuple[list[dict[str, str]], str]:
+    """The probe's options in a mixed order, relabelled, and the right one's new label. The
+    order depends on the probe alone, so compiling again gives the same card."""
+    kept = [{"label": str(o["label"]), "text": str(o["text"])} for o in options]
+    if any(ORDERED.search(t) for t in (prompt, *(o["text"] for o in kept))):
+        return kept, correct
+    mixed = random.Random(f"probe:{probe_id}").sample(kept, len(kept))  # noqa: S311 - not a secret
+    labels = [o["label"] for o in kept]
+    moved = {o["label"]: label for o, label in zip(mixed, labels, strict=True)}
+    return [
+        {"label": label, "text": o["text"]} for o, label in zip(mixed, labels, strict=True)
+    ], moved[correct]
 
 
 @dataclass(frozen=True)
@@ -102,15 +132,16 @@ class Concepts:
             rows = await (
                 await self.conn.execute(
                     "SELECT m.misconception_id, m.statement, m.why_held, "
-                    "m.student_friendly_explanation, m.remediation, m.severity, m.approved_by, "
-                    "m.approved_at FROM misconceptions m JOIN misconception_concept_links l "
+                    "m.student_friendly_explanation, m.remediation, m.correct_conception, "
+                    "m.severity, m.approved_by, m.approved_at FROM misconceptions m "
+                    "JOIN misconception_concept_links l "
                     "USING (misconception_id) WHERE l.concept_id = %s AND m.faculty_approved "
                     "AND NOT m.fixture ORDER BY m.position",
                     (concept_id,),
                 )
             ).fetchall()
             keys = ("misconception_id", "statement", "why_held", "explanation", "remediation",
-                    "severity", "approved_by", "approved_at")  # fmt: skip
+                    "correct_idea", "severity", "approved_by", "approved_at")  # fmt: skip
             found = [dict(zip(keys, r, strict=True)) for r in rows]
             return sorted(found, key=lambda m: SEVERITY.get(str(m["severity"]), 9))
 
@@ -128,8 +159,9 @@ class Concepts:
             ).fetchone()
             if row is None:
                 return None
+            options, correct = shuffled(int(row[0]), str(row[1]), row[2], str(row[3]))
             return {"probe_id": int(row[0]), "misconception_id": misconception_id,
-                    "prompt": row[1], "options": row[2], "correct_label": row[3]}  # fmt: skip
+                    "prompt": row[1], "options": options, "correct_label": correct}  # fmt: skip
 
         found = await self._once(("probe", misconception_id), read)
         return dict(found) if found else None
@@ -175,8 +207,7 @@ class Concepts:
             "reason": reason,
             "solution_path": steps,
             "top_misconceptions": [
-                {"misconception_id": m["misconception_id"], "statement": m["statement"]}
-                for m in top
+                {k: m[k] for k in ("misconception_id", "statement", "correct_idea")} for m in top
             ],
             "prereq_hints": await self.hints(concept_id),
             "probe": probe,

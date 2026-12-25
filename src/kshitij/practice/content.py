@@ -9,7 +9,7 @@ numeric question, the version has its numeric card. Only covered questions are s
 practice and in chapter tests, so a wrong answer always gets a card (B30 decision 4).
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 from uuid import UUID
@@ -95,7 +95,7 @@ class ContentCache:
         self._questions: dict[tuple[str, str], Question] = {}
         self._subtrees: dict[tuple[str, str], tuple[str, ...]] = {}
         self._links: dict[tuple[str, str], list[str]] = {}
-        self._served: dict[str, tuple[Question, ...]] = {}
+        self._served: dict[str, dict[str, Question]] = {}
 
     async def question(
         self, conn: Conn, version: str, question_id: str
@@ -144,9 +144,40 @@ class ContentCache:
                 )
             ).fetchall()
             loaded = await self._load(conn, version, [str(r[0]) for r in rows])
-            cached = tuple(q for _, q in sorted(loaded.items()) if q.covered)
+            cached = {i: q for i, q in sorted(loaded.items()) if q.covered}
             self._served[version] = cached
-        return cached
+        return tuple(cached.values())
+
+    async def find(
+        self, conn: Conn, versions: Sequence[str], question_id: str
+    ) -> tuple[str, Question, bool] | None:
+        """The live version that serves this question, the question as it is there, and whether
+        the cache answered; None when no live version covers it (B48)."""
+        hit = True
+        for version in versions:
+            hit = hit and version in self._served
+            await self.served(conn, version)
+            question = self._served[version].get(question_id)
+            if question is not None:
+                return version, question, hit
+        return None
+
+    async def covered_in(
+        self, conn: Conn, versions: Sequence[str], concept_id: str
+    ) -> list[tuple[str, Question]] | None:
+        """The covered questions under `concept_id` across the live versions, each with its
+        version; None for an unknown concept. A question two versions hold (it moved between
+        chapters) counts once, in the version `find` gives (B48)."""
+        found: dict[str, tuple[str, Question]] = {}
+        for version in versions:
+            questions = await self.covered(conn, version, concept_id)
+            if questions is None:
+                return None
+            for q in questions:
+                home = await self.find(conn, versions, q.question_id)
+                if home is not None and home[0] == version:
+                    found[q.question_id] = (version, q)
+        return list(found.values())
 
     async def links(self, conn: Conn, version: str, misconception_id: str) -> list[str]:
         """The concepts a misconception belongs to (doc 15 §5.1a), as served in `version`."""

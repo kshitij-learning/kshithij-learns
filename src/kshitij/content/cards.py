@@ -105,7 +105,9 @@ class SlipPattern(StrictModel):
 
 class TopMisconception(StrictModel):
     misconception_id: ConceptId
-    statement: Text
+    statement: Text  # the wrong belief, which the tutor reads
+    # What to remember instead, which the student reads; cards before B48 have none.
+    correct_idea: Text | None = None
 
 
 class Common(StrictModel):

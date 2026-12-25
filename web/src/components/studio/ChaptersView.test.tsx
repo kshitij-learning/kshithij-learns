@@ -8,8 +8,9 @@ import { ok, refused, withClient } from "./testkit";
 
 const GET = vi.fn();
 const POST = vi.fn();
+const PUT = vi.fn();
 let roles = ["ops"];
-vi.mock("@/lib/api", () => ({ useApi: () => ({ GET, POST }), useMe: () => ({ data: { roles } }) }));
+vi.mock("@/lib/api", () => ({ useApi: () => ({ GET, POST, PUT }), useMe: () => ({ data: { roles } }) }));
 vi.mock("next/link", () => ({
   default: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
     <a href={href} className={className}>
@@ -55,6 +56,8 @@ const build = (over: Partial<ChapterBuild> = {}): ChapterBuild => ({
   vocabulary: { state: "blocked", item_id: null, new_tokens: [], merged: [] },
   questions: [],
   releases: [],
+  live_version: null,
+  live_history: [],
   next_version: "mat-c-v1",
   spent: { L1: "0.08", match: "0.02" },
   ...over,
@@ -69,6 +72,7 @@ const bodies = () => POST.mock.calls.map((c) => (c[1] as { body: object }).body)
 beforeEach(() => {
   GET.mockReset();
   POST.mockReset();
+  PUT.mockReset();
   roles = ["ops"];
 });
 
@@ -76,10 +80,10 @@ describe("ChaptersView", () => {
   it("lists each chapter with its questions, progress and newest release", async () => {
     const chapter = (over: Partial<Chapter>): Chapter => ({
       chapter_id: "MAT.C", name: "Functions", subject: "Mathematics", concepts: 7, questions: 16, awaiting_key: 2,
-      layers_approved: 63, layers_total: 63, release: release({ state: "published", served: true, item_id: null }), ...over,
+      layers_approved: 63, layers_total: 63, release: release({ state: "published", served: true, item_id: null }), live_version: "mat-c-v1", ...over,
     });
     GET.mockResolvedValue(
-      ok({ chapters: [chapter({}), chapter({ chapter_id: "MAT.S", name: "Series", layers_approved: 1, awaiting_key: 0, release: null })] }),
+      ok({ chapters: [chapter({}), chapter({ chapter_id: "MAT.S", name: "Series", layers_approved: 1, awaiting_key: 0, release: null, live_version: null }), chapter({ chapter_id: "MAT.D", release: release({ version_id: "mat-d-v2" }), live_version: "mat-d-v1" })] }),
     );
     withClient(<ChaptersView />);
     const rows = await screen.findAllByTestId("chapter-row");
@@ -88,6 +92,7 @@ describe("ChaptersView", () => {
     expect(rows[0]).toHaveTextContent("Live for students");
     expect(rows[1]).toHaveTextContent("1%");
     expect(rows[1]).toHaveTextContent("None");
+    expect(rows[2]).toHaveTextContent("Waiting for review mat-d-v2Students have mat-d-v1"); // a newer draft hides nothing
     expect(screen.getByRole("link", { name: "Series" })).toHaveAttribute("href", "/studio/chapters/MAT.S");
   });
 });
@@ -179,6 +184,57 @@ describe("ChapterView", () => {
     await waitFor(() =>
       expect(POST).toHaveBeenCalledWith("/v1/content/compile", { body: { scope_id: "MAT.C", version_id: "mat-c-v1" } }),
     );
+  });
+
+  const published = (version_id: string, served = false) => release({ version_id, state: "published", served, item_id: null });
+
+  it("lets an admin make a release live after a confirmation", async () => {
+    roles = ["admin"];
+    PUT.mockResolvedValue(ok({ chapter_id: "MAT.C", version_id: "mat-c-v2", previous_id: "mat-c-v1", changed: true }));
+    show(done({ releases: [published("mat-c-v2"), published("mat-c-v1", true)], live_version: "mat-c-v1" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Go live" }));
+    const confirm = screen.getByRole("group", { name: "Confirm" });
+    expect(confirm).toHaveTextContent("Students will get mat-c-v2 instead of mat-c-v1.");
+    expect(PUT).not.toHaveBeenCalled();
+    fireEvent.click(within(confirm).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("group", { name: "Confirm" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Go live" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, go live" }));
+    expect(await screen.findByText(/mat-c-v2 is live/)).toBeInTheDocument();
+    expect(PUT.mock.calls).toEqual([
+      ["/v1/content/chapters/{chapter_id}/live", { params: { path: { chapter_id: "MAT.C" } }, body: { version_id: "mat-c-v2" } }],
+    ]);
+  });
+
+  it("lets an admin take a chapter offline, and shows what was live when", async () => {
+    roles = ["admin"];
+    PUT.mockResolvedValue(ok({ chapter_id: "MAT.C", version_id: null, previous_id: "mat-c-v1", changed: true }));
+    const change = { version_id: "mat-c-v1", previous_id: null, changed_by: "admin-1", changed_at: "2026-12-22T10:00:00Z" };
+    show(done({ releases: [published("mat-c-v1", true)], live_version: "mat-c-v1", live_history: [change] }));
+    fireEvent.click(await screen.findByRole("button", { name: "Take offline" }));
+    expect(screen.getByRole("group", { name: "Confirm" })).toHaveTextContent("no longer see this chapter");
+    expect(screen.getByText(/mat-c-v1 live by admin-1/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Yes, take it offline" }));
+    expect(await screen.findByText(/The chapter is offline/)).toBeInTheDocument();
+    expect((PUT.mock.calls[0]?.[1] as { body: object }).body).toEqual({ version_id: null });
+  });
+
+  it("says why a release could not go live", async () => {
+    roles = ["admin"];
+    PUT.mockResolvedValue(refused("not_published", 409, "mat-c-v1 is draft, not published"));
+    show(done({ releases: [published("mat-c-v1")] }));
+    fireEvent.click(await screen.findByRole("button", { name: "Go live" }));
+    expect(screen.getByRole("group", { name: "Confirm" })).toHaveTextContent("for the first time");
+    fireEvent.click(screen.getByRole("button", { name: "Yes, go live" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go live" })).toBeInTheDocument();
+  });
+
+  it("offers going live to admins only, and only for published releases", async () => {
+    roles = ["ops", "faculty"];
+    show(done({ releases: [release(), published("mat-c-v1")] }));
+    await screen.findByText("Published, not live");
+    expect(screen.queryByRole("button", { name: "Go live" })).not.toBeInTheDocument();
   });
 
   it("shows faculty the steps without any button", async () => {

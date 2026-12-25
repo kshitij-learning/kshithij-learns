@@ -33,7 +33,7 @@ from kshitij.kernel.db import runtime_transaction
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel
 from kshitij.llm.types import BudgetExceeded, LlmError
-from kshitij.practice.api import Student, pinned, student_id
+from kshitij.practice.api import Student, live, student_id
 from kshitij.resilience import CircuitOpen, TimedOut
 from kshitij.tutor import agent, guards, store
 
@@ -87,7 +87,11 @@ def ref(sid: UUID) -> str:
 
 
 async def _run(
-    request: Request, sid: UUID, version: str, body: MessageIn, queue: asyncio.Queue[bytes | None]
+    request: Request,
+    sid: UUID,
+    versions: tuple[str, ...],
+    body: MessageIn,
+    queue: asyncio.Queue[bytes | None],
 ) -> None:
     state = request.app.state
     pool = state.pool
@@ -106,7 +110,7 @@ async def _run(
             await store.add(conn, sid, conversation, "student", body.text)
     await emit("conversation", {"conversation_id": str(conversation)})
 
-    exchange = agent.Exchange(sid, ref(sid), conversation, version, emit)
+    exchange = agent.Exchange(sid, ref(sid), conversation, versions, emit)
     citations: tuple[str, ...] = ()
     if over:
         reply, outcome = guards.LIMIT, "limit"
@@ -189,7 +193,7 @@ async def _answer(
 @router.post("/messages")
 async def send(body: MessageIn, request: Request, principal: Student) -> StreamingResponse:
     """Ask the tutor about your own practice. The reply streams as Server-Sent Events."""
-    sid, version = student_id(principal), pinned(request)
+    sid, versions = student_id(principal), await live(request)
     busy: set[UUID] = request.app.state.tutor_busy
     if sid in busy:  # one in-flight request per student (§7.2)
         raise ApiError(409, "tutor_busy", "Wait for the tutor's reply to your last message.")
@@ -198,7 +202,7 @@ async def send(body: MessageIn, request: Request, principal: Student) -> Streami
 
     async def produce() -> None:
         try:
-            await _run(request, sid, version, body, queue)
+            await _run(request, sid, versions, body, queue)
         except Exception:  # an unexpected failure still ends the stream cleanly
             log.exception("tutor message failed")
             await queue.put(sse("error", {"code": "internal", "message": "Something went wrong."}))

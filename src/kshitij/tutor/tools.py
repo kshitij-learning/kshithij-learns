@@ -25,15 +25,27 @@ ConceptId = str
 
 @dataclass(frozen=True)
 class Context:
-    """What every tool may use: the student's transaction, the pinned version, the cache."""
+    """What every tool may use: the student's transaction, the live versions, the cache."""
 
     conn: Conn
     student_id: UUID
-    version: str
+    versions: tuple[str, ...]
     cache: ContentCache
 
 
 Result = dict[str, Any]
+
+# Publishing a release publishes its concepts, before (or after) the chapter is live. A concept
+# under a released chapter is found only while that chapter is live (B48); one under no released
+# chapter, such as a subject, always is.
+UNDER = (
+    "WITH RECURSIVE under AS (SELECT scope_id AS concept_id, "
+    "version_id = ANY(%(versions)s) AS live FROM content_versions "
+    "WHERE scope_id IS NOT NULL AND state = 'published' "
+    "UNION SELECT n.concept_id, u.live FROM concept_nodes n JOIN under u "
+    "ON n.parent_id = u.concept_id) "
+)
+IS_LIVE = "coalesce((SELECT bool_or(u.live) FROM under u WHERE u.concept_id = c.concept_id), true)"
 
 
 @dataclass(frozen=True)
@@ -128,8 +140,8 @@ async def report_card(ctx: Context, args: AnswerIn) -> Result:
 async def concept_cards(ctx: Context, concept_id: str) -> list[dict[str, Any]]:
     rows = await (
         await ctx.conn.execute(
-            "SELECT card FROM diagnostic_cards WHERE content_version = %s AND concept_id = %s",
-            (ctx.version, concept_id),
+            "SELECT card FROM diagnostic_cards WHERE content_version = ANY(%s) AND concept_id = %s",
+            (list(ctx.versions), concept_id),
         )
     ).fetchall()
     return [parse_card(r[0]).model_dump(mode="json") for r in rows]
@@ -138,9 +150,10 @@ async def concept_cards(ctx: Context, concept_id: str) -> list[dict[str, Any]]:
 async def concept_summary(ctx: Context, args: ConceptIn) -> Result:
     node = await (
         await ctx.conn.execute(
-            "SELECT c.name, p.concept_id, p.name FROM concept_nodes c "
-            "LEFT JOIN concept_nodes p ON p.concept_id = c.parent_id WHERE c.concept_id = %s",
-            (args.concept_id,),
+            f"{UNDER} SELECT c.name, p.concept_id, p.name FROM concept_nodes c "  # noqa: S608
+            "LEFT JOIN concept_nodes p ON p.concept_id = c.parent_id "
+            f"WHERE c.concept_id = %(concept)s AND {IS_LIVE}",
+            {"versions": list(ctx.versions), "concept": args.concept_id},
         )
     ).fetchone()
     if node is None:
@@ -195,9 +208,9 @@ async def prerequisites(ctx: Context, args: ConceptIn) -> Result:
 async def search_concepts(ctx: Context, args: SearchIn) -> Result:
     rows = await (
         await ctx.conn.execute(
-            "SELECT concept_id, name FROM concept_nodes WHERE name ILIKE %s "
-            "ORDER BY level, name LIMIT 8",
-            (f"%{args.query}%",),
+            f"{UNDER} SELECT c.concept_id, c.name FROM concept_nodes c "  # noqa: S608
+            f"WHERE c.name ILIKE %(name)s AND {IS_LIVE} ORDER BY c.level, c.name LIMIT 8",
+            {"versions": list(ctx.versions), "name": f"%{args.query}%"},
         )
     ).fetchall()
     found = [{"id": f"concept:{r[0]}", "concept_id": str(r[0]), "name": str(r[1])} for r in rows]
@@ -209,9 +222,9 @@ async def probe(ctx: Context, args: MisconceptionIn) -> Result:
     checks, never give away the answer."""
     row = await (
         await ctx.conn.execute(
-            "SELECT card->'probe' FROM diagnostic_cards WHERE content_version = %s "
+            "SELECT card->'probe' FROM diagnostic_cards WHERE content_version = ANY(%s) "
             "AND misconception_id = %s AND card ? 'probe' LIMIT 1",
-            (ctx.version, args.misconception_id),
+            (list(ctx.versions), args.misconception_id),
         )
     ).fetchone()
     if row is None or row[0] is None:

@@ -11,7 +11,7 @@ import re
 from decimal import Decimal
 from typing import Any
 
-from kshitij.content import matching, release
+from kshitij.content import live, matching, release
 from kshitij.layers import vocabulary
 from kshitij.layers.specs import SPECS, LayerError
 from kshitij.layers.specs import vocabulary as locked_vocabulary
@@ -88,7 +88,7 @@ def version_name(chapter_id: str, versions: list[dict[str, Any]], taken: list[st
 
 
 class Chapters:
-    def __init__(self, pool: Pool, scope: Any, served: str | None) -> None:
+    def __init__(self, pool: Pool, scope: Any, served: live.LiveVersions) -> None:
         self.pool, self.scope, self.served = pool, scope, served
 
     async def listing(self) -> list[dict[str, Any]]:
@@ -108,7 +108,8 @@ class Chapters:
                 str(r[0]): r[1:] for r in await (await conn.execute(COUNTS, (concepts,))).fetchall()
             }
             done = await approved(conn, concepts)
-            versions = await self._versions(conn, [str(r[0]) for r in nodes])
+            serving = (await live.read(conn, self.served.pinned)).by_chapter
+            versions = await self._versions(conn, [str(r[0]) for r in nodes], serving)
         out = []
         for chapter, name, subject, own in nodes:
             keyed = [counts.get(c, (0, 0, 0)) for c in own]
@@ -124,6 +125,7 @@ class Chapters:
                     "layers_approved": sum(len(done[layer] & set(own)) for layer in ORDER),
                     "layers_total": len(ORDER) * len(own),
                     "release": latest[0] if latest else None,
+                    "live_version": serving.get(str(chapter)),
                 }
             )
         return sorted(out, key=lambda c: (-c["questions"], c["name"]))
@@ -148,7 +150,9 @@ class Chapters:
             version, _ = await locked_vocabulary(conn, subject)
             words = await self._vocabulary(conn, chapter_id, concepts, subject)
             questions = await self._questions(conn, concepts, done["L6"])
-            versions = (await self._versions(conn, [chapter_id])).get(chapter_id, [])
+            serving = (await live.read(conn, self.served.pinned)).by_chapter
+            versions = (await self._versions(conn, [chapter_id], serving)).get(chapter_id, [])
+            changes = await live.history(conn, chapter_id)
             taken = await (await conn.execute("SELECT version_id FROM content_versions")).fetchall()
             under = await (
                 await conn.execute(
@@ -180,6 +184,8 @@ class Chapters:
             "vocabulary": words,
             "questions": questions,
             "releases": versions,
+            "live_version": serving.get(chapter_id),
+            "live_history": changes,
             "next_version": version_name(chapter_id, versions, [str(r[0]) for r in taken]),
             "spent": {str(r[0]): Decimal(r[1]) for r in spent},
         }
@@ -239,7 +245,9 @@ class Chapters:
             for q, c in ((str(r[0]), r[1]) for r in rows)
         ]  # fmt: skip
 
-    async def _versions(self, conn: Conn, chapters: list[str]) -> dict[str, list[dict[str, Any]]]:
+    async def _versions(
+        self, conn: Conn, chapters: list[str], serving: dict[str, str]
+    ) -> dict[str, list[dict[str, Any]]]:
         """Each chapter's releases, newest first."""
         rows = await (
             await conn.execute(
@@ -264,7 +272,7 @@ class Chapters:
                     "item_id": item,
                     "published_by": by,
                     "published_at": at,
-                    "served": version == self.served,
+                    "served": version == serving.get(str(scope)),
                 }
             )
         return out

@@ -74,7 +74,7 @@ function Misconception({ card }: { card: MisconceptionCard }) {
   return (
     <>
       <Field label="What you calculated" text={card.what_you_calculated} icon={Calculator} />
-      <Field label="Why it felt right" text={card.why_it_felt_right} icon={MessageCircleQuestion} />
+      <Field label="Why this mistake happens" text={card.why_it_felt_right} icon={MessageCircleQuestion} />
       <Field label="The belief behind it" text={card.root_belief} icon={Lightbulb} look="belief" />
       <Field label="How to fix it" text={card.how_to_fix} icon={Wrench} look="fix" />
       <Hints hints={card.prereq_hints} />
@@ -95,6 +95,8 @@ function Slip({ card }: { card: SlipCard }) {
 }
 
 function Fallback({ card }: { card: FallbackCard }) {
+  // Cards compiled before B48 hold only the mistakes; later ones say what to remember instead.
+  const ideas = card.top_misconceptions.flatMap((m) => (m.correct_idea ? [{ ...m, text: m.correct_idea }] : []));
   return (
     <>
       <div>
@@ -113,7 +115,21 @@ function Fallback({ card }: { card: FallbackCard }) {
           ))}
         </ol>
       </div>
-      {card.top_misconceptions.length > 0 && (
+      {ideas.length > 0 && (
+        <div className="rounded-2xl bg-success-soft p-4 text-success-soft-fg">
+          <Label icon={Lightbulb} className="text-success-soft-fg">
+            Keep in mind
+          </Label>
+          <ul className="list-disc space-y-1 pl-5 leading-relaxed">
+            {ideas.map((m) => (
+              <li key={m.misconception_id}>
+                <MathText text={m.text} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {ideas.length === 0 && card.top_misconceptions.length > 0 && (
         <div className="rounded-2xl bg-danger-soft p-4 text-danger-soft-fg">
           <Label icon={XCircle} className="text-danger-soft-fg">
             Common mistakes here

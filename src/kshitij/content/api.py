@@ -1,9 +1,10 @@
 """The card-building routes (baseline §12 `content`; B24, B25): how well the L8 keys checked
 out, matching past-paper options to misconceptions, compiling a release of cards, and how far
-each chapter's build has got (B47).
+each chapter's build has got (B47), and which release of it is live (B48).
 
 Ops and admin run them; faculty review what is staged in the Studio (one `option_match` item
 per question, one `content_release` item per compile, whose approval publishes the version).
+Only an admin puts a published version live.
 """
 
 import datetime
@@ -15,6 +16,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
 from kshitij.content.chapters import Chapters
+from kshitij.content.live import LiveVersions
 from kshitij.content.matching import Matcher
 from kshitij.content.release import Releases
 from kshitij.kernel.auth import Principal, require_roles
@@ -28,6 +30,7 @@ from kshitij.resilience import BulkheadFull, CircuitOpen, TimedOut
 
 router = APIRouter(prefix="/v1/content", tags=["content"])
 Ops = Annotated[Principal, Depends(require_roles("ops", "admin"))]
+Admin = Annotated[Principal, Depends(require_roles("admin"))]
 Reader = Annotated[Principal, Depends(require_roles("faculty", "ops", "admin"))]
 FAILURES = (LayerError, LlmError, CircuitOpen, BulkheadFull, TimedOut)
 
@@ -139,6 +142,7 @@ class ChapterOut(StrictModel):
     layers_approved: int
     layers_total: int
     release: ReleaseOut | None = Field(description="the newest")
+    live_version: str | None = Field(description="the release students are served now")
 
 
 class ChaptersOut(StrictModel):
@@ -152,6 +156,27 @@ class ConceptBuildOut(StrictModel):
     numeric: int
     awaiting_key: int
     layers: dict[str, CellOut]
+
+
+class LiveChangeOut(StrictModel):
+    version_id: str | None = Field(description="null: taken offline")
+    previous_id: str | None = Field(description="null: nothing was live")
+    changed_by: str
+    changed_at: datetime.datetime
+
+
+class LiveIn(StrictModel):
+    version_id: str | None = Field(
+        pattern=r"^[a-z0-9][a-z0-9._-]{2,80}$",
+        description="a published release of this chapter; null takes the chapter offline",
+    )
+
+
+class LiveOut(StrictModel):
+    chapter_id: str
+    version_id: str | None
+    previous_id: str | None
+    changed: bool = Field(description="false when it was already so; nothing is logged then")
 
 
 class MergedTokenOut(StrictModel):
@@ -180,6 +205,8 @@ class ChapterBuildOut(StrictModel):
     vocabulary: ChapterVocabularyOut
     questions: list[MatchStateOut] = Field(description="the keyed MCQs, whose options are matched")
     releases: list[ReleaseOut] = Field(description="newest first")
+    live_version: str | None = Field(description="the release students are served now")
+    live_history: list[LiveChangeOut] = Field(description="the latest changes, newest first")
     next_version: str = Field(description="the open draft, else the next number")
     spent: dict[str, Usd] = Field(description="model cost per step: a layer, vocabulary, match")
 
@@ -198,5 +225,19 @@ async def chapter(chapter_id: str, request: Request, _: Reader) -> dict[str, Any
     found: Chapters = request.app.state.chapters
     try:
         return await found.read(chapter_id)
+    except LayerError as exc:
+        raise _error(exc) from exc
+
+
+@router.put("/chapters/{chapter_id}/live", response_model=LiveOut)
+async def go_live(
+    chapter_id: str, body: LiveIn, request: Request, principal: Admin
+) -> dict[str, Any]:
+    """Serve one of the chapter's published releases to students, go back to an earlier one, or
+    take the chapter offline. Other chapters are untouched; answers already given and tests
+    already started keep their version. Every instance serves the change within seconds."""
+    live: LiveVersions = request.app.state.live
+    try:
+        return await live.change(chapter_id, body.version_id, principal.user_id)
     except LayerError as exc:
         raise _error(exc) from exc

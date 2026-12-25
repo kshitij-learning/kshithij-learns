@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // What the e2e tests know about the served content (B25 switch-over): the key sheet of the
-// pinned version, printed by `python -m kshitij.content.keysheet VERSION` on the
+// demo chapter's release, printed by `python -m kshitij.content.keysheet VERSION` on the
 // kshitij-db-admin job and committed here. Which option is right and which shows a
-// misconception comes from the sheet, so the tests never assume a letter. A new pinned
-// version needs a new sheet (and the pin, the sheet and the tests move in one PR).
+// misconception comes from the sheet, so the tests never assume a letter. A release
+// with other questions, options or matches needs a new sheet.
 type Option = {
   label: string;
   is_correct: boolean;
@@ -54,6 +54,9 @@ const focus = sheet.questions.find((q) => q.concept_id === focusId);
 if (!focus) throw new Error(`${sheet.version} has no misconception option`);
 export const FOCUS = focus.concept_name;
 export const CHAPTER = focus.chapter_name;
+// Any release of the chapter: an admin may make another one live at any time (B48). A release
+// that only rewords cards or reorders probes needs no new sheet.
+export const CHAPTER_VERSION = new RegExp(`^${sheet.version.replace(/\d+$/, "\\d+")}$`);
 
 // The Studio demo's drafts (kshitij.demo.review): the first eight misconception options by
 // question id and label; the last one is staged without its why_held.
