@@ -51,6 +51,25 @@ def balanced_latex(text: str) -> str:
     return text
 
 
+# What is left of a LaTeX command whose backslash was read as a JSON escape: `\times` becomes a
+# tab and "imes", `\frac` a form feed and "rac", `\neq` a new line and "eq". A new line is fine by
+# itself, so only leftovers that are not words or variables count after one.
+GARBLED = re.compile(r"[\x00-\x09\x0b-\x1f\x7f]|\n(?=(?:eq|abla|otin|warrow|earrow)\b)")
+
+
+def garbled(data: object, path: str = "") -> list[str]:
+    """The fields under `data` holding a LaTeX command that lost its backslash. Checked when a
+    match is reviewed and when cards are compiled, not when a card is read: a published card
+    is frozen, and refusing it would take its whole version away from students."""
+    if isinstance(data, str):
+        return [path] if GARBLED.search(data) else []
+    if isinstance(data, dict):
+        return [f for k, v in data.items() for f in garbled(v, f"{path}.{k}" if path else str(k))]
+    if isinstance(data, list):
+        return [f for i, v in enumerate(data) for f in garbled(v, f"{path}[{i}]")]
+    return []
+
+
 Text = Annotated[str, Field(max_length=2000), AfterValidator(balanced_latex)]
 Label = Annotated[str, Field(pattern=r"^[A-D]$")]
 ConceptId = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_.]{2,80}$")]

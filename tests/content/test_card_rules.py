@@ -148,6 +148,11 @@ def test_option_matches_are_conservative_and_complete() -> None:
         what_you_calculated="You took $1$.", params=[{"slot": "Y", "value": "1"}])]}  # fmt: skip
     assert codes((matching.against(wrong_owner),), owned) == ["known_template", "slot_match"]
     assert matching.validate({"question_id": 1}) != []
+    slip = diagnosis("C", "execution_slip", slip_pattern="sign_error", what_happened="A sign.",
+                     correct_step="$2 \times 3$")  # fmt: skip
+    lost = {**good, "options": [good["options"][0], slip, good["options"][2]]}
+    assert codes(rules, lost) == ["garbled"]
+    assert "options[1].correct_step" in matching.validate(lost)[0]
 
 
 def test_a_waiting_bulkhead_queues_instead_of_refusing() -> None:

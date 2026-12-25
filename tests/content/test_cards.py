@@ -13,6 +13,7 @@ from kshitij.content.cards import (
     ExecutionSlipCard,
     MisconceptionCard,
     balanced_latex,
+    garbled,
     parse_card,
 )
 
@@ -142,6 +143,20 @@ def test_balanced_latex_passes(text: str) -> None:
 def test_unbalanced_latex_is_refused(text: str, error: str) -> None:
     with pytest.raises(ValueError, match=error):
         balanced_latex(text)
+
+
+def test_a_command_that_lost_its_backslash_is_found() -> None:
+    """Seen in real matches (25 Dec 2026): JSON read the `\\t` of `\\times` as a tab."""
+    fine = {
+        "a": r"$2 \times 3 \neq \frac{1}{2}$",
+        "b": ["Line one.\n\nu = 3 and\ne is odd"],
+        "c": 1,
+    }
+    assert garbled(fine) == []
+    broken = {"a": "$2 \times 3$", "b": [r"$\sqrt{2}$", "$\frac{1}{2}$"], "c": "$x \neq 1$"}
+    assert garbled(broken) == ["a", "b[1]", "c"]
+    # a published card is still read: only a match under review and a compile refuse it
+    assert balanced_latex(broken["a"]) == broken["a"]  # type: ignore[arg-type]
 
 
 def test_the_fixture_builds_a_valid_card_for_every_wrong_answer() -> None:

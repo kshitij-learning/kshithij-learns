@@ -90,6 +90,17 @@ async def match(body: MatchIn, request: Request, _: Ops) -> MatchOut:
     return MatchOut(run_id=run_id, scope_id=body.scope_id, questions=questions, cost_usd=total)
 
 
+@router.post("/match/{question_id}/revise", response_model=MatchQuestionOut)
+async def revise_match(question_id: str, request: Request, principal: Ops) -> MatchQuestionOut:
+    """Stage a question's approved match again, unchanged and with no model call, for faculty
+    to correct. 409 `not_approved` with nothing to revise, `pending` while an item waits."""
+    matcher: Matcher = request.app.state.matcher
+    try:
+        return MatchQuestionOut(**(await matcher.revise(question_id, principal.user_id)).__dict__)
+    except LayerError as exc:
+        raise _error(exc) from exc
+
+
 @router.post("/compile", response_model=dict[str, Any])
 async def compile_cards(body: CompileIn, request: Request, principal: Ops) -> dict[str, Any]:
     """Rebuild the draft version's cards from approved records (no model call), check each

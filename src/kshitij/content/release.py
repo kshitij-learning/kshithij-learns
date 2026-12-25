@@ -27,7 +27,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from kshitij.content.cards import parse_card
+from kshitij.content.cards import garbled, parse_card
 from kshitij.content.matching import SLIPS
 from kshitij.content.provenance import card_inputs, compile_decision, probe_positions
 from kshitij.layers.base import LayerError
@@ -256,6 +256,10 @@ async def build(
         except ReviewError as exc:
             problems.append(f"{qid}: {exc}")
     for b in built:
+        problems += [
+            f"{b.question_id}/{b.option_id}: {field} holds a broken math command"
+            for field in garbled(b.card)
+        ]
         try:
             parse_card(b.card)
         except ValidationError as exc:
