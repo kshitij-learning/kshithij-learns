@@ -42,6 +42,8 @@ from kshitij.llm.vectors import VectorStore
 from kshitij.mapping import api as mapping_api
 from kshitij.mapping.approval import MAPPING_KINDS
 from kshitij.mapping.mapper import Mapper
+from kshitij.mcp_server import api as mcp_api
+from kshitij.mcp_server.tools import Services
 from kshitij.orchestrator import api as orchestrator_api
 from kshitij.orchestrator.dag import load_pipelines
 from kshitij.orchestrator.engine import Engine
@@ -82,7 +84,10 @@ def create_app(
             from kshitij.tutor import wiring
 
             await wiring.start(app)
-        yield
+        # A session manager runs once, so each start of the app builds its own.
+        app.state.mcp = mcp_api.build(Services(pool, app.state.review))
+        async with app.state.mcp.run():
+            yield
         if tutor_pool is not None:
             await tutor_pool.close()
         await pool.close()
@@ -170,6 +175,7 @@ def create_app(
     app.include_router(chapter_tests.router)
     app.include_router(gap_api.router)
     app.include_router(topics.router)
+    mcp_api.install(app)
     if settings.environment in ("dev", "staging"):  # B45: never mounted in prod
         from kshitij.demo import api as demo_api
 

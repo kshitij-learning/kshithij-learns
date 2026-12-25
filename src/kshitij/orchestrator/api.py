@@ -18,6 +18,7 @@ from kshitij.explain.window import BadQuery, decode_cursor, encode_cursor
 from kshitij.kernel.auth import Principal, require_roles
 from kshitij.kernel.errors import ApiError
 from kshitij.kernel.models import StrictModel, Usd
+from kshitij.llm.ledger import Pool
 from kshitij.orchestrator.engine import Engine, RunConflict, RunInvalid, UnknownRun
 from kshitij.orchestrator.manifest import Manifest, ManifestError
 from kshitij.resilience import IdempotencyConflict
@@ -80,8 +81,8 @@ class RunOut(StrictModel):
     attention: list[StepNote]  # blocked, held and failed steps, at most 50
 
 
-async def run_view(request: Request, run_id: UUID) -> RunOut:
-    async with request.app.state.pool.connection() as conn:
+async def run_view(pool: Pool, run_id: UUID) -> RunOut:
+    async with pool.connection() as conn:
         run = await (
             await conn.execute(
                 "SELECT run_id, pipeline, subject, chapter, state, reason, run_cap_usd, "
@@ -164,7 +165,7 @@ async def create_run(
             )
     except (RunInvalid, IdempotencyConflict) as exc:
         raise _error(exc) from exc
-    return await run_view(request, UUID(run_id))
+    return await run_view(request.app.state.pool, UUID(run_id))
 
 
 RunState = Literal[
@@ -229,7 +230,7 @@ async def list_runs(
 
 @router.get("/runs/{run_id}", response_model=RunOut)
 async def get_run(run_id: UUID, request: Request, _: Ops) -> RunOut:
-    return await run_view(request, run_id)
+    return await run_view(request.app.state.pool, run_id)
 
 
 @router.post("/runs/{run_id}/pause", response_model=RunOut)
@@ -239,7 +240,7 @@ async def pause_run(run_id: UUID, request: Request, _: Ops) -> RunOut:
         await request.app.state.engine.pause(run_id)
     except (RunConflict, UnknownRun) as exc:
         raise _error(exc) from exc
-    return await run_view(request, run_id)
+    return await run_view(request.app.state.pool, run_id)
 
 
 class ResumeIn(StrictModel):
@@ -256,7 +257,7 @@ async def resume_run(
         await request.app.state.engine.resume(run_id, body.run_cap_usd if body else None)
     except (RunConflict, UnknownRun) as exc:
         raise _error(exc) from exc
-    return await run_view(request, run_id)
+    return await run_view(request.app.state.pool, run_id)
 
 
 class ExecuteOut(StrictModel):

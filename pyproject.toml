@@ -12,6 +12,7 @@ dependencies = [
     "httpx2>=2.16.2",
     "langgraph>=1.2.25",
     "langgraph-checkpoint-postgres>=3.2.1",
+    "mcp>=2.4.1",
     "opentelemetry-exporter-gcp-trace>=1.15.0",
     "opentelemetry-instrumentation-fastapi>=0.66b2",
     "opentelemetry-instrumentation-psycopg>=0.66b2",
