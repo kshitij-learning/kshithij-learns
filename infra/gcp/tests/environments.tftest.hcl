@@ -40,6 +40,10 @@ run "dev_stays_as_it_is" {
     condition     = google_sql_database_instance.main.settings[0].tier == "db-f1-micro"
     error_message = "Dev keeps the cheapest database."
   }
+  assert {
+    condition     = alltrue([for p in google_monitoring_alert_policy.metric : length(p.conditions) == 1])
+    error_message = "Google refuses a policy with more than one PromQL condition."
+  }
 }
 
 run "staging" {

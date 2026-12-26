@@ -89,7 +89,8 @@ Any other card's id is in the key sheet (`card_id`). The ids change with each re
   calls. The tutor and content building stop until it is back. This is tested by breaking it (`docs/HARDENING.md`).
 - **Can other AI assistants use it?** The API has a read-only MCP server (v0.62). It has not
   been tried with a real assistant yet, so do not demo it.
-- **Are there alerts?** They are written but not switched on in dev yet (v0.64).
+- **Are there alerts?** Yes, by email: slow or failing requests, a slow tutor, malformed model
+  answers, a dependency down, spending, and drafts waiting for faculty (`docs/RUNBOOKS.md`).
 - **Can real students use it?** Not yet. Consent, age checks and data deletion come first
   (`docs/HARDENING.md`, section 4).
 

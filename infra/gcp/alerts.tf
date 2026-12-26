@@ -16,7 +16,7 @@ locals {
   first   = "logging_googleapis_com:user_kshitij_tutor_first_text_ms"
   calls   = "logging_googleapis_com:user_kshitij_model_calls"
 
-  # Alerts on metrics: name => [title, { condition => query }]
+  # Alerts on metrics: name => [title, { window => query }]
   metric_alerts = {
     availability = ["Requests are failing", {
       "fast: 14.4 times the allowed failures, over 1 hour" = "(sum by (service_name) (increase(${local.failed}[1h])) / sum by (service_name) (increase(${local.served}[1h])) > 0.0144) and (sum by (service_name) (increase(${local.failed}[1h])) >= 3)"
@@ -61,17 +61,16 @@ resource "google_monitoring_alert_policy" "metric" {
   combiner              = "OR"
   severity              = "ERROR"
   notification_channels = [google_monitoring_notification_channel.email.id]
-  dynamic "conditions" {
-    for_each = each.value[1]
-    content {
-      display_name = conditions.key
-      condition_prometheus_query_language {
-        query               = conditions.value
-        duration            = "0s"
-        evaluation_interval = "60s"
-        # The app's metrics have no data until the first event after they are created.
-        disable_metric_validation = true
-      }
+  # Google allows one PromQL condition per policy, so the windows are joined in one query
+  # (`or` binds looser than the `and` and `>` inside each).
+  conditions {
+    display_name = join("; or ", keys(each.value[1]))
+    condition_prometheus_query_language {
+      query               = join(" or ", values(each.value[1]))
+      duration            = "0s"
+      evaluation_interval = "60s"
+      # The app's metrics have no data until the first event after they are created.
+      disable_metric_validation = true
     }
   }
   alert_strategy {
