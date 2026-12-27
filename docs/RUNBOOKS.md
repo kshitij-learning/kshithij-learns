@@ -15,7 +15,8 @@ gcloud logging read 'resource.type="cloud_run_revision" AND severity>=ERROR' --f
 
 **To try an alert** (dev or staging, as an admin): `POST /v1/demo/alert-drill/<alert>`, with the
 name of a section below. Send `availability` three times. The email should arrive within about
-ten minutes. The route does not exist in production.
+ten minutes. The route does not exist in production. Wait ten minutes after creating or changing an
+alert: `budget` and `review-queue` miss anything logged before they start watching.
 
 ## availability
 
